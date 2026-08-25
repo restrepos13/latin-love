@@ -3,6 +3,7 @@ import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { SwipeActionButtons } from '../components/SwipeActionButtons'
 import { HowItWorksSection } from '../components/HowItWorksSection'
 import { TranslationFeatureSection } from '../components/TranslationFeatureSection'
+import { StoriesSection } from '../components/StoriesSection'
 
 function CheckIcon() {
   return (
@@ -163,6 +164,7 @@ export function LandingPage() {
 
       <HowItWorksSection />
       <TranslationFeatureSection />
+      <StoriesSection />
     </div>
   )
 }
