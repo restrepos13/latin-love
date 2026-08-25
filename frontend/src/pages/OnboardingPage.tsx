@@ -41,7 +41,7 @@ export function OnboardingPage() {
       (position) => {
         setLocation({ lat: position.coords.latitude, lng: position.coords.longitude })
       },
-      () => setError('No se pudo obtener tu ubicación.'),
+      () => setError('No se pudo obtener tu ubicación (puedes continuar sin ella).'),
     )
   }
 
@@ -83,11 +83,6 @@ export function OnboardingPage() {
       return
     }
 
-    if (!location) {
-      setError('Comparte tu ubicación para continuar.')
-      return
-    }
-
     setIsSubmitting(true)
     try {
       const payload: ProfileUpdateInput = {
@@ -95,8 +90,8 @@ export function OnboardingPage() {
         birthdate,
         gender,
         bio,
-        lat: location.lat,
-        lng: location.lng,
+        lat: location?.lat,
+        lng: location?.lng,
         preferredGenders,
         minAge,
         maxAge,
@@ -267,7 +262,7 @@ export function OnboardingPage() {
             onClick={handleUseCurrentLocation}
             className="text-sm font-semibold text-brand-600"
           >
-            {location ? 'Ubicación lista ✓' : 'Usar mi ubicación actual'}
+            {location ? 'Ubicación lista ✓' : 'Usar mi ubicación actual (opcional)'}
           </button>
         </div>
 

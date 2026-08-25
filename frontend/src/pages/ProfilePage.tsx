@@ -64,7 +64,7 @@ export function ProfilePage() {
     }
     navigator.geolocation.getCurrentPosition(
       (position) => setLocation({ lat: position.coords.latitude, lng: position.coords.longitude }),
-      () => setError('No se pudo obtener tu ubicación.'),
+      () => setError('No se pudo obtener tu ubicación (puedes continuar sin ella).'),
     )
   }
 
@@ -102,11 +102,6 @@ export function ProfilePage() {
     setError(null)
     setSaved(false)
 
-    if (!location) {
-      setError('Comparte tu ubicación para continuar.')
-      return
-    }
-
     setIsSaving(true)
     try {
       const payload: ProfileUpdateInput = {
@@ -114,8 +109,8 @@ export function ProfilePage() {
         birthdate,
         gender,
         bio,
-        lat: location.lat,
-        lng: location.lng,
+        lat: location?.lat,
+        lng: location?.lng,
         preferredGenders,
         minAge,
         maxAge,

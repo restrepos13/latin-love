@@ -41,8 +41,8 @@ export interface ProfileUpdateInput {
   birthdate: string
   gender: Gender
   bio: string
-  lat: number
-  lng: number
+  lat?: number
+  lng?: number
   preferredGenders: Gender[]
   minAge: number
   maxAge: number
