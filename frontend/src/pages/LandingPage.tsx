@@ -4,6 +4,8 @@ import { SwipeActionButtons } from '../components/SwipeActionButtons'
 import { HowItWorksSection } from '../components/HowItWorksSection'
 import { TranslationFeatureSection } from '../components/TranslationFeatureSection'
 import { StoriesSection } from '../components/StoriesSection'
+import { TrustSection } from '../components/TrustSection'
+import { Footer } from '../components/Footer'
 
 function CheckIcon() {
   return (
@@ -165,6 +167,8 @@ export function LandingPage() {
       <HowItWorksSection />
       <TranslationFeatureSection />
       <StoriesSection />
+      <TrustSection />
+      <Footer />
     </div>
   )
 }
