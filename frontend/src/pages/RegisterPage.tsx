@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { useAuthStore } from '../stores/authStore'
@@ -77,6 +77,52 @@ function BrandMark() {
   )
 }
 
+function maskEmail(email: string): string {
+  const [local, domain] = email.split('@')
+  if (!domain) return email
+  const visible = local.slice(0, Math.min(local.length, 9))
+  return `${visible}${'*'.repeat(8)}@${domain}`
+}
+
+function OtpInputs({ digits, onChange }: { digits: string[]; onChange: (digits: string[]) => void }) {
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([])
+
+  function handleDigitChange(index: number, value: string) {
+    const digit = value.replace(/\D/g, '').slice(-1)
+    const next = [...digits]
+    next[index] = digit
+    onChange(next)
+    if (digit && index < digits.length - 1) {
+      inputRefs.current[index + 1]?.focus()
+    }
+  }
+
+  function handleKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Backspace' && !digits[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus()
+    }
+  }
+
+  return (
+    <div className="mx-auto flex max-w-sm justify-between gap-2">
+      {digits.map((digit, index) => (
+        <input
+          key={index}
+          ref={(el) => {
+            inputRefs.current[index] = el
+          }}
+          value={digit}
+          onChange={(event) => handleDigitChange(index, event.target.value)}
+          onKeyDown={(event) => handleKeyDown(index, event)}
+          inputMode="numeric"
+          maxLength={1}
+          className="h-14 w-12 rounded-lg border border-gray-300 text-center text-xl font-bold text-gray-900 focus:border-brand-500 focus:outline-none"
+        />
+      ))}
+    </div>
+  )
+}
+
 function BackButton({ onClick }: { onClick: () => void }) {
   return (
     <button
@@ -97,6 +143,8 @@ export function RegisterPage() {
 
   const [step, setStep] = useState<Step>('age')
   const [phoneNotice, setPhoneNotice] = useState(false)
+  const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', ''])
+  const [otpNotice, setOtpNotice] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -141,7 +189,7 @@ export function RegisterPage() {
     else setStep('choose')
   }
 
-  if (step === 'age' || step === 'underage') {
+  if (step === 'age' || step === 'underage' || step === 'sent') {
     return (
       <div className="min-h-screen bg-white px-8 py-8 sm:px-14">
         <Link to="/">
@@ -150,7 +198,60 @@ export function RegisterPage() {
         <BackButton onClick={goBack} />
 
         <div className="mx-auto mt-16 max-w-2xl text-center">
-          {step === 'age' ? (
+          {step === 'sent' ? (
+            <>
+              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+                Verifiquemos tu cuenta.
+              </h1>
+              <p className="mt-6 text-gray-700">Enviamos un código de 6 dígitos para</p>
+              <p className="mt-1 text-xl font-bold text-gray-900">
+                {registeredEmail ? maskEmail(registeredEmail) : ''}
+              </p>
+
+              <div className="mt-8">
+                <OtpInputs digits={otpDigits} onChange={setOtpDigits} />
+              </div>
+
+              <div className="mx-auto mt-8 flex max-w-sm flex-col gap-3">
+                <button
+                  type="button"
+                  onClick={() => setOtpNotice(true)}
+                  className="rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700"
+                >
+                  Continuar
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResend}
+                  className="rounded-lg bg-brand-900 px-4 py-3 font-semibold text-white hover:bg-brand-800"
+                >
+                  Reenviar Código
+                </button>
+              </div>
+              {otpNotice && (
+                <p className="mt-4 text-sm text-gray-500">
+                  La verificación por código todavía es solo una vista previa del diseño — usa el
+                  enlace de abajo para verificar de verdad mientras tanto.
+                </p>
+              )}
+              {resendStatus && <p className="mt-2 text-sm text-gray-500">{resendStatus}</p>}
+
+              {devVerificationUrl && (
+                <div className="mx-auto mt-8 max-w-sm rounded-lg border border-dashed border-gray-300 p-3 text-left">
+                  <p className="text-xs text-gray-400">
+                    (Solo desarrollo) No hay servidor de correo configurado — usa este botón para
+                    simular el clic en el enlace del correo:
+                  </p>
+                  <a
+                    href={devVerificationUrl}
+                    className="mt-2 inline-block rounded-lg bg-gray-800 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-900"
+                  >
+                    Verificar ahora (dev)
+                  </a>
+                </div>
+              )}
+            </>
+          ) : step === 'age' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
                 Antes de empezar, necesitamos{' '}
@@ -209,40 +310,7 @@ export function RegisterPage() {
         <BackButton onClick={goBack} />
 
         <div className="mt-8 flex flex-1 flex-col justify-center">
-          {step === 'sent' ? (
-            <div>
-              <h1 className="text-2xl font-extrabold text-gray-900">Revisa tu correo</h1>
-              <p className="mt-3 text-gray-600">
-                Enviamos un enlace de verificación a <strong>{registeredEmail}</strong>. Ábrelo para
-                activar tu cuenta.
-              </p>
-
-              {devVerificationUrl && (
-                <div className="mt-6 rounded-lg border border-dashed border-gray-300 p-3">
-                  <p className="text-xs text-gray-400">
-                    (Solo desarrollo) No hay servidor de correo configurado — usa este botón para
-                    simular el clic en el enlace del correo:
-                  </p>
-                  <a
-                    href={devVerificationUrl}
-                    className="mt-2 inline-block rounded-lg bg-gray-800 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-900"
-                  >
-                    Verificar ahora (dev)
-                  </a>
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={handleResend}
-                className="mt-6 text-sm font-semibold text-brand-600"
-              >
-                Reenviar correo
-              </button>
-              {resendStatus && <p className="mt-2 text-sm text-gray-500">{resendStatus}</p>}
-            </div>
-          ) : (
-            <>
+          <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
                 Encuentra
                 <br />
@@ -322,7 +390,6 @@ export function RegisterPage() {
                 </Link>
               </p>
             </>
-          )}
         </div>
       </div>
 
