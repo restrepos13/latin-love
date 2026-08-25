@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { SwipeActionButtons } from '../components/SwipeActionButtons'
 import { HowItWorksSection } from '../components/HowItWorksSection'
+import { TranslationFeatureSection } from '../components/TranslationFeatureSection'
 
 function CheckIcon() {
   return (
@@ -161,6 +162,7 @@ export function LandingPage() {
       </main>
 
       <HowItWorksSection />
+      <TranslationFeatureSection />
     </div>
   )
 }
