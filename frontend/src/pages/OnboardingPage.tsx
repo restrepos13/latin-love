@@ -1,15 +1,20 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { InterestPicker } from '../components/InterestPicker'
+import { BrandMark } from '../components/BrandMark'
+import { BackButton } from '../components/BackButton'
 import type { Gender, Photo, ProfileUpdateInput } from '../types'
 
 const GENDER_OPTIONS: Gender[] = ['MALE', 'FEMALE', 'OTHER']
+
+type Step = 'name' | 'rest'
 
 export function OnboardingPage() {
   const navigate = useNavigate()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  const [step, setStep] = useState<Step>('name')
   const [name, setName] = useState('')
   const [birthdate, setBirthdate] = useState('')
   const [gender, setGender] = useState<Gender>('OTHER')
@@ -108,9 +113,60 @@ export function OnboardingPage() {
     }
   }
 
+  function goBack() {
+    if (step === 'name') navigate('/')
+    else setStep('name')
+  }
+
+  if (step === 'name') {
+    return (
+      <div className="min-h-screen bg-white px-8 py-8 sm:px-14">
+        <Link to="/">
+          <BrandMark />
+        </Link>
+        <BackButton onClick={goBack} />
+
+        <div className="mx-auto mt-16 max-w-xl">
+          <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+            ¿Como te llamas?
+          </h1>
+          <p className="mt-3 text-gray-700">Este será el nombre que aparecerá en tu perfil.</p>
+
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              setStep('rest')
+            }}
+            className="mt-8 max-w-sm"
+          >
+            <label className="block text-sm font-medium text-gray-700">Nombre completo</label>
+            <input
+              required
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="Escribe tu nombre"
+              className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-brand-500 focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700"
+            >
+              Continuar
+            </button>
+          </form>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div className="mx-auto max-w-lg px-4 py-10">
-      <h1 className="text-2xl font-extrabold text-brand-600">Completa tu perfil</h1>
+    <div className="mx-auto max-w-lg px-4 py-10 sm:px-4">
+      <Link to="/">
+        <BrandMark />
+      </Link>
+      <BackButton onClick={goBack} />
+
+      <h1 className="mt-8 text-2xl font-extrabold text-brand-600">Completa tu perfil</h1>
       <p className="mt-1 text-gray-500">Esta información nos ayuda a encontrar tus mejores matches.</p>
 
       <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
@@ -145,16 +201,6 @@ export function OnboardingPage() {
               className="hidden"
             />
           </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Nombre</label>
-          <input
-            required
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
-          />
         </div>
 
         <div>
