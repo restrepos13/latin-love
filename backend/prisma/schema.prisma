@@ -38,12 +38,14 @@ model User {
   emailVerificationToken     String?   @unique
   emailVerificationExpiresAt DateTime?
   role                       Role      @default(USER)
+  isNpc                      Boolean   @default(false)
   suspendedAt                DateTime?
   createdAt                  DateTime  @default(now())
   updatedAt                  DateTime  @updatedAt
 
-  profile Profile?
-  photos  Photo[]
+  profile    Profile?
+  photos     Photo[]
+  npcProfile NpcProfile?
 
   swipesSent     Swipe[] @relation("SwipesSent")
   swipesReceived Swipe[] @relation("SwipesReceived")
@@ -161,4 +163,13 @@ model BannedWord {
   id        String   @id @default(cuid())
   term      String   @unique
   createdAt DateTime @default(now())
+}
+
+model NpcProfile {
+  userId          String @id
+  systemPrompt    String
+  replyDelayMinMs Int    @default(2000)
+  replyDelayMaxMs Int    @default(6000)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

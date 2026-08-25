@@ -2,6 +2,7 @@ import { Server as SocketIOServer, Socket } from "socket.io";
 import { prisma } from "../../lib/prisma";
 import { userRoom } from "../../realtime/socket";
 import { detectViolation } from "../../lib/contentFilter";
+import { scheduleNpcReplyIfApplicable } from "../npc/npc.service";
 
 type SendAck = (response: { ok: true } | { ok: false; reason: string }) => void;
 
@@ -40,6 +41,8 @@ export function registerChatHandlers(io: SocketIOServer, socket: Socket) {
 
       io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("message:new", message);
       ack?.({ ok: true });
+
+      void scheduleNpcReplyIfApplicable(io, match, otherParticipant(match, userId));
     }
   );
 

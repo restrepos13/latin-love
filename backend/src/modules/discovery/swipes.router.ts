@@ -30,6 +30,15 @@ router.post(
 
     if (action !== "LIKE") return res.json({ matched: false });
 
+    const toUser = await prisma.user.findUnique({ where: { id: toUserId }, select: { isNpc: true } });
+    if (toUser?.isNpc) {
+      await prisma.swipe.upsert({
+        where: { fromUserId_toUserId: { fromUserId: toUserId, toUserId: fromUserId } },
+        create: { fromUserId: toUserId, toUserId: fromUserId, action: "LIKE" },
+        update: { action: "LIKE" },
+      });
+    }
+
     const reverseLike = await prisma.swipe.findUnique({
       where: { fromUserId_toUserId: { fromUserId: toUserId, toUserId: fromUserId } },
     });
