@@ -1,4 +1,4 @@
-type Tone = 'brand' | 'rose' | 'slate' | 'sand' | 'sunset'
+type Tone = 'brand' | 'rose' | 'slate' | 'sand' | 'sunset' | 'night'
 
 const TONE_CLASSES: Record<Tone, string> = {
   brand: 'from-brand-300 to-brand-600',
@@ -6,6 +6,7 @@ const TONE_CLASSES: Record<Tone, string> = {
   slate: 'from-slate-300 to-slate-500',
   sand: 'from-amber-200 to-amber-500',
   sunset: 'from-orange-300 to-brand-600',
+  night: 'from-indigo-400 to-slate-800',
 }
 
 /** Placeholder for a real photo — swap the parent's <img> in once assets exist. */
