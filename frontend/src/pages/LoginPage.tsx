@@ -1,12 +1,32 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { useAuthStore } from '../stores/authStore'
 import { API_URL } from '../lib/api'
 import { resolvePostAuthPath } from '../lib/postAuthRedirect'
 
+const HIDDEN_TAP_COUNT = 5
+const HIDDEN_TAP_WINDOW_MS = 3000
+
 export function LoginPage() {
   const navigate = useNavigate()
+  const tapCountRef = useRef(0)
+  const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  function handleTitleTap() {
+    tapCountRef.current += 1
+
+    if (tapTimerRef.current) clearTimeout(tapTimerRef.current)
+    tapTimerRef.current = setTimeout(() => {
+      tapCountRef.current = 0
+    }, HIDDEN_TAP_WINDOW_MS)
+
+    if (tapCountRef.current >= HIDDEN_TAP_COUNT) {
+      tapCountRef.current = 0
+      if (tapTimerRef.current) clearTimeout(tapTimerRef.current)
+      navigate('/admin')
+    }
+  }
   const login = useAuthStore((state) => state.login)
   const resendVerification = useAuthStore((state) => state.resendVerification)
   const [email, setEmail] = useState('')
@@ -52,7 +72,12 @@ export function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-brand-50 px-4">
       <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-lg">
-        <h1 className="text-center text-3xl font-extrabold text-brand-600">Latin Love</h1>
+        <h1
+          onClick={handleTitleTap}
+          className="text-center text-3xl font-extrabold text-brand-600 select-none"
+        >
+          Latin Love
+        </h1>
         <p className="mt-1 text-center text-gray-500">Inicia sesión</p>
 
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
