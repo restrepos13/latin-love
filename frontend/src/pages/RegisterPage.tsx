@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { useAuthStore } from '../stores/authStore'
 import { API_URL } from '../lib/api'
 import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
+
+type Step = 'age' | 'underage' | 'choose' | 'email' | 'sent'
 
 function GoogleIcon() {
   return (
@@ -61,10 +63,39 @@ function FloatingBubble({ side, text, time, read }: ChatBubble) {
   )
 }
 
+function BrandMark() {
+  return (
+    <div className="flex items-center gap-2">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M12 20.2S3 14.6 3 8.6A5 5 0 0 1 12 5a5 5 0 0 1 9 3.6c0 6-9 11.6-9 11.6z"
+          className="fill-brand-600"
+        />
+      </svg>
+      <span className="text-lg font-extrabold tracking-tight text-gray-900">Latin-love.com</span>
+    </div>
+  )
+}
+
+function BackButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="Volver"
+      className="mt-8 flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50"
+    >
+      ←
+    </button>
+  )
+}
+
 export function RegisterPage() {
+  const navigate = useNavigate()
   const register = useAuthStore((state) => state.register)
   const resendVerification = useAuthStore((state) => state.resendVerification)
-  const [showEmailForm, setShowEmailForm] = useState(false)
+
+  const [step, setStep] = useState<Step>('age')
   const [phoneNotice, setPhoneNotice] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -82,6 +113,7 @@ export function RegisterPage() {
       const result = await register(email, password)
       setRegisteredEmail(result.email)
       setDevVerificationUrl(result.devVerificationUrl ?? null)
+      setStep('sent')
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
       setError(message ?? 'No se pudo crear la cuenta. Intenta de nuevo.')
@@ -101,29 +133,83 @@ export function RegisterPage() {
     window.location.href = `${API_URL}/auth/google`
   }
 
+  function goBack() {
+    if (step === 'age') navigate('/')
+    else if (step === 'underage') setStep('age')
+    else if (step === 'choose') setStep('age')
+    else if (step === 'email') setStep('choose')
+    else setStep('choose')
+  }
+
+  if (step === 'age' || step === 'underage') {
+    return (
+      <div className="min-h-screen bg-white px-8 py-8 sm:px-14">
+        <Link to="/">
+          <BrandMark />
+        </Link>
+        <BackButton onClick={goBack} />
+
+        <div className="mx-auto mt-16 max-w-2xl text-center">
+          {step === 'age' ? (
+            <>
+              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+                Antes de empezar, necesitamos{' '}
+                <span className="text-brand-700">confirmar algo.</span>
+              </h1>
+              <p className="mt-6 text-2xl font-bold text-gray-900">¿Tienes 18 años o más?</p>
+              <p className="mt-3 text-gray-600">
+                Latin-love.com es una plataforma para mayores de 18 años.
+              </p>
+
+              <div className="mx-auto mt-10 flex max-w-sm flex-col gap-3">
+                <button
+                  type="button"
+                  onClick={() => setStep('choose')}
+                  className="rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700"
+                >
+                  Sí, tengo 18 o más
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStep('underage')}
+                  className="rounded-lg bg-brand-900 px-4 py-3 font-semibold text-white hover:bg-brand-800"
+                >
+                  No
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-gray-900">
+                Lo sentimos, todavía no puedes entrar.
+              </h1>
+              <p className="mt-4 text-gray-600">
+                Latin-love.com es una plataforma exclusiva para mayores de 18 años. Vuelve cuando
+                cumplas la edad mínima.
+              </p>
+              <Link
+                to="/"
+                className="mt-8 inline-block rounded-lg bg-brand-900 px-6 py-3 font-semibold text-white hover:bg-brand-800"
+              >
+                Volver al inicio
+              </Link>
+            </>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="grid min-h-screen grid-cols-1 lg:grid-cols-[minmax(0,40%)_1fr]">
       <div className="flex flex-col px-8 py-8 sm:px-14">
-        <div className="flex items-center gap-2">
-          <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M12 20.2S3 14.6 3 8.6A5 5 0 0 1 12 5a5 5 0 0 1 9 3.6c0 6-9 11.6-9 11.6z"
-              className="fill-brand-600"
-            />
-          </svg>
-          <span className="text-lg font-extrabold tracking-tight text-gray-900">Latin-love.com</span>
-        </div>
-
-        <Link
-          to="/"
-          aria-label="Volver"
-          className="mt-8 flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50"
-        >
-          ←
+        <Link to="/">
+          <BrandMark />
         </Link>
+        <BackButton onClick={goBack} />
 
         <div className="mt-8 flex flex-1 flex-col justify-center">
-          {registeredEmail ? (
+          {step === 'sent' ? (
             <div>
               <h1 className="text-2xl font-extrabold text-gray-900">Revisa tu correo</h1>
               <p className="mt-3 text-gray-600">
@@ -168,7 +254,7 @@ export function RegisterPage() {
                 Crea tu cuenta y empieza a conocer personas de Latinoamérica.
               </p>
 
-              {showEmailForm ? (
+              {step === 'email' ? (
                 <form onSubmit={handleSubmit} className="mt-8 flex max-w-sm flex-col gap-3">
                   <input
                     type="email"
@@ -195,13 +281,6 @@ export function RegisterPage() {
                   >
                     {isSubmitting ? 'Creando cuenta...' : 'Registrarme'}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowEmailForm(false)}
-                    className="text-sm font-semibold text-gray-500 hover:text-gray-700"
-                  >
-                    ← Usar otro método
-                  </button>
                 </form>
               ) : (
                 <div className="mt-8 flex max-w-sm flex-col gap-3">
@@ -215,7 +294,7 @@ export function RegisterPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setShowEmailForm(true)}
+                    onClick={() => setStep('email')}
                     className="rounded-lg bg-brand-500 px-4 py-3 font-semibold text-white hover:bg-brand-600"
                   >
                     Continuar con Email
