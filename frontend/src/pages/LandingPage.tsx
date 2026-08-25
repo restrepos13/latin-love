@@ -1,4 +1,7 @@
 import { Link } from 'react-router-dom'
+import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
+import { SwipeActionButtons } from '../components/SwipeActionButtons'
+import { HowItWorksSection } from '../components/HowItWorksSection'
 
 function CheckIcon() {
   return (
@@ -36,15 +39,6 @@ function SparkleIcon() {
         d="M10.5 5.5l.8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8z"
         className="fill-brand-600"
       />
-    </svg>
-  )
-}
-
-function PersonSilhouette({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 100 100" className={className} aria-hidden="true">
-      <circle cx="50" cy="36" r="18" fill="currentColor" opacity="0.35" />
-      <path d="M18 96c2-22 15-34 32-34s30 12 32 34z" fill="currentColor" opacity="0.35" />
     </svg>
   )
 }
@@ -141,14 +135,10 @@ export function LandingPage() {
             <FlagBadge emoji="🇪🇬" label="Egipto" />
           </div>
 
-          {/* Placeholder photos — swap the two divs below for real <img> tags when available */}
+          {/* Placeholder photos — swap for real <img> tags when available */}
           <div className="absolute inset-x-10 bottom-16 top-16 flex items-end gap-3 sm:inset-x-14">
-            <div className="h-[78%] w-1/2 overflow-hidden rounded-3xl bg-gradient-to-b from-brand-200 to-brand-400 shadow-xl">
-              <PersonSilhouette className="h-full w-full p-6 text-white" />
-            </div>
-            <div className="h-full w-1/2 overflow-hidden rounded-3xl bg-gradient-to-b from-gray-300 to-gray-500 shadow-xl">
-              <PersonSilhouette className="h-full w-full p-6 text-white" />
-            </div>
+            <PhotoPlaceholder tone="brand" className="h-[78%] w-1/2 overflow-hidden rounded-3xl shadow-xl" />
+            <PhotoPlaceholder tone="slate" className="h-full w-1/2 overflow-hidden rounded-3xl shadow-xl" />
           </div>
 
           <div className="absolute bottom-6 left-1/2 w-56 -translate-x-1/2 rounded-2xl bg-white p-3 shadow-2xl ring-1 ring-black/5">
@@ -166,22 +156,11 @@ export function LandingPage() {
             </div>
           </div>
 
-          <div
-            className="absolute -bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-4"
-            aria-hidden="true"
-          >
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-lg text-gray-400 shadow-lg ring-1 ring-black/5">
-              ✕
-            </div>
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-base text-gray-400 shadow-lg ring-1 ring-black/5">
-              ☆
-            </div>
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-500 text-lg text-white shadow-lg shadow-brand-500/30">
-              ♥
-            </div>
-          </div>
+          <SwipeActionButtons size="lg" className="absolute -bottom-6 left-1/2 -translate-x-1/2" />
         </div>
       </main>
+
+      <HowItWorksSection />
     </div>
   )
 }
