@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
+import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { emitToUser } from "../../realtime/socket";
 
@@ -16,6 +17,7 @@ const router = Router();
 router.post(
   "/",
   requireAuth,
+  requireRole("USER"),
   asyncHandler(async (req, res) => {
     const { toUserId, action } = swipeSchema.parse(req.body);
     const fromUserId = req.userId as string;

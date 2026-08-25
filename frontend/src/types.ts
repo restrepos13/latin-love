@@ -125,3 +125,15 @@ export interface BannedWord {
   term: string
   createdAt: string
 }
+
+export interface NpcSummary {
+  id: string
+  email: string
+  name: string | null
+  createdAt: string
+  messageCount: number
+  lastActiveAt: string | null
+  systemPrompt?: string
+  replyDelayMinMs?: number
+  replyDelayMaxMs?: number
+}

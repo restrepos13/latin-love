@@ -22,6 +22,7 @@ export function initSocket(server: HttpServer): SocketIOServer {
     try {
       const payload = verifyAccessToken(token);
       socket.data.userId = payload.userId;
+      socket.data.userRole = payload.role;
       next();
     } catch {
       next(new Error("unauthorized"));

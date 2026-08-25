@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { RequireRole } from './components/RequireRole'
+import { RequireUserRole } from './components/RequireUserRole'
 import { RegisterPage } from './pages/RegisterPage'
 import { LoginPage } from './pages/LoginPage'
 import { OAuthCallbackPage } from './pages/OAuthCallbackPage'
@@ -37,7 +38,9 @@ export default function App() {
           path="/onboarding"
           element={
             <ProtectedRoute>
-              <OnboardingPage />
+              <RequireUserRole>
+                <OnboardingPage />
+              </RequireUserRole>
             </ProtectedRoute>
           }
         />
@@ -45,7 +48,9 @@ export default function App() {
           path="/discover"
           element={
             <ProtectedRoute>
-              <DiscoverPage />
+              <RequireUserRole>
+                <DiscoverPage />
+              </RequireUserRole>
             </ProtectedRoute>
           }
         />
@@ -53,7 +58,9 @@ export default function App() {
           path="/matches"
           element={
             <ProtectedRoute>
-              <MatchesPage />
+              <RequireUserRole>
+                <MatchesPage />
+              </RequireUserRole>
             </ProtectedRoute>
           }
         />
@@ -61,7 +68,9 @@ export default function App() {
           path="/matches/:matchId"
           element={
             <ProtectedRoute>
-              <ChatPage />
+              <RequireUserRole>
+                <ChatPage />
+              </RequireUserRole>
             </ProtectedRoute>
           }
         />
@@ -69,7 +78,9 @@ export default function App() {
           path="/profile"
           element={
             <ProtectedRoute>
-              <ProfilePage />
+              <RequireUserRole>
+                <ProfilePage />
+              </RequireUserRole>
             </ProtectedRoute>
           }
         />

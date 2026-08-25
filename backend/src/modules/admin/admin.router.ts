@@ -51,6 +51,48 @@ router.post(
 );
 
 router.get(
+  "/npcs",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const npcUsers = await prisma.user.findMany({
+      where: { isNpc: true },
+      include: { profile: true, npcProfile: true },
+      orderBy: { createdAt: "asc" },
+    });
+
+    const isDev = req.userRole === "DEV";
+
+    const npcs = await Promise.all(
+      npcUsers.map(async (npcUser) => {
+        const messageCount = await prisma.message.count({ where: { senderId: npcUser.id } });
+        const lastMessage = await prisma.message.findFirst({
+          where: { senderId: npcUser.id },
+          orderBy: { createdAt: "desc" },
+          select: { createdAt: true },
+        });
+
+        return {
+          id: npcUser.id,
+          email: npcUser.email,
+          name: npcUser.profile?.name ?? null,
+          createdAt: npcUser.createdAt,
+          messageCount,
+          lastActiveAt: lastMessage?.createdAt ?? null,
+          ...(isDev && {
+            systemPrompt: npcUser.npcProfile?.systemPrompt,
+            replyDelayMinMs: npcUser.npcProfile?.replyDelayMinMs,
+            replyDelayMaxMs: npcUser.npcProfile?.replyDelayMaxMs,
+          }),
+        };
+      })
+    );
+
+    res.json(npcs);
+  })
+);
+
+router.get(
   "/banned-words",
   requireAuth,
   requireRole("DEV"),

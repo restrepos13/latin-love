@@ -20,6 +20,8 @@ function otherParticipant(match: { userAId: string; userBId: string }, userId: s
 export function registerChatHandlers(io: SocketIOServer, socket: Socket) {
   const userId = socket.data.userId as string;
 
+  if (socket.data.userRole !== "USER") return;
+
   socket.on(
     "message:send",
     async ({ matchId, body }: { matchId: string; body: string }, ack?: SendAck) => {

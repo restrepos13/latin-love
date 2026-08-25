@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import request from "supertest";
 import { createApp } from "./app";
+import { signAccessToken } from "./lib/jwt";
 
 const app = createApp();
+
+function bearerFor(role: "USER" | "ADMIN" | "DEV") {
+  return `Bearer ${signAccessToken("fake-user-id", role)}`;
+}
 
 describe("GET /health", () => {
   it("responds 200 ok without touching the database", async () => {
@@ -34,5 +39,43 @@ describe("GET /admin/reports", () => {
   it("rejects requests without an access token with 401", async () => {
     const res = await request(app).get("/admin/reports");
     expect(res.status).toBe(401);
+  });
+});
+
+describe("GET /admin/npcs", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).get("/admin/npcs");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects a USER with 403", async () => {
+    const res = await request(app).get("/admin/npcs").set("Authorization", bearerFor("USER"));
+    expect(res.status).toBe(403);
+  });
+});
+
+describe("ADMIN/DEV cannot interact with the app as a participant", () => {
+  it("blocks GET /discovery/next for ADMIN and DEV", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app).get("/discovery/next").set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
+  });
+
+  it("blocks POST /swipes for ADMIN and DEV", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app)
+        .post("/swipes")
+        .set("Authorization", bearerFor(role))
+        .send({ toUserId: "someone", action: "LIKE" });
+      expect(res.status).toBe(403);
+    }
+  });
+
+  it("blocks GET /matches for ADMIN and DEV", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app).get("/matches").set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
   });
 });

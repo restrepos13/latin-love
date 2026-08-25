@@ -2,6 +2,7 @@ import { Router } from "express";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
+import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { distanceKm } from "../../lib/geo";
 
@@ -24,6 +25,7 @@ const router = Router();
 router.get(
   "/next",
   requireAuth,
+  requireRole("USER"),
   asyncHandler(async (req, res) => {
     const userId = req.userId as string;
 

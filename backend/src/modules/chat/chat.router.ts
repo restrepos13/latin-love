@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
+import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 
 const messagesQuerySchema = z.object({
@@ -15,6 +16,7 @@ const router = Router();
 router.get(
   "/",
   requireAuth,
+  requireRole("USER"),
   asyncHandler(async (req, res) => {
     const userId = req.userId as string;
 
@@ -49,6 +51,7 @@ router.get(
 router.get(
   "/:id/messages",
   requireAuth,
+  requireRole("USER"),
   asyncHandler(async (req, res) => {
     const userId = req.userId as string;
     const { cursor, limit } = messagesQuerySchema.parse(req.query);
