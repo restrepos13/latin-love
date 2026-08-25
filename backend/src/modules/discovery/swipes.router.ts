@@ -1,0 +1,77 @@
+import { Router } from "express";
+import { z } from "zod";
+import { prisma } from "../../lib/prisma";
+import { asyncHandler } from "../../lib/asyncHandler";
+import { requireAuth } from "../../middleware/requireAuth";
+import { HttpError } from "../../middleware/errorHandler";
+import { emitToUser } from "../../realtime/socket";
+
+const swipeSchema = z.object({
+  toUserId: z.string().min(1),
+  action: z.enum(["LIKE", "PASS"]),
+});
+
+const router = Router();
+
+router.post(
+  "/",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const { toUserId, action } = swipeSchema.parse(req.body);
+    const fromUserId = req.userId as string;
+
+    if (fromUserId === toUserId) throw new HttpError(400, "Cannot swipe on yourself");
+
+    await prisma.swipe.upsert({
+      where: { fromUserId_toUserId: { fromUserId, toUserId } },
+      create: { fromUserId, toUserId, action },
+      update: { action },
+    });
+
+    if (action !== "LIKE") return res.json({ matched: false });
+
+    const reverseLike = await prisma.swipe.findUnique({
+      where: { fromUserId_toUserId: { fromUserId: toUserId, toUserId: fromUserId } },
+    });
+
+    if (!reverseLike || reverseLike.action !== "LIKE") return res.json({ matched: false });
+
+    const [userAId, userBId] = [fromUserId, toUserId].sort();
+
+    const match = await prisma.match.upsert({
+      where: { userAId_userBId: { userAId, userBId } },
+      create: { userAId, userBId },
+      update: {},
+    });
+
+    const [userA, userB] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: match.userAId },
+        include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } },
+      }),
+      prisma.user.findUnique({
+        where: { id: match.userBId },
+        include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } },
+      }),
+    ]);
+
+    function matchPayloadFor(userId: string) {
+      const other = match.userAId === userId ? userB : userA;
+      return {
+        id: match.id,
+        otherUser: {
+          id: other?.id,
+          name: other?.profile?.name ?? null,
+          photoUrl: other?.photos[0]?.url ?? null,
+        },
+      };
+    }
+
+    emitToUser(fromUserId, "match:new", { match: matchPayloadFor(fromUserId) });
+    emitToUser(toUserId, "match:new", { match: matchPayloadFor(toUserId) });
+
+    return res.json({ matched: true, match: matchPayloadFor(fromUserId) });
+  })
+);
+
+export default router;

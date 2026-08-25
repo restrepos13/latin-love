@@ -1,0 +1,101 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Navbar } from '../components/Navbar'
+import { ChatWindow } from '../components/ChatWindow'
+import { ReportModal } from '../components/ReportModal'
+import { api } from '../lib/api'
+import type { Match } from '../types'
+
+export function ChatPage() {
+  const { matchId } = useParams<{ matchId: string }>()
+  const navigate = useNavigate()
+  const [match, setMatch] = useState<Match | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isReportOpen, setIsReportOpen] = useState(false)
+
+  async function handleBlock() {
+    if (!match) return
+    if (!window.confirm(`¿Bloquear a ${match.otherUser.name}? No podrán volver a verse.`)) return
+    await api.post('/blocks', { blockedUserId: match.otherUser.id })
+    navigate('/matches')
+  }
+
+  useEffect(() => {
+    api
+      .get<Match[]>('/matches')
+      .then((res) => setMatch(res.data.find((m) => m.id === matchId) ?? null))
+      .finally(() => setIsLoading(false))
+  }, [matchId])
+
+  if (!matchId) return null
+
+  return (
+    <div className="flex h-screen flex-col bg-gray-50">
+      <Navbar />
+      <div className="mx-auto flex w-full max-w-lg flex-1 flex-col overflow-hidden bg-white shadow-sm">
+        <div className="flex items-center gap-3 border-b border-gray-200 px-4 py-3">
+          <Link to="/matches" className="text-gray-400">
+            ←
+          </Link>
+          {match?.otherUser.photoUrl && (
+            <img
+              src={match.otherUser.photoUrl}
+              alt={match.otherUser.name}
+              className="h-9 w-9 rounded-full object-cover"
+            />
+          )}
+          <span className="flex-1 font-semibold text-gray-800">
+            {isLoading ? 'Cargando...' : (match?.otherUser.name ?? 'Chat')}
+          </span>
+          {match && (
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsMenuOpen((open) => !open)}
+                className="px-2 text-gray-400 hover:text-gray-600"
+                aria-label="Más opciones"
+              >
+                ⋮
+              </button>
+              {isMenuOpen && (
+                <div className="absolute right-0 z-10 mt-1 w-40 rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMenuOpen(false)
+                      setIsReportOpen(true)
+                    }}
+                    className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
+                  >
+                    Reportar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsMenuOpen(false)
+                      handleBlock()
+                    }}
+                    className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-50"
+                  >
+                    Bloquear
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {match && <ChatWindow matchId={matchId} otherUserId={match.otherUser.id} />}
+      </div>
+
+      {isReportOpen && match && (
+        <ReportModal
+          targetUserId={match.otherUser.id}
+          targetName={match.otherUser.name}
+          onClose={() => setIsReportOpen(false)}
+        />
+      )}
+    </div>
+  )
+}

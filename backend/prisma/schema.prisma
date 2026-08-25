@@ -1,0 +1,164 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum SwipeAction {
+  LIKE
+  PASS
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+}
+
+enum Role {
+  USER
+  ADMIN
+  DEV
+}
+
+model User {
+  id                         String    @id @default(cuid())
+  email                      String    @unique
+  passwordHash               String?
+  googleId                   String?   @unique
+  emailVerified              Boolean   @default(false)
+  emailVerificationToken     String?   @unique
+  emailVerificationExpiresAt DateTime?
+  role                       Role      @default(USER)
+  suspendedAt                DateTime?
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
+
+  profile Profile?
+  photos  Photo[]
+
+  swipesSent     Swipe[] @relation("SwipesSent")
+  swipesReceived Swipe[] @relation("SwipesReceived")
+
+  matchesAsA Match[] @relation("MatchUserA")
+  matchesAsB Match[] @relation("MatchUserB")
+
+  messages Message[]
+
+  reportsMade     Report[] @relation("ReportsMade")
+  reportsReceived Report[] @relation("ReportsReceived")
+
+  blocksMade     Block[] @relation("BlocksMade")
+  blocksReceived Block[] @relation("BlocksReceived")
+}
+
+model Profile {
+  userId           String     @id
+  user             User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name             String
+  birthdate        DateTime
+  gender           Gender
+  bio              String?
+  lat              Float?
+  lng              Float?
+  preferredGenders String[]
+  minAge           Int        @default(18)
+  maxAge           Int        @default(99)
+  maxDistanceKm    Int        @default(50)
+  interests        Interest[]
+  customTags       String[]
+}
+
+model Interest {
+  id       String    @id @default(cuid())
+  label    String    @unique
+  profiles Profile[]
+}
+
+model Photo {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  url       String
+  order     Int      @default(0)
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Swipe {
+  id         String      @id @default(cuid())
+  fromUserId String
+  toUserId   String
+  action     SwipeAction
+  createdAt  DateTime    @default(now())
+
+  fromUser User @relation("SwipesSent", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser   User @relation("SwipesReceived", fields: [toUserId], references: [id], onDelete: Cascade)
+
+  @@unique([fromUserId, toUserId])
+}
+
+model Match {
+  id          String    @id @default(cuid())
+  userAId     String
+  userBId     String
+  createdAt   DateTime  @default(now())
+  unmatchedAt DateTime?
+
+  userA User @relation("MatchUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB User @relation("MatchUserB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  messages Message[]
+
+  @@unique([userAId, userBId])
+}
+
+model Message {
+  id        String    @id @default(cuid())
+  matchId   String
+  senderId  String
+  body      String
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+
+  match  Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  sender User  @relation(fields: [senderId], references: [id], onDelete: Cascade)
+}
+
+model Report {
+  id           String       @id @default(cuid())
+  reporterId   String
+  targetUserId String
+  reason       String
+  status       ReportStatus @default(PENDING)
+  createdAt    DateTime     @default(now())
+
+  reporter   User @relation("ReportsMade", fields: [reporterId], references: [id], onDelete: Cascade)
+  targetUser User @relation("ReportsReceived", fields: [targetUserId], references: [id], onDelete: Cascade)
+}
+
+model Block {
+  id            String   @id @default(cuid())
+  userId        String
+  blockedUserId String
+  createdAt     DateTime @default(now())
+
+  user        User @relation("BlocksMade", fields: [userId], references: [id], onDelete: Cascade)
+  blockedUser User @relation("BlocksReceived", fields: [blockedUserId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, blockedUserId])
+}
+
+model BannedWord {
+  id        String   @id @default(cuid())
+  term      String   @unique
+  createdAt DateTime @default(now())
+}

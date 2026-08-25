@@ -1,0 +1,91 @@
+import { useEffect } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { ProtectedRoute } from './components/ProtectedRoute'
+import { RequireRole } from './components/RequireRole'
+import { RegisterPage } from './pages/RegisterPage'
+import { LoginPage } from './pages/LoginPage'
+import { OAuthCallbackPage } from './pages/OAuthCallbackPage'
+import { VerifyEmailPage } from './pages/VerifyEmailPage'
+import { OnboardingPage } from './pages/OnboardingPage'
+import { DiscoverPage } from './pages/DiscoverPage'
+import { MatchesPage } from './pages/MatchesPage'
+import { ChatPage } from './pages/ChatPage'
+import { ProfilePage } from './pages/ProfilePage'
+import { AdminPage } from './pages/AdminPage'
+import { useAuthStore } from './stores/authStore'
+
+export default function App() {
+  const accessToken = useAuthStore((state) => state.accessToken)
+  const user = useAuthStore((state) => state.user)
+  const fetchMe = useAuthStore((state) => state.fetchMe)
+
+  useEffect(() => {
+    if (accessToken && !user) {
+      fetchMe().catch(() => {})
+    }
+  }, [accessToken, user, fetchMe])
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/oauth-callback" element={<OAuthCallbackPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
+
+        <Route
+          path="/onboarding"
+          element={
+            <ProtectedRoute>
+              <OnboardingPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/discover"
+          element={
+            <ProtectedRoute>
+              <DiscoverPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/matches"
+          element={
+            <ProtectedRoute>
+              <MatchesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/matches/:matchId"
+          element={
+            <ProtectedRoute>
+              <ChatPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['ADMIN', 'DEV']}>
+                <AdminPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="*" element={<Navigate to="/discover" replace />} />
+      </Routes>
+    </BrowserRouter>
+  )
+}

@@ -1,0 +1,107 @@
+import { useEffect, useState } from 'react'
+import { AnimatePresence } from 'framer-motion'
+import { useDiscoveryStore } from '../stores/discoveryStore'
+import { useAuthStore } from '../stores/authStore'
+import { getSocket } from '../lib/socket'
+import { SwipeCard } from './SwipeCard'
+import { MatchModal } from './MatchModal'
+import type { Candidate, Match, SwipeAction } from '../types'
+
+const VISIBLE_CARDS = 3
+const REFETCH_THRESHOLD = 2
+
+export function SwipeDeck() {
+  const candidates = useDiscoveryStore((state) => state.candidates)
+  const isLoading = useDiscoveryStore((state) => state.isLoading)
+  const hasFetchedOnce = useDiscoveryStore((state) => state.hasFetchedOnce)
+  const fetchNext = useDiscoveryStore((state) => state.fetchNext)
+  const swipe = useDiscoveryStore((state) => state.swipe)
+  const accessToken = useAuthStore((state) => state.accessToken)
+  const [activeMatch, setActiveMatch] = useState<Match | null>(null)
+
+  useEffect(() => {
+    fetchNext()
+  }, [fetchNext])
+
+  useEffect(() => {
+    if (hasFetchedOnce && !isLoading && candidates.length <= REFETCH_THRESHOLD) {
+      fetchNext()
+    }
+  }, [candidates.length, hasFetchedOnce, isLoading, fetchNext])
+
+  useEffect(() => {
+    const socket = getSocket(accessToken)
+    if (!socket) return
+
+    function handleNewMatch(payload: { match: Match }) {
+      setActiveMatch(payload.match)
+    }
+
+    socket.on('match:new', handleNewMatch)
+    return () => {
+      socket.off('match:new', handleNewMatch)
+    }
+  }, [accessToken])
+
+  async function handleSwipe(candidate: Candidate, action: SwipeAction) {
+    try {
+      const result = await swipe(candidate, action)
+      if (result.matched && result.match) {
+        setActiveMatch(result.match)
+      }
+    } catch {
+      /* rollback is handled inside the store */
+    }
+  }
+
+  const topCandidate = candidates[0]
+
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <div className="relative h-[65vh] max-h-[600px] w-full max-w-sm">
+        {candidates.length === 0 ? (
+          <div className="flex h-full w-full items-center justify-center rounded-2xl bg-gray-50 text-center text-gray-500">
+            {isLoading ? 'Buscando personas...' : 'No hay más perfiles por ahora'}
+          </div>
+        ) : (
+          <AnimatePresence>
+            {candidates
+              .slice(0, VISIBLE_CARDS)
+              .map((candidate, index) => (
+                <SwipeCard
+                  key={candidate.id}
+                  candidate={candidate}
+                  isTop={index === 0}
+                  onSwipe={(action) => handleSwipe(candidate, action)}
+                />
+              ))
+              .reverse()}
+          </AnimatePresence>
+        )}
+      </div>
+
+      <div className="flex gap-6">
+        <button
+          type="button"
+          disabled={!topCandidate}
+          onClick={() => topCandidate && handleSwipe(topCandidate, 'PASS')}
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-2xl text-gray-400 shadow-lg disabled:opacity-40"
+          aria-label="Pass"
+        >
+          ✕
+        </button>
+        <button
+          type="button"
+          disabled={!topCandidate}
+          onClick={() => topCandidate && handleSwipe(topCandidate, 'LIKE')}
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-2xl text-brand-500 shadow-lg disabled:opacity-40"
+          aria-label="Like"
+        >
+          ❤️
+        </button>
+      </div>
+
+      {activeMatch && <MatchModal match={activeMatch} onClose={() => setActiveMatch(null)} />}
+    </div>
+  )
+}

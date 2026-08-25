@@ -1,0 +1,127 @@
+export type Gender = 'MALE' | 'FEMALE' | 'OTHER'
+
+export type Role = 'USER' | 'ADMIN' | 'DEV'
+
+export interface User {
+  id: string
+  email: string
+  role: Role
+}
+
+export interface Photo {
+  id: string
+  url: string
+  isPrimary: boolean
+}
+
+export interface Interest {
+  id: string
+  label: string
+}
+
+export interface Profile {
+  id: string
+  name: string
+  birthdate: string
+  gender: Gender
+  bio: string
+  lat: number | null
+  lng: number | null
+  preferredGenders: Gender[]
+  minAge: number
+  maxAge: number
+  maxDistanceKm: number
+  interestIds: string[]
+  customTags: string[]
+  photos: Photo[]
+}
+
+export interface ProfileUpdateInput {
+  name: string
+  birthdate: string
+  gender: Gender
+  bio: string
+  lat: number
+  lng: number
+  preferredGenders: Gender[]
+  minAge: number
+  maxAge: number
+  maxDistanceKm: number
+  interestIds: string[]
+  customTags: string[]
+}
+
+export interface Candidate {
+  id: string
+  name: string
+  age: number
+  bio: string
+  photos: Photo[]
+  distanceKm?: number
+  sharedInterests: string[]
+}
+
+export type SwipeAction = 'LIKE' | 'PASS'
+
+export interface MatchedUser {
+  id: string
+  name: string
+  photoUrl: string | null
+}
+
+export interface LastMessagePreview {
+  body: string
+  createdAt: string
+}
+
+export interface Match {
+  id: string
+  otherUser: MatchedUser
+  lastMessage?: LastMessagePreview
+}
+
+export interface SwipeResult {
+  matched: boolean
+  match?: Match
+}
+
+export interface ChatMessage {
+  id: string
+  matchId: string
+  senderId: string
+  body: string
+  createdAt: string
+  readAt: string | null
+}
+
+export interface MessagesPage {
+  messages: ChatMessage[]
+  nextCursor?: string | null
+}
+
+export interface AuthResponse {
+  accessToken: string
+}
+
+export interface RegisterResponse {
+  id: string
+  email: string
+  devVerificationUrl?: string
+}
+
+export type ReportStatus = 'PENDING' | 'REVIEWED'
+
+export interface Report {
+  id: string
+  reason: string
+  status: ReportStatus
+  createdAt: string
+  reporter: { id: string; email: string }
+  targetUser: { id: string; email: string; suspendedAt: string | null }
+}
+
+export interface BannedWord {
+  id: string
+  term: string
+  createdAt: string
+}

@@ -1,0 +1,161 @@
+import { useEffect, useState, type FormEvent } from 'react'
+import { Navbar } from '../components/Navbar'
+import { api } from '../lib/api'
+import { useAuthStore } from '../stores/authStore'
+import type { BannedWord, Report } from '../types'
+
+export function AdminPage() {
+  const user = useAuthStore((state) => state.user)
+  const isDev = user?.role === 'DEV'
+
+  const [reports, setReports] = useState<Report[]>([])
+  const [isLoadingReports, setIsLoadingReports] = useState(true)
+
+  const [bannedWords, setBannedWords] = useState<BannedWord[]>([])
+  const [newTerm, setNewTerm] = useState('')
+
+  function loadReports() {
+    setIsLoadingReports(true)
+    api
+      .get<Report[]>('/admin/reports')
+      .then((res) => setReports(res.data))
+      .finally(() => setIsLoadingReports(false))
+  }
+
+  useEffect(() => {
+    loadReports()
+  }, [])
+
+  useEffect(() => {
+    if (!isDev) return
+    api.get<BannedWord[]>('/admin/banned-words').then((res) => setBannedWords(res.data))
+  }, [isDev])
+
+  async function resolveReport(id: string) {
+    await api.post(`/admin/reports/${id}/resolve`)
+    loadReports()
+  }
+
+  async function suspendUser(userId: string) {
+    if (!window.confirm('¿Suspender esta cuenta? El usuario no podrá volver a iniciar sesión.')) return
+    await api.post(`/admin/users/${userId}/suspend`)
+    loadReports()
+  }
+
+  async function addBannedWord(event: FormEvent) {
+    event.preventDefault()
+    const term = newTerm.trim()
+    if (!term) return
+    const { data } = await api.post<BannedWord>('/admin/banned-words', { term })
+    setBannedWords((current) => [...current, data])
+    setNewTerm('')
+  }
+
+  async function removeBannedWord(id: string) {
+    await api.delete(`/admin/banned-words/${id}`)
+    setBannedWords((current) => current.filter((word) => word.id !== id))
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-gray-50">
+      <Navbar />
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">
+        <h1 className="text-2xl font-extrabold text-brand-600">Panel de administración</h1>
+
+        <section className="mt-6">
+          <h2 className="text-lg font-semibold text-gray-800">Reportes</h2>
+          {isLoadingReports && <p className="mt-2 text-gray-500">Cargando...</p>}
+          {!isLoadingReports && reports.length === 0 && (
+            <p className="mt-2 text-gray-500">No hay reportes.</p>
+          )}
+          <ul className="mt-3 divide-y divide-gray-200 rounded-xl bg-white shadow-sm">
+            {reports.map((report) => (
+              <li key={report.id} className="flex flex-col gap-2 px-4 py-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-semibold text-gray-800">
+                    {report.reporter.email} reportó a {report.targetUser.email}
+                  </span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                      report.status === 'PENDING'
+                        ? 'bg-yellow-100 text-yellow-700'
+                        : 'bg-green-100 text-green-700'
+                    }`}
+                  >
+                    {report.status}
+                  </span>
+                </div>
+                <p className="text-sm text-gray-600">{report.reason}</p>
+                <div className="flex gap-3">
+                  {report.status === 'PENDING' && (
+                    <button
+                      type="button"
+                      onClick={() => resolveReport(report.id)}
+                      className="text-sm font-semibold text-brand-600"
+                    >
+                      Marcar revisado
+                    </button>
+                  )}
+                  {!report.targetUser.suspendedAt && (
+                    <button
+                      type="button"
+                      onClick={() => suspendUser(report.targetUser.id)}
+                      className="text-sm font-semibold text-red-600"
+                    >
+                      Suspender cuenta
+                    </button>
+                  )}
+                  {report.targetUser.suspendedAt && (
+                    <span className="text-sm text-gray-400">Cuenta suspendida</span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {isDev && (
+          <section className="mt-8">
+            <h2 className="text-lg font-semibold text-gray-800">Palabras prohibidas en el chat</h2>
+            <p className="mt-1 text-sm text-gray-500">
+              Cualquier mensaje que contenga uno de estos términos (o un número de teléfono) se
+              bloquea antes de enviarse.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {bannedWords.map((word) => (
+                <span
+                  key={word.id}
+                  className="flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700"
+                >
+                  {word.term}
+                  <button
+                    type="button"
+                    onClick={() => removeBannedWord(word.id)}
+                    className="text-gray-400 hover:text-gray-600"
+                    aria-label={`Quitar ${word.term}`}
+                  >
+                    ✕
+                  </button>
+                </span>
+              ))}
+            </div>
+            <form onSubmit={addBannedWord} className="mt-3 flex gap-2">
+              <input
+                value={newTerm}
+                onChange={(event) => setNewTerm(event.target.value)}
+                placeholder="Nueva palabra o frase prohibida..."
+                className="flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600"
+              >
+                Agregar
+              </button>
+            </form>
+          </section>
+        )}
+      </main>
+    </div>
+  )
+}
