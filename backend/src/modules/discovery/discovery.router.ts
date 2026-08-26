@@ -21,12 +21,18 @@ function ageFromBirthdate(birthdate: Date): number {
   return Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000));
 }
 
-type ProfileWithInterests = Profile & { interests: Interest[] };
+export type Affinity = "LOW" | "MEDIUM" | "HIGH";
+
+export function affinityFromScore(score: number): Affinity {
+  return score >= 3 ? "HIGH" : score >= 1 ? "MEDIUM" : "LOW";
+}
+
+export type ProfileWithInterests = Profile & { interests: Interest[] };
 type ProfileLike = ProfileWithInterests | null | undefined;
 
-// Ligado a myProfile una sola vez por request — reusado tanto por /next (donde compara contra
-// un lote de candidatos) como por /:userId (donde compara contra un único target).
-function createMatcher(myProfile: ProfileWithInterests) {
+// Ligado a myProfile una sola vez por request — reusado por /next, /:userId, y por
+// backend/src/modules/likes/likes.router.ts (recibidos/enviados).
+export function createMatcher(myProfile: ProfileWithInterests) {
   const myInterestIds = new Set(myProfile.interests.map((interest) => interest.id));
   const myCustomTags = new Set(myProfile.customTags.map((tag) => tag.toLowerCase()));
   const myIntentions = new Set(myProfile.intentions);
@@ -193,7 +199,7 @@ router.get(
       matcher.sharedInterests(target.profile).length +
       matcher.sharedIntentions(target.profile).length +
       matcher.sharedLanguages(target.profile).length;
-    const affinity = affinityScore >= 3 ? "HIGH" : affinityScore >= 1 ? "MEDIUM" : "LOW";
+    const affinity = affinityFromScore(affinityScore);
 
     res.json({
       id: target.id,

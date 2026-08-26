@@ -11,6 +11,7 @@ import { VerifyEmailPage } from './pages/VerifyEmailPage'
 import { OnboardingPage } from './pages/OnboardingPage'
 import { DiscoverPage } from './pages/DiscoverPage'
 import { ProfileDetailPage } from './pages/ProfileDetailPage'
+import { LikesPage } from './pages/LikesPage'
 import { MatchesPage } from './pages/MatchesPage'
 import { ChatPage } from './pages/ChatPage'
 import { ProfilePage } from './pages/ProfilePage'
@@ -63,6 +64,16 @@ export default function App() {
             <ProtectedRoute>
               <RequireUserRole>
                 <ProfileDetailPage />
+              </RequireUserRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/likes"
+          element={
+            <ProtectedRoute>
+              <RequireUserRole>
+                <LikesPage />
               </RequireUserRole>
             </ProtectedRoute>
           }

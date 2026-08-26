@@ -2,33 +2,28 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AppShell } from '../components/AppShell'
 import { ReportModal } from '../components/ReportModal'
-import { ChevronLeftIcon, ChevronRightIcon, CupidArrowIcon } from '../components/icons'
+import { ProfileCard } from '../components/ProfileCard'
+import { CupidArrowIcon } from '../components/icons'
+import { MatchModal } from '../components/MatchModal'
 import { api } from '../lib/api'
 import { formatLocationLabel } from '../lib/location'
-import { tagColorClass, tagEmoji } from '../lib/interestStyles'
 import { INTENTION_OPTIONS } from '../lib/intentions'
 import { LANGUAGES } from '../lib/languages'
 import { useDiscoveryStore } from '../stores/discoveryStore'
-import type { ProfileDetail, SwipeAction } from '../types'
-
-const AFFINITY_LABEL: Record<ProfileDetail['affinity'], string> = {
-  LOW: 'Baja',
-  MEDIUM: 'Media',
-  HIGH: 'Alta',
-}
+import type { Match, ProfileDetail, SwipeAction, SwipeResult } from '../types'
 
 export function ProfileDetailPage() {
   const { userId } = useParams<{ userId: string }>()
   const navigate = useNavigate()
   const candidates = useDiscoveryStore((state) => state.candidates)
-  const swipe = useDiscoveryStore((state) => state.swipe)
+  const storeSwipe = useDiscoveryStore((state) => state.swipe)
 
   const [profile, setProfile] = useState<ProfileDetail | null>(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [photoIndex, setPhotoIndex] = useState(0)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isReportOpen, setIsReportOpen] = useState(false)
   const [isSwiping, setIsSwiping] = useState(false)
+  const [activeMatch, setActiveMatch] = useState<Match | null>(null)
 
   useEffect(() => {
     if (!userId) return
@@ -48,20 +43,28 @@ export function ProfileDetailPage() {
   }
 
   async function handleSwipeAction(action: SwipeAction) {
-    const candidate = candidates.find((c) => c.id === userId)
-    if (!candidate) {
-      navigate('/discover')
-      return
-    }
+    if (!userId) return
     setIsSwiping(true)
     try {
-      await swipe(candidate, action)
+      // Si el candidato ya está en la cola de Descubrir (se llegó tocando una tarjeta del
+      // mazo), se usa el store para que esa cola quede sincronizada. Si no (por ejemplo,
+      // llegando desde Likes), se llama al API directo — el store es específico del mazo
+      // de swipe, no una fuente de verdad para cualquier candidato por id.
+      const candidateInDeck = candidates.find((c) => c.id === userId)
+      const result: SwipeResult = candidateInDeck
+        ? await storeSwipe(candidateInDeck, action)
+        : (await api.post<SwipeResult>('/swipes', { toUserId: userId, action })).data
+
+      if (result.matched && result.match) {
+        setActiveMatch(result.match)
+        return
+      }
+      navigate('/discover')
     } catch {
-      /* rollback ya lo maneja el store */
+      navigate('/discover')
     } finally {
       setIsSwiping(false)
     }
-    navigate('/discover')
   }
 
   if (!userId) return null
@@ -125,76 +128,14 @@ export function ProfileDetailPage() {
 
         {profile && (
           <>
-            <div className="relative mt-6 aspect-[4/3] w-full overflow-hidden rounded-2xl bg-gray-100">
-              {profile.photos[photoIndex] ? (
-                <img
-                  src={profile.photos[photoIndex].url}
-                  alt={profile.name}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-gray-400">
-                  Sin foto
-                </div>
-              )}
-
-              {profile.photos.length > 1 && (
-                <>
-                  <div className="absolute top-3 right-3 left-3 flex gap-1">
-                    {profile.photos.map((photo, index) => (
-                      <span
-                        key={photo.id}
-                        className={`h-1 flex-1 rounded-full ${index === photoIndex ? 'bg-white' : 'bg-white/40'}`}
-                      />
-                    ))}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setPhotoIndex((current) => (current === 0 ? profile.photos.length - 1 : current - 1))
-                    }
-                    className="absolute top-1/2 left-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50"
-                    aria-label="Foto anterior"
-                  >
-                    <ChevronLeftIcon />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setPhotoIndex((current) => (current === profile.photos.length - 1 ? 0 : current + 1))
-                    }
-                    className="absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50"
-                    aria-label="Foto siguiente"
-                  >
-                    <ChevronRightIcon />
-                  </button>
-                </>
-              )}
-
-              <div className="absolute right-0 bottom-0 left-0 bg-gradient-to-t from-black/80 to-transparent p-4 text-white">
-                <h2 className="text-xl font-bold">{profile.name}</h2>
-                {formatLocationLabel(profile.country, profile.city) && (
-                  <p className="text-sm text-white/80">{formatLocationLabel(profile.country, profile.city)}</p>
-                )}
-                {profile.interests.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {profile.interests.map((interest) => (
-                      <span
-                        key={interest}
-                        className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-xs text-white ${tagColorClass(interest)}`}
-                      >
-                        <span aria-hidden>{tagEmoji(interest)}</span>
-                        {interest}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                <p className="mt-2 text-sm font-medium text-white/90">
-                  Afinidad {AFFINITY_LABEL[profile.affinity]} ❤️
-                </p>
-              </div>
-            </div>
+            <ProfileCard
+              className="mt-6 aspect-[4/3] w-full"
+              photos={profile.photos}
+              name={profile.name}
+              locationLabel={formatLocationLabel(profile.country, profile.city)}
+              tags={profile.interests}
+              affinity={profile.affinity}
+            />
 
             {profile.bio && (
               <div className="mt-6">
@@ -272,6 +213,16 @@ export function ProfileDetailPage() {
           targetUserId={profile.id}
           targetName={profile.name}
           onClose={() => setIsReportOpen(false)}
+        />
+      )}
+
+      {activeMatch && (
+        <MatchModal
+          match={activeMatch}
+          onClose={() => {
+            setActiveMatch(null)
+            navigate('/discover')
+          }}
         />
       )}
     </AppShell>

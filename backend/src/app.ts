@@ -12,6 +12,7 @@ import profileRouter from "./modules/profile/profile.router";
 import discoveryRouter from "./modules/discovery/discovery.router";
 import swipesRouter from "./modules/discovery/swipes.router";
 import matchesRouter from "./modules/chat/chat.router";
+import likesRouter from "./modules/likes/likes.router";
 import reportsRouter from "./modules/safety/reports.router";
 import blocksRouter from "./modules/safety/blocks.router";
 import interestsRouter from "./modules/interests/interests.router";
@@ -44,6 +45,7 @@ export function createApp() {
   app.use("/discovery", discoveryRouter);
   app.use("/swipes", swipesRouter);
   app.use("/matches", matchesRouter);
+  app.use("/likes", likesRouter);
   app.use("/reports", reportsRouter);
   app.use("/blocks", blocksRouter);
   app.use("/interests", interestsRouter);

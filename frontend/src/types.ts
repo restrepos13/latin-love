@@ -93,6 +93,24 @@ export interface ProfileDetail {
   affinity: Affinity
 }
 
+export interface LikeCard {
+  id: string
+  name: string
+  country?: string
+  city?: string
+  photos: Photo[]
+  interests: string[]
+  affinity: Affinity
+}
+
+export interface LikesResponse {
+  items: LikeCard[]
+  total: number
+  page: number
+  pageSize: number
+  hasMore: boolean
+}
+
 export type SwipeAction = 'LIKE' | 'PASS'
 
 export interface MatchedUser {
