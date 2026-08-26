@@ -5,7 +5,7 @@ import rateLimit from "express-rate-limit";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { HttpError } from "../../middleware/errorHandler";
-import { sendVerificationEmail } from "../../lib/mailer";
+import { sendPasswordResetEmail, sendVerificationEmail } from "../../lib/mailer";
 import { generateOtpCode } from "../../lib/otp";
 import {
   REFRESH_COOKIE_MAX_AGE_MS,
@@ -15,7 +15,14 @@ import {
   verifyRefreshToken,
 } from "../../lib/jwt";
 import { cookieSecure, env, googleOAuthEnabled } from "../../config/env";
-import { loginSchema, registerSchema, resendVerificationSchema, verifyOtpSchema } from "./auth.schemas";
+import {
+  loginSchema,
+  registerSchema,
+  requestPasswordResetSchema,
+  resendVerificationSchema,
+  resetPasswordSchema,
+  verifyOtpSchema,
+} from "./auth.schemas";
 import { requireAuth } from "../../middleware/requireAuth";
 import "./google.strategy";
 
@@ -177,13 +184,82 @@ router.post(
   })
 );
 
+router.post(
+  "/request-password-reset",
+  authLimiter,
+  asyncHandler(async (req, res) => {
+    const { email } = requestPasswordResetSchema.parse(req.body);
+    const user = await prisma.user.findUnique({ where: { email } });
+
+    let devResetCode: string | undefined;
+    // Solo aplica a cuentas con contraseña propia — una cuenta que solo usa
+    // Google no tiene passwordHash que resetear.
+    if (user?.passwordHash) {
+      const passwordResetCode = generateOtpCode();
+      const passwordResetExpiresAt = new Date(Date.now() + OTP_TTL_MS);
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { passwordResetCode, passwordResetExpiresAt },
+      });
+      const result = await sendPasswordResetEmail(user.email, passwordResetCode);
+      devResetCode = result.sent ? undefined : result.devCode;
+    }
+
+    // Mismo mensaje siempre, exista o no la cuenta — evita enumeración de emails.
+    res.status(200).json({
+      message: "If the account exists, a reset code was sent.",
+      devResetCode,
+    });
+  })
+);
+
+router.post(
+  "/reset-password",
+  authLimiter,
+  asyncHandler(async (req, res) => {
+    const { email, code, password } = resetPasswordSchema.parse(req.body);
+
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user || !user.passwordResetCode) throw new HttpError(400, "Invalid or expired code");
+    if (user.passwordResetCode !== code) throw new HttpError(400, "Invalid or expired code");
+    if (!user.passwordResetExpiresAt || user.passwordResetExpiresAt < new Date()) {
+      throw new HttpError(400, "Invalid or expired code");
+    }
+    if (user.suspendedAt) throw new HttpError(403, "Account suspended");
+
+    const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash, passwordResetCode: null, passwordResetExpiresAt: null },
+    });
+
+    const accessToken = signAccessToken(user.id, user.role);
+    const refreshToken = signRefreshToken(user.id);
+    setRefreshCookie(res, refreshToken);
+
+    res.json({ accessToken });
+  })
+);
+
+router.post(
+  "/accept-terms",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const user = await prisma.user.update({
+      where: { id: req.userId as string },
+      data: { termsAcceptedAt: new Date() },
+    });
+    res.json({ termsAcceptedAt: user.termsAcceptedAt });
+  })
+);
+
 router.get(
   "/me",
   requireAuth,
   asyncHandler(async (req, res) => {
     const user = await prisma.user.findUnique({ where: { id: req.userId as string } });
     if (!user) throw new HttpError(404, "User not found");
-    res.json({ id: user.id, email: user.email, role: user.role });
+    res.json({ id: user.id, email: user.email, role: user.role, termsAcceptedAt: user.termsAcceptedAt });
   })
 );
 
@@ -209,7 +285,9 @@ router.get(
     const accessToken = signAccessToken(user.id, user.role);
     const refreshToken = signRefreshToken(user.id);
     setRefreshCookie(res, refreshToken);
-    return res.redirect(`${env.FRONTEND_URL}/oauth-callback?token=${accessToken}`);
+    const isNew = (req.authInfo as { isNew?: boolean } | undefined)?.isNew;
+    const newParam = isNew ? "&isNew=true" : "";
+    return res.redirect(`${env.FRONTEND_URL}/oauth-callback?token=${accessToken}${newParam}`);
   }
 );
 

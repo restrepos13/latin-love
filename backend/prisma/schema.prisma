@@ -49,6 +49,12 @@ model User {
   emailVerified              Boolean   @default(false)
   emailVerificationCode      String?
   emailVerificationExpiresAt DateTime?
+  // Columnas propias, separadas de emailVerificationCode — ese campo es de un
+  // solo uso a la vez; reusarlo para reset de contraseña chocaría si alguien
+  // tiene ambos flujos pendientes al mismo tiempo.
+  passwordResetCode          String?
+  passwordResetExpiresAt     DateTime?
+  termsAcceptedAt            DateTime?
   role                       Role      @default(USER)
   isNpc                      Boolean   @default(false)
   suspendedAt                DateTime?
@@ -255,4 +261,20 @@ model City {
   population  Int
 
   @@index([name])
+}
+
+// Errores 500 inesperados, para que DEV pueda revisarlos después en vez de que
+// se pierdan en la consola del proceso. Nunca guarda el body del request (podría
+// traer contraseñas u otros datos sensibles) — solo lo necesario para ubicar y
+// reproducir el error.
+model ErrorLog {
+  id        String   @id @default(cuid())
+  message   String
+  stack     String?
+  path      String?
+  method    String?
+  userId    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
 }

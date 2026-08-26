@@ -100,6 +100,9 @@ export function LoginPage() {
               onChange={(event) => setPassword(event.target.value)}
               className="rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
             />
+            <Link to="/forgot-password" className="-mt-2 text-right text-sm font-semibold text-brand-600">
+              ¿Olvidaste tu contraseña?
+            </Link>
 
             {error && <p className="text-sm text-red-500">{error}</p>}
             {needsVerification && (

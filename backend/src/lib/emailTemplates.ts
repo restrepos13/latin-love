@@ -3,7 +3,16 @@
 const FONT_STACK =
   "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
-export function verificationCodeEmail(code: string): string {
+interface CodeEmailContent {
+  heading: string;
+  subheading: string;
+  code: string;
+  footerNote: string;
+}
+
+// Layout compartido por los correos de "código de 6 dígitos" (verificación de
+// email, reset de contraseña) — misma tarjeta con marca, distinto texto.
+function codeEmailLayout({ heading, subheading, code, footerNote }: CodeEmailContent): string {
   const year = new Date().getFullYear();
 
   return `<!doctype html>
@@ -22,8 +31,8 @@ export function verificationCodeEmail(code: string): string {
             </tr>
             <tr>
               <td style="padding:24px 32px 0 32px;text-align:center;">
-                <p style="margin:0;font-size:18px;font-weight:700;color:#111827;">Tu código de verificación</p>
-                <p style="margin:8px 0 0 0;font-size:14px;color:#6b7280;">Úsalo para confirmar tu cuenta.</p>
+                <p style="margin:0;font-size:18px;font-weight:700;color:#111827;">${heading}</p>
+                <p style="margin:8px 0 0 0;font-size:14px;color:#6b7280;">${subheading}</p>
               </td>
             </tr>
             <tr>
@@ -39,9 +48,7 @@ export function verificationCodeEmail(code: string): string {
             </tr>
             <tr>
               <td style="padding:0 32px 32px 32px;text-align:center;">
-                <p style="margin:0;font-size:13px;color:#9ca3af;">
-                  Vence en 15 minutos. Si tú no pediste este código, ignora este correo.
-                </p>
+                <p style="margin:0;font-size:13px;color:#9ca3af;">${footerNote}</p>
               </td>
             </tr>
           </table>
@@ -51,4 +58,23 @@ export function verificationCodeEmail(code: string): string {
     </table>
   </body>
 </html>`;
+}
+
+export function verificationCodeEmail(code: string): string {
+  return codeEmailLayout({
+    heading: "Tu código de verificación",
+    subheading: "Úsalo para confirmar tu cuenta.",
+    code,
+    footerNote: "Vence en 15 minutos. Si tú no pediste este código, ignora este correo.",
+  });
+}
+
+export function passwordResetCodeEmail(code: string): string {
+  return codeEmailLayout({
+    heading: "Restablece tu contraseña",
+    subheading: "Usa este código para elegir una contraseña nueva.",
+    code,
+    footerNote:
+      "Vence en 15 minutos. Si tú no pediste este cambio, ignora este correo — tu contraseña actual sigue funcionando.",
+  });
 }

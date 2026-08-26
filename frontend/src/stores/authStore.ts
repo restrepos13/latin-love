@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { api } from '../lib/api'
-import type { AuthResponse, RegisterResponse, User } from '../types'
+import type { AuthResponse, RegisterResponse, RequestPasswordResetResponse, User } from '../types'
 
 interface AuthState {
   user: User | null
@@ -13,6 +13,9 @@ interface AuthState {
   register: (email: string, password: string) => Promise<RegisterResponse>
   verifyOtp: (email: string, code: string) => Promise<void>
   resendVerification: (email: string) => Promise<{ devVerificationCode?: string }>
+  requestPasswordReset: (email: string) => Promise<RequestPasswordResetResponse>
+  resetPassword: (email: string, code: string, password: string) => Promise<void>
+  acceptTerms: () => Promise<void>
   logout: () => Promise<void>
 }
 
@@ -45,6 +48,21 @@ export const useAuthStore = create<AuthState>()(
           { email },
         )
         return data
+      },
+      requestPasswordReset: async (email) => {
+        const { data } = await api.post<RequestPasswordResetResponse>(
+          '/auth/request-password-reset',
+          { email },
+        )
+        return data
+      },
+      resetPassword: async (email, code, password) => {
+        const { data } = await api.post<AuthResponse>('/auth/reset-password', { email, code, password })
+        set({ accessToken: data.accessToken })
+      },
+      acceptTerms: async () => {
+        await api.post('/auth/accept-terms')
+        set((state) => (state.user ? { user: { ...state.user, termsAcceptedAt: new Date().toISOString() } } : state))
       },
       logout: async () => {
         try {

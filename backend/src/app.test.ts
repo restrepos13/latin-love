@@ -35,11 +35,75 @@ describe("POST /auth/register", () => {
   });
 });
 
+describe("POST /auth/request-password-reset", () => {
+  it("rejects an invalid email with 400", async () => {
+    const res = await request(app).post("/auth/request-password-reset").send({ email: "not-an-email" });
+    expect(res.status).toBe(400);
+  });
+
+  // El caso "cuenta no existe -> 200 genérico" requiere una consulta real a la
+  // base de datos (a diferencia de la validación de arriba, que Zod rechaza
+  // antes de tocar Prisma) — este proyecto deliberadamente mantiene DATABASE_URL
+  // en test apuntando a una base falsa (ver src/test/setupEnv.ts) para que
+  // ningún test toque una base real. Ese caso se verifica en vivo en su lugar.
+});
+
+describe("POST /auth/reset-password", () => {
+  it("rejects a malformed request with 400", async () => {
+    const res = await request(app)
+      .post("/auth/reset-password")
+      .send({ email: "user@example.com", code: "123", password: "short" });
+    expect(res.status).toBe(400);
+  });
+});
+
+describe("POST /auth/accept-terms", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).post("/auth/accept-terms");
+    expect(res.status).toBe(401);
+  });
+});
+
 describe("GET /admin/reports", () => {
   it("rejects requests without an access token with 401", async () => {
     const res = await request(app).get("/admin/reports");
     expect(res.status).toBe(401);
   });
+});
+
+describe("POST /admin/users/:id/unsuspend", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).post("/admin/users/fake-id/unsuspend");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects a USER with 403", async () => {
+    const res = await request(app)
+      .post("/admin/users/fake-id/unsuspend")
+      .set("Authorization", bearerFor("USER"));
+    expect(res.status).toBe(403);
+  });
+});
+
+describe("GET /admin/errors", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).get("/admin/errors");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects a USER with 403", async () => {
+    const res = await request(app).get("/admin/errors").set("Authorization", bearerFor("USER"));
+    expect(res.status).toBe(403);
+  });
+
+  it("rejects a plain ADMIN with 403 (this route is DEV-only)", async () => {
+    const res = await request(app).get("/admin/errors").set("Authorization", bearerFor("ADMIN"));
+    expect(res.status).toBe(403);
+  });
+
+  // El caso "DEV -> 200 con la lista" requiere una consulta real a la base de
+  // datos — se verifica en vivo en su lugar (ver nota en el describe de
+  // request-password-reset arriba).
 });
 
 describe("GET /admin/npcs", () => {

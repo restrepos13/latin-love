@@ -6,6 +6,7 @@ import { RequireUserRole } from './components/RequireUserRole'
 import { LandingPage } from './pages/LandingPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { LoginPage } from './pages/LoginPage'
+import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { StaffLoginPage } from './pages/StaffLoginPage'
 import { OAuthCallbackPage } from './pages/OAuthCallbackPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="/" element={<LandingPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/staff-login" element={<StaffLoginPage />} />
         <Route path="/oauth-callback" element={<OAuthCallbackPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />

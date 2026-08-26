@@ -8,6 +8,7 @@ export interface User {
   id: string
   email: string
   role: Role
+  termsAcceptedAt?: string | null
 }
 
 export interface Photo {
@@ -164,6 +165,11 @@ export interface RegisterResponse {
   devVerificationCode?: string
 }
 
+export interface RequestPasswordResetResponse {
+  message: string
+  devResetCode?: string
+}
+
 export type ReportStatus = 'PENDING' | 'REVIEWED'
 
 export interface Report {
@@ -178,6 +184,16 @@ export interface Report {
 export interface BannedWord {
   id: string
   term: string
+  createdAt: string
+}
+
+export interface ErrorLogEntry {
+  id: string
+  message: string
+  stack: string | null
+  path: string | null
+  method: string | null
+  userId: string | null
   createdAt: string
 }
 

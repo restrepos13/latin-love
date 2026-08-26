@@ -1,0 +1,72 @@
+import { useEffect, useRef, useState } from 'react'
+import { BrandMark } from './BrandMark'
+import { TERMS_LAST_UPDATED, TERMS_SECTIONS } from '../lib/termsContent'
+
+interface TermsModalProps {
+  onAccept: () => Promise<void> | void
+}
+
+// Aparece una sola vez, justo después de crear la cuenta (ver RegisterPage.tsx
+// y OAuthCallbackPage.tsx) — no es descartable con click afuera ni tiene botón
+// de cerrar a propósito, es un paso requerido del registro, no un aviso opcional.
+export function TermsModal({ onAccept }: TermsModalProps) {
+  const [hasScrolledToEnd, setHasScrolledToEnd] = useState(false)
+  const [isAccepting, setIsAccepting] = useState(false)
+  const contentRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    // Si el contenido ya cabe sin necesidad de scroll, no bloquea la aceptación.
+    const el = contentRef.current
+    if (el && el.scrollHeight <= el.clientHeight) setHasScrolledToEnd(true)
+  }, [])
+
+  function handleScroll() {
+    const el = contentRef.current
+    if (!el) return
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 24) setHasScrolledToEnd(true)
+  }
+
+  async function handleAccept() {
+    setIsAccepting(true)
+    try {
+      await onAccept()
+    } finally {
+      setIsAccepting(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+      <div className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl bg-white shadow-2xl">
+        <div className="border-b border-gray-100 px-6 py-4 text-center">
+          <BrandMark className="text-2xl" />
+          <h2 className="mt-2 text-lg font-bold text-gray-900">Términos y Condiciones</h2>
+          <p className="text-xs text-gray-400">Última actualización: {TERMS_LAST_UPDATED}</p>
+        </div>
+
+        <div ref={contentRef} onScroll={handleScroll} className="flex-1 overflow-y-auto px-6 py-4">
+          {TERMS_SECTIONS.map((section) => (
+            <div key={section.heading} className="mb-4 last:mb-0">
+              <h3 className="text-sm font-bold text-gray-800">{section.heading}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-gray-600">{section.body}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="border-t border-gray-100 px-6 py-4">
+          {!hasScrolledToEnd && (
+            <p className="mb-2 text-center text-xs text-gray-400">Desplázate hasta el final para continuar</p>
+          )}
+          <button
+            type="button"
+            onClick={handleAccept}
+            disabled={!hasScrolledToEnd || isAccepting}
+            className="w-full rounded-lg bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isAccepting ? 'Guardando...' : 'He leído y acepto los Términos y Condiciones'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

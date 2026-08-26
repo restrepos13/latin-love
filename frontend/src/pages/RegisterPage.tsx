@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { useAuthStore } from '../stores/authStore'
@@ -7,6 +7,8 @@ import { resolvePostAuthPath } from '../lib/postAuthRedirect'
 import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { BrandMark } from '../components/BrandMark'
 import { BackButton } from '../components/BackButton'
+import { OtpInputs } from '../components/OtpInputs'
+import { TermsModal } from '../components/TermsModal'
 
 type Step = 'choose' | 'age' | 'underage' | 'email' | 'phone' | 'sent'
 type PendingMethod = 'email' | 'phone' | null
@@ -74,50 +76,12 @@ function maskEmail(email: string): string {
   return `${visible}${'*'.repeat(8)}@${domain}`
 }
 
-function OtpInputs({ digits, onChange }: { digits: string[]; onChange: (digits: string[]) => void }) {
-  const inputRefs = useRef<(HTMLInputElement | null)[]>([])
-
-  function handleDigitChange(index: number, value: string) {
-    const digit = value.replace(/\D/g, '').slice(-1)
-    const next = [...digits]
-    next[index] = digit
-    onChange(next)
-    if (digit && index < digits.length - 1) {
-      inputRefs.current[index + 1]?.focus()
-    }
-  }
-
-  function handleKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === 'Backspace' && !digits[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus()
-    }
-  }
-
-  return (
-    <div className="mx-auto flex max-w-sm justify-between gap-2">
-      {digits.map((digit, index) => (
-        <input
-          key={index}
-          ref={(el) => {
-            inputRefs.current[index] = el
-          }}
-          value={digit}
-          onChange={(event) => handleDigitChange(index, event.target.value)}
-          onKeyDown={(event) => handleKeyDown(index, event)}
-          inputMode="numeric"
-          maxLength={1}
-          className="h-14 w-12 rounded-lg border border-gray-300 text-center text-xl font-bold text-gray-900 focus:border-brand-500 focus:outline-none"
-        />
-      ))}
-    </div>
-  )
-}
-
 export function RegisterPage() {
   const navigate = useNavigate()
   const register = useAuthStore((state) => state.register)
   const verifyOtp = useAuthStore((state) => state.verifyOtp)
   const resendVerification = useAuthStore((state) => state.resendVerification)
+  const acceptTerms = useAuthStore((state) => state.acceptTerms)
 
   const [step, setStep] = useState<Step>('choose')
   const [pendingMethod, setPendingMethod] = useState<PendingMethod>(null)
@@ -133,6 +97,7 @@ export function RegisterPage() {
   const [devVerificationCode, setDevVerificationCode] = useState<string | null>(null)
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null)
   const [resendStatus, setResendStatus] = useState<string | null>(null)
+  const [showTerms, setShowTerms] = useState(false)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -166,13 +131,18 @@ export function RegisterPage() {
     setIsVerifying(true)
     try {
       await verifyOtp(registeredEmail, otpDigits.join(''))
-      navigate(await resolvePostAuthPath())
+      setShowTerms(true)
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
       setOtpError(message ?? 'Código inválido o vencido. Intenta de nuevo.')
     } finally {
       setIsVerifying(false)
     }
+  }
+
+  async function handleAcceptTerms() {
+    await acceptTerms()
+    navigate(await resolvePostAuthPath())
   }
 
   async function handleResend() {
@@ -465,6 +435,8 @@ export function RegisterPage() {
           ))}
         </div>
       </div>
+
+      {showTerms && <TermsModal onAccept={handleAcceptTerms} />}
     </div>
   )
 }

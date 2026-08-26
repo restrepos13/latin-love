@@ -4,6 +4,8 @@ import { Navbar } from '../components/Navbar'
 import { api } from '../lib/api'
 import { useAuthStore } from '../stores/authStore'
 import { NpcMetricsPanel } from '../components/admin/NpcMetricsPanel'
+import { RoleCapabilitiesCard } from '../components/admin/RoleCapabilitiesCard'
+import { ErrorLogSection } from '../components/admin/ErrorLogSection'
 import type { BannedWord, NpcSummary, Report } from '../types'
 
 function formatDate(value: string | null): string {
@@ -66,6 +68,11 @@ export function AdminPage() {
     loadReports()
   }
 
+  async function unsuspendUser(userId: string) {
+    await api.post(`/admin/users/${userId}/unsuspend`)
+    loadReports()
+  }
+
   async function addBannedWord(event: FormEvent) {
     event.preventDefault()
     const term = newTerm.trim()
@@ -89,6 +96,8 @@ export function AdminPage() {
           {isDev ? 'Acceso completo.' : 'Vista de monitoreo.'} Esta cuenta no interactúa con la app
           como un usuario normal.
         </p>
+
+        <RoleCapabilitiesCard />
 
         <section className="mt-6">
           <div className="flex items-center justify-between">
@@ -217,7 +226,13 @@ export function AdminPage() {
                     </button>
                   )}
                   {report.targetUser.suspendedAt && (
-                    <span className="text-sm text-gray-400">Cuenta suspendida</span>
+                    <button
+                      type="button"
+                      onClick={() => unsuspendUser(report.targetUser.id)}
+                      className="text-sm font-semibold text-green-600"
+                    >
+                      Reactivar cuenta
+                    </button>
                   )}
                 </div>
               </li>
@@ -266,6 +281,8 @@ export function AdminPage() {
             </form>
           </section>
         )}
+
+        {isDev && <ErrorLogSection />}
       </main>
     </div>
   )

@@ -151,6 +151,42 @@ router.post(
   })
 );
 
+router.post(
+  "/users/:id/unsuspend",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const user = await prisma.user.update({
+      where: { id: req.params.id },
+      data: { suspendedAt: null },
+    });
+    res.json({ id: user.id, email: user.email, suspendedAt: user.suspendedAt });
+  })
+);
+
+router.get(
+  "/errors",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (_req, res) => {
+    const errors = await prisma.errorLog.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    });
+    res.json(errors);
+  })
+);
+
+router.delete(
+  "/errors/:id",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    await prisma.errorLog.delete({ where: { id: req.params.id } });
+    res.status(204).send();
+  })
+);
+
 router.get(
   "/npcs",
   requireAuth,
