@@ -13,6 +13,13 @@ enum Gender {
   OTHER
 }
 
+enum Intention {
+  RELATIONSHIP
+  CASUAL
+  INTERCULTURAL
+  NEW_EXPERIENCES
+}
+
 enum SwipeAction {
   LIKE
   PASS
@@ -79,6 +86,7 @@ model Profile {
   maxDistanceKm    Int        @default(50)
   interests        Interest[]
   customTags       String[]
+  intentions       Intention[]
 }
 
 model Interest {

@@ -5,7 +5,7 @@ import { InterestPicker } from '../components/InterestPicker'
 import { BrandMark } from '../components/BrandMark'
 import { BackButton } from '../components/BackButton'
 import { searchCountries, type Country } from '../lib/countries'
-import type { Gender, Photo, ProfileUpdateInput } from '../types'
+import type { Gender, Intention, Photo, ProfileUpdateInput } from '../types'
 
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -51,7 +51,76 @@ function PillButton({
   )
 }
 
-type Step = 'name' | 'birthdate' | 'location' | 'about' | 'rest'
+const INTENTION_OPTIONS: {
+  value: Intention
+  icon: string
+  title: string
+  description: string
+}[] = [
+  {
+    value: 'RELATIONSHIP',
+    icon: '💕',
+    title: 'Una relación',
+    description: 'Algo que pueda convertirse en algo especial.',
+  },
+  {
+    value: 'CASUAL',
+    icon: '💬',
+    title: 'Conocer a alguien especial',
+    description: 'Empezar con una buena conversación y ver qué pasa.',
+  },
+  {
+    value: 'INTERCULTURAL',
+    icon: '🌍',
+    title: 'Una conexión intercultural',
+    description: 'Conocer a alguien de otra cultura y compartir experiencias.',
+  },
+  {
+    value: 'NEW_EXPERIENCES',
+    icon: '✨',
+    title: 'Nuevas experiencias',
+    description: 'Descubrir personas, lugares e historias diferentes.',
+  },
+]
+
+function IntentionCard({
+  icon,
+  title,
+  description,
+  active,
+  onClick,
+}: {
+  icon: string
+  title: string
+  description: string
+  active: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex flex-col rounded-xl border p-4 text-left transition ${
+        active ? 'border-brand-600' : 'border-gray-300 hover:border-gray-400'
+      }`}
+    >
+      <div className="flex items-start justify-between">
+        <span className="text-xl">{icon}</span>
+        <span
+          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
+            active ? 'border-brand-600 bg-brand-600' : 'border-gray-300'
+          }`}
+        >
+          {active && <span className="h-2 w-2 rounded-full bg-white" />}
+        </span>
+      </div>
+      <p className="mt-2 text-sm font-bold text-gray-900">{title}</p>
+      <p className="mt-1 text-xs text-gray-500">{description}</p>
+    </button>
+  )
+}
+
+type Step = 'name' | 'birthdate' | 'location' | 'about' | 'goals' | 'rest'
 
 export function OnboardingPage() {
   const navigate = useNavigate()
@@ -77,6 +146,7 @@ export function OnboardingPage() {
   const [maxDistanceKm, setMaxDistanceKm] = useState(50)
   const [interestIds, setInterestIds] = useState<string[]>([])
   const [customTags, setCustomTags] = useState<string[]>([])
+  const [intentions, setIntentions] = useState<Intention[]>([])
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null)
   const [photos, setPhotos] = useState<Photo[]>([])
   const [isUploading, setIsUploading] = useState(false)
@@ -176,6 +246,7 @@ export function OnboardingPage() {
         maxDistanceKm,
         interestIds,
         customTags,
+        intentions,
       }
       await api.put('/profile/me', payload)
       navigate('/discover')
@@ -222,6 +293,17 @@ export function OnboardingPage() {
 
   function handleAboutSubmit(event: FormEvent) {
     event.preventDefault()
+    setStep('goals')
+  }
+
+  function toggleIntention(value: Intention) {
+    setIntentions((current) =>
+      current.includes(value) ? current.filter((item) => item !== value) : [...current, value],
+    )
+  }
+
+  function handleGoalsSubmit(event: FormEvent) {
+    event.preventDefault()
     setStep('rest')
   }
 
@@ -230,10 +312,17 @@ export function OnboardingPage() {
     else if (step === 'birthdate') setStep('name')
     else if (step === 'location') setStep('birthdate')
     else if (step === 'about') setStep('location')
-    else setStep('about')
+    else if (step === 'goals') setStep('about')
+    else setStep('goals')
   }
 
-  if (step === 'name' || step === 'birthdate' || step === 'location' || step === 'about') {
+  if (
+    step === 'name' ||
+    step === 'birthdate' ||
+    step === 'location' ||
+    step === 'about' ||
+    step === 'goals'
+  ) {
     return (
       <div className="min-h-screen bg-white px-8 py-8 sm:px-14">
         <Link to="/">
@@ -397,7 +486,7 @@ export function OnboardingPage() {
                 </button>
               </form>
             </>
-          ) : (
+          ) : step === 'about' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
                 Cuéntanos un poco sobre ti.
@@ -433,6 +522,38 @@ export function OnboardingPage() {
                   type="submit"
                   disabled={!gender || preferredGenders.length === 0}
                   className="mt-8 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                >
+                  Continuar
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+                ¿Qué te gustaría encontrar?
+              </h1>
+              <p className="mt-3 text-gray-700">
+                Cuéntanos qué tipo de conexión estás buscando. Puedes elegir más de una.
+              </p>
+
+              <form onSubmit={handleGoalsSubmit} className="mt-8">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {INTENTION_OPTIONS.map((option) => (
+                    <IntentionCard
+                      key={option.value}
+                      icon={option.icon}
+                      title={option.title}
+                      description={option.description}
+                      active={intentions.includes(option.value)}
+                      onClick={() => toggleIntention(option.value)}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={intentions.length === 0}
+                  className="mt-8 w-full max-w-sm rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
                   Continuar
                 </button>

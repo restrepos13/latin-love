@@ -58,3 +58,30 @@ describe("upsertProfileSchema country validation", () => {
     expect(result.success).toBe(true);
   });
 });
+
+describe("upsertProfileSchema intentions validation", () => {
+  const basePayload = {
+    name: "Test",
+    gender: "OTHER" as const,
+    birthdate: ADULT_BIRTHDATE,
+  };
+
+  it("accepts a list of valid intentions", () => {
+    const result = upsertProfileSchema.safeParse({
+      ...basePayload,
+      intentions: ["RELATIONSHIP", "NEW_EXPERIENCES"],
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects an invalid intention value", () => {
+    const result = upsertProfileSchema.safeParse({ ...basePayload, intentions: ["MARRIAGE"] });
+    expect(result.success).toBe(false);
+  });
+
+  it("defaults to an empty array when omitted", () => {
+    const result = upsertProfileSchema.safeParse(basePayload);
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.intentions).toEqual([]);
+  });
+});

@@ -1,5 +1,7 @@
 export type Gender = 'MALE' | 'FEMALE' | 'OTHER'
 
+export type Intention = 'RELATIONSHIP' | 'CASUAL' | 'INTERCULTURAL' | 'NEW_EXPERIENCES'
+
 export type Role = 'USER' | 'ADMIN' | 'DEV'
 
 export interface User {
@@ -33,6 +35,7 @@ export interface Profile {
   maxDistanceKm: number
   interestIds: string[]
   customTags: string[]
+  intentions: Intention[]
   photos: Photo[]
 }
 
@@ -51,6 +54,7 @@ export interface ProfileUpdateInput {
   maxDistanceKm: number
   interestIds: string[]
   customTags: string[]
+  intentions: Intention[]
 }
 
 export interface Candidate {

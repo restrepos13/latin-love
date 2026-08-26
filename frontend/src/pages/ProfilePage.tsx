@@ -2,9 +2,16 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { Navbar } from '../components/Navbar'
 import { InterestPicker } from '../components/InterestPicker'
 import { api } from '../lib/api'
-import type { Gender, Photo, Profile, ProfileUpdateInput } from '../types'
+import type { Gender, Intention, Photo, Profile, ProfileUpdateInput } from '../types'
 
 const GENDER_OPTIONS: Gender[] = ['MALE', 'FEMALE', 'OTHER']
+
+const INTENTION_OPTIONS: { value: Intention; label: string }[] = [
+  { value: 'RELATIONSHIP', label: 'Una relación' },
+  { value: 'CASUAL', label: 'Conocer a alguien especial' },
+  { value: 'INTERCULTURAL', label: 'Una conexión intercultural' },
+  { value: 'NEW_EXPERIENCES', label: 'Nuevas experiencias' },
+]
 
 export function ProfilePage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -20,6 +27,7 @@ export function ProfilePage() {
   const [maxDistanceKm, setMaxDistanceKm] = useState(50)
   const [interestIds, setInterestIds] = useState<string[]>([])
   const [customTags, setCustomTags] = useState<string[]>([])
+  const [intentions, setIntentions] = useState<Intention[]>([])
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null)
   const [photos, setPhotos] = useState<Photo[]>([])
   const [isUploading, setIsUploading] = useState(false)
@@ -42,6 +50,7 @@ export function ProfilePage() {
         setMaxDistanceKm(profile.maxDistanceKm)
         setInterestIds(profile.interestIds)
         setCustomTags(profile.customTags)
+        setIntentions(profile.intentions)
         setPhotos(profile.photos)
         if (profile.lat !== null && profile.lng !== null) {
           setLocation({ lat: profile.lat, lng: profile.lng })
@@ -54,6 +63,12 @@ export function ProfilePage() {
   function togglePreferredGender(value: Gender) {
     setPreferredGenders((current) =>
       current.includes(value) ? current.filter((g) => g !== value) : [...current, value],
+    )
+  }
+
+  function toggleIntention(value: Intention) {
+    setIntentions((current) =>
+      current.includes(value) ? current.filter((i) => i !== value) : [...current, value],
     )
   }
 
@@ -117,6 +132,7 @@ export function ProfilePage() {
         maxDistanceKm,
         interestIds,
         customTags,
+        intentions,
       }
       await api.put('/profile/me', payload)
       setSaved(true)
@@ -247,6 +263,22 @@ export function ProfilePage() {
                     onChange={() => togglePreferredGender(option)}
                   />
                   {option}
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Qué buscas</label>
+            <div className="mt-1 flex flex-wrap gap-3">
+              {INTENTION_OPTIONS.map((option) => (
+                <label key={option.value} className="flex items-center gap-1 text-sm text-gray-600">
+                  <input
+                    type="checkbox"
+                    checked={intentions.includes(option.value)}
+                    onChange={() => toggleIntention(option.value)}
+                  />
+                  {option.label}
                 </label>
               ))}
             </div>

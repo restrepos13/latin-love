@@ -26,6 +26,9 @@ export const upsertProfileSchema = z.object({
     .array(z.string().trim().min(1).max(30))
     .max(10)
     .default([]),
+  intentions: z
+    .array(z.enum(["RELATIONSHIP", "CASUAL", "INTERCULTURAL", "NEW_EXPERIENCES"]))
+    .default([]),
 });
 
 export type UpsertProfileInput = z.infer<typeof upsertProfileSchema>;
