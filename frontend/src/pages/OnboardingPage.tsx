@@ -265,6 +265,7 @@ export function OnboardingPage() {
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null)
   const [photos, setPhotos] = useState<Photo[]>([])
   const [isUploading, setIsUploading] = useState(false)
+  const [isExtracting, setIsExtracting] = useState(false)
   const [isDraggingOver, setIsDraggingOver] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -462,8 +463,26 @@ export function OnboardingPage() {
     setStep('bio')
   }
 
-  function handleBioSubmit(event: FormEvent) {
+  async function handleBioSubmit(event: FormEvent) {
     event.preventDefault()
+
+    if (bio.trim()) {
+      setIsExtracting(true)
+      try {
+        const { data } = await api.post<{ interestIds: string[]; customTags: string[] }>(
+          '/profile/extract-interests',
+          { bio },
+        )
+        setInterestIds((current) => Array.from(new Set([...current, ...data.interestIds])))
+        setCustomTags((current) => Array.from(new Set([...current, ...data.customTags])))
+      } catch {
+        // Mejora opcional: si falla, el usuario simplemente no ve sugerencias precargadas
+        // en el siguiente paso, pero puede seguir agregando sus gustos a mano igual.
+      } finally {
+        setIsExtracting(false)
+      }
+    }
+
     setStep('rest')
   }
 
@@ -888,9 +907,10 @@ export function OnboardingPage() {
 
                 <button
                   type="submit"
-                  className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700"
+                  disabled={isExtracting}
+                  className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
-                  Continuar
+                  {isExtracting ? 'Analizando tu descripción...' : 'Continuar'}
                 </button>
               </form>
             </>

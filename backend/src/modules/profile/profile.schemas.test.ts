@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isAtLeastMinAge, upsertProfileSchema } from "./profile.schemas";
+import { extractInterestsSchema, isAtLeastMinAge, upsertProfileSchema } from "./profile.schemas";
 
 const ADULT_BIRTHDATE = "1995-06-15";
 
@@ -120,5 +120,22 @@ describe("upsertProfileSchema language validation", () => {
     const result = upsertProfileSchema.safeParse(basePayload);
     expect(result.success).toBe(true);
     if (result.success) expect(result.data.otherLanguages).toEqual([]);
+  });
+});
+
+describe("extractInterestsSchema", () => {
+  it("accepts a non-empty bio", () => {
+    const result = extractInterestsSchema.safeParse({ bio: "Me encanta viajar y la fotografía." });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects an empty bio", () => {
+    const result = extractInterestsSchema.safeParse({ bio: "" });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects a bio over 2000 characters", () => {
+    const result = extractInterestsSchema.safeParse({ bio: "a".repeat(2001) });
+    expect(result.success).toBe(false);
   });
 });

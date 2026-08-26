@@ -37,3 +37,9 @@ export const upsertProfileSchema = z.object({
 });
 
 export type UpsertProfileInput = z.infer<typeof upsertProfileSchema>;
+
+export const extractInterestsSchema = z.object({
+  bio: z.string().min(1).max(2000),
+});
+
+export type ExtractInterestsInput = z.infer<typeof extractInterestsSchema>;

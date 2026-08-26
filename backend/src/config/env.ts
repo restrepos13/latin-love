@@ -17,6 +17,7 @@ const envSchema = z.object({
   AWS_SECRET_ACCESS_KEY: z.string().optional(),
   AWS_REGION: z.string().optional(),
   S3_BUCKET_NAME: z.string().optional(),
+  BEDROCK_MODEL_ID: z.string().optional(),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().optional(),
   SMTP_USER: z.string().optional(),
@@ -36,6 +37,13 @@ export const googleOAuthEnabled = Boolean(
 
 export const s3Enabled = Boolean(
   env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY && env.AWS_REGION && env.S3_BUCKET_NAME
+);
+
+// BEDROCK_MODEL_ID debe ser un inference profile (ej. "us.anthropic.claude-haiku-4-5-..."),
+// no el modelId "pelado" — la mayoría de regiones de Bedrock exigen cross-region inference
+// para los modelos Claude más nuevos. Se copia tal cual desde la consola de Bedrock del usuario.
+export const bedrockEnabled = Boolean(
+  env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY && env.AWS_REGION && env.BEDROCK_MODEL_ID
 );
 
 export const smtpEnabled = Boolean(env.SMTP_HOST && env.SMTP_PORT && env.SMTP_USER && env.SMTP_PASS);

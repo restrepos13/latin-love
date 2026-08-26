@@ -3,7 +3,9 @@ import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
 import { HttpError } from "../../middleware/errorHandler";
-import { upsertProfileSchema } from "./profile.schemas";
+import { bedrockEnabled } from "../../config/env";
+import { extractInterestsFromBio } from "../../lib/bedrock";
+import { extractInterestsSchema, upsertProfileSchema } from "./profile.schemas";
 import { deletePhotoFile, resolvePhotoUrl, uploadPhoto } from "./storage";
 
 const router = Router();
@@ -47,6 +49,36 @@ router.put(
 
     const { interests, ...profileFields } = profile;
     res.json({ ...profileFields, interestIds: interests.map((interest) => interest.id) });
+  })
+);
+
+router.post(
+  "/extract-interests",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const { bio } = extractInterestsSchema.parse(req.body);
+
+    if (!bedrockEnabled) {
+      return res.json({ interestIds: [], customTags: [] });
+    }
+
+    const catalog = await prisma.interest.findMany({ select: { id: true, label: true } });
+
+    try {
+      const { matchedLabels, suggestedTags } = await extractInterestsFromBio(
+        bio,
+        catalog.map((interest) => interest.label)
+      );
+      const labelToId = new Map(catalog.map((interest) => [interest.label, interest.id]));
+      const interestIds = matchedLabels
+        .map((label) => labelToId.get(label))
+        .filter((id): id is string => Boolean(id));
+
+      return res.json({ interestIds, customTags: suggestedTags });
+    } catch (err) {
+      console.error("extractInterestsFromBio failed", err);
+      return res.json({ interestIds: [], customTags: [] });
+    }
   })
 );
 
