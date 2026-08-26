@@ -1,4 +1,3 @@
-import crypto from "crypto";
 import { Response, Router } from "express";
 import bcrypt from "bcrypt";
 import passport from "passport";
@@ -7,6 +6,7 @@ import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { HttpError } from "../../middleware/errorHandler";
 import { sendVerificationEmail } from "../../lib/mailer";
+import { generateOtpCode } from "../../lib/otp";
 import {
   REFRESH_COOKIE_MAX_AGE_MS,
   REFRESH_COOKIE_NAME,
@@ -15,26 +15,21 @@ import {
   verifyRefreshToken,
 } from "../../lib/jwt";
 import { cookieSecure, env, googleOAuthEnabled } from "../../config/env";
-import { loginSchema, registerSchema, resendVerificationSchema } from "./auth.schemas";
+import { loginSchema, registerSchema, resendVerificationSchema, verifyOtpSchema } from "./auth.schemas";
 import { requireAuth } from "../../middleware/requireAuth";
 import "./google.strategy";
 
 const BCRYPT_SALT_ROUNDS = 12;
-const VERIFICATION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
-
-function generateVerificationToken(): string {
-  return crypto.randomBytes(32).toString("hex");
-}
+const OTP_TTL_MS = 15 * 60 * 1000;
 
 async function issueVerificationEmail(userId: string, email: string) {
-  const emailVerificationToken = generateVerificationToken();
-  const emailVerificationExpiresAt = new Date(Date.now() + VERIFICATION_TOKEN_TTL_MS);
+  const emailVerificationCode = generateOtpCode();
+  const emailVerificationExpiresAt = new Date(Date.now() + OTP_TTL_MS);
   await prisma.user.update({
     where: { id: userId },
-    data: { emailVerificationToken, emailVerificationExpiresAt },
+    data: { emailVerificationCode, emailVerificationExpiresAt },
   });
-  const verifyUrl = `${env.BACKEND_URL}/auth/verify-email?token=${emailVerificationToken}`;
-  return sendVerificationEmail(email, verifyUrl);
+  return sendVerificationEmail(email, emailVerificationCode);
 }
 
 const authLimiter = rateLimit({
@@ -74,7 +69,7 @@ router.post(
     res.status(201).json({
       id: user.id,
       email: user.email,
-      devVerificationUrl: result.sent ? undefined : result.devUrl,
+      devVerificationCode: result.sent ? undefined : result.devCode,
     });
   })
 );
@@ -131,25 +126,34 @@ router.post("/logout", (_req, res) => {
   res.status(204).send();
 });
 
-router.get(
-  "/verify-email",
+router.post(
+  "/verify-otp",
+  authLimiter,
   asyncHandler(async (req, res) => {
-    const token = typeof req.query.token === "string" ? req.query.token : undefined;
-    if (!token) return res.redirect(`${env.FRONTEND_URL}/verify-email?status=invalid`);
+    const { email, code } = verifyOtpSchema.parse(req.body);
 
-    const user = await prisma.user.findUnique({ where: { emailVerificationToken: token } });
-    if (!user) return res.redirect(`${env.FRONTEND_URL}/verify-email?status=invalid`);
-
-    if (!user.emailVerificationExpiresAt || user.emailVerificationExpiresAt < new Date()) {
-      return res.redirect(`${env.FRONTEND_URL}/verify-email?status=expired`);
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (!user || !user.emailVerificationCode) {
+      throw new HttpError(400, "Invalid or expired code");
     }
+    if (user.emailVerificationCode !== code) {
+      throw new HttpError(400, "Invalid or expired code");
+    }
+    if (!user.emailVerificationExpiresAt || user.emailVerificationExpiresAt < new Date()) {
+      throw new HttpError(400, "Invalid or expired code");
+    }
+    if (user.suspendedAt) throw new HttpError(403, "Account suspended");
 
     await prisma.user.update({
       where: { id: user.id },
-      data: { emailVerified: true, emailVerificationToken: null, emailVerificationExpiresAt: null },
+      data: { emailVerified: true, emailVerificationCode: null, emailVerificationExpiresAt: null },
     });
 
-    return res.redirect(`${env.FRONTEND_URL}/verify-email?status=success`);
+    const accessToken = signAccessToken(user.id, user.role);
+    const refreshToken = signRefreshToken(user.id);
+    setRefreshCookie(res, refreshToken);
+
+    res.json({ accessToken });
   })
 );
 
@@ -160,11 +164,16 @@ router.post(
     const { email } = resendVerificationSchema.parse(req.body);
     const user = await prisma.user.findUnique({ where: { email } });
 
+    let devVerificationCode: string | undefined;
     if (user && !user.emailVerified) {
-      await issueVerificationEmail(user.id, user.email);
+      const result = await issueVerificationEmail(user.id, user.email);
+      devVerificationCode = result.sent ? undefined : result.devCode;
     }
 
-    res.status(200).json({ message: "If the account exists, a verification email was sent." });
+    res.status(200).json({
+      message: "If the account exists, a verification code was sent.",
+      devVerificationCode,
+    });
   })
 );
 

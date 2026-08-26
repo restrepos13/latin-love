@@ -106,7 +106,7 @@ export interface AuthResponse {
 export interface RegisterResponse {
   id: string
   email: string
-  devVerificationUrl?: string
+  devVerificationCode?: string
 }
 
 export type ReportStatus = 'PENDING' | 'REVIEWED'

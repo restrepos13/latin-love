@@ -37,7 +37,7 @@ Aplicación de matchmaking social. Monorepo con backend (API + tiempo real) y fr
 
 ### Variables de entorno
 
-Cada carpeta tiene su `.env.example` con la lista completa y comentarios sobre qué es opcional (S3 para fotos, SMTP para correos de verificación — si se omiten, el backend usa fallbacks locales/de consola). Nunca commitear un `.env` real.
+Cada carpeta tiene su `.env.example` con la lista completa y comentarios sobre qué es opcional (S3 para fotos, Resend para los códigos de verificación de 6 dígitos — si se omiten, el backend usa fallbacks locales/de consola). Nunca commitear un `.env` real.
 
 ## Tests
 

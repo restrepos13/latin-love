@@ -1,33 +1,27 @@
-import nodemailer from "nodemailer";
-import { env, smtpEnabled } from "../config/env";
+import { Resend } from "resend";
+import { env, resendEnabled } from "../config/env";
 
-const transporter = smtpEnabled
-  ? nodemailer.createTransport({
-      host: env.SMTP_HOST,
-      port: env.SMTP_PORT,
-      auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
-    })
-  : undefined;
+const resend = resendEnabled ? new Resend(env.RESEND_API_KEY) : undefined;
 
 export interface SendVerificationEmailResult {
   sent: boolean;
-  devUrl?: string;
+  devCode?: string;
 }
 
 export async function sendVerificationEmail(
   email: string,
-  verifyUrl: string
+  code: string
 ): Promise<SendVerificationEmailResult> {
-  if (!smtpEnabled || !transporter) {
-    console.log(`[dev email] Verification link for ${email}: ${verifyUrl}`);
-    return { sent: false, devUrl: verifyUrl };
+  if (!resendEnabled || !resend) {
+    console.log(`[dev email] Verification code for ${email}: ${code}`);
+    return { sent: false, devCode: code };
   }
 
-  await transporter.sendMail({
+  await resend.emails.send({
     from: env.MAIL_FROM,
     to: email,
-    subject: "Verifica tu correo en Latin Love",
-    html: `<p>Confirma tu cuenta haciendo clic en el siguiente enlace:</p><p><a href="${verifyUrl}">${verifyUrl}</a></p>`,
+    subject: "Tu código de verificación de Latin Love",
+    html: `<p>Tu código de verificación es:</p><p style="font-size:32px;font-weight:bold;letter-spacing:4px;">${code}</p><p>Vence en 15 minutos.</p>`,
   });
   return { sent: true };
 }

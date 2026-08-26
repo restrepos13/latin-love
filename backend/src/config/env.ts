@@ -21,6 +21,7 @@ const envSchema = z.object({
   SMTP_PORT: z.coerce.number().optional(),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
+  RESEND_API_KEY: z.string().optional(),
   MAIL_FROM: z.string().default("Latin Love <no-reply@latinlove.local>"),
   COOKIE_SECURE: z.enum(["true", "false"]).optional(),
 });
@@ -38,3 +39,5 @@ export const s3Enabled = Boolean(
 );
 
 export const smtpEnabled = Boolean(env.SMTP_HOST && env.SMTP_PORT && env.SMTP_USER && env.SMTP_PASS);
+
+export const resendEnabled = Boolean(env.RESEND_API_KEY);

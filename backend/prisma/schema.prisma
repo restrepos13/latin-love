@@ -35,7 +35,7 @@ model User {
   passwordHash               String?
   googleId                   String?   @unique
   emailVerified              Boolean   @default(false)
-  emailVerificationToken     String?   @unique
+  emailVerificationCode      String?
   emailVerificationExpiresAt DateTime?
   role                       Role      @default(USER)
   isNpc                      Boolean   @default(false)

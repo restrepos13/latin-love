@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { useAuthStore } from '../stores/authStore'
 import { API_URL } from '../lib/api'
+import { resolvePostAuthPath } from '../lib/postAuthRedirect'
 import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { BrandMark } from '../components/BrandMark'
 import { BackButton } from '../components/BackButton'
@@ -114,17 +115,19 @@ function OtpInputs({ digits, onChange }: { digits: string[]; onChange: (digits: 
 export function RegisterPage() {
   const navigate = useNavigate()
   const register = useAuthStore((state) => state.register)
+  const verifyOtp = useAuthStore((state) => state.verifyOtp)
   const resendVerification = useAuthStore((state) => state.resendVerification)
 
   const [step, setStep] = useState<Step>('age')
   const [phoneNotice, setPhoneNotice] = useState(false)
   const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', ''])
-  const [otpNotice, setOtpNotice] = useState(false)
+  const [otpError, setOtpError] = useState<string | null>(null)
+  const [isVerifying, setIsVerifying] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [devVerificationUrl, setDevVerificationUrl] = useState<string | null>(null)
+  const [devVerificationCode, setDevVerificationCode] = useState<string | null>(null)
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null)
   const [resendStatus, setResendStatus] = useState<string | null>(null)
 
@@ -135,7 +138,7 @@ export function RegisterPage() {
     try {
       const result = await register(email, password)
       setRegisteredEmail(result.email)
-      setDevVerificationUrl(result.devVerificationUrl ?? null)
+      setDevVerificationCode(result.devVerificationCode ?? null)
       setStep('sent')
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
@@ -145,11 +148,29 @@ export function RegisterPage() {
     }
   }
 
+  async function handleVerifyOtp() {
+    if (!registeredEmail) return
+    setOtpError(null)
+    setIsVerifying(true)
+    try {
+      await verifyOtp(registeredEmail, otpDigits.join(''))
+      navigate(await resolvePostAuthPath())
+    } catch (err) {
+      const message = isAxiosError(err) ? err.response?.data?.message : undefined
+      setOtpError(message ?? 'Código inválido o vencido. Intenta de nuevo.')
+    } finally {
+      setIsVerifying(false)
+    }
+  }
+
   async function handleResend() {
     if (!registeredEmail) return
     setResendStatus(null)
-    await resendVerification(registeredEmail)
-    setResendStatus('Correo reenviado.')
+    setOtpError(null)
+    const result = await resendVerification(registeredEmail)
+    setDevVerificationCode(result.devVerificationCode ?? null)
+    setOtpDigits(['', '', '', '', '', ''])
+    setResendStatus('Código reenviado.')
   }
 
   function handleGoogle() {
@@ -187,13 +208,16 @@ export function RegisterPage() {
                 <OtpInputs digits={otpDigits} onChange={setOtpDigits} />
               </div>
 
-              <div className="mx-auto mt-8 flex max-w-sm flex-col gap-3">
+              {otpError && <p className="mt-4 text-sm text-red-500">{otpError}</p>}
+
+              <div className="mx-auto mt-6 flex max-w-sm flex-col gap-3">
                 <button
                   type="button"
-                  onClick={() => setOtpNotice(true)}
-                  className="rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700"
+                  onClick={handleVerifyOtp}
+                  disabled={isVerifying || otpDigits.some((d) => !d)}
+                  className="rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
-                  Continuar
+                  {isVerifying ? 'Verificando...' : 'Continuar'}
                 </button>
                 <button
                   type="button"
@@ -203,26 +227,21 @@ export function RegisterPage() {
                   Reenviar Código
                 </button>
               </div>
-              {otpNotice && (
-                <p className="mt-4 text-sm text-gray-500">
-                  La verificación por código todavía es solo una vista previa del diseño — usa el
-                  enlace de abajo para verificar de verdad mientras tanto.
-                </p>
-              )}
               {resendStatus && <p className="mt-2 text-sm text-gray-500">{resendStatus}</p>}
 
-              {devVerificationUrl && (
+              {devVerificationCode && (
                 <div className="mx-auto mt-8 max-w-sm rounded-lg border border-dashed border-gray-300 p-3 text-left">
                   <p className="text-xs text-gray-400">
-                    (Solo desarrollo) No hay servidor de correo configurado — usa este botón para
-                    simular el clic en el enlace del correo:
+                    (Solo desarrollo) No hay proveedor de correo configurado — tu código es{' '}
+                    <strong>{devVerificationCode}</strong>.
                   </p>
-                  <a
-                    href={devVerificationUrl}
+                  <button
+                    type="button"
+                    onClick={() => setOtpDigits(devVerificationCode.split(''))}
                     className="mt-2 inline-block rounded-lg bg-gray-800 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-900"
                   >
-                    Verificar ahora (dev)
-                  </a>
+                    Autocompletar (dev)
+                  </button>
                 </div>
               )}
             </>
