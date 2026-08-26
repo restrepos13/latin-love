@@ -77,6 +77,22 @@ export interface Candidate {
   sharedLanguages: string[]
 }
 
+export type Affinity = 'LOW' | 'MEDIUM' | 'HIGH'
+
+export interface ProfileDetail {
+  id: string
+  name: string
+  age: number
+  bio: string
+  photos: Photo[]
+  country?: string
+  city?: string
+  interests: string[]
+  intentions: Intention[]
+  languages: string[]
+  affinity: Affinity
+}
+
 export type SwipeAction = 'LIKE' | 'PASS'
 
 export interface MatchedUser {

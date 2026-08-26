@@ -1,4 +1,5 @@
 import { Router } from "express";
+import type { Interest, Profile } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
@@ -20,6 +21,44 @@ function ageFromBirthdate(birthdate: Date): number {
   return Math.floor(diff / (365.25 * 24 * 60 * 60 * 1000));
 }
 
+type ProfileWithInterests = Profile & { interests: Interest[] };
+type ProfileLike = ProfileWithInterests | null | undefined;
+
+// Ligado a myProfile una sola vez por request — reusado tanto por /next (donde compara contra
+// un lote de candidatos) como por /:userId (donde compara contra un único target).
+function createMatcher(myProfile: ProfileWithInterests) {
+  const myInterestIds = new Set(myProfile.interests.map((interest) => interest.id));
+  const myCustomTags = new Set(myProfile.customTags.map((tag) => tag.toLowerCase()));
+  const myIntentions = new Set(myProfile.intentions);
+  const myLanguages = new Set(
+    [myProfile.primaryLanguage, ...myProfile.otherLanguages].filter(
+      (lang): lang is string => Boolean(lang)
+    )
+  );
+
+  function sharedInterests(profile: ProfileLike): string[] {
+    if (!profile) return [];
+    const fromCatalog = profile.interests
+      .filter((interest) => myInterestIds.has(interest.id))
+      .map((interest) => interest.label);
+    const fromCustomTags = profile.customTags.filter((tag) => myCustomTags.has(tag.toLowerCase()));
+    return [...fromCatalog, ...fromCustomTags];
+  }
+
+  function sharedIntentions(profile: ProfileLike) {
+    return (profile?.intentions ?? []).filter((intention) => myIntentions.has(intention));
+  }
+
+  function sharedLanguages(profile: ProfileLike): string[] {
+    const theirs = [profile?.primaryLanguage, ...(profile?.otherLanguages ?? [])].filter(
+      (lang): lang is string => Boolean(lang)
+    );
+    return theirs.filter((lang) => myLanguages.has(lang));
+  }
+
+  return { sharedInterests, sharedIntentions, sharedLanguages };
+}
+
 const router = Router();
 
 router.get(
@@ -35,8 +74,7 @@ router.get(
     });
     if (!myProfile) throw new HttpError(400, "Complete your profile before browsing");
 
-    const myInterestIds = new Set(myProfile.interests.map((interest) => interest.id));
-    const myCustomTags = new Set(myProfile.customTags.map((tag) => tag.toLowerCase()));
+    const matcher = createMatcher(myProfile);
 
     const swiped = await prisma.swipe.findMany({
       where: { fromUserId: userId },
@@ -75,35 +113,6 @@ router.get(
       take: CANDIDATE_POOL_SIZE,
     });
 
-    function sharedInterests(candidate: (typeof candidates)[number]): string[] {
-      if (!candidate.profile) return [];
-      const fromCatalog = candidate.profile.interests
-        .filter((interest) => myInterestIds.has(interest.id))
-        .map((interest) => interest.label);
-      const fromCustomTags = candidate.profile.customTags.filter((tag) =>
-        myCustomTags.has(tag.toLowerCase())
-      );
-      return [...fromCatalog, ...fromCustomTags];
-    }
-
-    const myIntentions = new Set(myProfile.intentions);
-    const myLanguages = new Set(
-      [myProfile.primaryLanguage, ...myProfile.otherLanguages].filter(
-        (lang): lang is string => Boolean(lang)
-      )
-    );
-
-    function sharedIntentions(candidate: (typeof candidates)[number]) {
-      return (candidate.profile?.intentions ?? []).filter((intention) => myIntentions.has(intention));
-    }
-
-    function sharedLanguages(candidate: (typeof candidates)[number]): string[] {
-      const theirs = [candidate.profile?.primaryLanguage, ...(candidate.profile?.otherLanguages ?? [])].filter(
-        (lang): lang is string => Boolean(lang)
-      );
-      return theirs.filter((lang) => myLanguages.has(lang));
-    }
-
     const myLat = myProfile.lat;
     const myLng = myProfile.lng;
     const hasOwnLocation = myLat != null && myLng != null;
@@ -123,7 +132,7 @@ router.get(
       : candidates;
 
     const sortedByAffinity = [...withinDistance].sort(
-      (a, b) => sharedInterests(b).length - sharedInterests(a).length
+      (a, b) => matcher.sharedInterests(b.profile).length - matcher.sharedInterests(a.profile).length
     );
 
     const batch = sortedByAffinity.slice(0, BATCH_SIZE).map((candidate) => ({
@@ -133,14 +142,77 @@ router.get(
       bio: candidate.profile?.bio,
       photos: candidate.photos,
       distanceKm: distanceToCandidate(candidate),
-      sharedInterests: sharedInterests(candidate),
+      sharedInterests: matcher.sharedInterests(candidate.profile),
       country: candidate.profile?.country,
       city: candidate.profile?.city,
-      sharedIntentions: sharedIntentions(candidate),
-      sharedLanguages: sharedLanguages(candidate),
+      sharedIntentions: matcher.sharedIntentions(candidate.profile),
+      sharedLanguages: matcher.sharedLanguages(candidate.profile),
     }));
 
     res.json(batch);
+  })
+);
+
+router.get(
+  "/:userId",
+  requireAuth,
+  requireRole("USER"),
+  asyncHandler(async (req, res) => {
+    const userId = req.userId as string;
+    const targetUserId = req.params.userId;
+
+    if (targetUserId === userId) throw new HttpError(400, "Cannot view your own profile this way");
+
+    const block = await prisma.block.findFirst({
+      where: {
+        OR: [
+          { userId, blockedUserId: targetUserId },
+          { userId: targetUserId, blockedUserId: userId },
+        ],
+      },
+    });
+    if (block) throw new HttpError(404, "Profile not found");
+
+    const myProfile = await prisma.profile.findUnique({
+      where: { userId },
+      include: { interests: true },
+    });
+    if (!myProfile) throw new HttpError(400, "Complete your profile before browsing");
+
+    const target = await prisma.user.findUnique({
+      where: { id: targetUserId },
+      include: {
+        profile: { include: { interests: true } },
+        photos: { orderBy: { order: "asc" } },
+      },
+    });
+    if (!target || !target.profile) throw new HttpError(404, "Profile not found");
+
+    const matcher = createMatcher(myProfile);
+    const affinityScore =
+      matcher.sharedInterests(target.profile).length +
+      matcher.sharedIntentions(target.profile).length +
+      matcher.sharedLanguages(target.profile).length;
+    const affinity = affinityScore >= 3 ? "HIGH" : affinityScore >= 1 ? "MEDIUM" : "LOW";
+
+    res.json({
+      id: target.id,
+      name: target.profile.name,
+      age: ageFromBirthdate(target.profile.birthdate),
+      bio: target.profile.bio,
+      photos: target.photos,
+      country: target.profile.country,
+      city: target.profile.city,
+      interests: [
+        ...target.profile.interests.map((interest) => interest.label),
+        ...target.profile.customTags,
+      ],
+      intentions: target.profile.intentions,
+      languages: [target.profile.primaryLanguage, ...target.profile.otherLanguages].filter(
+        (lang): lang is string => Boolean(lang)
+      ),
+      affinity,
+    });
   })
 );
 

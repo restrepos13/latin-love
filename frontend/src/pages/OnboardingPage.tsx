@@ -9,6 +9,7 @@ import { LANGUAGES } from '../lib/languages'
 import { INTENTION_OPTIONS } from '../lib/intentions'
 import { formatLocationLabel } from '../lib/location'
 import { TranslationTeaserCard } from '../components/TranslationTeaserCard'
+import { ChevronLeftIcon, ChevronRightIcon } from '../components/icons'
 import type { Gender, Intention, Interest, Photo, ProfileUpdateInput } from '../types'
 
 const MONTHS = [
@@ -25,34 +26,6 @@ function SearchIcon() {
     <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
       <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.6" />
       <path d="M14 14l4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-    </svg>
-  )
-}
-
-function ChevronLeftIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path
-        d="M12 4l-6 6 6 6"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-function ChevronRightIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path
-        d="M8 4l6 6-6 6"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
     </svg>
   )
 }

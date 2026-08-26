@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { animate, motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion'
 import { formatLocationLabel } from '../lib/location'
 import { tagColorClass, tagEmoji } from '../lib/interestStyles'
+import { ChevronLeftIcon, ChevronRightIcon } from './icons'
 import type { Candidate, SwipeAction } from '../types'
 
 const SWIPE_THRESHOLD = 120
@@ -12,35 +14,8 @@ interface SwipeCardProps {
   onSwipe: (action: SwipeAction) => void
 }
 
-function ChevronLeftIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path
-        d="M12 4l-6 6 6 6"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
-function ChevronRightIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path
-        d="M8 4l6 6-6 6"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
-
 export function SwipeCard({ candidate, isTop, onSwipe }: SwipeCardProps) {
+  const navigate = useNavigate()
   const x = useMotionValue(0)
   const rotate = useTransform(x, [-200, 200], [-15, 15])
   const likeOpacity = useTransform(x, [20, 120], [0, 1])
@@ -72,6 +47,7 @@ export function SwipeCard({ candidate, isTop, onSwipe }: SwipeCardProps) {
       dragConstraints={{ left: 0, right: 0 }}
       dragElastic={1}
       onDragEnd={handleDragEnd}
+      onClick={() => isTop && navigate(`/discover/${candidate.id}`)}
       whileTap={{ cursor: 'grabbing' }}
     >
       {photo ? (

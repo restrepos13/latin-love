@@ -10,6 +10,7 @@ import { OAuthCallbackPage } from './pages/OAuthCallbackPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
 import { OnboardingPage } from './pages/OnboardingPage'
 import { DiscoverPage } from './pages/DiscoverPage'
+import { ProfileDetailPage } from './pages/ProfileDetailPage'
 import { MatchesPage } from './pages/MatchesPage'
 import { ChatPage } from './pages/ChatPage'
 import { ProfilePage } from './pages/ProfilePage'
@@ -52,6 +53,16 @@ export default function App() {
             <ProtectedRoute>
               <RequireUserRole>
                 <DiscoverPage />
+              </RequireUserRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/discover/:userId"
+          element={
+            <ProtectedRoute>
+              <RequireUserRole>
+                <ProfileDetailPage />
               </RequireUserRole>
             </ProtectedRoute>
           }
