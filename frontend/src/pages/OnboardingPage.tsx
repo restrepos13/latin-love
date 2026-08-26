@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { InterestPicker } from '../components/InterestPicker'
@@ -12,6 +12,10 @@ const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ]
+
+// Debe coincidir con los límites que valida backend/src/modules/profile/storage.ts
+const ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png']
+const MAX_PHOTO_SIZE_BYTES = 10 * 1024 * 1024
 
 function SearchIcon() {
   return (
@@ -121,7 +125,7 @@ function IntentionCard({
   )
 }
 
-type Step = 'name' | 'birthdate' | 'location' | 'about' | 'goals' | 'languages' | 'rest'
+type Step = 'name' | 'birthdate' | 'location' | 'about' | 'goals' | 'languages' | 'photos' | 'rest'
 
 export function OnboardingPage() {
   const navigate = useNavigate()
@@ -153,6 +157,7 @@ export function OnboardingPage() {
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null)
   const [photos, setPhotos] = useState<Photo[]>([])
   const [isUploading, setIsUploading] = useState(false)
+  const [isDraggingOver, setIsDraggingOver] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -192,9 +197,16 @@ export function OnboardingPage() {
     )
   }, [step])
 
-  async function handlePhotoSelected(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    if (!file) return
+  async function uploadPhotoFile(file: File) {
+    if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
+      setError('Solo se permiten fotos JPG o PNG.')
+      return
+    }
+    if (file.size > MAX_PHOTO_SIZE_BYTES) {
+      setError('La foto no puede pesar más de 10 MB.')
+      return
+    }
+
     setIsUploading(true)
     setError(null)
     try {
@@ -208,8 +220,20 @@ export function OnboardingPage() {
       setError('No se pudo subir la foto.')
     } finally {
       setIsUploading(false)
-      if (fileInputRef.current) fileInputRef.current.value = ''
     }
+  }
+
+  async function handlePhotoSelected(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (file) await uploadPhotoFile(file)
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+
+  function handlePhotoDrop(event: DragEvent<HTMLButtonElement>) {
+    event.preventDefault()
+    setIsDraggingOver(false)
+    const file = event.dataTransfer.files?.[0]
+    if (file) uploadPhotoFile(file)
   }
 
   async function handleDeletePhoto(photoId: string) {
@@ -224,12 +248,6 @@ export function OnboardingPage() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setError(null)
-
-    if (photos.length === 0) {
-      setError('Sube al menos una foto para continuar.')
-      return
-    }
-
     setIsSubmitting(true)
     try {
       const payload: ProfileUpdateInput = {
@@ -320,6 +338,11 @@ export function OnboardingPage() {
 
   function handleLanguagesSubmit(event: FormEvent) {
     event.preventDefault()
+    setStep('photos')
+  }
+
+  function handlePhotosSubmit(event: FormEvent) {
+    event.preventDefault()
     setStep('rest')
   }
 
@@ -330,7 +353,8 @@ export function OnboardingPage() {
     else if (step === 'about') setStep('location')
     else if (step === 'goals') setStep('about')
     else if (step === 'languages') setStep('goals')
-    else setStep('languages')
+    else if (step === 'photos') setStep('languages')
+    else setStep('photos')
   }
 
   if (
@@ -339,7 +363,8 @@ export function OnboardingPage() {
     step === 'location' ||
     step === 'about' ||
     step === 'goals' ||
-    step === 'languages'
+    step === 'languages' ||
+    step === 'photos'
   ) {
     return (
       <div className="min-h-screen bg-white px-8 py-8 sm:px-14">
@@ -577,7 +602,7 @@ export function OnboardingPage() {
                 </button>
               </form>
             </>
-          ) : (
+          ) : step === 'languages' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
                 ¿Qué idiomas hablas?
@@ -638,6 +663,81 @@ export function OnboardingPage() {
                 </button>
               </form>
             </>
+          ) : (
+            <>
+              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+                Muéstranos quién eres.
+              </h1>
+              <p className="mt-3 text-center text-gray-700">
+                Una buena foto puede ser el comienzo de una gran conversación.
+              </p>
+
+              <form onSubmit={handlePhotosSubmit} className="mx-auto mt-8 max-w-sm">
+                {photos.length > 0 && (
+                  <div className="mb-4 flex flex-wrap gap-3">
+                    {photos.map((photo) => (
+                      <div key={photo.id} className="relative h-24 w-24 overflow-hidden rounded-lg">
+                        <img src={photo.url} alt="" className="h-full w-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePhoto(photo.id)}
+                          className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-xs text-white"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  onDragOver={(event) => {
+                    event.preventDefault()
+                    setIsDraggingOver(true)
+                  }}
+                  onDragLeave={() => setIsDraggingOver(false)}
+                  onDrop={handlePhotoDrop}
+                  className={`flex w-full flex-col items-center rounded-xl border-2 border-dashed px-6 py-10 text-center transition ${
+                    isDraggingOver ? 'border-brand-500 bg-brand-50' : 'border-brand-300'
+                  }`}
+                >
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-3xl font-light text-brand-300">
+                    +
+                  </span>
+                  <p className="mt-4 text-sm font-bold text-gray-900">
+                    {isUploading ? 'Subiendo...' : 'Arrastra tu foto o haz clic para elegirla'}
+                  </p>
+                  <p className="mt-1 text-xs text-gray-500">JPG o PNG, hasta 10 MB.</p>
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoSelected}
+                  className="hidden"
+                />
+
+                <p className="mt-6 text-sm font-bold text-gray-900">Recomendaciones</p>
+                <ul className="mt-2 list-none space-y-1 text-sm text-gray-600">
+                  <li>Adjunta unas 5 fotografías</li>
+                  <li>Tu rostro debe verse claramente.</li>
+                  <li>Evita fotos demasiado oscuras.</li>
+                  <li>Puedes agregar más fotos después.</li>
+                </ul>
+
+                {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
+
+                <button
+                  type="submit"
+                  disabled={photos.length === 0 || isUploading}
+                  className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                >
+                  Continuar
+                </button>
+              </form>
+            </>
           )}
         </div>
       </div>
@@ -655,39 +755,6 @@ export function OnboardingPage() {
       <p className="mt-1 text-gray-500">Esta información nos ayuda a encontrar tus mejores matches.</p>
 
       <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Fotos</label>
-          <div className="mt-2 flex flex-wrap gap-3">
-            {photos.map((photo) => (
-              <div key={photo.id} className="relative h-24 w-24 overflow-hidden rounded-lg">
-                <img src={photo.url} alt="" className="h-full w-full object-cover" />
-                <button
-                  type="button"
-                  onClick={() => handleDeletePhoto(photo.id)}
-                  className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-xs text-white"
-                >
-                  ✕
-                </button>
-              </div>
-            ))}
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isUploading}
-              className="flex h-24 w-24 items-center justify-center rounded-lg border-2 border-dashed border-gray-300 text-sm text-gray-400 hover:border-brand-400"
-            >
-              {isUploading ? '...' : '+ Foto'}
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handlePhotoSelected}
-              className="hidden"
-            />
-          </div>
-        </div>
-
         <div>
           <label className="block text-sm font-medium text-gray-700">Bio</label>
           <textarea

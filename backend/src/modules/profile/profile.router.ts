@@ -4,7 +4,7 @@ import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
 import { HttpError } from "../../middleware/errorHandler";
 import { upsertProfileSchema } from "./profile.schemas";
-import { deletePhotoFile, resolvePhotoUrl, upload } from "./storage";
+import { deletePhotoFile, resolvePhotoUrl, uploadPhoto } from "./storage";
 
 const router = Router();
 
@@ -53,7 +53,7 @@ router.put(
 router.post(
   "/photos",
   requireAuth,
-  upload.single("photo"),
+  uploadPhoto,
   asyncHandler(async (req, res) => {
     if (!req.file) throw new HttpError(400, "Missing photo file");
     const userId = req.userId as string;
