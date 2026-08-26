@@ -184,10 +184,17 @@ model BannedWord {
 }
 
 model NpcProfile {
-  userId          String @id
+  userId          String   @id
+  archetype       String?
+  personality     String?
+  backstory       String?
+  motivation      String?
+  secrets         String?
   systemPrompt    String
-  replyDelayMinMs Int    @default(2000)
-  replyDelayMaxMs Int    @default(6000)
+  replyDelayMinMs Int      @default(2000)
+  replyDelayMaxMs Int      @default(6000)
+  active          Boolean  @default(true)
+  updatedAt       DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

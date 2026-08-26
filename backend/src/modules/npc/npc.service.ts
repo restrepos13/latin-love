@@ -16,7 +16,7 @@ export async function scheduleNpcReplyIfApplicable(
   otherUserId: string
 ): Promise<void> {
   const npcProfile = await prisma.npcProfile.findUnique({ where: { userId: otherUserId } });
-  if (!npcProfile) return;
+  if (!npcProfile || !npcProfile.active) return;
 
   const recentMessages = await prisma.message.findMany({
     where: { matchId: match.id },

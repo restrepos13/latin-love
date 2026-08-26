@@ -188,7 +188,46 @@ export interface NpcSummary {
   createdAt: string
   messageCount: number
   lastActiveAt: string | null
+  archetype: string | null
+  active: boolean
   systemPrompt?: string
   replyDelayMinMs?: number
   replyDelayMaxMs?: number
+}
+
+export interface NpcDetail {
+  id: string
+  email: string
+  createdAt: string
+  name: string
+  birthdate: string
+  gender: Gender
+  bio: string
+  country: string
+  city: string
+  interestIds: string[]
+  customTags: string[]
+  archetype: string
+  personality: string
+  backstory: string
+  motivation: string
+  secrets: string
+  systemPrompt: string
+  replyDelayMinMs: number
+  replyDelayMaxMs: number
+  active: boolean
+  updatedAt: string | null
+}
+
+export type NpcDraft = Omit<NpcDetail, 'id' | 'email' | 'createdAt' | 'updatedAt'>
+
+export interface NpcMetrics {
+  matchesTotal: number
+  matchesActive: number
+  matchesPending: number
+  messagesSent: number
+  messagesReceived: number
+  likesReceived: number
+  avgReplyLatencyMs: number | null
+  lastActiveAt: string | null
 }

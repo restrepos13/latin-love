@@ -2,7 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Navbar } from '../components/Navbar'
 import { api } from '../lib/api'
 import { useAuthStore } from '../stores/authStore'
-import type { BannedWord, NpcSummary, Report } from '../types'
+import { NpcFormModal } from '../components/admin/NpcFormModal'
+import { NpcMetricsPanel } from '../components/admin/NpcMetricsPanel'
+import type { BannedWord, NpcDetail, NpcSummary, Report } from '../types'
 
 function formatDate(value: string | null): string {
   if (!value) return 'Nunca'
@@ -15,6 +17,9 @@ export function AdminPage() {
 
   const [npcs, setNpcs] = useState<NpcSummary[]>([])
   const [isLoadingNpcs, setIsLoadingNpcs] = useState(true)
+  const [formNpc, setFormNpc] = useState<NpcDetail | 'new' | null>(null)
+  const [isLoadingNpcDetail, setIsLoadingNpcDetail] = useState<string | null>(null)
+  const [expandedMetricsId, setExpandedMetricsId] = useState<string | null>(null)
 
   const [reports, setReports] = useState<Report[]>([])
   const [isLoadingReports, setIsLoadingReports] = useState(true)
@@ -30,14 +35,37 @@ export function AdminPage() {
       .finally(() => setIsLoadingReports(false))
   }
 
-  useEffect(() => {
-    loadReports()
+  function loadNpcs() {
     setIsLoadingNpcs(true)
     api
       .get<NpcSummary[]>('/admin/npcs')
       .then((res) => setNpcs(res.data))
       .finally(() => setIsLoadingNpcs(false))
+  }
+
+  useEffect(() => {
+    loadReports()
+    loadNpcs()
   }, [])
+
+  async function openEditNpc(id: string) {
+    setIsLoadingNpcDetail(id)
+    try {
+      const { data } = await api.get<NpcDetail>(`/admin/npcs/${id}`)
+      setFormNpc(data)
+    } finally {
+      setIsLoadingNpcDetail(null)
+    }
+  }
+
+  function handleNpcSaved() {
+    setFormNpc(null)
+    loadNpcs()
+  }
+
+  function toggleMetrics(id: string) {
+    setExpandedMetricsId((current) => (current === id ? null : id))
+  }
 
   useEffect(() => {
     if (!isDev) return
@@ -72,7 +100,7 @@ export function AdminPage() {
   return (
     <div className="flex min-h-screen flex-col bg-gray-50">
       <Navbar />
-      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
         <h1 className="text-2xl font-extrabold text-brand-600">Dashboard</h1>
         <p className="mt-1 text-sm text-gray-500">
           {isDev ? 'Acceso completo.' : 'Vista de monitoreo.'} Esta cuenta no interactúa con la app
@@ -80,35 +108,98 @@ export function AdminPage() {
         </p>
 
         <section className="mt-6">
-          <h2 className="text-lg font-semibold text-gray-800">Personajes IA</h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-gray-800">Personajes IA</h2>
+            {isDev && (
+              <button
+                type="button"
+                onClick={() => setFormNpc('new')}
+                className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700"
+              >
+                + Crear personaje
+              </button>
+            )}
+          </div>
+
           {isLoadingNpcs && <p className="mt-2 text-gray-500">Cargando...</p>}
           {!isLoadingNpcs && npcs.length === 0 && (
             <p className="mt-2 text-gray-500">No hay personajes IA todavía.</p>
           )}
-          <ul className="mt-3 divide-y divide-gray-200 rounded-xl bg-white shadow-sm">
-            {npcs.map((npc) => (
-              <li key={npc.id} className="flex flex-col gap-1 px-4 py-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-semibold text-gray-800">{npc.name ?? npc.email}</span>
-                  <span className="text-xs text-gray-500">{npc.messageCount} mensajes enviados</span>
+
+          {!isDev && (
+            <ul className="mt-3 divide-y divide-gray-200 rounded-xl bg-white shadow-sm">
+              {npcs.map((npc) => (
+                <li key={npc.id} className="flex flex-col gap-1 px-4 py-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold text-gray-800">{npc.name ?? npc.email}</span>
+                    <span className="text-xs text-gray-500">{npc.messageCount} mensajes enviados</span>
+                  </div>
+                  <p className="text-xs text-gray-500">
+                    Creado: {formatDate(npc.createdAt)} · Última actividad: {formatDate(npc.lastActiveAt)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {isDev && (
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {npcs.map((npc) => (
+                <div key={npc.id} className="rounded-xl bg-white p-4 shadow-sm">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-bold text-gray-900">{npc.name ?? npc.email}</p>
+                      {npc.archetype && <p className="text-xs text-brand-600">{npc.archetype}</p>}
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
+                        npc.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+                      }`}
+                    >
+                      {npc.active ? 'Activo' : 'Inactivo'}
+                    </span>
+                  </div>
+
+                  <p className="mt-2 text-xs text-gray-500">
+                    {npc.messageCount} mensajes · Última actividad: {formatDate(npc.lastActiveAt)}
+                  </p>
+
+                  <div className="mt-3 flex gap-4 border-t border-gray-100 pt-3">
+                    <button
+                      type="button"
+                      onClick={() => openEditNpc(npc.id)}
+                      disabled={isLoadingNpcDetail === npc.id}
+                      className="text-sm font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50"
+                    >
+                      {isLoadingNpcDetail === npc.id ? 'Cargando...' : 'Editar'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleMetrics(npc.id)}
+                      className="text-sm font-semibold text-gray-600 hover:text-gray-800"
+                    >
+                      {expandedMetricsId === npc.id ? 'Ocultar métricas' : 'Ver métricas'}
+                    </button>
+                  </div>
+
+                  {expandedMetricsId === npc.id && (
+                    <div className="mt-3 border-t border-gray-100 pt-3">
+                      <NpcMetricsPanel npcId={npc.id} />
+                    </div>
+                  )}
                 </div>
-                <p className="text-xs text-gray-500">
-                  Creado: {formatDate(npc.createdAt)} · Última actividad: {formatDate(npc.lastActiveAt)}
-                </p>
-                {isDev && npc.systemPrompt && (
-                  <p className="mt-1 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">
-                    {npc.systemPrompt}
-                  </p>
-                )}
-                {isDev && (
-                  <p className="text-xs text-gray-400">
-                    Latencia de respuesta: {npc.replyDelayMinMs}–{npc.replyDelayMaxMs} ms
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
+              ))}
+            </div>
+          )}
         </section>
+
+        {formNpc && (
+          <NpcFormModal
+            npc={formNpc === 'new' ? null : formNpc}
+            onClose={() => setFormNpc(null)}
+            onSaved={handleNpcSaved}
+          />
+        )}
 
         <section className="mt-8">
           <h2 className="text-lg font-semibold text-gray-800">Reportes</h2>

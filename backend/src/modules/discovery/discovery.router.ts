@@ -100,6 +100,9 @@ router.get(
     const candidates = await prisma.user.findMany({
       where: {
         id: { notIn: Array.from(excludedIds) },
+        // Un NPC marcado inactivo desde el panel de dev no debe aparecer en el
+        // descubrimiento de nadie más, aunque su perfil siga existiendo.
+        OR: [{ isNpc: false }, { npcProfile: { active: true } }],
         profile: {
           is: {
             gender: myProfile.preferredGenders.length
