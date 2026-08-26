@@ -15,6 +15,7 @@ import matchesRouter from "./modules/chat/chat.router";
 import reportsRouter from "./modules/safety/reports.router";
 import blocksRouter from "./modules/safety/blocks.router";
 import interestsRouter from "./modules/interests/interests.router";
+import locationsRouter from "./modules/locations/locations.router";
 import adminRouter from "./modules/admin/admin.router";
 
 const generalLimiter = rateLimit({
@@ -46,6 +47,7 @@ export function createApp() {
   app.use("/reports", reportsRouter);
   app.use("/blocks", blocksRouter);
   app.use("/interests", interestsRouter);
+  app.use("/locations", locationsRouter);
   app.use("/admin", adminRouter);
 
   app.use(errorHandler);

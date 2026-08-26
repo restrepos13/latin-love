@@ -1,9 +1,10 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { InterestPicker } from '../components/InterestPicker'
 import { BrandMark } from '../components/BrandMark'
 import { BackButton } from '../components/BackButton'
+import { searchCountries, type Country } from '../lib/countries'
 import type { Gender, Photo, ProfileUpdateInput } from '../types'
 
 const GENDER_OPTIONS: Gender[] = ['MALE', 'FEMALE', 'OTHER']
@@ -13,7 +14,22 @@ const MONTHS = [
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
 ]
 
-type Step = 'name' | 'birthdate' | 'rest'
+function SearchIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M14 14l4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+interface BigDataCloudResult {
+  countryName?: string
+  countryCode?: string
+  city?: string
+}
+
+type Step = 'name' | 'birthdate' | 'location' | 'rest'
 
 export function OnboardingPage() {
   const navigate = useNavigate()
@@ -26,6 +42,11 @@ export function OnboardingPage() {
   const [birthMonth, setBirthMonth] = useState('')
   const [birthYear, setBirthYear] = useState('')
   const [birthdateError, setBirthdateError] = useState<string | null>(null)
+  const [country, setCountry] = useState<Country | null>(null)
+  const [countryQuery, setCountryQuery] = useState('')
+  const [detectedCity, setDetectedCity] = useState('')
+  const [isLocating, setIsLocating] = useState(false)
+  const [locationNotice, setLocationNotice] = useState<string | null>(null)
   const [gender, setGender] = useState<Gender>('OTHER')
   const [bio, setBio] = useState('')
   const [preferredGenders, setPreferredGenders] = useState<Gender[]>(['MALE', 'FEMALE'])
@@ -46,18 +67,41 @@ export function OnboardingPage() {
     )
   }
 
-  function handleUseCurrentLocation() {
+  useEffect(() => {
+    if (step !== 'location' || country) return
+
     if (!navigator.geolocation) {
-      setError('Tu navegador no soporta geolocalización.')
+      setLocationNotice('Tu navegador no soporta geolocalización — búscala abajo.')
       return
     }
+
+    setIsLocating(true)
     navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocation({ lat: position.coords.latitude, lng: position.coords.longitude })
+      async (position) => {
+        const { latitude, longitude } = position.coords
+        setLocation({ lat: latitude, lng: longitude })
+        try {
+          const res = await fetch(
+            `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=es`,
+          )
+          const data: BigDataCloudResult = await res.json()
+          if (data.countryName && data.countryCode) {
+            setCountry({ code: data.countryCode, name: data.countryName })
+            setCountryQuery(data.countryName)
+          }
+          if (data.city) setDetectedCity(data.city)
+        } catch {
+          setLocationNotice('No pudimos detectar tu ubicación automáticamente, búscala abajo.')
+        } finally {
+          setIsLocating(false)
+        }
       },
-      () => setError('No se pudo obtener tu ubicación (puedes continuar sin ella).'),
+      () => {
+        setLocationNotice('No pudimos detectar tu ubicación automáticamente, búscala abajo.')
+        setIsLocating(false)
+      },
     )
-  }
+  }, [step])
 
   async function handlePhotoSelected(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
@@ -104,6 +148,8 @@ export function OnboardingPage() {
         birthdate,
         gender,
         bio,
+        country: country?.name,
+        city: detectedCity || undefined,
         lat: location?.lat,
         lng: location?.lng,
         preferredGenders,
@@ -148,16 +194,22 @@ export function OnboardingPage() {
     setBirthdate(
       `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
     )
+    setStep('location')
+  }
+
+  function handleLocationSubmit(event: FormEvent) {
+    event.preventDefault()
     setStep('rest')
   }
 
   function goBack() {
     if (step === 'name') navigate('/')
     else if (step === 'birthdate') setStep('name')
-    else setStep('birthdate')
+    else if (step === 'location') setStep('birthdate')
+    else setStep('location')
   }
 
-  if (step === 'name' || step === 'birthdate') {
+  if (step === 'name' || step === 'birthdate' || step === 'location') {
     return (
       <div className="min-h-screen bg-white px-8 py-8 sm:px-14">
         <Link to="/">
@@ -196,7 +248,7 @@ export function OnboardingPage() {
                 </button>
               </form>
             </>
-          ) : (
+          ) : step === 'birthdate' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
                 ¿Cuándo naciste?
@@ -258,6 +310,64 @@ export function OnboardingPage() {
                 <button
                   type="submit"
                   className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700"
+                >
+                  Continuar
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+                ¿Desde dónde estás?
+              </h1>
+              <p className="mt-3 text-center text-gray-700">
+                Queremos ayudarte a descubrir personas de todo el mundo.
+              </p>
+
+              <form onSubmit={handleLocationSubmit} className="mx-auto mt-8 max-w-sm">
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                    <SearchIcon />
+                  </span>
+                  <input
+                    required
+                    value={countryQuery}
+                    onChange={(event) => {
+                      setCountryQuery(event.target.value)
+                      setCountry(null)
+                    }}
+                    placeholder={isLocating ? 'Detectando tu ubicación...' : 'Busca tu país'}
+                    className="w-full rounded-lg border border-gray-300 py-3 pl-10 pr-4 focus:border-brand-500 focus:outline-none"
+                  />
+                  {!country && countryQuery.trim() && (
+                    <ul className="absolute z-10 mt-1 w-full rounded-lg border border-gray-200 bg-white py-1 text-left shadow-lg">
+                      {searchCountries(countryQuery).map((candidate) => (
+                        <li key={candidate.code}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCountry(candidate)
+                              setCountryQuery(candidate.name)
+                            }}
+                            className="w-full px-4 py-2 text-left text-sm hover:bg-brand-50"
+                          >
+                            {candidate.name}
+                          </button>
+                        </li>
+                      ))}
+                      {searchCountries(countryQuery).length === 0 && (
+                        <li className="px-4 py-2 text-sm text-gray-400">Ningún país coincide.</li>
+                      )}
+                    </ul>
+                  )}
+                </div>
+
+                {locationNotice && <p className="mt-3 text-sm text-gray-500">{locationNotice}</p>}
+
+                <button
+                  type="submit"
+                  disabled={!country}
+                  className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
                   Continuar
                 </button>
@@ -399,16 +509,6 @@ export function OnboardingPage() {
               className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
             />
           </div>
-        </div>
-
-        <div>
-          <button
-            type="button"
-            onClick={handleUseCurrentLocation}
-            className="text-sm font-semibold text-brand-600"
-          >
-            {location ? 'Ubicación lista ✓' : 'Usar mi ubicación actual (opcional)'}
-          </button>
         </div>
 
         {error && <p className="text-sm text-red-500">{error}</p>}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidCountryName } from "../../lib/countries";
 
 const MIN_AGE = 18;
 
@@ -12,6 +13,8 @@ export const upsertProfileSchema = z.object({
   birthdate: z.coerce.date().refine(isAtLeastMinAge, { message: "Debes tener al menos 18 años" }),
   gender: z.enum(["MALE", "FEMALE", "OTHER"]),
   bio: z.string().optional(),
+  country: z.string().refine(isValidCountryName, { message: "País no reconocido" }).optional(),
+  city: z.string().min(1).max(100).optional(),
   lat: z.number().optional(),
   lng: z.number().optional(),
   preferredGenders: z.array(z.enum(["MALE", "FEMALE", "OTHER"])).default([]),

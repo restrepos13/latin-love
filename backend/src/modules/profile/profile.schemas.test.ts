@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { isAtLeastMinAge, upsertProfileSchema } from "./profile.schemas";
 
+const ADULT_BIRTHDATE = "1995-06-15";
+
 const NOW = new Date("2026-08-26T12:00:00Z");
 
 describe("isAtLeastMinAge", () => {
@@ -29,7 +31,30 @@ describe("upsertProfileSchema birthdate validation", () => {
   });
 
   it("accepts a birthdate for an adult", () => {
-    const result = upsertProfileSchema.safeParse({ ...basePayload, birthdate: "1995-06-15" });
+    const result = upsertProfileSchema.safeParse({ ...basePayload, birthdate: ADULT_BIRTHDATE });
+    expect(result.success).toBe(true);
+  });
+});
+
+describe("upsertProfileSchema country validation", () => {
+  const basePayload = {
+    name: "Test",
+    gender: "OTHER" as const,
+    birthdate: ADULT_BIRTHDATE,
+  };
+
+  it("accepts a real country name", () => {
+    const result = upsertProfileSchema.safeParse({ ...basePayload, country: "Colombia" });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects a made-up country name", () => {
+    const result = upsertProfileSchema.safeParse({ ...basePayload, country: "Wakanda" });
+    expect(result.success).toBe(false);
+  });
+
+  it("allows omitting country entirely", () => {
+    const result = upsertProfileSchema.safeParse(basePayload);
     expect(result.success).toBe(true);
   });
 });

@@ -69,6 +69,8 @@ model Profile {
   birthdate        DateTime
   gender           Gender
   bio              String?
+  country          String?
+  city             String?
   lat              Float?
   lng              Float?
   preferredGenders String[]
@@ -172,4 +174,18 @@ model NpcProfile {
   replyDelayMaxMs Int    @default(6000)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Solo para búsqueda/autocompletado de ciudad en el onboarding — no tiene
+// relación con Profile (que guarda "city" como texto simple). Sembrada desde
+// GeoNames (cities15000), ver prisma/seed-cities.cjs.
+model City {
+  id          String @id @default(cuid())
+  name        String
+  countryCode String
+  lat         Float
+  lng         Float
+  population  Int
+
+  @@index([name])
 }
