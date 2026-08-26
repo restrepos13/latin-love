@@ -6,7 +6,7 @@ import { BrandMark } from '../components/BrandMark'
 import { BackButton } from '../components/BackButton'
 import { searchCountries, type Country } from '../lib/countries'
 import { LANGUAGES } from '../lib/languages'
-import type { Gender, Intention, Photo, ProfileUpdateInput } from '../types'
+import type { Gender, Intention, Interest, Photo, ProfileUpdateInput } from '../types'
 
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
@@ -24,6 +24,40 @@ function SearchIcon() {
       <path d="M14 14l4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   )
+}
+
+function ChevronLeftIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M12 4l-6 6 6 6"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function ChevronRightIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M8 4l6 6-6 6"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function countryCodeToFlagEmoji(code: string): string {
+  return code
+    .toUpperCase()
+    .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)))
 }
 
 interface BigDataCloudResult {
@@ -125,7 +159,80 @@ function IntentionCard({
   )
 }
 
-type Step = 'name' | 'birthdate' | 'location' | 'about' | 'goals' | 'languages' | 'photos' | 'bio' | 'rest'
+function ProfilePreviewCard({
+  photos,
+  name,
+  locationLabel,
+  languagesLabel,
+  tags,
+  bio,
+}: {
+  photos: Photo[]
+  name: string
+  locationLabel: string
+  languagesLabel: string
+  tags: string[]
+  bio: string
+}) {
+  const [photoIndex, setPhotoIndex] = useState(0)
+  const photo = photos[photoIndex]
+
+  return (
+    <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-gray-100">
+      {photo ? (
+        <img src={photo.url} alt={name} className="h-full w-full object-cover" />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center text-gray-400">Sin foto</div>
+      )}
+
+      {photos.length > 1 && (
+        <>
+          <div className="absolute top-3 right-3 left-3 flex gap-1">
+            {photos.map((photoItem, index) => (
+              <span
+                key={photoItem.id}
+                className={`h-1 flex-1 rounded-full ${index === photoIndex ? 'bg-white' : 'bg-white/40'}`}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setPhotoIndex((current) => (current === 0 ? photos.length - 1 : current - 1))}
+            className="absolute top-1/2 left-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50"
+          >
+            <ChevronLeftIcon />
+          </button>
+          <button
+            type="button"
+            onClick={() => setPhotoIndex((current) => (current === photos.length - 1 ? 0 : current + 1))}
+            className="absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50"
+          >
+            <ChevronRightIcon />
+          </button>
+        </>
+      )}
+
+      <div className="absolute right-0 bottom-0 left-0 bg-gradient-to-t from-black/80 to-transparent p-4 text-white">
+        <h2 className="truncate text-lg font-bold">{name}</h2>
+        {locationLabel && <p className="text-sm text-white/80">{locationLabel}</p>}
+        {languagesLabel && <p className="text-sm text-white/80">Idiomas: {languagesLabel}</p>}
+        {tags.length > 0 && (
+          <div className="mt-2 flex flex-wrap gap-1">
+            {tags.map((tag) => (
+              <span key={tag} className="rounded-full bg-white/20 px-2 py-0.5 text-xs text-white">
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+        {bio && <p className="mt-2 line-clamp-2 text-xs text-white/90">{bio}</p>}
+      </div>
+    </div>
+  )
+}
+
+type Step = 'name' | 'birthdate' | 'location' | 'about' | 'goals' | 'languages' | 'photos' | 'bio' | 'rest' | 'done'
 
 export function OnboardingPage() {
   const navigate = useNavigate()
@@ -151,6 +258,7 @@ export function OnboardingPage() {
   const [maxDistanceKm, setMaxDistanceKm] = useState(50)
   const [interestIds, setInterestIds] = useState<string[]>([])
   const [customTags, setCustomTags] = useState<string[]>([])
+  const [interestCatalog, setInterestCatalog] = useState<Interest[]>([])
   const [intentions, setIntentions] = useState<Intention[]>([])
   const [primaryLanguage, setPrimaryLanguage] = useState('')
   const [otherLanguages, setOtherLanguages] = useState<string[]>([])
@@ -195,6 +303,14 @@ export function OnboardingPage() {
         setIsLocating(false)
       },
     )
+  }, [step])
+
+  useEffect(() => {
+    if (step !== 'done') return
+    api
+      .get<Interest[]>('/interests')
+      .then((res) => setInterestCatalog(res.data))
+      .catch(() => undefined)
   }, [step])
 
   async function uploadPhotoFile(file: File) {
@@ -351,6 +467,11 @@ export function OnboardingPage() {
     setStep('rest')
   }
 
+  function handleRestSubmit(event: FormEvent) {
+    event.preventDefault()
+    setStep('done')
+  }
+
   function goBack() {
     if (step === 'name') navigate('/')
     else if (step === 'birthdate') setStep('name')
@@ -360,7 +481,8 @@ export function OnboardingPage() {
     else if (step === 'languages') setStep('goals')
     else if (step === 'photos') setStep('languages')
     else if (step === 'bio') setStep('photos')
-    else setStep('bio')
+    else if (step === 'rest') setStep('bio')
+    else setStep('rest')
   }
 
   if (
@@ -371,7 +493,8 @@ export function OnboardingPage() {
     step === 'goals' ||
     step === 'languages' ||
     step === 'photos' ||
-    step === 'bio'
+    step === 'bio' ||
+    step === 'done'
   ) {
     return (
       <div className="min-h-screen bg-white px-8 py-8 sm:px-14">
@@ -745,7 +868,7 @@ export function OnboardingPage() {
                 </button>
               </form>
             </>
-          ) : (
+          ) : step === 'bio' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
                 Cuéntanos algo sobre ti.
@@ -771,6 +894,57 @@ export function OnboardingPage() {
                 </button>
               </form>
             </>
+          ) : (
+            <>
+              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+                ¡Ya estás listo para conectar 💕!
+              </h1>
+              <p className="mt-3 text-center text-gray-700">
+                Tu perfil está listo. Ahora podemos empezar a descubrir personas que podrían
+                interesarte.
+              </p>
+
+              <form onSubmit={handleSubmit} className="mx-auto mt-8 max-w-sm">
+                <ProfilePreviewCard
+                  photos={photos}
+                  name={name}
+                  locationLabel={
+                    country
+                      ? `${countryCodeToFlagEmoji(country.code)} ${
+                          detectedCity ? `${detectedCity}, ${country.name}` : country.name
+                        }`
+                      : ''
+                  }
+                  languagesLabel={
+                    primaryLanguage
+                      ? [primaryLanguage, ...otherLanguages]
+                          .map((code) => LANGUAGES.find((language) => language.code === code)?.spanishName ?? code)
+                          .join(' - ')
+                      : ''
+                  }
+                  tags={[
+                    ...interestIds
+                      .map((id) => interestCatalog.find((interest) => interest.id === id)?.label)
+                      .filter((label): label is string => Boolean(label)),
+                    ...customTags,
+                  ]}
+                  bio={bio}
+                />
+
+                {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                >
+                  {isSubmitting ? 'Guardando...' : 'Descubrir personas'}
+                </button>
+                <p className="mt-3 text-center text-xs text-gray-400 italic">
+                  Te mostraremos personas con intereses en común, no promesas de compatibilidad.
+                </p>
+              </form>
+            </>
           )}
         </div>
       </div>
@@ -787,7 +961,7 @@ export function OnboardingPage() {
       <h1 className="mt-8 text-2xl font-extrabold text-brand-600">Completa tu perfil</h1>
       <p className="mt-1 text-gray-500">Esta información nos ayuda a encontrar tus mejores matches.</p>
 
-      <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
+      <form onSubmit={handleRestSubmit} className="mt-6 flex flex-col gap-5">
         <div>
           <label className="block text-sm font-medium text-gray-700">Tus gustos</label>
           <div className="mt-1">
@@ -835,14 +1009,11 @@ export function OnboardingPage() {
           </div>
         </div>
 
-        {error && <p className="text-sm text-red-500">{error}</p>}
-
         <button
           type="submit"
-          disabled={isSubmitting}
-          className="rounded-lg bg-brand-500 px-4 py-3 font-semibold text-white hover:bg-brand-600 disabled:opacity-60"
+          className="rounded-lg bg-brand-500 px-4 py-3 font-semibold text-white hover:bg-brand-600"
         >
-          {isSubmitting ? 'Guardando...' : 'Guardar y continuar'}
+          Continuar
         </button>
       </form>
     </div>
