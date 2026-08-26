@@ -125,7 +125,7 @@ function IntentionCard({
   )
 }
 
-type Step = 'name' | 'birthdate' | 'location' | 'about' | 'goals' | 'languages' | 'photos' | 'rest'
+type Step = 'name' | 'birthdate' | 'location' | 'about' | 'goals' | 'languages' | 'photos' | 'bio' | 'rest'
 
 export function OnboardingPage() {
   const navigate = useNavigate()
@@ -343,6 +343,11 @@ export function OnboardingPage() {
 
   function handlePhotosSubmit(event: FormEvent) {
     event.preventDefault()
+    setStep('bio')
+  }
+
+  function handleBioSubmit(event: FormEvent) {
+    event.preventDefault()
     setStep('rest')
   }
 
@@ -354,7 +359,8 @@ export function OnboardingPage() {
     else if (step === 'goals') setStep('about')
     else if (step === 'languages') setStep('goals')
     else if (step === 'photos') setStep('languages')
-    else setStep('photos')
+    else if (step === 'bio') setStep('photos')
+    else setStep('bio')
   }
 
   if (
@@ -364,7 +370,8 @@ export function OnboardingPage() {
     step === 'about' ||
     step === 'goals' ||
     step === 'languages' ||
-    step === 'photos'
+    step === 'photos' ||
+    step === 'bio'
   ) {
     return (
       <div className="min-h-screen bg-white px-8 py-8 sm:px-14">
@@ -663,7 +670,7 @@ export function OnboardingPage() {
                 </button>
               </form>
             </>
-          ) : (
+          ) : step === 'photos' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
                 Muéstranos quién eres.
@@ -738,6 +745,32 @@ export function OnboardingPage() {
                 </button>
               </form>
             </>
+          ) : (
+            <>
+              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+                Cuéntanos algo sobre ti.
+              </h1>
+              <p className="mt-3 text-center text-gray-700">
+                Comparte algo que ayude a iniciar una conversación.
+              </p>
+
+              <form onSubmit={handleBioSubmit} className="mx-auto mt-8 max-w-sm">
+                <textarea
+                  value={bio}
+                  onChange={(event) => setBio(event.target.value)}
+                  rows={4}
+                  placeholder="Déjanos una descripción que las demás personas puedan ver y conocer algo de ti ..."
+                  className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm focus:border-brand-500 focus:outline-none"
+                />
+
+                <button
+                  type="submit"
+                  className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700"
+                >
+                  Continuar
+                </button>
+              </form>
+            </>
           )}
         </div>
       </div>
@@ -755,16 +788,6 @@ export function OnboardingPage() {
       <p className="mt-1 text-gray-500">Esta información nos ayuda a encontrar tus mejores matches.</p>
 
       <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Bio</label>
-          <textarea
-            value={bio}
-            onChange={(event) => setBio(event.target.value)}
-            rows={3}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
-          />
-        </div>
-
         <div>
           <label className="block text-sm font-medium text-gray-700">Tus gustos</label>
           <div className="mt-1">
