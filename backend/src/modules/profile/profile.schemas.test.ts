@@ -85,3 +85,40 @@ describe("upsertProfileSchema intentions validation", () => {
     if (result.success) expect(result.data.intentions).toEqual([]);
   });
 });
+
+describe("upsertProfileSchema language validation", () => {
+  const basePayload = {
+    name: "Test",
+    gender: "OTHER" as const,
+    birthdate: ADULT_BIRTHDATE,
+  };
+
+  it("accepts a real language code for primaryLanguage", () => {
+    const result = upsertProfileSchema.safeParse({ ...basePayload, primaryLanguage: "es" });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects an unsupported primaryLanguage code", () => {
+    const result = upsertProfileSchema.safeParse({ ...basePayload, primaryLanguage: "fr" });
+    expect(result.success).toBe(false);
+  });
+
+  it("accepts a list of real otherLanguages codes", () => {
+    const result = upsertProfileSchema.safeParse({
+      ...basePayload,
+      otherLanguages: ["en", "pt"],
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects an unsupported otherLanguages code", () => {
+    const result = upsertProfileSchema.safeParse({ ...basePayload, otherLanguages: ["de"] });
+    expect(result.success).toBe(false);
+  });
+
+  it("allows omitting both language fields, defaulting otherLanguages to []", () => {
+    const result = upsertProfileSchema.safeParse(basePayload);
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.otherLanguages).toEqual([]);
+  });
+});

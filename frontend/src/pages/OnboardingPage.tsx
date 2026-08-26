@@ -5,6 +5,7 @@ import { InterestPicker } from '../components/InterestPicker'
 import { BrandMark } from '../components/BrandMark'
 import { BackButton } from '../components/BackButton'
 import { searchCountries, type Country } from '../lib/countries'
+import { LANGUAGES } from '../lib/languages'
 import type { Gender, Intention, Photo, ProfileUpdateInput } from '../types'
 
 const MONTHS = [
@@ -120,7 +121,7 @@ function IntentionCard({
   )
 }
 
-type Step = 'name' | 'birthdate' | 'location' | 'about' | 'goals' | 'rest'
+type Step = 'name' | 'birthdate' | 'location' | 'about' | 'goals' | 'languages' | 'rest'
 
 export function OnboardingPage() {
   const navigate = useNavigate()
@@ -147,6 +148,8 @@ export function OnboardingPage() {
   const [interestIds, setInterestIds] = useState<string[]>([])
   const [customTags, setCustomTags] = useState<string[]>([])
   const [intentions, setIntentions] = useState<Intention[]>([])
+  const [primaryLanguage, setPrimaryLanguage] = useState('')
+  const [otherLanguages, setOtherLanguages] = useState<string[]>([])
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null)
   const [photos, setPhotos] = useState<Photo[]>([])
   const [isUploading, setIsUploading] = useState(false)
@@ -247,6 +250,8 @@ export function OnboardingPage() {
         interestIds,
         customTags,
         intentions,
+        primaryLanguage: primaryLanguage || undefined,
+        otherLanguages,
       }
       await api.put('/profile/me', payload)
       navigate('/discover')
@@ -304,6 +309,17 @@ export function OnboardingPage() {
 
   function handleGoalsSubmit(event: FormEvent) {
     event.preventDefault()
+    setStep('languages')
+  }
+
+  function toggleOtherLanguage(code: string) {
+    setOtherLanguages((current) =>
+      current.includes(code) ? current.filter((item) => item !== code) : [...current, code],
+    )
+  }
+
+  function handleLanguagesSubmit(event: FormEvent) {
+    event.preventDefault()
     setStep('rest')
   }
 
@@ -313,7 +329,8 @@ export function OnboardingPage() {
     else if (step === 'location') setStep('birthdate')
     else if (step === 'about') setStep('location')
     else if (step === 'goals') setStep('about')
-    else setStep('goals')
+    else if (step === 'languages') setStep('goals')
+    else setStep('languages')
   }
 
   if (
@@ -321,7 +338,8 @@ export function OnboardingPage() {
     step === 'birthdate' ||
     step === 'location' ||
     step === 'about' ||
-    step === 'goals'
+    step === 'goals' ||
+    step === 'languages'
   ) {
     return (
       <div className="min-h-screen bg-white px-8 py-8 sm:px-14">
@@ -527,7 +545,7 @@ export function OnboardingPage() {
                 </button>
               </form>
             </>
-          ) : (
+          ) : step === 'goals' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
                 ¿Qué te gustaría encontrar?
@@ -554,6 +572,67 @@ export function OnboardingPage() {
                   type="submit"
                   disabled={intentions.length === 0}
                   className="mt-8 w-full max-w-sm rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                >
+                  Continuar
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+                ¿Qué idiomas hablas?
+              </h1>
+              <p className="mt-3 text-gray-700">
+                No importa si tú y tu match hablan idiomas diferentes.
+              </p>
+
+              <form onSubmit={handleLanguagesSubmit} className="mt-8 max-w-sm">
+                <label className="block text-sm font-medium text-gray-700">Idioma principal</label>
+                <select
+                  required
+                  value={primaryLanguage}
+                  onChange={(event) => {
+                    const code = event.target.value
+                    setPrimaryLanguage(code)
+                    setOtherLanguages((current) => current.filter((item) => item !== code))
+                  }}
+                  className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-brand-500 focus:outline-none"
+                >
+                  <option value="" disabled>
+                    Selecciona tu idioma principal
+                  </option>
+                  {LANGUAGES.map((language) => (
+                    <option key={language.code} value={language.code}>
+                      {language.name}
+                    </option>
+                  ))}
+                </select>
+
+                <p className="mt-6 text-sm font-bold text-gray-900">Otros idiomas</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {LANGUAGES.filter((language) => language.code !== primaryLanguage).map((language) => (
+                    <PillButton
+                      key={language.code}
+                      label={language.name}
+                      active={otherLanguages.includes(language.code)}
+                      onClick={() => toggleOtherLanguage(language.code)}
+                    />
+                  ))}
+                </div>
+
+                <div className="mt-6 rounded-xl border border-brand-300 bg-white p-5">
+                  <p className="text-xl">✨</p>
+                  <p className="mt-2 text-sm font-bold text-gray-900">Habla sin barreras</p>
+                  <p className="mt-1 text-sm text-gray-600">
+                    Nuestra IA puede traducir tus conversaciones en tiempo real para ayudarte a
+                    conectar con personas que hablan otro idioma.
+                  </p>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={!primaryLanguage}
+                  className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
                   Continuar
                 </button>

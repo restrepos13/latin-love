@@ -36,6 +36,8 @@ export interface Profile {
   interestIds: string[]
   customTags: string[]
   intentions: Intention[]
+  primaryLanguage: string | null
+  otherLanguages: string[]
   photos: Photo[]
 }
 
@@ -55,6 +57,8 @@ export interface ProfileUpdateInput {
   interestIds: string[]
   customTags: string[]
   intentions: Intention[]
+  primaryLanguage?: string
+  otherLanguages: string[]
 }
 
 export interface Candidate {

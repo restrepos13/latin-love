@@ -87,6 +87,8 @@ model Profile {
   interests        Interest[]
   customTags       String[]
   intentions       Intention[]
+  primaryLanguage  String?
+  otherLanguages   String[]
 }
 
 model Interest {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'r
 import { Navbar } from '../components/Navbar'
 import { InterestPicker } from '../components/InterestPicker'
 import { api } from '../lib/api'
+import { LANGUAGES } from '../lib/languages'
 import type { Gender, Intention, Photo, Profile, ProfileUpdateInput } from '../types'
 
 const GENDER_OPTIONS: Gender[] = ['MALE', 'FEMALE', 'OTHER']
@@ -28,6 +29,8 @@ export function ProfilePage() {
   const [interestIds, setInterestIds] = useState<string[]>([])
   const [customTags, setCustomTags] = useState<string[]>([])
   const [intentions, setIntentions] = useState<Intention[]>([])
+  const [primaryLanguage, setPrimaryLanguage] = useState('')
+  const [otherLanguages, setOtherLanguages] = useState<string[]>([])
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null)
   const [photos, setPhotos] = useState<Photo[]>([])
   const [isUploading, setIsUploading] = useState(false)
@@ -51,6 +54,8 @@ export function ProfilePage() {
         setInterestIds(profile.interestIds)
         setCustomTags(profile.customTags)
         setIntentions(profile.intentions)
+        setPrimaryLanguage(profile.primaryLanguage ?? '')
+        setOtherLanguages(profile.otherLanguages)
         setPhotos(profile.photos)
         if (profile.lat !== null && profile.lng !== null) {
           setLocation({ lat: profile.lat, lng: profile.lng })
@@ -69,6 +74,12 @@ export function ProfilePage() {
   function toggleIntention(value: Intention) {
     setIntentions((current) =>
       current.includes(value) ? current.filter((i) => i !== value) : [...current, value],
+    )
+  }
+
+  function toggleOtherLanguage(code: string) {
+    setOtherLanguages((current) =>
+      current.includes(code) ? current.filter((item) => item !== code) : [...current, code],
     )
   }
 
@@ -133,6 +144,8 @@ export function ProfilePage() {
         interestIds,
         customTags,
         intentions,
+        primaryLanguage: primaryLanguage || undefined,
+        otherLanguages,
       }
       await api.put('/profile/me', payload)
       setSaved(true)
@@ -279,6 +292,42 @@ export function ProfilePage() {
                     onChange={() => toggleIntention(option.value)}
                   />
                   {option.label}
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Idioma principal</label>
+            <select
+              value={primaryLanguage}
+              onChange={(event) => {
+                const code = event.target.value
+                setPrimaryLanguage(code)
+                setOtherLanguages((current) => current.filter((item) => item !== code))
+              }}
+              className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
+            >
+              <option value="">Sin especificar</option>
+              {LANGUAGES.map((language) => (
+                <option key={language.code} value={language.code}>
+                  {language.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Otros idiomas</label>
+            <div className="mt-1 flex flex-wrap gap-3">
+              {LANGUAGES.filter((language) => language.code !== primaryLanguage).map((language) => (
+                <label key={language.code} className="flex items-center gap-1 text-sm text-gray-600">
+                  <input
+                    type="checkbox"
+                    checked={otherLanguages.includes(language.code)}
+                    onChange={() => toggleOtherLanguage(language.code)}
+                  />
+                  {language.name}
                 </label>
               ))}
             </div>

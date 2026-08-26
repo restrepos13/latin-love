@@ -1,7 +1,10 @@
 import { z } from "zod";
 import { isValidCountryName } from "../../lib/countries";
+import { isValidLanguageCode } from "../../lib/languages";
 
 const MIN_AGE = 18;
+
+const languageCodeSchema = z.string().refine(isValidLanguageCode, { message: "Idioma no reconocido" });
 
 export function isAtLeastMinAge(birthdate: Date, now: Date = new Date()): boolean {
   const minBirthdate = new Date(now.getFullYear() - MIN_AGE, now.getMonth(), now.getDate());
@@ -29,6 +32,8 @@ export const upsertProfileSchema = z.object({
   intentions: z
     .array(z.enum(["RELATIONSHIP", "CASUAL", "INTERCULTURAL", "NEW_EXPERIENCES"]))
     .default([]),
+  primaryLanguage: languageCodeSchema.optional(),
+  otherLanguages: z.array(languageCodeSchema).default([]),
 });
 
 export type UpsertProfileInput = z.infer<typeof upsertProfileSchema>;
