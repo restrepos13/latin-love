@@ -138,6 +138,13 @@ export function OnboardingPage() {
       return
     }
 
+    const today = new Date()
+    const minBirthdate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate())
+    if (date > minBirthdate) {
+      setBirthdateError('Debes tener al menos 18 años para usar Latin-love.com.')
+      return
+    }
+
     setBirthdate(
       `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
     )

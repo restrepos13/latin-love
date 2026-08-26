@@ -1,8 +1,15 @@
 import { z } from "zod";
 
+const MIN_AGE = 18;
+
+export function isAtLeastMinAge(birthdate: Date, now: Date = new Date()): boolean {
+  const minBirthdate = new Date(now.getFullYear() - MIN_AGE, now.getMonth(), now.getDate());
+  return birthdate <= minBirthdate;
+}
+
 export const upsertProfileSchema = z.object({
   name: z.string().min(1),
-  birthdate: z.coerce.date(),
+  birthdate: z.coerce.date().refine(isAtLeastMinAge, { message: "Debes tener al menos 18 años" }),
   gender: z.enum(["MALE", "FEMALE", "OTHER"]),
   bio: z.string().optional(),
   lat: z.number().optional(),
