@@ -7,8 +7,6 @@ import { BackButton } from '../components/BackButton'
 import { searchCountries, type Country } from '../lib/countries'
 import type { Gender, Photo, ProfileUpdateInput } from '../types'
 
-const GENDER_OPTIONS: Gender[] = ['MALE', 'FEMALE', 'OTHER']
-
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
@@ -29,7 +27,31 @@ interface BigDataCloudResult {
   city?: string
 }
 
-type Step = 'name' | 'birthdate' | 'location' | 'rest'
+function PillButton({
+  label,
+  active,
+  onClick,
+}: {
+  label: string
+  active: boolean
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-full border px-6 py-2.5 text-sm font-medium transition ${
+        active
+          ? 'border-brand-600 bg-brand-600 text-white'
+          : 'border-gray-300 text-gray-800 hover:border-gray-400'
+      }`}
+    >
+      {label}
+    </button>
+  )
+}
+
+type Step = 'name' | 'birthdate' | 'location' | 'about' | 'rest'
 
 export function OnboardingPage() {
   const navigate = useNavigate()
@@ -47,7 +69,7 @@ export function OnboardingPage() {
   const [detectedCity, setDetectedCity] = useState('')
   const [isLocating, setIsLocating] = useState(false)
   const [locationNotice, setLocationNotice] = useState<string | null>(null)
-  const [gender, setGender] = useState<Gender>('OTHER')
+  const [gender, setGender] = useState<Gender | null>(null)
   const [bio, setBio] = useState('')
   const [preferredGenders, setPreferredGenders] = useState<Gender[]>(['MALE', 'FEMALE'])
   const [minAge, setMinAge] = useState(18)
@@ -60,12 +82,6 @@ export function OnboardingPage() {
   const [isUploading, setIsUploading] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-
-  function togglePreferredGender(value: Gender) {
-    setPreferredGenders((current) =>
-      current.includes(value) ? current.filter((g) => g !== value) : [...current, value],
-    )
-  }
 
   useEffect(() => {
     if (step !== 'location' || country) return
@@ -146,7 +162,9 @@ export function OnboardingPage() {
       const payload: ProfileUpdateInput = {
         name,
         birthdate,
-        gender,
+        // 'about' step's Continuar is disabled until gender is picked, so this is
+        // always set by the time handleSubmit (the last step) can run.
+        gender: gender as Gender,
         bio,
         country: country?.name,
         city: detectedCity || undefined,
@@ -199,6 +217,11 @@ export function OnboardingPage() {
 
   function handleLocationSubmit(event: FormEvent) {
     event.preventDefault()
+    setStep('about')
+  }
+
+  function handleAboutSubmit(event: FormEvent) {
+    event.preventDefault()
     setStep('rest')
   }
 
@@ -206,10 +229,11 @@ export function OnboardingPage() {
     if (step === 'name') navigate('/')
     else if (step === 'birthdate') setStep('name')
     else if (step === 'location') setStep('birthdate')
-    else setStep('location')
+    else if (step === 'about') setStep('location')
+    else setStep('about')
   }
 
-  if (step === 'name' || step === 'birthdate' || step === 'location') {
+  if (step === 'name' || step === 'birthdate' || step === 'location' || step === 'about') {
     return (
       <div className="min-h-screen bg-white px-8 py-8 sm:px-14">
         <Link to="/">
@@ -315,7 +339,7 @@ export function OnboardingPage() {
                 </button>
               </form>
             </>
-          ) : (
+          ) : step === 'location' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
                 ¿Desde dónde estás?
@@ -373,6 +397,47 @@ export function OnboardingPage() {
                 </button>
               </form>
             </>
+          ) : (
+            <>
+              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+                Cuéntanos un poco sobre ti.
+              </h1>
+
+              <form onSubmit={handleAboutSubmit} className="mt-8 max-w-sm">
+                <p className="text-sm font-bold text-gray-900">Soy</p>
+                <div className="mt-2 flex gap-2">
+                  <PillButton label="Mujer" active={gender === 'FEMALE'} onClick={() => setGender('FEMALE')} />
+                  <PillButton label="Hombre" active={gender === 'MALE'} onClick={() => setGender('MALE')} />
+                </div>
+
+                <p className="mt-6 text-sm font-bold text-gray-900">Estoy interesado/a en</p>
+                <div className="mt-2 flex gap-2">
+                  <PillButton
+                    label="Mujer"
+                    active={preferredGenders.length === 1 && preferredGenders[0] === 'FEMALE'}
+                    onClick={() => setPreferredGenders(['FEMALE'])}
+                  />
+                  <PillButton
+                    label="Hombre"
+                    active={preferredGenders.length === 1 && preferredGenders[0] === 'MALE'}
+                    onClick={() => setPreferredGenders(['MALE'])}
+                  />
+                  <PillButton
+                    label="Todos"
+                    active={preferredGenders.length === 2}
+                    onClick={() => setPreferredGenders(['MALE', 'FEMALE'])}
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={!gender || preferredGenders.length === 0}
+                  className="mt-8 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                >
+                  Continuar
+                </button>
+              </form>
+            </>
           )}
         </div>
       </div>
@@ -424,21 +489,6 @@ export function OnboardingPage() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-gray-700">Género</label>
-          <select
-            value={gender}
-            onChange={(event) => setGender(event.target.value as Gender)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
-          >
-            {GENDER_OPTIONS.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
           <label className="block text-sm font-medium text-gray-700">Bio</label>
           <textarea
             value={bio}
@@ -459,22 +509,6 @@ export function OnboardingPage() {
                 setCustomTags(nextCustomTags)
               }}
             />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Me interesan</label>
-          <div className="mt-1 flex gap-3">
-            {GENDER_OPTIONS.map((option) => (
-              <label key={option} className="flex items-center gap-1 text-sm text-gray-600">
-                <input
-                  type="checkbox"
-                  checked={preferredGenders.includes(option)}
-                  onChange={() => togglePreferredGender(option)}
-                />
-                {option}
-              </label>
-            ))}
           </div>
         </div>
 
