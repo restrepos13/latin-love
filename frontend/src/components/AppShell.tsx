@@ -1,10 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
+import { getSocket } from '../lib/socket'
 import { formatLocationLabel } from '../lib/location'
+import { useAuthStore } from '../stores/authStore'
+import { useToastStore } from '../stores/toastStore'
 import { BrandMark } from './BrandMark'
 import { PhotoPlaceholder } from './PhotoPlaceholder'
-import type { Profile } from '../types'
+import { ToastStack } from './Toast'
+import type { AppNotification, Profile } from '../types'
 
 interface NavItem {
   to: string
@@ -24,7 +28,7 @@ const NAV_ITEMS: NavItem[] = [
 
 // Rutas del sidebar que todavía no tienen pantalla propia — se muestran tal como en el
 // diseño, pero inertes (sin navegar) hasta que lleguen esas capturas.
-const INERT_ROUTES = new Set(['/explore', '/notifications', '/settings'])
+const INERT_ROUTES = new Set(['/explore'])
 
 interface OwnProfileSummary {
   name: string
@@ -34,7 +38,11 @@ interface OwnProfileSummary {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
+  const location = useLocation()
+  const accessToken = useAuthStore((state) => state.accessToken)
+  const pushToast = useToastStore((state) => state.push)
   const [me, setMe] = useState<OwnProfileSummary | null>(null)
+  const [unreadCount, setUnreadCount] = useState(0)
 
   useEffect(() => {
     api
@@ -51,6 +59,31 @@ export function AppShell({ children }: { children: ReactNode }) {
       })
       .catch(() => {})
   }, [])
+
+  // Se re-sincroniza en cada navegación (no solo al montar) para que, si el
+  // usuario marca notificaciones como leídas en /notifications, el número acá
+  // no se quede desactualizado hasta el próximo evento de socket.
+  useEffect(() => {
+    api
+      .get<{ count: number }>('/notifications/unread-count')
+      .then((res) => setUnreadCount(res.data.count))
+      .catch(() => {})
+  }, [location.pathname])
+
+  useEffect(() => {
+    const socket = getSocket(accessToken)
+    if (!socket) return
+
+    function handleNotification(notification: AppNotification) {
+      setUnreadCount((current) => current + 1)
+      pushToast({ title: notification.title, body: notification.body, linkPath: notification.linkPath ?? undefined })
+    }
+
+    socket.on('notification:new', handleNotification)
+    return () => {
+      socket.off('notification:new', handleNotification)
+    }
+  }, [accessToken, pushToast])
 
   async function handleLogout() {
     await api.post('/auth/logout').catch(() => {})
@@ -84,8 +117,21 @@ export function AppShell({ children }: { children: ReactNode }) {
                   }`
                 }
               >
-                <span aria-hidden>{item.icon}</span>
-                {item.label}
+                {({ isActive }) => (
+                  <>
+                    <span aria-hidden>{item.icon}</span>
+                    {item.label}
+                    {item.to === '/notifications' && unreadCount > 0 && (
+                      <span
+                        className={`ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold ${
+                          isActive ? 'bg-white text-brand-600' : 'bg-brand-600 text-white'
+                        }`}
+                      >
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </span>
+                    )}
+                  </>
+                )}
               </NavLink>
             ),
           )}
@@ -121,6 +167,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="min-w-0 flex-1">{children}</div>
+      <ToastStack />
     </div>
   )
 }

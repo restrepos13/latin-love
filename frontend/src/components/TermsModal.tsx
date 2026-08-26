@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { motion } from 'framer-motion'
 import { BrandMark } from './BrandMark'
 import { TERMS_LAST_UPDATED, TERMS_SECTIONS } from '../lib/termsContent'
 
@@ -36,8 +37,19 @@ export function TermsModal({ onAccept }: TermsModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-      <div className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl bg-white shadow-2xl">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 10 }}
+        transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+        className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl bg-white shadow-2xl"
+      >
         <div className="border-b border-gray-100 px-6 py-4 text-center">
           <BrandMark className="text-2xl" />
           <h2 className="mt-2 text-lg font-bold text-gray-900">Términos y Condiciones</h2>
@@ -66,7 +78,7 @@ export function TermsModal({ onAccept }: TermsModalProps) {
             {isAccepting ? 'Guardando...' : 'He leído y acepto los Términos y Condiciones'}
           </button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   )
 }

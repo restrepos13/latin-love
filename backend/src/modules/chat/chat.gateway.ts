@@ -3,6 +3,7 @@ import { prisma } from "../../lib/prisma";
 import { userRoom } from "../../realtime/socket";
 import { detectViolation } from "../../lib/contentFilter";
 import { scheduleNpcReplyIfApplicable } from "../npc/npc.service";
+import { createNotification } from "../notifications/notifications.service";
 
 type SendAck = (response: { ok: true } | { ok: false; reason: string }) => void;
 
@@ -65,6 +66,17 @@ async function activatePendingMatchIfMutual(
 
   io.to(userRoom(updated.userAId)).emit("match:new", { match: matchPayloadFor(updated.userAId) });
   io.to(userRoom(updated.userBId)).emit("match:new", { match: matchPayloadFor(updated.userBId) });
+
+  for (const participantId of [updated.userAId, updated.userBId]) {
+    const otherName = matchPayloadFor(participantId).otherUser.name ?? "alguien";
+    void createNotification({
+      userId: participantId,
+      type: "MATCH",
+      title: "¡Nuevo match!",
+      body: `Hiciste match con ${otherName}.`,
+      linkPath: `/matches/${updated.id}`,
+    });
+  }
 }
 
 export function registerChatHandlers(io: SocketIOServer, socket: Socket) {
@@ -94,11 +106,21 @@ export function registerChatHandlers(io: SocketIOServer, socket: Socket) {
       io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("message:new", message);
       ack?.({ ok: true });
 
+      const recipientId = otherParticipant(match, userId);
+      const senderProfile = await prisma.profile.findUnique({ where: { userId }, select: { name: true } });
+      void createNotification({
+        userId: recipientId,
+        type: "MESSAGE",
+        title: senderProfile?.name ?? "Nuevo mensaje",
+        body,
+        linkPath: `/matches/${match.id}`,
+      });
+
       if (match.status === "PENDING") {
         void activatePendingMatchIfMutual(io, match, userId);
       }
 
-      void scheduleNpcReplyIfApplicable(io, match, otherParticipant(match, userId));
+      void scheduleNpcReplyIfApplicable(io, match, recipientId);
     }
   );
 

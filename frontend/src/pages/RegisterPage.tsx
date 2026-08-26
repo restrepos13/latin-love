@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
+import { AnimatePresence } from 'framer-motion'
 import { useAuthStore } from '../stores/authStore'
 import { API_URL } from '../lib/api'
 import { resolvePostAuthPath } from '../lib/postAuthRedirect'
@@ -436,7 +437,7 @@ export function RegisterPage() {
         </div>
       </div>
 
-      {showTerms && <TermsModal onAccept={handleAcceptTerms} />}
+      <AnimatePresence>{showTerms && <TermsModal onAccept={handleAcceptTerms} />}</AnimatePresence>
     </div>
   )
 }

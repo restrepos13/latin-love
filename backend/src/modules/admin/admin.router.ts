@@ -7,7 +7,8 @@ import { requireAuth } from "../../middleware/requireAuth";
 import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { bedrockEnabled } from "../../config/env";
-import { suggestNpcTraits } from "../../lib/bedrock";
+import { suggestNpcTraits, auditChatReply, type AuditChatTurn } from "../../lib/bedrock";
+import { gatherSystemAuditContext } from "../../lib/auditContext";
 import {
   npcProfileSchema,
   npcSuggestRequestSchema,
@@ -454,6 +455,79 @@ router.post(
       console.error("suggestNpcTraits failed", err);
       throw new HttpError(502, "No se pudieron generar sugerencias, intenta de nuevo.", "BEDROCK_CALL_FAILED");
     }
+  })
+);
+
+const auditChatSchema = z.object({
+  history: z
+    .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string() }))
+    .max(40)
+    .default([]),
+  message: z.string().trim().min(1).max(2000),
+});
+
+router.post(
+  "/audit-chat",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    if (!bedrockEnabled) {
+      throw new HttpError(503, "El asistente de IA no está configurado en este entorno.", "BEDROCK_DISABLED");
+    }
+    const { history, message } = auditChatSchema.parse(req.body);
+    const fullHistory: AuditChatTurn[] = [...history, { role: "user", content: message }];
+
+    try {
+      const context = await gatherSystemAuditContext();
+      const reply = await auditChatReply(fullHistory, context);
+      res.json({ reply });
+    } catch (err) {
+      console.error("auditChatReply failed", err);
+      throw new HttpError(502, "No se pudo generar una respuesta, intenta de nuevo.", "BEDROCK_CALL_FAILED");
+    }
+  })
+);
+
+const AI_USAGE_DAYS = 30;
+
+router.get(
+  "/ai-usage",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (_req, res) => {
+    const since = new Date(Date.now() - AI_USAGE_DAYS * 24 * 60 * 60 * 1000);
+
+    const [logs, recent] = await Promise.all([
+      prisma.aiUsageLog.findMany({
+        where: { createdAt: { gte: since } },
+        select: { feature: true, model: true, inputTokens: true, outputTokens: true, estimatedCostUsd: true, createdAt: true },
+        orderBy: { createdAt: "asc" },
+      }),
+      prisma.aiUsageLog.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
+    ]);
+
+    const totalCostUsd = logs.reduce((sum, log) => sum + log.estimatedCostUsd, 0);
+    const totalCalls = logs.length;
+
+    const byFeatureMap = new Map<string, { costUsd: number; calls: number }>();
+    const byDayMap = new Map<string, number>();
+    for (const log of logs) {
+      const feature = byFeatureMap.get(log.feature) ?? { costUsd: 0, calls: 0 };
+      feature.costUsd += log.estimatedCostUsd;
+      feature.calls += 1;
+      byFeatureMap.set(log.feature, feature);
+
+      const day = log.createdAt.toISOString().slice(0, 10);
+      byDayMap.set(day, (byDayMap.get(day) ?? 0) + log.estimatedCostUsd);
+    }
+
+    res.json({
+      totalCostUsd,
+      totalCalls,
+      byFeature: [...byFeatureMap.entries()].map(([feature, stats]) => ({ feature, ...stats })),
+      byDay: [...byDayMap.entries()].map(([date, costUsd]) => ({ date, costUsd })),
+      recent,
+    });
   })
 );
 

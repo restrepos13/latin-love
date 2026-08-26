@@ -7,6 +7,7 @@ import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { detectViolation } from "../../lib/contentFilter";
 import { emitToUser } from "../../realtime/socket";
+import { createNotification } from "../notifications/notifications.service";
 import {
   affinityFromScore,
   createMatcher,
@@ -215,6 +216,15 @@ router.post(
     emitToUser(userId, "message:new", message);
     emitToUser(toUserId, "message:new", message);
     emitToUser(toUserId, "match:request", { matchId: match.id });
+
+    const senderProfile = await prisma.profile.findUnique({ where: { userId }, select: { name: true } });
+    void createNotification({
+      userId: toUserId,
+      type: "MESSAGE_REQUEST",
+      title: senderProfile?.name ?? "Nuevo mensaje",
+      body,
+      linkPath: `/matches/${match.id}`,
+    });
 
     res.status(201).json({ matchId: match.id, message });
   })

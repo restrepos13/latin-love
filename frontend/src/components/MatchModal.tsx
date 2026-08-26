@@ -48,7 +48,12 @@ export function MatchModal({ match, onClose }: MatchModalProps) {
   }, [])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-gradient-to-br from-brand-600/90 via-black/80 to-black/90 p-4">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-gradient-to-br from-brand-600/90 via-black/80 to-black/90 p-4"
+    >
       {hearts.map((heart) => (
         <motion.span
           key={heart.id}
@@ -66,6 +71,7 @@ export function MatchModal({ match, onClose }: MatchModalProps) {
       <motion.div
         initial={{ scale: 0.6, opacity: 0, y: 30 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
+        exit={{ scale: 0.8, opacity: 0, y: 15 }}
         transition={{ type: 'spring', stiffness: 260, damping: 18 }}
         className="relative w-full max-w-sm rounded-3xl bg-white p-8 text-center shadow-2xl"
       >
@@ -148,6 +154,6 @@ export function MatchModal({ match, onClose }: MatchModalProps) {
           </button>
         </motion.div>
       </motion.div>
-    </div>
+    </motion.div>
   )
 }

@@ -174,3 +174,67 @@ describe("ADMIN/DEV cannot interact with the app as a participant", () => {
     }
   });
 });
+
+describe("GET /notifications", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).get("/notifications");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV with 403 (notifications are a USER-only concept)", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app).get("/notifications").set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
+describe("GET /push/vapid-public-key", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).get("/push/vapid-public-key");
+    expect(res.status).toBe(401);
+  });
+});
+
+describe("POST /admin/audit-chat", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).post("/admin/audit-chat").send({ message: "hola" });
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects a USER with 403", async () => {
+    const res = await request(app)
+      .post("/admin/audit-chat")
+      .set("Authorization", bearerFor("USER"))
+      .send({ message: "hola" });
+    expect(res.status).toBe(403);
+  });
+
+  it("rejects a plain ADMIN with 403 (this route is DEV-only)", async () => {
+    const res = await request(app)
+      .post("/admin/audit-chat")
+      .set("Authorization", bearerFor("ADMIN"))
+      .send({ message: "hola" });
+    expect(res.status).toBe(403);
+  });
+
+  it("returns 503 for a DEV when Bedrock isn't configured (no BEDROCK_MODEL_ID in test env)", async () => {
+    const res = await request(app)
+      .post("/admin/audit-chat")
+      .set("Authorization", bearerFor("DEV"))
+      .send({ message: "¿qué ha pasado hoy?" });
+    expect(res.status).toBe(503);
+  });
+});
+
+describe("GET /admin/ai-usage", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).get("/admin/ai-usage");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects a plain ADMIN with 403 (this route is DEV-only)", async () => {
+    const res = await request(app).get("/admin/ai-usage").set("Authorization", bearerFor("ADMIN"));
+    expect(res.status).toBe(403);
+  });
+});

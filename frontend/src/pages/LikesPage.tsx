@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { AnimatePresence } from 'framer-motion'
 import { AppShell } from '../components/AppShell'
 import { ProfileCard } from '../components/ProfileCard'
 import { CupidArrowIcon } from '../components/icons'
@@ -186,15 +187,19 @@ export function LikesPage() {
         )}
       </main>
 
-      {activeMatch && <MatchModal match={activeMatch} onClose={() => setActiveMatch(null)} />}
+      <AnimatePresence>
+        {activeMatch && <MatchModal match={activeMatch} onClose={() => setActiveMatch(null)} />}
+      </AnimatePresence>
 
-      {messageTarget && (
-        <MessageRequestModal
-          targetUserId={messageTarget.id}
-          targetName={messageTarget.name}
-          onClose={() => setMessageTarget(null)}
-        />
-      )}
+      <AnimatePresence>
+        {messageTarget && (
+          <MessageRequestModal
+            targetUserId={messageTarget.id}
+            targetName={messageTarget.name}
+            onClose={() => setMessageTarget(null)}
+          />
+        )}
+      </AnimatePresence>
     </AppShell>
   )
 }

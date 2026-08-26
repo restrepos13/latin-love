@@ -19,6 +19,7 @@ export function SwipeDeck() {
   const swipe = useDiscoveryStore((state) => state.swipe)
   const accessToken = useAuthStore((state) => state.accessToken)
   const [activeMatch, setActiveMatch] = useState<Match | null>(null)
+  const [exitingAction, setExitingAction] = useState<SwipeAction | null>(null)
 
   useEffect(() => {
     fetchNext()
@@ -45,6 +46,11 @@ export function SwipeDeck() {
   }, [accessToken])
 
   async function handleSwipe(candidate: Candidate, action: SwipeAction) {
+    // Se marca antes de que discoveryStore remueva el candidato del arreglo
+    // (esa parte de swipe() es síncrona) para que React 18 agrupe ambas
+    // actualizaciones en el mismo render — así SwipeCard se desmonta ya con
+    // la dirección de salida correcta para su animación exit.
+    setExitingAction(action)
     try {
       const result = await swipe(candidate, action)
       if (result.matched && result.match) {
@@ -78,6 +84,7 @@ export function SwipeDeck() {
                   candidate={candidate}
                   isTop={index === 0}
                   onSwipe={(action) => handleSwipe(candidate, action)}
+                  exitDirection={index === 0 ? exitingAction : null}
                 />
               ))
               .reverse()}
@@ -115,7 +122,9 @@ export function SwipeDeck() {
         </button>
       </div>
 
-      {activeMatch && <MatchModal match={activeMatch} onClose={() => setActiveMatch(null)} />}
+      <AnimatePresence>
+        {activeMatch && <MatchModal match={activeMatch} onClose={() => setActiveMatch(null)} />}
+      </AnimatePresence>
     </div>
   )
 }

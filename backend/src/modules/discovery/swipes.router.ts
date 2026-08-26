@@ -6,6 +6,7 @@ import { requireAuth } from "../../middleware/requireAuth";
 import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { emitToUser } from "../../realtime/socket";
+import { createNotification } from "../notifications/notifications.service";
 
 const swipeSchema = z.object({
   toUserId: z.string().min(1),
@@ -45,7 +46,22 @@ router.post(
       where: { fromUserId_toUserId: { fromUserId: toUserId, toUserId: fromUserId } },
     });
 
-    if (!reverseLike || reverseLike.action !== "LIKE") return res.json({ matched: false });
+    if (!reverseLike || reverseLike.action !== "LIKE") {
+      if (!toUser?.isNpc) {
+        const fromProfile = await prisma.profile.findUnique({
+          where: { userId: fromUserId },
+          select: { name: true },
+        });
+        void createNotification({
+          userId: toUserId,
+          type: "LIKE",
+          title: "Le gustas a alguien",
+          body: fromProfile?.name ? `${fromProfile.name} te dio like.` : "Alguien te dio like.",
+          linkPath: `/discover/${fromUserId}`,
+        });
+      }
+      return res.json({ matched: false });
+    }
 
     const [userAId, userBId] = [fromUserId, toUserId].sort();
 
@@ -87,6 +103,17 @@ router.post(
 
     emitToUser(fromUserId, "match:new", { match: matchPayloadFor(fromUserId) });
     emitToUser(toUserId, "match:new", { match: matchPayloadFor(toUserId) });
+
+    for (const userId of [fromUserId, toUserId]) {
+      const otherName = matchPayloadFor(userId).otherUser.name ?? "alguien";
+      void createNotification({
+        userId,
+        type: "MATCH",
+        title: "¡Nuevo match!",
+        body: `Hiciste match con ${otherName}.`,
+        linkPath: `/matches/${match.id}`,
+      });
+    }
 
     return res.json({ matched: true, match: matchPayloadFor(fromUserId) });
   })

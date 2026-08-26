@@ -25,6 +25,9 @@ const envSchema = z.object({
   RESEND_API_KEY: z.string().optional(),
   MAIL_FROM: z.string().default("Latin-love.com <no-reply@latinlove.local>"),
   COOKIE_SECURE: z.enum(["true", "false"]).optional(),
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().default("mailto:soporte@latin-love.com"),
 });
 
 export const env = envSchema.parse(process.env);
@@ -49,3 +52,5 @@ export const bedrockEnabled = Boolean(
 export const smtpEnabled = Boolean(env.SMTP_HOST && env.SMTP_PORT && env.SMTP_USER && env.SMTP_PASS);
 
 export const resendEnabled = Boolean(env.RESEND_API_KEY);
+
+export const pushEnabled = Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY);

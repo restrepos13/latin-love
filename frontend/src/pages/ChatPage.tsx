@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { AnimatePresence } from 'framer-motion'
 import { AppShell } from '../components/AppShell'
 import { ChatWindow } from '../components/ChatWindow'
 import { ReportModal } from '../components/ReportModal'
@@ -93,13 +94,15 @@ export function ChatPage() {
         {match && <ChatWindow matchId={matchId} otherUserId={match.otherUser.id} />}
       </div>
 
-      {isReportOpen && match && (
-        <ReportModal
-          targetUserId={match.otherUser.id}
-          targetName={match.otherUser.name}
-          onClose={() => setIsReportOpen(false)}
-        />
-      )}
+      <AnimatePresence>
+        {isReportOpen && match && (
+          <ReportModal
+            targetUserId={match.otherUser.id}
+            targetName={match.otherUser.name}
+            onClose={() => setIsReportOpen(false)}
+          />
+        )}
+      </AnimatePresence>
     </AppShell>
   )
 }

@@ -12,9 +12,10 @@ interface SwipeCardProps {
   candidate: Candidate
   isTop: boolean
   onSwipe: (action: SwipeAction) => void
+  exitDirection?: SwipeAction | null
 }
 
-export function SwipeCard({ candidate, isTop, onSwipe }: SwipeCardProps) {
+export function SwipeCard({ candidate, isTop, onSwipe, exitDirection }: SwipeCardProps) {
   const navigate = useNavigate()
   const x = useMotionValue(0)
   const rotate = useTransform(x, [-200, 200], [-15, 15])
@@ -49,6 +50,11 @@ export function SwipeCard({ candidate, isTop, onSwipe }: SwipeCardProps) {
       onDragEnd={handleDragEnd}
       onClick={() => isTop && navigate(`/discover/${candidate.id}`)}
       whileTap={{ cursor: 'grabbing' }}
+      exit={{
+        x: exitDirection === 'PASS' ? -400 : 400,
+        opacity: 0,
+        transition: { duration: 0.3, ease: 'easeOut' },
+      }}
     >
       {photo ? (
         <img

@@ -9,6 +9,7 @@ export interface User {
   email: string
   role: Role
   termsAcceptedAt?: string | null
+  createdAt?: string
 }
 
 export interface Photo {
@@ -348,4 +349,59 @@ export type NpcSuggestableFields =
 export interface NpcSuggestResponse {
   suggestions: Partial<Pick<NpcDraft, NpcSuggestableFields>>
   inconsistencies: string[]
+}
+
+export type NotificationType = 'MATCH' | 'MESSAGE' | 'LIKE' | 'MESSAGE_REQUEST'
+
+export interface AppNotification {
+  id: string
+  userId: string
+  type: NotificationType
+  title: string
+  body: string
+  linkPath: string | null
+  read: boolean
+  createdAt: string
+}
+
+export interface NotificationsResponse {
+  items: AppNotification[]
+  total: number
+  page: number
+  pageSize: number
+  hasMore: boolean
+}
+
+export interface AuditChatTurn {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export interface AiUsageFeatureStat {
+  feature: string
+  costUsd: number
+  calls: number
+}
+
+export interface AiUsageDayStat {
+  date: string
+  costUsd: number
+}
+
+export interface AiUsageLogEntry {
+  id: string
+  feature: string
+  model: string
+  inputTokens: number
+  outputTokens: number
+  estimatedCostUsd: number
+  createdAt: string
+}
+
+export interface AiUsageResponse {
+  totalCostUsd: number
+  totalCalls: number
+  byFeature: AiUsageFeatureStat[]
+  byDay: AiUsageDayStat[]
+  recent: AiUsageLogEntry[]
 }

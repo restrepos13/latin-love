@@ -3,6 +3,7 @@ import type { Match, Prisma } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { userRoom } from "../../realtime/socket";
 import { generateNpcReply, type NpcReplyTurn } from "../../lib/npcReply";
+import { createNotification } from "../notifications/notifications.service";
 
 const HISTORY_SIZE = 10;
 
@@ -106,6 +107,16 @@ export async function scheduleNpcReplyIfApplicable(
       });
 
       io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("message:new", message);
+
+      const recipientId = match.userAId === otherUserId ? match.userBId : match.userAId;
+      const npcName = await prisma.profile.findUnique({ where: { userId: otherUserId }, select: { name: true } });
+      void createNotification({
+        userId: recipientId,
+        type: "MESSAGE",
+        title: npcName?.name ?? "Nuevo mensaje",
+        body: replyBody,
+        linkPath: `/matches/${match.id}`,
+      });
     })();
   }, delayMs);
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { AnimatePresence } from 'framer-motion'
 import { AppShell } from '../components/AppShell'
 import { ReportModal } from '../components/ReportModal'
 import { ProfileCard } from '../components/ProfileCard'
@@ -208,23 +209,27 @@ export function ProfileDetailPage() {
         )}
       </div>
 
-      {isReportOpen && profile && (
-        <ReportModal
-          targetUserId={profile.id}
-          targetName={profile.name}
-          onClose={() => setIsReportOpen(false)}
-        />
-      )}
+      <AnimatePresence>
+        {isReportOpen && profile && (
+          <ReportModal
+            targetUserId={profile.id}
+            targetName={profile.name}
+            onClose={() => setIsReportOpen(false)}
+          />
+        )}
+      </AnimatePresence>
 
-      {activeMatch && (
-        <MatchModal
-          match={activeMatch}
-          onClose={() => {
-            setActiveMatch(null)
-            navigate('/discover')
-          }}
-        />
-      )}
+      <AnimatePresence>
+        {activeMatch && (
+          <MatchModal
+            match={activeMatch}
+            onClose={() => {
+              setActiveMatch(null)
+              navigate('/discover')
+            }}
+          />
+        )}
+      </AnimatePresence>
     </AppShell>
   )
 }

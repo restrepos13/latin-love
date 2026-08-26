@@ -17,8 +17,12 @@ import { LikesPage } from './pages/LikesPage'
 import { MatchesPage } from './pages/MatchesPage'
 import { ChatPage } from './pages/ChatPage'
 import { ProfilePage } from './pages/ProfilePage'
+import { NotificationsPage } from './pages/NotificationsPage'
+import { SettingsPage } from './pages/SettingsPage'
 import { AdminPage } from './pages/AdminPage'
 import { NpcEditorPage } from './pages/NpcEditorPage'
+import { AuditChatPage } from './pages/AuditChatPage'
+import { AiUsagePage } from './pages/AiUsagePage'
 import { useAuthStore } from './stores/authStore'
 
 export default function App() {
@@ -114,6 +118,26 @@ export default function App() {
           }
         />
         <Route
+          path="/notifications"
+          element={
+            <ProtectedRoute>
+              <RequireUserRole>
+                <NotificationsPage />
+              </RequireUserRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <RequireUserRole>
+                <SettingsPage />
+              </RequireUserRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/admin"
           element={
             <ProtectedRoute>
@@ -139,6 +163,26 @@ export default function App() {
             <ProtectedRoute>
               <RequireRole roles={['DEV']}>
                 <NpcEditorPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/audit"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['DEV']}>
+                <AuditChatPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/ai-usage"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['DEV']}>
+                <AiUsagePage />
               </RequireRole>
             </ProtectedRoute>
           }

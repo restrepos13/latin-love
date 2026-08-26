@@ -18,6 +18,7 @@ import blocksRouter from "./modules/safety/blocks.router";
 import interestsRouter from "./modules/interests/interests.router";
 import locationsRouter from "./modules/locations/locations.router";
 import adminRouter from "./modules/admin/admin.router";
+import notificationsRouter, { pushRouter } from "./modules/notifications/notifications.router";
 
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -51,6 +52,8 @@ export function createApp() {
   app.use("/interests", interestsRouter);
   app.use("/locations", locationsRouter);
   app.use("/admin", adminRouter);
+  app.use("/notifications", notificationsRouter);
+  app.use("/push", pushRouter);
 
   app.use(errorHandler);
 

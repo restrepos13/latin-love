@@ -41,6 +41,13 @@ enum Role {
   DEV
 }
 
+enum NotificationType {
+  MATCH
+  MESSAGE
+  LIKE
+  MESSAGE_REQUEST
+}
+
 model User {
   id                         String    @id @default(cuid())
   email                      String    @unique
@@ -78,6 +85,9 @@ model User {
 
   blocksMade     Block[] @relation("BlocksMade")
   blocksReceived Block[] @relation("BlocksReceived")
+
+  notifications     Notification[]
+  pushSubscriptions PushSubscription[]
 }
 
 model Profile {
@@ -277,4 +287,49 @@ model ErrorLog {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  body      String
+  linkPath  String?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+}
+
+// Suscripción de Web Push de un navegador — endpoint es la URL única que el
+// navegador asigna a esa suscripción, p256dh/auth son las claves de cifrado
+// que exige el protocolo Web Push (RFC 8291).
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Cada llamada a Bedrock que se complete con éxito deja una fila acá — feature
+// identifica qué la disparó (extract_interests, npc_suggest, audit_chat, ...),
+// los tokens vienen directo de la respuesta real de Bedrock, no son estimados.
+model AiUsageLog {
+  id               String   @id @default(cuid())
+  feature          String
+  model            String
+  inputTokens      Int
+  outputTokens     Int
+  estimatedCostUsd Float
+  createdAt        DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([feature])
 }

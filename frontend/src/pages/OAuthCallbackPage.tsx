@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { AnimatePresence } from 'framer-motion'
 import { useAuthStore } from '../stores/authStore'
 import { resolvePostAuthPath } from '../lib/postAuthRedirect'
 import { TermsModal } from '../components/TermsModal'
@@ -35,7 +36,7 @@ export function OAuthCallbackPage() {
   return (
     <div className="flex min-h-screen items-center justify-center text-gray-500">
       Conectando tu cuenta...
-      {showTerms && <TermsModal onAccept={handleAcceptTerms} />}
+      <AnimatePresence>{showTerms && <TermsModal onAccept={handleAcceptTerms} />}</AnimatePresence>
     </div>
   )
 }

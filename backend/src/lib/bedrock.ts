@@ -1,5 +1,7 @@
 import { BedrockRuntimeClient, InvokeModelCommand } from "@aws-sdk/client-bedrock-runtime";
 import { env, bedrockEnabled } from "../config/env";
+import { prisma } from "./prisma";
+import { estimateCostUsd } from "./aiPricing";
 import {
   npcSuggestResponseSchema,
   type NpcSuggestRequestInput,
@@ -17,6 +19,27 @@ const client = bedrockEnabled
   : undefined;
 
 const MAX_SUGGESTED_TAGS = 5;
+
+// Se llama después de cada respuesta real de Bedrock (éxito o no del parseo
+// posterior — igual se cobró la llamada) — nunca lanza, es puro registro para
+// el panel de gasto, no debe poder afectar el resultado real de la llamada.
+async function recordAiUsage(feature: string, model: string, usage: { input_tokens?: number; output_tokens?: number } | undefined): Promise<void> {
+  const inputTokens = usage?.input_tokens ?? 0;
+  const outputTokens = usage?.output_tokens ?? 0;
+  try {
+    await prisma.aiUsageLog.create({
+      data: {
+        feature,
+        model,
+        inputTokens,
+        outputTokens,
+        estimatedCostUsd: estimateCostUsd(model, inputTokens, outputTokens),
+      },
+    });
+  } catch (err) {
+    console.error("recordAiUsage failed", err);
+  }
+}
 
 export interface ExtractedInterests {
   matchedLabels: string[];
@@ -75,6 +98,7 @@ export async function extractInterestsFromBio(
 
   const response = await client.send(command);
   const payload = JSON.parse(new TextDecoder().decode(response.body));
+  void recordAiUsage("extract_interests", env.BEDROCK_MODEL_ID as string, payload.usage);
   const text: string = payload.content?.[0]?.text ?? "";
 
   const parsed = extractJsonBlock(text) as Partial<ExtractedInterests> | null;
@@ -139,6 +163,7 @@ export async function suggestNpcTraits(draft: NpcSuggestRequestInput): Promise<N
 
   const response = await client.send(command);
   const payload = JSON.parse(new TextDecoder().decode(response.body));
+  void recordAiUsage("npc_suggest", env.BEDROCK_MODEL_ID as string, payload.usage);
   const text: string = payload.content?.[0]?.text ?? "";
 
   const parsed = npcSuggestResponseSchema.safeParse(extractJsonBlock(text));
@@ -148,4 +173,38 @@ export async function suggestNpcTraits(draft: NpcSuggestRequestInput): Promise<N
     suggestions: keepOnlyEmptyFields(draft, parsed.data.suggestions),
     inconsistencies: parsed.data.inconsistencies,
   };
+}
+
+export interface AuditChatTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
+const AUDIT_SYSTEM_PROMPT_PREFIX = `Eres un asistente de diagnóstico de sistema para el equipo de desarrollo de Latin-love.com, una app de citas. Tu trabajo es ayudar a los devs a entender qué está pasando en el sistema: explicar errores, detectar patrones, sugerir causas probables y próximos pasos concretos. Responde en español, de forma conversacional pero precisa. Basa tus respuestas ÚNICAMENTE en el contexto real que te doy abajo — si algo no se puede saber con esa información, dilo claramente en vez de inventar.
+
+Contexto actual del sistema:
+`;
+
+// Conversacional, no JSON estructurado como las otras dos funciones de este
+// archivo — el historial vive solo en el frontend (no se persiste acá), así
+// que cada llamada manda el historial completo de la conversación.
+export async function auditChatReply(history: AuditChatTurn[], context: string): Promise<string> {
+  if (!client) return "El asistente de IA no está disponible en este momento.";
+
+  const command = new InvokeModelCommand({
+    modelId: env.BEDROCK_MODEL_ID,
+    contentType: "application/json",
+    accept: "application/json",
+    body: JSON.stringify({
+      anthropic_version: "bedrock-2023-05-31",
+      max_tokens: 1024,
+      system: AUDIT_SYSTEM_PROMPT_PREFIX + context,
+      messages: history.map((turn) => ({ role: turn.role, content: turn.content })),
+    }),
+  });
+
+  const response = await client.send(command);
+  const payload = JSON.parse(new TextDecoder().decode(response.body));
+  void recordAiUsage("audit_chat", env.BEDROCK_MODEL_ID as string, payload.usage);
+  return payload.content?.[0]?.text ?? "No pude generar una respuesta, intenta de nuevo.";
 }

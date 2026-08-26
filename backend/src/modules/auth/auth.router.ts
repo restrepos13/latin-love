@@ -259,7 +259,13 @@ router.get(
   asyncHandler(async (req, res) => {
     const user = await prisma.user.findUnique({ where: { id: req.userId as string } });
     if (!user) throw new HttpError(404, "User not found");
-    res.json({ id: user.id, email: user.email, role: user.role, termsAcceptedAt: user.termsAcceptedAt });
+    res.json({
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      termsAcceptedAt: user.termsAcceptedAt,
+      createdAt: user.createdAt,
+    });
   })
 );
 
