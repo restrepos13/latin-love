@@ -4,6 +4,7 @@ import { isAxiosError } from 'axios'
 import { useAuthStore } from '../stores/authStore'
 import { API_URL } from '../lib/api'
 import { resolvePostAuthPath } from '../lib/postAuthRedirect'
+import { BrandMark } from '../components/BrandMark'
 
 const HIDDEN_TAP_COUNT = 5
 const HIDDEN_TAP_WINDOW_MS = 3000
@@ -71,74 +72,77 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-brand-50 px-4">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-8 shadow-lg">
-        <h1
+      <div className="w-full max-w-sm">
+        <div
           onClick={handleTitleTap}
-          className="text-center text-3xl font-extrabold text-brand-600 select-none"
+          className="flex cursor-default justify-center select-none"
         >
-          Latin Love
-        </h1>
-        <p className="mt-1 text-center text-gray-500">Inicia sesión</p>
-
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-          <input
-            type="email"
-            required
-            placeholder="Correo electrónico"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            className="rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
-          />
-          <input
-            type="password"
-            required
-            placeholder="Contraseña"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            className="rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
-          />
-
-          {error && <p className="text-sm text-red-500">{error}</p>}
-          {needsVerification && (
-            <button
-              type="button"
-              onClick={handleResend}
-              className="text-left text-sm font-semibold text-brand-600"
-            >
-              Reenviar correo de verificación
-            </button>
-          )}
-          {resendStatus && <p className="text-sm text-gray-500">{resendStatus}</p>}
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="rounded-lg bg-brand-500 px-4 py-2 font-semibold text-white hover:bg-brand-600 disabled:opacity-60"
-          >
-            {isSubmitting ? 'Ingresando...' : 'Ingresar'}
-          </button>
-        </form>
-
-        <div className="my-4 flex items-center gap-3 text-xs text-gray-400">
-          <div className="h-px flex-1 bg-gray-200" />
-          O
-          <div className="h-px flex-1 bg-gray-200" />
+          <BrandMark className="text-4xl" />
         </div>
 
-        <button
-          type="button"
-          onClick={handleGoogleLogin}
-          className="w-full rounded-lg border border-gray-300 px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50"
-        >
-          Continuar con Google
-        </button>
+        <div className="mt-8 rounded-2xl border border-brand-100 bg-white p-8 shadow-xl shadow-brand-200/40">
+          <p className="text-center text-gray-500">Inicia sesión</p>
 
-        <p className="mt-6 text-center text-sm text-gray-500">
-          ¿No tienes cuenta?{' '}
-          <Link to="/register" className="font-semibold text-brand-600">
-            Regístrate
-          </Link>
-        </p>
+          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+            <input
+              type="email"
+              required
+              placeholder="Correo electrónico"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              className="rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
+            />
+            <input
+              type="password"
+              required
+              placeholder="Contraseña"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              className="rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
+            />
+
+            {error && <p className="text-sm text-red-500">{error}</p>}
+            {needsVerification && (
+              <button
+                type="button"
+                onClick={handleResend}
+                className="text-left text-sm font-semibold text-brand-600"
+              >
+                Reenviar correo de verificación
+              </button>
+            )}
+            {resendStatus && <p className="text-sm text-gray-500">{resendStatus}</p>}
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="rounded-lg bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+            >
+              {isSubmitting ? 'Ingresando...' : 'Ingresar'}
+            </button>
+          </form>
+
+          <div className="my-4 flex items-center gap-3 text-xs text-gray-400">
+            <div className="h-px flex-1 bg-gray-200" />
+            O
+            <div className="h-px flex-1 bg-gray-200" />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleGoogleLogin}
+            className="w-full rounded-lg border border-gray-300 px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50"
+          >
+            Continuar con Google
+          </button>
+
+          <p className="mt-6 text-center text-sm text-gray-500">
+            ¿No tienes cuenta?{' '}
+            <Link to="/register" className="font-semibold text-brand-600">
+              Regístrate
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   )
