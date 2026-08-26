@@ -8,7 +8,8 @@ import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { BrandMark } from '../components/BrandMark'
 import { BackButton } from '../components/BackButton'
 
-type Step = 'age' | 'underage' | 'choose' | 'email' | 'sent'
+type Step = 'choose' | 'age' | 'underage' | 'email' | 'phone' | 'sent'
+type PendingMethod = 'email' | 'phone' | null
 
 function GoogleIcon() {
   return (
@@ -118,13 +119,15 @@ export function RegisterPage() {
   const verifyOtp = useAuthStore((state) => state.verifyOtp)
   const resendVerification = useAuthStore((state) => state.resendVerification)
 
-  const [step, setStep] = useState<Step>('age')
-  const [phoneNotice, setPhoneNotice] = useState(false)
+  const [step, setStep] = useState<Step>('choose')
+  const [pendingMethod, setPendingMethod] = useState<PendingMethod>(null)
   const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', ''])
   const [otpError, setOtpError] = useState<string | null>(null)
   const [isVerifying, setIsVerifying] = useState(false)
+  const [smsNotice, setSmsNotice] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [phoneNumber, setPhoneNumber] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [devVerificationCode, setDevVerificationCode] = useState<string | null>(null)
@@ -148,7 +151,16 @@ export function RegisterPage() {
     }
   }
 
+  function handlePhoneSubmit(event: FormEvent) {
+    event.preventDefault()
+    setStep('sent')
+  }
+
   async function handleVerifyOtp() {
+    if (pendingMethod === 'phone') {
+      setSmsNotice(true)
+      return
+    }
     if (!registeredEmail) return
     setOtpError(null)
     setIsVerifying(true)
@@ -164,6 +176,10 @@ export function RegisterPage() {
   }
 
   async function handleResend() {
+    if (pendingMethod === 'phone') {
+      setSmsNotice(true)
+      return
+    }
     if (!registeredEmail) return
     setResendStatus(null)
     setOtpError(null)
@@ -177,15 +193,21 @@ export function RegisterPage() {
     window.location.href = `${API_URL}/auth/google`
   }
 
-  function goBack() {
-    if (step === 'age') navigate('/')
-    else if (step === 'underage') setStep('age')
-    else if (step === 'choose') setStep('age')
-    else if (step === 'email') setStep('choose')
-    else setStep('choose')
+  function handleAgeConfirmed() {
+    if (pendingMethod === 'email') setStep('email')
+    else if (pendingMethod === 'phone') setStep('phone')
+    else handleGoogle()
   }
 
-  if (step === 'age' || step === 'underage' || step === 'sent') {
+  function goBack() {
+    if (step === 'choose') navigate('/')
+    else if (step === 'age') setStep('choose')
+    else if (step === 'underage') setStep('age')
+    else if (step === 'email' || step === 'phone') setStep('age')
+    else setStep(pendingMethod === 'phone' ? 'phone' : 'email')
+  }
+
+  if (step === 'age' || step === 'underage' || step === 'phone' || step === 'sent') {
     return (
       <div className="min-h-screen bg-white px-8 py-8 sm:px-14">
         <Link to="/">
@@ -201,7 +223,11 @@ export function RegisterPage() {
               </h1>
               <p className="mt-6 text-gray-700">Enviamos un código de 6 dígitos para</p>
               <p className="mt-1 text-xl font-bold text-gray-900">
-                {registeredEmail ? maskEmail(registeredEmail) : ''}
+                {pendingMethod === 'phone'
+                  ? phoneNumber
+                  : registeredEmail
+                    ? maskEmail(registeredEmail)
+                    : ''}
               </p>
 
               <div className="mt-8">
@@ -209,6 +235,12 @@ export function RegisterPage() {
               </div>
 
               {otpError && <p className="mt-4 text-sm text-red-500">{otpError}</p>}
+              {smsNotice && (
+                <p className="mt-4 text-sm text-gray-500">
+                  La verificación por SMS estará disponible pronto — por ahora usa Email o Google
+                  para registrarte.
+                </p>
+              )}
 
               <div className="mx-auto mt-6 flex max-w-sm flex-col gap-3">
                 <button
@@ -229,7 +261,7 @@ export function RegisterPage() {
               </div>
               {resendStatus && <p className="mt-2 text-sm text-gray-500">{resendStatus}</p>}
 
-              {devVerificationCode && (
+              {pendingMethod === 'email' && devVerificationCode && (
                 <div className="mx-auto mt-8 max-w-sm rounded-lg border border-dashed border-gray-300 p-3 text-left">
                   <p className="text-xs text-gray-400">
                     (Solo desarrollo) No hay proveedor de correo configurado — tu código es{' '}
@@ -245,6 +277,31 @@ export function RegisterPage() {
                 </div>
               )}
             </>
+          ) : step === 'phone' ? (
+            <>
+              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+                ¿Cuál es tu número?
+              </h1>
+              <p className="mt-3 text-gray-700">Te enviaremos un código para confirmarlo.</p>
+
+              <form onSubmit={handlePhoneSubmit} className="mx-auto mt-8 max-w-sm text-left">
+                <label className="block text-sm font-medium text-gray-700">Número de teléfono</label>
+                <input
+                  required
+                  type="tel"
+                  value={phoneNumber}
+                  onChange={(event) => setPhoneNumber(event.target.value)}
+                  placeholder="+57 300 123 4567"
+                  className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-brand-500 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700"
+                >
+                  Continuar
+                </button>
+              </form>
+            </>
           ) : step === 'age' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
@@ -259,7 +316,7 @@ export function RegisterPage() {
               <div className="mx-auto mt-10 flex max-w-sm flex-col gap-3">
                 <button
                   type="button"
-                  onClick={() => setStep('choose')}
+                  onClick={handleAgeConfirmed}
                   className="rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700"
                 >
                   Sí, tengo 18 o más
@@ -304,86 +361,87 @@ export function RegisterPage() {
         <BackButton onClick={goBack} />
 
         <div className="mt-8 flex flex-1 flex-col justify-center">
-          <>
-              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-                Encuentra
-                <br />
-                <span className="text-brand-600">conexiones</span>
-                <br />
-                sin fronteras.
-              </h1>
-              <p className="mt-4 max-w-sm text-gray-600">
-                Crea tu cuenta y empieza a conocer personas de Latinoamérica.
-              </p>
+          <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+            Encuentra
+            <br />
+            <span className="text-brand-600">conexiones</span>
+            <br />
+            sin fronteras.
+          </h1>
+          <p className="mt-4 max-w-sm text-gray-600">
+            Crea tu cuenta y empieza a conocer personas de Latinoamérica.
+          </p>
 
-              {step === 'email' ? (
-                <form onSubmit={handleSubmit} className="mt-8 flex max-w-sm flex-col gap-3">
-                  <input
-                    type="email"
-                    required
-                    placeholder="Correo electrónico"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    className="rounded-lg border border-gray-300 px-4 py-3 focus:border-brand-500 focus:outline-none"
-                  />
-                  <input
-                    type="password"
-                    required
-                    minLength={8}
-                    placeholder="Contraseña"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    className="rounded-lg border border-gray-300 px-4 py-3 focus:border-brand-500 focus:outline-none"
-                  />
-                  {error && <p className="text-sm text-red-500">{error}</p>}
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="rounded-full bg-brand-500 px-4 py-3 font-semibold text-white hover:bg-brand-600 disabled:opacity-60"
-                  >
-                    {isSubmitting ? 'Creando cuenta...' : 'Registrarme'}
-                  </button>
-                </form>
-              ) : (
-                <div className="mt-8 flex max-w-sm flex-col gap-3">
-                  <button
-                    type="button"
-                    onClick={handleGoogle}
-                    className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-3 font-semibold text-gray-800 hover:bg-gray-50"
-                  >
-                    <GoogleIcon />
-                    Continuar con Google
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStep('email')}
-                    className="rounded-lg bg-brand-500 px-4 py-3 font-semibold text-white hover:bg-brand-600"
-                  >
-                    Continuar con Email
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPhoneNotice(true)}
-                    className="rounded-lg bg-brand-900 px-4 py-3 font-semibold text-white hover:bg-brand-800"
-                  >
-                    Continuar con Teléfono
-                  </button>
-                  {phoneNotice && (
-                    <p className="text-sm text-gray-500">
-                      El registro por teléfono estará disponible pronto — por ahora usa Google o
-                      Email.
-                    </p>
-                  )}
-                </div>
-              )}
+          {step === 'email' ? (
+            <form onSubmit={handleSubmit} className="mt-8 flex max-w-sm flex-col gap-3">
+              <input
+                type="email"
+                required
+                placeholder="Correo electrónico"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                className="rounded-lg border border-gray-300 px-4 py-3 focus:border-brand-500 focus:outline-none"
+              />
+              <input
+                type="password"
+                required
+                minLength={8}
+                placeholder="Contraseña"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                className="rounded-lg border border-gray-300 px-4 py-3 focus:border-brand-500 focus:outline-none"
+              />
+              {error && <p className="text-sm text-red-500">{error}</p>}
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="rounded-full bg-brand-500 px-4 py-3 font-semibold text-white hover:bg-brand-600 disabled:opacity-60"
+              >
+                {isSubmitting ? 'Creando cuenta...' : 'Registrarme'}
+              </button>
+            </form>
+          ) : (
+            <div className="mt-8 flex max-w-sm flex-col gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingMethod(null)
+                  setStep('age')
+                }}
+                className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-3 font-semibold text-gray-800 hover:bg-gray-50"
+              >
+                <GoogleIcon />
+                Continuar con Google
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingMethod('email')
+                  setStep('age')
+                }}
+                className="rounded-lg bg-brand-500 px-4 py-3 font-semibold text-white hover:bg-brand-600"
+              >
+                Continuar con Email
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingMethod('phone')
+                  setStep('age')
+                }}
+                className="rounded-lg bg-brand-900 px-4 py-3 font-semibold text-white hover:bg-brand-800"
+              >
+                Continuar con Teléfono
+              </button>
+            </div>
+          )}
 
-              <p className="mt-6 text-sm text-gray-500">
-                ¿Ya tienes cuenta?{' '}
-                <Link to="/login" className="font-semibold text-brand-600">
-                  Inicia sesión
-                </Link>
-              </p>
-            </>
+          <p className="mt-6 text-sm text-gray-500">
+            ¿Ya tienes cuenta?{' '}
+            <Link to="/login" className="font-semibold text-brand-600">
+              Inicia sesión
+            </Link>
+          </p>
         </div>
       </div>
 
