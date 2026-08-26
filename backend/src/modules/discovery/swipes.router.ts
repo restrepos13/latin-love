@@ -49,10 +49,16 @@ router.post(
 
     const [userAId, userBId] = [fromUserId, toUserId].sort();
 
+    // El reverseLike check de arriba ya garantiza que el like es mutuo acá, así que si
+    // existía un Match PENDING (de un mensaje previo al match, ver likes.router.ts /
+    // message-request) se sube a ACTIVE en vez de dejarlo pegado — sin esto, alguien podía
+    // darle like de vuelta al remitente desde "Te dieron Like" (ese Swipe ya existe: el
+    // remitente tuvo que darte like primero para poder escribirte) y el match nunca se
+    // activaba porque este upsert no tocaba `status`.
     const match = await prisma.match.upsert({
       where: { userAId_userBId: { userAId, userBId } },
       create: { userAId, userBId },
-      update: {},
+      update: { status: "ACTIVE" },
     });
 
     const [userA, userB] = await Promise.all([
@@ -70,6 +76,7 @@ router.post(
       const other = match.userAId === userId ? userB : userA;
       return {
         id: match.id,
+        status: match.status,
         otherUser: {
           id: other?.id,
           name: other?.profile?.name ?? null,

@@ -5,6 +5,8 @@ import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
 import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
+import { detectViolation } from "../../lib/contentFilter";
+import { emitToUser } from "../../realtime/socket";
 import {
   affinityFromScore,
   createMatcher,
@@ -156,6 +158,65 @@ router.get(
       .filter((id) => !matchedIds.has(id) && !blockedIds.has(id));
 
     res.json(await buildLikesResponse(pendingIds, myProfile, page, affinity));
+  })
+);
+
+const messageRequestSchema = z.object({
+  toUserId: z.string().min(1),
+  body: z.string().trim().min(1).max(2000),
+});
+
+const VIOLATION_MESSAGE: Record<"phone_number" | "banned_word", string> = {
+  phone_number: "No se permite compartir números de teléfono ni otras apps de mensajería.",
+  banned_word: "El mensaje contiene contenido no permitido.",
+};
+
+// Solo se puede iniciar esto a alguien a quien ya le diste like (coincide con que el botón
+// "Escribir mensaje" solo vive en la pestaña "Tus Likes") — crea un Match en estado PENDING
+// (no ACTIVE, para no disparar el modal "¡Es un match!" antes de que sea mutuo de verdad) y
+// el primer mensaje. Ver chat.gateway.ts para la lógica que sube el match a ACTIVE cuando
+// la otra persona responde.
+router.post(
+  "/message-request",
+  requireAuth,
+  requireRole("USER"),
+  asyncHandler(async (req, res) => {
+    const { toUserId, body } = messageRequestSchema.parse(req.body);
+    const userId = req.userId as string;
+
+    if (toUserId === userId) throw new HttpError(400, "Cannot message yourself");
+
+    const violation = await detectViolation(body);
+    if (violation) throw new HttpError(400, VIOLATION_MESSAGE[violation]);
+
+    const myLike = await prisma.swipe.findUnique({
+      where: { fromUserId_toUserId: { fromUserId: userId, toUserId } },
+    });
+    if (!myLike || myLike.action !== "LIKE") {
+      throw new HttpError(400, "Debes darle like a esta persona antes de escribirle");
+    }
+
+    const [userAId, userBId] = [userId, toUserId].sort();
+    const existing = await prisma.match.findUnique({ where: { userAId_userBId: { userAId, userBId } } });
+    if (existing?.status === "ACTIVE") {
+      throw new HttpError(400, "Ya tienes un match con esta persona, usa el chat normal");
+    }
+
+    const match = await prisma.match.upsert({
+      where: { userAId_userBId: { userAId, userBId } },
+      create: { userAId, userBId, status: "PENDING" },
+      update: {},
+    });
+
+    const message = await prisma.message.create({
+      data: { matchId: match.id, senderId: userId, body },
+    });
+
+    emitToUser(userId, "message:new", message);
+    emitToUser(toUserId, "message:new", message);
+    emitToUser(toUserId, "match:request", { matchId: match.id });
+
+    res.status(201).json({ matchId: match.id, message });
   })
 );
 

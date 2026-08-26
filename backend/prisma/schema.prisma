@@ -30,6 +30,11 @@ enum ReportStatus {
   REVIEWED
 }
 
+enum MatchStatus {
+  PENDING
+  ACTIVE
+}
+
 enum Role {
   USER
   ADMIN
@@ -70,8 +75,8 @@ model User {
 }
 
 model Profile {
-  userId           String     @id
-  user             User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId           String      @id
+  user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   name             String
   birthdate        DateTime
   gender           Gender
@@ -81,9 +86,9 @@ model Profile {
   lat              Float?
   lng              Float?
   preferredGenders String[]
-  minAge           Int        @default(18)
-  maxAge           Int        @default(99)
-  maxDistanceKm    Int        @default(50)
+  minAge           Int         @default(18)
+  maxAge           Int         @default(99)
+  maxDistanceKm    Int         @default(50)
   interests        Interest[]
   customTags       String[]
   intentions       Intention[]
@@ -121,11 +126,12 @@ model Swipe {
 }
 
 model Match {
-  id          String    @id @default(cuid())
+  id          String      @id @default(cuid())
   userAId     String
   userBId     String
-  createdAt   DateTime  @default(now())
+  createdAt   DateTime    @default(now())
   unmatchedAt DateTime?
+  status      MatchStatus @default(ACTIVE)
 
   userA User @relation("MatchUserA", fields: [userAId], references: [id], onDelete: Cascade)
   userB User @relation("MatchUserB", fields: [userBId], references: [id], onDelete: Cascade)

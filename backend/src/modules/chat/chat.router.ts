@@ -35,6 +35,7 @@ router.get(
       return {
         id: match.id,
         createdAt: match.createdAt,
+        status: match.status,
         otherUser: {
           id: other.id,
           name: other.profile?.name ?? null,

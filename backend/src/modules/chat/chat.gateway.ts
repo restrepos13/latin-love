@@ -17,6 +17,56 @@ function otherParticipant(match: { userAId: string; userBId: string }, userId: s
   return match.userAId === userId ? match.userBId : match.userAId;
 }
 
+// Un match nace PENDING cuando viene de un mensaje previo al match (POST
+// /likes/message-request — el remitente ya le había dado like al destinatario). Responder
+// a ese mensaje cuenta como que el destinatario también da like: si con eso el like queda
+// mutuo en ambas direcciones, el match pasa a ACTIVE y se dispara el mismo evento match:new
+// (mismo payload que arma swipes.router.ts) para que aparezca el modal "¡Es un match!".
+async function activatePendingMatchIfMutual(
+  io: SocketIOServer,
+  match: { id: string; userAId: string; userBId: string },
+  senderId: string
+) {
+  const recipientId = otherParticipant(match, senderId);
+
+  await prisma.swipe.upsert({
+    where: { fromUserId_toUserId: { fromUserId: senderId, toUserId: recipientId } },
+    create: { fromUserId: senderId, toUserId: recipientId, action: "LIKE" },
+    update: { action: "LIKE" },
+  });
+
+  const [forwardLike, reverseLike] = await Promise.all([
+    prisma.swipe.findUnique({ where: { fromUserId_toUserId: { fromUserId: senderId, toUserId: recipientId } } }),
+    prisma.swipe.findUnique({ where: { fromUserId_toUserId: { fromUserId: recipientId, toUserId: senderId } } }),
+  ]);
+  if (forwardLike?.action !== "LIKE" || reverseLike?.action !== "LIKE") return;
+
+  const updated = await prisma.match.update({ where: { id: match.id }, data: { status: "ACTIVE" } });
+
+  const [userA, userB] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: updated.userAId },
+      include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } },
+    }),
+    prisma.user.findUnique({
+      where: { id: updated.userBId },
+      include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } },
+    }),
+  ]);
+
+  function matchPayloadFor(userId: string) {
+    const other = updated.userAId === userId ? userB : userA;
+    return {
+      id: updated.id,
+      status: updated.status,
+      otherUser: { id: other?.id, name: other?.profile?.name ?? null, photoUrl: other?.photos[0]?.url ?? null },
+    };
+  }
+
+  io.to(userRoom(updated.userAId)).emit("match:new", { match: matchPayloadFor(updated.userAId) });
+  io.to(userRoom(updated.userBId)).emit("match:new", { match: matchPayloadFor(updated.userBId) });
+}
+
 export function registerChatHandlers(io: SocketIOServer, socket: Socket) {
   const userId = socket.data.userId as string;
 
@@ -43,6 +93,10 @@ export function registerChatHandlers(io: SocketIOServer, socket: Socket) {
 
       io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("message:new", message);
       ack?.({ ok: true });
+
+      if (match.status === "PENDING") {
+        void activatePendingMatchIfMutual(io, match, userId);
+      }
 
       void scheduleNpcReplyIfApplicable(io, match, otherParticipant(match, userId));
     }

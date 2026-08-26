@@ -4,6 +4,7 @@ import { AppShell } from '../components/AppShell'
 import { ProfileCard } from '../components/ProfileCard'
 import { CupidArrowIcon } from '../components/icons'
 import { MatchModal } from '../components/MatchModal'
+import { MessageRequestModal } from '../components/MessageRequestModal'
 import { api } from '../lib/api'
 import { formatLocationLabel } from '../lib/location'
 import { AFFINITY_LABEL } from '../lib/affinity'
@@ -30,6 +31,7 @@ export function LikesPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [activeMatch, setActiveMatch] = useState<Match | null>(null)
+  const [messageTarget, setMessageTarget] = useState<{ id: string; name: string } | null>(null)
 
   useEffect(() => {
     setIsLoading(true)
@@ -136,24 +138,34 @@ export function LikesPage() {
                     />
                   </Link>
 
-                  <div className="mt-3 flex gap-4">
+                  {tab === 'received' ? (
+                    <div className="mt-3 flex gap-4">
+                      <button
+                        type="button"
+                        onClick={() => handleAction(item.id, 'PASS')}
+                        className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-xl text-brand-500 shadow disabled:opacity-40"
+                        aria-label="Pass"
+                      >
+                        ✕
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleAction(item.id, 'LIKE')}
+                        className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-700 text-white shadow disabled:opacity-40"
+                        aria-label="Like"
+                      >
+                        <CupidArrowIcon />
+                      </button>
+                    </div>
+                  ) : (
                     <button
                       type="button"
-                      onClick={() => handleAction(item.id, 'PASS')}
-                      className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-xl text-brand-500 shadow disabled:opacity-40"
-                      aria-label="Pass"
+                      onClick={() => setMessageTarget({ id: item.id, name: item.name })}
+                      className="mt-3 w-full rounded-full bg-brand-700 px-6 py-3 font-semibold text-white hover:bg-brand-800"
                     >
-                      ✕
+                      Escribir mensaje
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleAction(item.id, 'LIKE')}
-                      className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-700 text-white shadow disabled:opacity-40"
-                      aria-label="Like"
-                    >
-                      <CupidArrowIcon />
-                    </button>
-                  </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -175,6 +187,14 @@ export function LikesPage() {
       </main>
 
       {activeMatch && <MatchModal match={activeMatch} onClose={() => setActiveMatch(null)} />}
+
+      {messageTarget && (
+        <MessageRequestModal
+          targetUserId={messageTarget.id}
+          targetName={messageTarget.name}
+          onClose={() => setMessageTarget(null)}
+        />
+      )}
     </AppShell>
   )
 }

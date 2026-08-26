@@ -124,8 +124,11 @@ export interface LastMessagePreview {
   createdAt: string
 }
 
+export type MatchStatus = 'PENDING' | 'ACTIVE'
+
 export interface Match {
   id: string
+  status: MatchStatus
   otherUser: MatchedUser
   lastMessage?: LastMessagePreview
 }

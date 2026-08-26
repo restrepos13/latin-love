@@ -45,7 +45,14 @@ export function MatchesPage() {
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-gray-800">{match.otherUser.name}</p>
+                  <div className="flex items-center gap-2">
+                    <p className="font-semibold text-gray-800">{match.otherUser.name}</p>
+                    {match.status === 'PENDING' && (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+                        Pendiente
+                      </span>
+                    )}
+                  </div>
                   {match.lastMessage && (
                     <p className="truncate text-sm text-gray-500">{match.lastMessage.body}</p>
                   )}

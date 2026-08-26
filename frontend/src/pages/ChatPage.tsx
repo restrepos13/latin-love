@@ -44,8 +44,13 @@ export function ChatPage() {
               className="h-9 w-9 rounded-full object-cover"
             />
           )}
-          <span className="flex-1 font-semibold text-gray-800">
+          <span className="flex flex-1 items-center gap-2 font-semibold text-gray-800">
             {isLoading ? 'Cargando...' : (match?.otherUser.name ?? 'Chat')}
+            {match?.status === 'PENDING' && (
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+                Pendiente
+              </span>
+            )}
           </span>
           {match && (
             <div className="relative">
