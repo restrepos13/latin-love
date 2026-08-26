@@ -17,6 +17,7 @@ import { MatchesPage } from './pages/MatchesPage'
 import { ChatPage } from './pages/ChatPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { AdminPage } from './pages/AdminPage'
+import { NpcEditorPage } from './pages/NpcEditorPage'
 import { useAuthStore } from './stores/authStore'
 
 export default function App() {
@@ -116,6 +117,26 @@ export default function App() {
             <ProtectedRoute>
               <RequireRole roles={['ADMIN', 'DEV']}>
                 <AdminPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/npcs/new"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['DEV']}>
+                <NpcEditorPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/npcs/:id/edit"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['DEV']}>
+                <NpcEditorPage />
               </RequireRole>
             </ProtectedRoute>
           }

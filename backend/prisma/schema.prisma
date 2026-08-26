@@ -196,6 +196,50 @@ model NpcProfile {
   active          Boolean  @default(true)
   updatedAt       DateTime @updatedAt
 
+  // 1. Estilo de conversación (11 dimensiones) — ConversationStyle en npc.schemas.ts
+  conversationStyle Json?
+
+  // 2. Gustos y desagrados — CategoryDetailItem[] en npc.schemas.ts
+  likes    Json?
+  dislikes Json?
+
+  // 3. Nivel de conocimiento por temas — KnowledgeTopic[] en npc.schemas.ts
+  knowledgeTopics Json?
+
+  // 4. Objetivos y proyectos de vida
+  lifeGoals String[]
+
+  // 5. Miedos e inseguridades
+  fears        String[]
+  insecurities String[]
+
+  // 6. Relación con la app (distinto de Profile.intentions: esto es
+  // autoconocimiento/comportamiento del personaje, no afinidad de matching)
+  appGoals String[]
+
+  // 7. Límites personales
+  boundaryTopics     String[]
+  discomfortTriggers String[]
+
+  // 8. Estilo de vida y horarios — Lifestyle en npc.schemas.ts. Solo el
+  // chronotype dentro de este objeto mueve comportamiento real (latencia de
+  // respuesta en npc.service.ts); el resto alimenta el prompt únicamente.
+  lifestyle Json?
+
+  // 9. Evolución controlada — qué puede/no puede cambiar con el tiempo
+  mutableTraits   String[]
+  immutableTraits String[]
+
+  // 10. Apariencia narrativa — Appearance en npc.schemas.ts
+  appearance Json?
+
+  // 11. Red social inicial (narrativa, no vínculos reales a otros NPCs) —
+  // SocialCircleEntry[] en npc.schemas.ts
+  socialCircle Json?
+
+  // 12. Evento definitorio — DefiningEvent[] en npc.schemas.ts
+  definingEvents Json?
+
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 

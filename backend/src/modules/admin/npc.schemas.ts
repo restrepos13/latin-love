@@ -1,12 +1,94 @@
 import { z } from "zod";
 import { isValidCountryName } from "../../lib/countries";
+import { isValidLanguageCode } from "../../lib/languages";
 
 const MIN_AGE = 18;
+const LEVEL_0_5 = z.number().int().min(0).max(5);
 
 function isAtLeastMinAge(birthdate: Date, now: Date = new Date()): boolean {
   const minBirthdate = new Date(now.getFullYear() - MIN_AGE, now.getMonth(), now.getDate());
   return birthdate <= minBirthdate;
 }
+
+const languageCodeSchema = z.string().refine(isValidLanguageCode, { message: "Idioma no reconocido" });
+
+// 1. Estilo de conversación — 10 dimensiones 0-5 (3 = neutral, no hay "vacío" real
+// para un nivel) + 1 enum. Todo el objeto tiene default({}) para que, si se omite
+// por completo, cada campo interno aplique igual su propio default.
+export const conversationStyleSchema = z
+  .object({
+    replyLength: z.enum(["short", "medium", "long"]).default("medium"),
+    questionFrequency: LEVEL_0_5.default(3),
+    emojiUsage: LEVEL_0_5.default(3),
+    formality: LEVEL_0_5.default(3),
+    sarcasm: LEVEL_0_5.default(3),
+    spontaneity: LEVEL_0_5.default(3),
+    energy: LEVEL_0_5.default(3),
+    regionalSlang: LEVEL_0_5.default(3),
+    abbreviations: LEVEL_0_5.default(3),
+    jokeFrequency: LEVEL_0_5.default(3),
+    topicInitiative: LEVEL_0_5.default(3),
+  })
+  .default({});
+export type ConversationStyle = z.infer<typeof conversationStyleSchema>;
+
+// 2. Gustos y desagrados — pares categoría + detalle (categorías libres, con
+// chips sugeridos en el frontend, no un enum fijo: los ejemplos de "le gusta" y
+// "no le gusta" ya usan categorías distintas entre sí).
+export const categoryDetailItemSchema = z.object({
+  category: z.string().trim().min(1).max(40),
+  detail: z.string().trim().min(1).max(200),
+});
+export type CategoryDetailItem = z.infer<typeof categoryDetailItemSchema>;
+
+// 3. Nivel de conocimiento por tema — 0 (no sabe nada) a 5 (experto/apasionado).
+export const knowledgeTopicSchema = z.object({
+  topic: z.string().trim().min(1).max(40),
+  level: LEVEL_0_5,
+});
+export type KnowledgeTopic = z.infer<typeof knowledgeTopicSchema>;
+
+// 8. Estilo de vida y horarios. Solo `chronotype` mueve comportamiento real
+// (latencia de respuesta) — el resto es narrativo, alimenta el system prompt.
+export const lifestyleSchema = z
+  .object({
+    workSchedule: z.string().trim().max(200).default(""),
+    sleepSchedule: z.string().trim().max(200).default(""),
+    daysOff: z.array(z.string().trim().min(1).max(20)).max(7).default([]),
+    chronotype: z.enum(["early_bird", "night_owl", "flexible"]).default("flexible"),
+    routines: z.string().trim().max(500).default(""),
+  })
+  .default({});
+export type Lifestyle = z.infer<typeof lifestyleSchema>;
+
+// 10. Apariencia narrativa — descriptiva, debe mantenerse consistente.
+export const appearanceSchema = z
+  .object({
+    hair: z.string().trim().max(100).default(""),
+    height: z.string().trim().max(50).default(""),
+    style: z.string().trim().max(200).default(""),
+    tattoos: z.string().trim().max(200).default(""),
+    piercings: z.string().trim().max(200).default(""),
+    distinctiveFeatures: z.string().trim().max(200).default(""),
+    accessories: z.string().trim().max(200).default(""),
+  })
+  .default({});
+export type Appearance = z.infer<typeof appearanceSchema>;
+
+// 11. Red social inicial — narrativa (no vínculos reales a otros NPCs del sistema).
+export const socialCircleEntrySchema = z.object({
+  type: z.string().trim().min(1).max(40),
+  name: z.string().trim().min(1).max(60),
+  description: z.string().trim().max(300).default(""),
+});
+export type SocialCircleEntry = z.infer<typeof socialCircleEntrySchema>;
+
+// 12. Evento definitorio.
+export const definingEventSchema = z.object({
+  title: z.string().trim().min(1).max(100),
+  description: z.string().trim().max(500).default(""),
+});
+export type DefiningEvent = z.infer<typeof definingEventSchema>;
 
 export const npcProfileSchema = z.object({
   name: z.string().trim().min(1).max(60),
@@ -17,12 +99,35 @@ export const npcProfileSchema = z.object({
   city: z.string().trim().min(1).max(100).optional(),
   interestIds: z.array(z.string()).max(15).default([]),
   customTags: z.array(z.string().trim().min(1).max(30)).max(10).default([]),
+  intentions: z
+    .array(z.enum(["RELATIONSHIP", "CASUAL", "INTERCULTURAL", "NEW_EXPERIENCES"]))
+    .default([]),
+  primaryLanguage: languageCodeSchema.optional(),
+  otherLanguages: z.array(languageCodeSchema).default([]),
 
   archetype: z.string().trim().max(60).optional(),
   personality: z.string().trim().max(1000).optional(),
   backstory: z.string().trim().max(2000).optional(),
   motivation: z.string().trim().max(1000).optional(),
   secrets: z.string().trim().max(1000).optional(),
+
+  // 1-12: personalización avanzada.
+  conversationStyle: conversationStyleSchema,
+  likes: z.array(categoryDetailItemSchema).max(20).default([]),
+  dislikes: z.array(categoryDetailItemSchema).max(20).default([]),
+  knowledgeTopics: z.array(knowledgeTopicSchema).max(30).default([]),
+  lifeGoals: z.array(z.string().trim().min(1).max(80)).max(10).default([]),
+  fears: z.array(z.string().trim().min(1).max(60)).max(8).default([]),
+  insecurities: z.array(z.string().trim().min(1).max(60)).max(8).default([]),
+  appGoals: z.array(z.string().trim().min(1).max(60)).max(8).default([]),
+  boundaryTopics: z.array(z.string().trim().min(1).max(60)).max(8).default([]),
+  discomfortTriggers: z.array(z.string().trim().min(1).max(60)).max(8).default([]),
+  lifestyle: lifestyleSchema,
+  mutableTraits: z.array(z.string().trim().min(1).max(60)).max(10).default([]),
+  immutableTraits: z.array(z.string().trim().min(1).max(60)).max(10).default([]),
+  appearance: appearanceSchema,
+  socialCircle: z.array(socialCircleEntrySchema).max(15).default([]),
+  definingEvents: z.array(definingEventSchema).max(15).default([]),
 
   systemPrompt: z.string().trim().min(1).max(4000),
   replyDelayMinMs: z.coerce.number().int().min(0).max(600_000).default(2000),
@@ -31,3 +136,45 @@ export const npcProfileSchema = z.object({
 });
 
 export type NpcProfileInput = z.infer<typeof npcProfileSchema>;
+
+// Asistente de creación con IA (Bedrock) — request laxo a propósito: el borrador
+// puede estar a medio llenar, así que nada de las validaciones estrictas de
+// npcProfileSchema (edad mínima, systemPrompt requerido, etc.) aplican acá.
+export const npcSuggestRequestSchema = z.object({
+  name: z.string().trim().max(60).optional(),
+  archetype: z.string().trim().max(60).optional(),
+  personality: z.string().trim().max(1000).optional(),
+  backstory: z.string().trim().max(2000).optional(),
+  motivation: z.string().trim().max(1000).optional(),
+  bio: z.string().trim().max(500).optional(),
+  country: z.string().trim().max(60).optional(),
+  city: z.string().trim().max(100).optional(),
+  lifeGoals: z.array(z.string()).default([]),
+  fears: z.array(z.string()).default([]),
+  insecurities: z.array(z.string()).default([]),
+  appGoals: z.array(z.string()).default([]),
+  boundaryTopics: z.array(z.string()).default([]),
+  discomfortTriggers: z.array(z.string()).default([]),
+  knowledgeTopics: z.array(knowledgeTopicSchema).default([]),
+  definingEvents: z.array(definingEventSchema).default([]),
+  socialCircle: z.array(socialCircleEntrySchema).default([]),
+});
+export type NpcSuggestRequestInput = z.infer<typeof npcSuggestRequestSchema>;
+
+const suggestionTargetSchema = z.object({
+  lifeGoals: z.array(z.string()).optional(),
+  fears: z.array(z.string()).optional(),
+  insecurities: z.array(z.string()).optional(),
+  appGoals: z.array(z.string()).optional(),
+  boundaryTopics: z.array(z.string()).optional(),
+  discomfortTriggers: z.array(z.string()).optional(),
+  knowledgeTopics: z.array(knowledgeTopicSchema).optional(),
+  definingEvents: z.array(definingEventSchema).optional(),
+  socialCircle: z.array(socialCircleEntrySchema).optional(),
+});
+
+export const npcSuggestResponseSchema = z.object({
+  suggestions: suggestionTargetSchema,
+  inconsistencies: z.array(z.string()).default([]),
+});
+export type NpcSuggestResult = z.infer<typeof npcSuggestResponseSchema>;

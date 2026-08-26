@@ -195,6 +195,71 @@ export interface NpcSummary {
   replyDelayMaxMs?: number
 }
 
+export type ReplyLength = 'short' | 'medium' | 'long'
+export type Chronotype = 'early_bird' | 'night_owl' | 'flexible'
+
+// 1. Estilo de conversación — niveles 0-5, 3 = neutral (un slider no tiene un
+// estado "vacío" real, así que todo NPC nuevo arranca en el punto neutral).
+export interface ConversationStyle {
+  replyLength: ReplyLength
+  questionFrequency: number
+  emojiUsage: number
+  formality: number
+  sarcasm: number
+  spontaneity: number
+  energy: number
+  regionalSlang: number
+  abbreviations: number
+  jokeFrequency: number
+  topicInitiative: number
+}
+
+// 2. Gustos y desagrados (categoría libre + detalle).
+export interface CategoryDetailItem {
+  category: string
+  detail: string
+}
+
+// 3. Nivel de conocimiento por tema — level: 0 (no sabe nada) a 5 (experto).
+export interface KnowledgeTopic {
+  topic: string
+  level: number
+}
+
+// 8. Estilo de vida y horarios — solo chronotype mueve comportamiento real
+// (latencia de respuesta); el resto es narrativo.
+export interface Lifestyle {
+  workSchedule: string
+  sleepSchedule: string
+  daysOff: string[]
+  chronotype: Chronotype
+  routines: string
+}
+
+// 10. Apariencia narrativa.
+export interface Appearance {
+  hair: string
+  height: string
+  style: string
+  tattoos: string
+  piercings: string
+  distinctiveFeatures: string
+  accessories: string
+}
+
+// 11. Red social inicial (narrativa, no vínculos reales a otros NPCs).
+export interface SocialCircleEntry {
+  type: string
+  name: string
+  description: string
+}
+
+// 12. Evento definitorio.
+export interface DefiningEvent {
+  title: string
+  description: string
+}
+
 export interface NpcDetail {
   id: string
   email: string
@@ -207,11 +272,32 @@ export interface NpcDetail {
   city: string
   interestIds: string[]
   customTags: string[]
+  intentions: Intention[]
+  primaryLanguage: string
+  otherLanguages: string[]
   archetype: string
   personality: string
   backstory: string
   motivation: string
   secrets: string
+
+  conversationStyle: ConversationStyle
+  likes: CategoryDetailItem[]
+  dislikes: CategoryDetailItem[]
+  knowledgeTopics: KnowledgeTopic[]
+  lifeGoals: string[]
+  fears: string[]
+  insecurities: string[]
+  appGoals: string[]
+  boundaryTopics: string[]
+  discomfortTriggers: string[]
+  lifestyle: Lifestyle
+  mutableTraits: string[]
+  immutableTraits: string[]
+  appearance: Appearance
+  socialCircle: SocialCircleEntry[]
+  definingEvents: DefiningEvent[]
+
   systemPrompt: string
   replyDelayMinMs: number
   replyDelayMaxMs: number
@@ -230,4 +316,20 @@ export interface NpcMetrics {
   likesReceived: number
   avgReplyLatencyMs: number | null
   lastActiveAt: string | null
+}
+
+export type NpcSuggestableFields =
+  | 'lifeGoals'
+  | 'fears'
+  | 'insecurities'
+  | 'appGoals'
+  | 'boundaryTopics'
+  | 'discomfortTriggers'
+  | 'knowledgeTopics'
+  | 'definingEvents'
+  | 'socialCircle'
+
+export interface NpcSuggestResponse {
+  suggestions: Partial<Pick<NpcDraft, NpcSuggestableFields>>
+  inconsistencies: string[]
 }

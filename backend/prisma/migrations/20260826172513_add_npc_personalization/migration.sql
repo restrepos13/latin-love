@@ -1,0 +1,18 @@
+-- AlterTable
+ALTER TABLE "NpcProfile" ADD COLUMN     "appGoals" TEXT[],
+ADD COLUMN     "appearance" JSONB,
+ADD COLUMN     "boundaryTopics" TEXT[],
+ADD COLUMN     "conversationStyle" JSONB,
+ADD COLUMN     "definingEvents" JSONB,
+ADD COLUMN     "discomfortTriggers" TEXT[],
+ADD COLUMN     "dislikes" JSONB,
+ADD COLUMN     "fears" TEXT[],
+ADD COLUMN     "immutableTraits" TEXT[],
+ADD COLUMN     "insecurities" TEXT[],
+ADD COLUMN     "knowledgeTopics" JSONB,
+ADD COLUMN     "lifeGoals" TEXT[],
+ADD COLUMN     "lifestyle" JSONB,
+ADD COLUMN     "likes" JSONB,
+ADD COLUMN     "mutableTraits" TEXT[],
+ADD COLUMN     "socialCircle" JSONB,
+ALTER COLUMN "updatedAt" DROP DEFAULT;

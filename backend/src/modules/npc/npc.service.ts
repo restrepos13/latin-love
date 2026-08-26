@@ -1,5 +1,5 @@
 import { Server as SocketIOServer } from "socket.io";
-import type { Match } from "@prisma/client";
+import type { Match, Prisma } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { userRoom } from "../../realtime/socket";
 import { generateNpcReply, type NpcReplyTurn } from "../../lib/npcReply";
@@ -8,6 +8,55 @@ const HISTORY_SIZE = 10;
 
 function randomDelayMs(min: number, max: number): number {
   return Math.floor(min + Math.random() * (max - min));
+}
+
+type Chronotype = "early_bird" | "night_owl" | "flexible";
+
+// Lectura a mano y defensiva, separada del helper genérico de parseo de Json que
+// usa admin.router.ts — este campo sí mueve comportamiento real (cuándo se
+// entrega un mensaje), así que un valor corrupto o inesperado nunca debe poder
+// romper el envío: siempre cae a "flexible" en vez de lanzar.
+function readChronotype(lifestyle: Prisma.JsonValue | null | undefined): Chronotype {
+  if (lifestyle && typeof lifestyle === "object" && !Array.isArray(lifestyle)) {
+    const value = (lifestyle as Record<string, unknown>).chronotype;
+    if (value === "early_bird" || value === "night_owl") return value;
+  }
+  return "flexible";
+}
+
+function isWithinHourWindow(hour: number, startHour: number, endHour: number): boolean {
+  return startHour <= endHour
+    ? hour >= startHour && hour < endHour
+    : hour >= startHour || hour < endHour;
+}
+
+const NIGHT_OWL_ACTIVE_WINDOW: [number, number] = [22, 4]; // 10pm–4am
+const EARLY_BIRD_ACTIVE_WINDOW: [number, number] = [5, 10]; // 5am–10am
+const ACTIVE_WINDOW_FACTOR = 0.5;
+const INACTIVE_WINDOW_FACTOR = 1.5;
+const MIN_DELAY_FLOOR_MS = 500;
+const MAX_DELAY_FLOOR_MS = 1000;
+
+// Cada chronotype tiene su propia ventana activa (no es simplemente "lo opuesto"
+// del otro) — un night_owl responde rápido de madrugada, un early_bird responde
+// rápido temprano en la mañana; fuera de su ventana, ambos responden más lento.
+// Hook liviano a propósito: no es un motor de simulación de vida completo.
+export function applyChronotypeAdjustment(
+  min: number,
+  max: number,
+  chronotype: Chronotype,
+  hour: number
+): [number, number] {
+  if (chronotype === "flexible") return [min, max];
+
+  const [start, end] = chronotype === "night_owl" ? NIGHT_OWL_ACTIVE_WINDOW : EARLY_BIRD_ACTIVE_WINDOW;
+  const isActiveWindow = isWithinHourWindow(hour, start, end);
+  const factor = isActiveWindow ? ACTIVE_WINDOW_FACTOR : INACTIVE_WINDOW_FACTOR;
+
+  return [
+    Math.max(MIN_DELAY_FLOOR_MS, Math.round(min * factor)),
+    Math.max(MAX_DELAY_FLOOR_MS, Math.round(max * factor)),
+  ];
 }
 
 export async function scheduleNpcReplyIfApplicable(
@@ -31,7 +80,14 @@ export async function scheduleNpcReplyIfApplicable(
       content: message.body,
     }));
 
-  const delayMs = randomDelayMs(npcProfile.replyDelayMinMs, npcProfile.replyDelayMaxMs);
+  const chronotype = readChronotype(npcProfile.lifestyle);
+  const [adjustedMinMs, adjustedMaxMs] = applyChronotypeAdjustment(
+    npcProfile.replyDelayMinMs,
+    npcProfile.replyDelayMaxMs,
+    chronotype,
+    new Date().getHours()
+  );
+  const delayMs = randomDelayMs(adjustedMinMs, adjustedMaxMs);
 
   setTimeout(() => {
     void (async () => {

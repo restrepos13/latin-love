@@ -1,12 +1,24 @@
 import { Router } from "express";
 import { z } from "zod";
-import type { User, Profile, NpcProfile, Interest } from "@prisma/client";
+import type { User, Profile, NpcProfile, Interest, Prisma } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
 import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
-import { npcProfileSchema } from "./npc.schemas";
+import { bedrockEnabled } from "../../config/env";
+import { suggestNpcTraits } from "../../lib/bedrock";
+import {
+  npcProfileSchema,
+  npcSuggestRequestSchema,
+  conversationStyleSchema,
+  categoryDetailItemSchema,
+  knowledgeTopicSchema,
+  lifestyleSchema,
+  appearanceSchema,
+  socialCircleEntrySchema,
+  definingEventSchema,
+} from "./npc.schemas";
 
 const router = Router();
 
@@ -14,6 +26,14 @@ type NpcUserFull = User & {
   profile: (Profile & { interests: Interest[] }) | null;
   npcProfile: NpcProfile | null;
 };
+
+// Prisma no da ninguna garantía de forma sobre columnas Json — se re-valida al
+// leer, no solo al escribir, para que un valor corrupto o de un schema viejo
+// nunca llegue crudo al frontend.
+function parseJsonField<T>(schema: z.ZodType<T>, value: Prisma.JsonValue | null | undefined): T {
+  const result = schema.safeParse(value ?? undefined);
+  return result.success ? result.data : schema.parse(undefined);
+}
 
 // Combining diacritical marks (U+0300–U+036F), built from code points so the
 // source file has no raw combining characters sitting in it.
@@ -49,11 +69,38 @@ function toNpcDetail(npcUser: NpcUserFull) {
     city: npcUser.profile?.city ?? "",
     interestIds: npcUser.profile?.interests.map((interest) => interest.id) ?? [],
     customTags: npcUser.profile?.customTags ?? [],
+    intentions: npcUser.profile?.intentions ?? [],
+    primaryLanguage: npcUser.profile?.primaryLanguage ?? "",
+    otherLanguages: npcUser.profile?.otherLanguages ?? [],
     archetype: npcUser.npcProfile?.archetype ?? "",
     personality: npcUser.npcProfile?.personality ?? "",
     backstory: npcUser.npcProfile?.backstory ?? "",
     motivation: npcUser.npcProfile?.motivation ?? "",
     secrets: npcUser.npcProfile?.secrets ?? "",
+
+    conversationStyle: parseJsonField(conversationStyleSchema, npcUser.npcProfile?.conversationStyle),
+    likes: parseJsonField(z.array(categoryDetailItemSchema).default([]), npcUser.npcProfile?.likes),
+    dislikes: parseJsonField(z.array(categoryDetailItemSchema).default([]), npcUser.npcProfile?.dislikes),
+    knowledgeTopics: parseJsonField(
+      z.array(knowledgeTopicSchema).default([]),
+      npcUser.npcProfile?.knowledgeTopics
+    ),
+    lifeGoals: npcUser.npcProfile?.lifeGoals ?? [],
+    fears: npcUser.npcProfile?.fears ?? [],
+    insecurities: npcUser.npcProfile?.insecurities ?? [],
+    appGoals: npcUser.npcProfile?.appGoals ?? [],
+    boundaryTopics: npcUser.npcProfile?.boundaryTopics ?? [],
+    discomfortTriggers: npcUser.npcProfile?.discomfortTriggers ?? [],
+    lifestyle: parseJsonField(lifestyleSchema, npcUser.npcProfile?.lifestyle),
+    mutableTraits: npcUser.npcProfile?.mutableTraits ?? [],
+    immutableTraits: npcUser.npcProfile?.immutableTraits ?? [],
+    appearance: parseJsonField(appearanceSchema, npcUser.npcProfile?.appearance),
+    socialCircle: parseJsonField(z.array(socialCircleEntrySchema).default([]), npcUser.npcProfile?.socialCircle),
+    definingEvents: parseJsonField(
+      z.array(definingEventSchema).default([]),
+      npcUser.npcProfile?.definingEvents
+    ),
+
     systemPrompt: npcUser.npcProfile?.systemPrompt ?? "",
     replyDelayMinMs: npcUser.npcProfile?.replyDelayMinMs ?? 2000,
     replyDelayMaxMs: npcUser.npcProfile?.replyDelayMaxMs ?? 6000,
@@ -244,6 +291,9 @@ router.post(
             city: input.city,
             preferredGenders: [],
             customTags: input.customTags,
+            intentions: input.intentions,
+            primaryLanguage: input.primaryLanguage,
+            otherLanguages: input.otherLanguages,
             interests: { connect: input.interestIds.map((id) => ({ id })) },
           },
         },
@@ -254,6 +304,22 @@ router.post(
             backstory: input.backstory,
             motivation: input.motivation,
             secrets: input.secrets,
+            conversationStyle: input.conversationStyle,
+            likes: input.likes,
+            dislikes: input.dislikes,
+            knowledgeTopics: input.knowledgeTopics,
+            lifeGoals: input.lifeGoals,
+            fears: input.fears,
+            insecurities: input.insecurities,
+            appGoals: input.appGoals,
+            boundaryTopics: input.boundaryTopics,
+            discomfortTriggers: input.discomfortTriggers,
+            lifestyle: input.lifestyle,
+            mutableTraits: input.mutableTraits,
+            immutableTraits: input.immutableTraits,
+            appearance: input.appearance,
+            socialCircle: input.socialCircle,
+            definingEvents: input.definingEvents,
             systemPrompt: input.systemPrompt,
             replyDelayMinMs: input.replyDelayMinMs,
             replyDelayMaxMs: input.replyDelayMaxMs,
@@ -289,6 +355,9 @@ router.put(
           country: input.country,
           city: input.city,
           customTags: input.customTags,
+          intentions: input.intentions,
+          primaryLanguage: input.primaryLanguage,
+          otherLanguages: input.otherLanguages,
           interests: { set: input.interestIds.map((id) => ({ id })) },
         },
       }),
@@ -300,6 +369,22 @@ router.put(
           backstory: input.backstory,
           motivation: input.motivation,
           secrets: input.secrets,
+          conversationStyle: input.conversationStyle,
+          likes: input.likes,
+          dislikes: input.dislikes,
+          knowledgeTopics: input.knowledgeTopics,
+          lifeGoals: input.lifeGoals,
+          fears: input.fears,
+          insecurities: input.insecurities,
+          appGoals: input.appGoals,
+          boundaryTopics: input.boundaryTopics,
+          discomfortTriggers: input.discomfortTriggers,
+          lifestyle: input.lifestyle,
+          mutableTraits: input.mutableTraits,
+          immutableTraits: input.immutableTraits,
+          appearance: input.appearance,
+          socialCircle: input.socialCircle,
+          definingEvents: input.definingEvents,
           systemPrompt: input.systemPrompt,
           replyDelayMinMs: input.replyDelayMinMs,
           replyDelayMaxMs: input.replyDelayMaxMs,
@@ -314,6 +399,25 @@ router.put(
     });
 
     res.json(toNpcDetail(npcUser));
+  })
+);
+
+router.post(
+  "/npcs/suggest",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    if (!bedrockEnabled) {
+      throw new HttpError(503, "El asistente de IA no está configurado en este entorno.", "BEDROCK_DISABLED");
+    }
+    const draft = npcSuggestRequestSchema.parse(req.body);
+    try {
+      const result = await suggestNpcTraits(draft);
+      res.json(result);
+    } catch (err) {
+      console.error("suggestNpcTraits failed", err);
+      throw new HttpError(502, "No se pudieron generar sugerencias, intenta de nuevo.", "BEDROCK_CALL_FAILED");
+    }
   })
 );
 

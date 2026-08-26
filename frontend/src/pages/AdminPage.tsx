@@ -1,10 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { Navbar } from '../components/Navbar'
 import { api } from '../lib/api'
 import { useAuthStore } from '../stores/authStore'
-import { NpcFormModal } from '../components/admin/NpcFormModal'
 import { NpcMetricsPanel } from '../components/admin/NpcMetricsPanel'
-import type { BannedWord, NpcDetail, NpcSummary, Report } from '../types'
+import type { BannedWord, NpcSummary, Report } from '../types'
 
 function formatDate(value: string | null): string {
   if (!value) return 'Nunca'
@@ -17,8 +17,6 @@ export function AdminPage() {
 
   const [npcs, setNpcs] = useState<NpcSummary[]>([])
   const [isLoadingNpcs, setIsLoadingNpcs] = useState(true)
-  const [formNpc, setFormNpc] = useState<NpcDetail | 'new' | null>(null)
-  const [isLoadingNpcDetail, setIsLoadingNpcDetail] = useState<string | null>(null)
   const [expandedMetricsId, setExpandedMetricsId] = useState<string | null>(null)
 
   const [reports, setReports] = useState<Report[]>([])
@@ -47,21 +45,6 @@ export function AdminPage() {
     loadReports()
     loadNpcs()
   }, [])
-
-  async function openEditNpc(id: string) {
-    setIsLoadingNpcDetail(id)
-    try {
-      const { data } = await api.get<NpcDetail>(`/admin/npcs/${id}`)
-      setFormNpc(data)
-    } finally {
-      setIsLoadingNpcDetail(null)
-    }
-  }
-
-  function handleNpcSaved() {
-    setFormNpc(null)
-    loadNpcs()
-  }
 
   function toggleMetrics(id: string) {
     setExpandedMetricsId((current) => (current === id ? null : id))
@@ -111,13 +94,12 @@ export function AdminPage() {
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold text-gray-800">Personajes IA</h2>
             {isDev && (
-              <button
-                type="button"
-                onClick={() => setFormNpc('new')}
+              <Link
+                to="/admin/npcs/new"
                 className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700"
               >
                 + Crear personaje
-              </button>
+              </Link>
             )}
           </div>
 
@@ -165,14 +147,12 @@ export function AdminPage() {
                   </p>
 
                   <div className="mt-3 flex gap-4 border-t border-gray-100 pt-3">
-                    <button
-                      type="button"
-                      onClick={() => openEditNpc(npc.id)}
-                      disabled={isLoadingNpcDetail === npc.id}
-                      className="text-sm font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50"
+                    <Link
+                      to={`/admin/npcs/${npc.id}/edit`}
+                      className="text-sm font-semibold text-brand-600 hover:text-brand-700"
                     >
-                      {isLoadingNpcDetail === npc.id ? 'Cargando...' : 'Editar'}
-                    </button>
+                      Editar
+                    </Link>
                     <button
                       type="button"
                       onClick={() => toggleMetrics(npc.id)}
@@ -192,14 +172,6 @@ export function AdminPage() {
             </div>
           )}
         </section>
-
-        {formNpc && (
-          <NpcFormModal
-            npc={formNpc === 'new' ? null : formNpc}
-            onClose={() => setFormNpc(null)}
-            onSaved={handleNpcSaved}
-          />
-        )}
 
         <section className="mt-8">
           <h2 className="text-lg font-semibold text-gray-800">Reportes</h2>
