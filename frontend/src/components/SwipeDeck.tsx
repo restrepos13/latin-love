@@ -10,6 +10,34 @@ import type { Candidate, Match, SwipeAction } from '../types'
 const VISIBLE_CARDS = 3
 const REFETCH_THRESHOLD = 2
 
+// Aproximación simple del ícono de Cupido de la marca (corazón + flecha) — dibujar un
+// querubín detallado a mano en SVG no es confiable, esto es reconocible y mantenible.
+function CupidArrowIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M10 16.5C10 16.5 2.5 11.5 2.5 6.8C2.5 4.2 4.5 2.5 6.8 2.5C8.6 2.5 10 4 10 4C10 4 11.4 2.5 13.2 2.5C15.5 2.5 17.5 4.2 17.5 6.8C17.5 11.5 10 16.5 10 16.5Z"
+        fill="currentColor"
+      />
+      <path d="M1.5 18.5L16 4" stroke="white" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M16 4L12.5 4.5M16 4L15.5 7.5"
+        stroke="white"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M1.5 18.5L4 17.8M1.5 18.5L2.2 16"
+        stroke="white"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 export function SwipeDeck() {
   const candidates = useDiscoveryStore((state) => state.candidates)
   const isLoading = useDiscoveryStore((state) => state.isLoading)
@@ -55,6 +83,10 @@ export function SwipeDeck() {
   }
 
   const topCandidate = candidates[0]
+  const nextCandidate = candidates[1]
+  const nextPhotoUrl = nextCandidate
+    ? (nextCandidate.photos.find((photo) => photo.isPrimary) ?? nextCandidate.photos[0])?.url
+    : undefined
 
   return (
     <div className="flex flex-col items-center gap-6">
@@ -78,6 +110,15 @@ export function SwipeDeck() {
               .reverse()}
           </AnimatePresence>
         )}
+
+        {nextPhotoUrl && (
+          <img
+            src={nextPhotoUrl}
+            alt=""
+            aria-hidden="true"
+            className="absolute -bottom-4 -right-2 h-14 w-14 rounded-full object-cover ring-4 ring-white shadow-lg"
+          />
+        )}
       </div>
 
       <div className="flex gap-6">
@@ -85,7 +126,7 @@ export function SwipeDeck() {
           type="button"
           disabled={!topCandidate}
           onClick={() => topCandidate && handleSwipe(topCandidate, 'PASS')}
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-2xl text-gray-400 shadow-lg disabled:opacity-40"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-2xl text-brand-500 shadow-lg disabled:opacity-40"
           aria-label="Pass"
         >
           ✕
@@ -94,10 +135,10 @@ export function SwipeDeck() {
           type="button"
           disabled={!topCandidate}
           onClick={() => topCandidate && handleSwipe(topCandidate, 'LIKE')}
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-2xl text-brand-500 shadow-lg disabled:opacity-40"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-lg disabled:opacity-40"
           aria-label="Like"
         >
-          ❤️
+          <CupidArrowIcon />
         </button>
       </div>
 

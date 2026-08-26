@@ -1,0 +1,62 @@
+import { intentionTitle } from '../lib/intentions'
+import { LANGUAGES } from '../lib/languages'
+import { tagColorClass, tagEmoji } from '../lib/interestStyles'
+import type { Candidate } from '../types'
+
+function languageSpanishName(code: string): string {
+  return LANGUAGES.find((language) => language.code === code)?.spanishName ?? code
+}
+
+export function WhyYouSeeThisCard({ candidate }: { candidate: Candidate }) {
+  const sharedIntentionLabel = candidate.sharedIntentions[0]
+    ? intentionTitle(candidate.sharedIntentions[0])
+    : null
+  const sharedLanguageLabel = candidate.sharedLanguages[0]
+    ? languageSpanishName(candidate.sharedLanguages[0])
+    : null
+  const hasNothingInCommon =
+    candidate.sharedInterests.length === 0 && !sharedIntentionLabel && !sharedLanguageLabel
+
+  return (
+    <div className="rounded-xl border border-gray-200 bg-white p-5">
+      <p className="text-lg font-bold text-gray-900">¿Por qué ves a esta persona?</p>
+
+      {candidate.sharedInterests.length > 0 && (
+        <div className="mt-4">
+          <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">
+            Tienen cosas en común
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {candidate.sharedInterests.map((interest) => (
+              <span
+                key={interest}
+                className={`flex items-center gap-1 rounded-full px-3 py-1 text-sm font-medium text-white ${tagColorClass(interest)}`}
+              >
+                <span aria-hidden>{tagEmoji(interest)}</span>
+                {interest}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {sharedIntentionLabel && (
+        <p className="mt-3 text-sm text-gray-600">
+          Buscan algo similar: <span className="font-semibold text-gray-900">{sharedIntentionLabel}</span>
+        </p>
+      )}
+      {sharedLanguageLabel && (
+        <p className="mt-1 text-sm text-gray-600">
+          Hablan un idioma en común: <span className="font-semibold text-gray-900">{sharedLanguageLabel}</span>
+        </p>
+      )}
+
+      {hasNothingInCommon && (
+        <p className="mt-3 text-sm text-gray-500">
+          Todavía no tienen mucho en común según sus perfiles, ¡pero eso no significa que no haya
+          conexión!
+        </p>
+      )}
+    </div>
+  )
+}

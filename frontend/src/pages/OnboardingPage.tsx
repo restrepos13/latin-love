@@ -6,6 +6,9 @@ import { BrandMark } from '../components/BrandMark'
 import { BackButton } from '../components/BackButton'
 import { searchCountries, type Country } from '../lib/countries'
 import { LANGUAGES } from '../lib/languages'
+import { INTENTION_OPTIONS } from '../lib/intentions'
+import { formatLocationLabel } from '../lib/location'
+import { TranslationTeaserCard } from '../components/TranslationTeaserCard'
 import type { Gender, Intention, Interest, Photo, ProfileUpdateInput } from '../types'
 
 const MONTHS = [
@@ -54,12 +57,6 @@ function ChevronRightIcon() {
   )
 }
 
-function countryCodeToFlagEmoji(code: string): string {
-  return code
-    .toUpperCase()
-    .replace(/./g, (char) => String.fromCodePoint(127397 + char.charCodeAt(0)))
-}
-
 interface BigDataCloudResult {
   countryName?: string
   countryCode?: string
@@ -89,38 +86,6 @@ function PillButton({
     </button>
   )
 }
-
-const INTENTION_OPTIONS: {
-  value: Intention
-  icon: string
-  title: string
-  description: string
-}[] = [
-  {
-    value: 'RELATIONSHIP',
-    icon: '💕',
-    title: 'Una relación',
-    description: 'Algo que pueda convertirse en algo especial.',
-  },
-  {
-    value: 'CASUAL',
-    icon: '💬',
-    title: 'Conocer a alguien especial',
-    description: 'Empezar con una buena conversación y ver qué pasa.',
-  },
-  {
-    value: 'INTERCULTURAL',
-    icon: '🌍',
-    title: 'Una conexión intercultural',
-    description: 'Conocer a alguien de otra cultura y compartir experiencias.',
-  },
-  {
-    value: 'NEW_EXPERIENCES',
-    icon: '✨',
-    title: 'Nuevas experiencias',
-    description: 'Descubrir personas, lugares e historias diferentes.',
-  },
-]
 
 function IntentionCard({
   icon,
@@ -794,13 +759,11 @@ export function OnboardingPage() {
                   ))}
                 </div>
 
-                <div className="mt-6 rounded-xl border border-brand-300 bg-white p-5">
-                  <p className="text-xl">✨</p>
-                  <p className="mt-2 text-sm font-bold text-gray-900">Habla sin barreras</p>
-                  <p className="mt-1 text-sm text-gray-600">
-                    Nuestra IA puede traducir tus conversaciones en tiempo real para ayudarte a
-                    conectar con personas que hablan otro idioma.
-                  </p>
+                <div className="mt-6">
+                  <TranslationTeaserCard
+                    title="Habla sin barreras"
+                    description="Nuestra IA puede traducir tus conversaciones en tiempo real para ayudarte a conectar con personas que hablan otro idioma."
+                  />
                 </div>
 
                 <button
@@ -928,13 +891,7 @@ export function OnboardingPage() {
                 <ProfilePreviewCard
                   photos={photos}
                   name={name}
-                  locationLabel={
-                    country
-                      ? `${countryCodeToFlagEmoji(country.code)} ${
-                          detectedCity ? `${detectedCity}, ${country.name}` : country.name
-                        }`
-                      : ''
-                  }
+                  locationLabel={formatLocationLabel(country?.name, detectedCity)}
                   languagesLabel={
                     primaryLanguage
                       ? [primaryLanguage, ...otherLanguages]

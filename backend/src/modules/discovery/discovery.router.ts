@@ -86,6 +86,24 @@ router.get(
       return [...fromCatalog, ...fromCustomTags];
     }
 
+    const myIntentions = new Set(myProfile.intentions);
+    const myLanguages = new Set(
+      [myProfile.primaryLanguage, ...myProfile.otherLanguages].filter(
+        (lang): lang is string => Boolean(lang)
+      )
+    );
+
+    function sharedIntentions(candidate: (typeof candidates)[number]) {
+      return (candidate.profile?.intentions ?? []).filter((intention) => myIntentions.has(intention));
+    }
+
+    function sharedLanguages(candidate: (typeof candidates)[number]): string[] {
+      const theirs = [candidate.profile?.primaryLanguage, ...(candidate.profile?.otherLanguages ?? [])].filter(
+        (lang): lang is string => Boolean(lang)
+      );
+      return theirs.filter((lang) => myLanguages.has(lang));
+    }
+
     const myLat = myProfile.lat;
     const myLng = myProfile.lng;
     const hasOwnLocation = myLat != null && myLng != null;
@@ -116,6 +134,10 @@ router.get(
       photos: candidate.photos,
       distanceKm: distanceToCandidate(candidate),
       sharedInterests: sharedInterests(candidate),
+      country: candidate.profile?.country,
+      city: candidate.profile?.city,
+      sharedIntentions: sharedIntentions(candidate),
+      sharedLanguages: sharedLanguages(candidate),
     }));
 
     res.json(batch);

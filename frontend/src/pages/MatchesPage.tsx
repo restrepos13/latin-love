@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Navbar } from '../components/Navbar'
+import { AppShell } from '../components/AppShell'
 import { api } from '../lib/api'
 import type { Match } from '../types'
 
@@ -16,8 +16,7 @@ export function MatchesPage() {
   }, [])
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
-      <Navbar />
+    <AppShell>
       <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6">
         <h1 className="text-2xl font-extrabold text-brand-600">Tus matches</h1>
 
@@ -56,6 +55,6 @@ export function MatchesPage() {
           ))}
         </ul>
       </main>
-    </div>
+    </AppShell>
   )
 }

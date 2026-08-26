@@ -27,6 +27,8 @@ export interface Profile {
   birthdate: string
   gender: Gender
   bio: string
+  country: string | null
+  city: string | null
   lat: number | null
   lng: number | null
   preferredGenders: Gender[]
@@ -69,6 +71,10 @@ export interface Candidate {
   photos: Photo[]
   distanceKm?: number
   sharedInterests: string[]
+  country?: string
+  city?: string
+  sharedIntentions: Intention[]
+  sharedLanguages: string[]
 }
 
 export type SwipeAction = 'LIKE' | 'PASS'

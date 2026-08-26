@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { Navbar } from '../components/Navbar'
+import { AppShell } from '../components/AppShell'
 import { InterestPicker } from '../components/InterestPicker'
 import { api } from '../lib/api'
 import { LANGUAGES } from '../lib/languages'
@@ -158,16 +158,14 @@ export function ProfilePage() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen flex-col bg-gray-50">
-        <Navbar />
+      <AppShell>
         <p className="p-6 text-gray-500">Cargando perfil...</p>
-      </div>
+      </AppShell>
     )
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
-      <Navbar />
+    <AppShell>
       <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6">
         <h1 className="text-2xl font-extrabold text-brand-600">Tu perfil</h1>
 
@@ -388,6 +386,6 @@ export function ProfilePage() {
           </button>
         </form>
       </main>
-    </div>
+    </AppShell>
   )
 }
