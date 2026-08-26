@@ -5,6 +5,7 @@ import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
 import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
+import { isUserOnline } from "../../realtime/presence";
 
 const messagesQuerySchema = z.object({
   cursor: z.string().optional(),
@@ -26,6 +27,7 @@ router.get(
         userA: { include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } } },
         userB: { include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } } },
         messages: { orderBy: { createdAt: "desc" }, take: 1 },
+        _count: { select: { messages: { where: { senderId: { not: userId }, readAt: null } } } },
       },
       orderBy: { createdAt: "desc" },
     });
@@ -36,10 +38,12 @@ router.get(
         id: match.id,
         createdAt: match.createdAt,
         status: match.status,
+        unreadCount: match._count.messages,
         otherUser: {
           id: other.id,
           name: other.profile?.name ?? null,
           photoUrl: other.photos[0]?.url ?? null,
+          isOnline: isUserOnline(other.id),
         },
         lastMessage: match.messages[0] ?? null,
       };

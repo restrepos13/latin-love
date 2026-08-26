@@ -117,6 +117,7 @@ export interface MatchedUser {
   id: string
   name: string
   photoUrl: string | null
+  isOnline: boolean
 }
 
 export interface LastMessagePreview {
@@ -129,6 +130,7 @@ export type MatchStatus = 'PENDING' | 'ACTIVE'
 export interface Match {
   id: string
   status: MatchStatus
+  unreadCount: number
   otherUser: MatchedUser
   lastMessage?: LastMessagePreview
 }

@@ -3,6 +3,7 @@ import { Server as SocketIOServer } from "socket.io";
 import { env } from "../config/env";
 import { verifyAccessToken } from "../lib/jwt";
 import { registerChatHandlers } from "../modules/chat/chat.gateway";
+import { registerPresenceHandlers } from "./presence";
 
 let io: SocketIOServer | undefined;
 
@@ -32,6 +33,7 @@ export function initSocket(server: HttpServer): SocketIOServer {
   io.on("connection", (socket) => {
     socket.join(userRoom(socket.data.userId as string));
     registerChatHandlers(io as SocketIOServer, socket);
+    registerPresenceHandlers(io as SocketIOServer, socket);
   });
 
   return io;
