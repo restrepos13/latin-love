@@ -8,7 +8,12 @@ import type { Gender, Photo, ProfileUpdateInput } from '../types'
 
 const GENDER_OPTIONS: Gender[] = ['MALE', 'FEMALE', 'OTHER']
 
-type Step = 'name' | 'rest'
+const MONTHS = [
+  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+]
+
+type Step = 'name' | 'birthdate' | 'rest'
 
 export function OnboardingPage() {
   const navigate = useNavigate()
@@ -17,6 +22,10 @@ export function OnboardingPage() {
   const [step, setStep] = useState<Step>('name')
   const [name, setName] = useState('')
   const [birthdate, setBirthdate] = useState('')
+  const [birthDay, setBirthDay] = useState('')
+  const [birthMonth, setBirthMonth] = useState('')
+  const [birthYear, setBirthYear] = useState('')
+  const [birthdateError, setBirthdateError] = useState<string | null>(null)
   const [gender, setGender] = useState<Gender>('OTHER')
   const [bio, setBio] = useState('')
   const [preferredGenders, setPreferredGenders] = useState<Gender[]>(['MALE', 'FEMALE'])
@@ -113,12 +122,35 @@ export function OnboardingPage() {
     }
   }
 
-  function goBack() {
-    if (step === 'name') navigate('/')
-    else setStep('name')
+  function handleBirthdateSubmit(event: FormEvent) {
+    event.preventDefault()
+    setBirthdateError(null)
+
+    const day = Number(birthDay)
+    const month = Number(birthMonth)
+    const year = Number(birthYear)
+    const date = new Date(year, month - 1, day)
+
+    const isRealDate =
+      date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
+    if (!isRealDate) {
+      setBirthdateError('Ingresa una fecha válida.')
+      return
+    }
+
+    setBirthdate(
+      `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`,
+    )
+    setStep('rest')
   }
 
-  if (step === 'name') {
+  function goBack() {
+    if (step === 'name') navigate('/')
+    else if (step === 'birthdate') setStep('name')
+    else setStep('birthdate')
+  }
+
+  if (step === 'name' || step === 'birthdate') {
     return (
       <div className="min-h-screen bg-white px-8 py-8 sm:px-14">
         <Link to="/">
@@ -127,33 +159,104 @@ export function OnboardingPage() {
         <BackButton onClick={goBack} />
 
         <div className="mx-auto mt-16 max-w-xl">
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-            ¿Como te llamas?
-          </h1>
-          <p className="mt-3 text-gray-700">Este será el nombre que aparecerá en tu perfil.</p>
+          {step === 'name' ? (
+            <>
+              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+                ¿Como te llamas?
+              </h1>
+              <p className="mt-3 text-gray-700">Este será el nombre que aparecerá en tu perfil.</p>
 
-          <form
-            onSubmit={(event) => {
-              event.preventDefault()
-              setStep('rest')
-            }}
-            className="mt-8 max-w-sm"
-          >
-            <label className="block text-sm font-medium text-gray-700">Nombre completo</label>
-            <input
-              required
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Escribe tu nombre"
-              className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-brand-500 focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700"
-            >
-              Continuar
-            </button>
-          </form>
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  setStep('birthdate')
+                }}
+                className="mt-8 max-w-sm"
+              >
+                <label className="block text-sm font-medium text-gray-700">Nombre completo</label>
+                <input
+                  required
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="Escribe tu nombre"
+                  className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-brand-500 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700"
+                >
+                  Continuar
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
+                ¿Cuándo naciste?
+              </h1>
+              <p className="mt-3 text-gray-700">
+                Tu edad aparecerá en tu perfil, pero tu fecha de nacimiento nunca será pública.
+              </p>
+
+              <form onSubmit={handleBirthdateSubmit} className="mt-8 max-w-sm">
+                <div className="grid grid-cols-3 gap-3">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Día</label>
+                    <input
+                      required
+                      type="number"
+                      min={1}
+                      max={31}
+                      value={birthDay}
+                      onChange={(event) => setBirthDay(event.target.value)}
+                      placeholder="00"
+                      className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-3 focus:border-brand-500 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Mes</label>
+                    <select
+                      required
+                      value={birthMonth}
+                      onChange={(event) => setBirthMonth(event.target.value)}
+                      className="mt-1 w-full rounded-lg border border-gray-300 px-2 py-3 focus:border-brand-500 focus:outline-none"
+                    >
+                      <option value="" disabled>
+                        Seleccionar
+                      </option>
+                      {MONTHS.map((label, index) => (
+                        <option key={label} value={index + 1}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Año</label>
+                    <input
+                      required
+                      type="number"
+                      min={1900}
+                      max={new Date().getFullYear()}
+                      value={birthYear}
+                      onChange={(event) => setBirthYear(event.target.value)}
+                      placeholder="00"
+                      className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-3 focus:border-brand-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {birthdateError && <p className="mt-3 text-sm text-red-500">{birthdateError}</p>}
+
+                <button
+                  type="submit"
+                  className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700"
+                >
+                  Continuar
+                </button>
+              </form>
+            </>
+          )}
         </div>
       </div>
     )
@@ -201,17 +304,6 @@ export function OnboardingPage() {
               className="hidden"
             />
           </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Fecha de nacimiento</label>
-          <input
-            required
-            type="date"
-            value={birthdate}
-            onChange={(event) => setBirthdate(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
-          />
         </div>
 
         <div>
