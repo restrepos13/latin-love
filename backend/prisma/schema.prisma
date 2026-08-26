@@ -62,6 +62,10 @@ model User {
   passwordResetCode          String?
   passwordResetExpiresAt     DateTime?
   termsAcceptedAt            DateTime?
+  // Se incrementa en logout y en reset de contraseña — cualquier refresh token
+  // firmado con una versión anterior deja de servir de inmediato, sin necesidad
+  // de una lista de tokens revocados aparte. Ver backend/src/lib/jwt.ts.
+  tokenVersion               Int       @default(0)
   role                       Role      @default(USER)
   isNpc                      Boolean   @default(false)
   suspendedAt                DateTime?

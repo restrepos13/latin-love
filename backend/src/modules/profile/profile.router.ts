@@ -1,4 +1,5 @@
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
@@ -9,6 +10,17 @@ import { extractInterestsSchema, upsertProfileSchema } from "./profile.schemas";
 import { deletePhotoFile, resolvePhotoUrl, uploadPhoto } from "./storage";
 
 const router = Router();
+
+// El único endpoint que llama a Bedrock accesible por cualquier USER (los demás
+// son solo para DEV) — sin límite propio, cualquier cuenta real podría generar
+// gasto real en un ciclo, acotado solo por el limiter genérico de toda la app.
+const extractInterestsLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => (req.userId as string) ?? "anonymous",
+});
 
 router.get(
   "/me",
@@ -55,6 +67,7 @@ router.put(
 router.post(
   "/extract-interests",
   requireAuth,
+  extractInterestsLimiter,
   asyncHandler(async (req, res) => {
     const { bio } = extractInterestsSchema.parse(req.body);
 
@@ -97,6 +110,18 @@ router.post(
       data: { userId, url, order: existingCount, isPrimary: existingCount === 0 },
     });
 
+    // Dos subidas concurrentes (normal en un selector múltiple) pueden leer
+    // existingCount=0 ambas y crear dos fotos marcadas isPrimary — esto no cierra
+    // esa ventana, pero la hace auto-corregible: quien sea que llegue acá de
+    // último dentro de esa ventana deja exactamente una foto marcada como
+    // principal en vez de que el estado inconsistente se quede pegado para siempre.
+    if (photo.isPrimary) {
+      await prisma.photo.updateMany({
+        where: { userId, isPrimary: true, id: { not: photo.id } },
+        data: { isPrimary: false },
+      });
+    }
+
     res.status(201).json(photo);
   })
 );
@@ -111,6 +136,20 @@ router.delete(
 
     await prisma.photo.delete({ where: { id: photo.id } });
     await deletePhotoFile(photo.url);
+
+    // Si la que se borró era la principal, se promueve otra en su lugar — antes
+    // de esto, borrar la principal podía dejar al usuario sin ninguna foto
+    // marcada como principal (se seguía viendo bien de casualidad porque los
+    // sitios que la usan hacen `take: 1` sin isPrimary, pero nada garantizaba eso).
+    if (photo.isPrimary) {
+      const nextPrimary = await prisma.photo.findFirst({
+        where: { userId },
+        orderBy: { order: "asc" },
+      });
+      if (nextPrimary) {
+        await prisma.photo.update({ where: { id: nextPrimary.id }, data: { isPrimary: true } });
+      }
+    }
 
     res.status(204).send();
   })

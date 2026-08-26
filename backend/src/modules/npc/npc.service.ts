@@ -92,31 +92,38 @@ export async function scheduleNpcReplyIfApplicable(
 
   setTimeout(() => {
     void (async () => {
-      io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("typing", {
-        matchId: match.id,
-        userId: otherUserId,
-      });
+      try {
+        io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("typing", {
+          matchId: match.id,
+          userId: otherUserId,
+        });
 
-      const replyBody = await generateNpcReply({
-        systemPrompt: npcProfile.systemPrompt,
-        history,
-      });
+        const replyBody = await generateNpcReply({
+          systemPrompt: npcProfile.systemPrompt,
+          history,
+        });
 
-      const message = await prisma.message.create({
-        data: { matchId: match.id, senderId: otherUserId, body: replyBody },
-      });
+        const message = await prisma.message.create({
+          data: { matchId: match.id, senderId: otherUserId, body: replyBody },
+        });
 
-      io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("message:new", message);
+        io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("message:new", message);
 
-      const recipientId = match.userAId === otherUserId ? match.userBId : match.userAId;
-      const npcName = await prisma.profile.findUnique({ where: { userId: otherUserId }, select: { name: true } });
-      void createNotification({
-        userId: recipientId,
-        type: "MESSAGE",
-        title: npcName?.name ?? "Nuevo mensaje",
-        body: replyBody,
-        linkPath: `/matches/${match.id}`,
-      });
+        const recipientId = match.userAId === otherUserId ? match.userBId : match.userAId;
+        const npcName = await prisma.profile.findUnique({ where: { userId: otherUserId }, select: { name: true } });
+        void createNotification({
+          userId: recipientId,
+          type: "MESSAGE",
+          title: npcName?.name ?? "Nuevo mensaje",
+          body: replyBody,
+          linkPath: `/matches/${match.id}`,
+        });
+      } catch (err) {
+        // Corre dentro de un setTimeout, fuera de cualquier request — sin este
+        // catch, un fallo acá (ej. un error de Bedrock) es una promesa
+        // rechazada sin manejar y tumba todo el proceso, no solo esta respuesta.
+        console.error("scheduleNpcReplyIfApplicable timer callback failed", err);
+      }
     })();
   }, delayMs);
 }

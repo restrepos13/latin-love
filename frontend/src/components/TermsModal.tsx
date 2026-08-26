@@ -13,6 +13,7 @@ interface TermsModalProps {
 export function TermsModal({ onAccept }: TermsModalProps) {
   const [hasScrolledToEnd, setHasScrolledToEnd] = useState(false)
   const [isAccepting, setIsAccepting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -28,9 +29,15 @@ export function TermsModal({ onAccept }: TermsModalProps) {
   }
 
   async function handleAccept() {
+    setError(null)
     setIsAccepting(true)
     try {
       await onAccept()
+    } catch {
+      // Este modal no se puede cerrar ni descartar (ver comentario del
+      // componente) — sin este mensaje, un fallo de red o del servidor dejaba
+      // el botón re-habilitado sin ninguna señal visible de que algo falló.
+      setError('No se pudo guardar tu aceptación. Verifica tu conexión e intenta de nuevo.')
     } finally {
       setIsAccepting(false)
     }
@@ -69,6 +76,7 @@ export function TermsModal({ onAccept }: TermsModalProps) {
           {!hasScrolledToEnd && (
             <p className="mb-2 text-center text-xs text-gray-400">Desplázate hasta el final para continuar</p>
           )}
+          {error && <p className="mb-2 text-center text-sm text-red-500">{error}</p>}
           <button
             type="button"
             onClick={handleAccept}

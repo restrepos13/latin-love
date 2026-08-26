@@ -30,6 +30,23 @@ function persistErrorLog(err: unknown, req: Request): void {
     .catch(() => {});
 }
 
+// Middleware de terceros (body-parser/raw-body al exceder el límite de tamaño
+// del body, por ejemplo — 413) lanzan errores con forma "http-errors" (una
+// propiedad status/statusCode numérica en 4xx) que no son ni ZodError ni
+// nuestro propio HttpError. Sin este chequeo, cualquiera de esos caía al
+// branch genérico de abajo: el cliente recibía un 500 engañoso en vez del
+// código real, Y quedaba guardado en ErrorLog como si fuera un bug de
+// verdad — un límite de tamaño de petición no es un bug, es un cliente mal
+// comportado.
+function statusOf(err: unknown): number | undefined {
+  if (err && typeof err === "object") {
+    const status = (err as { status?: unknown; statusCode?: unknown }).status ??
+      (err as { statusCode?: unknown }).statusCode;
+    if (typeof status === "number" && status >= 400 && status < 600) return status;
+  }
+  return undefined;
+}
+
 export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction) {
   if (err instanceof ZodError) {
     return res.status(400).json({ message: "Validation failed", issues: err.issues });
@@ -39,7 +56,13 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
     return res.status(err.status).json({ message: err.message, code: err.code });
   }
 
+  const knownStatus = statusOf(err);
+  if (knownStatus && knownStatus < 500) {
+    const message = err instanceof Error ? err.message : "Request error";
+    return res.status(knownStatus).json({ message });
+  }
+
   console.error(err);
   persistErrorLog(err, req);
-  return res.status(500).json({ message: "Internal server error" });
+  return res.status(knownStatus ?? 500).json({ message: "Internal server error" });
 }

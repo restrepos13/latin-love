@@ -1,30 +1,36 @@
 import { z } from "zod";
 
+// Normalizado en un solo lugar y reusado en todos los schemas de acá — sin
+// esto, "User@Gmail.com" y "user@gmail.com" se tratan como cuentas distintas
+// en todo el sistema (incluida la vinculación con Google, que sí compara en
+// minúsculas), lo que puede duplicar cuentas para la misma persona.
+const emailSchema = z.string().trim().toLowerCase().email();
+
 export const registerSchema = z.object({
-  email: z.string().email(),
+  email: emailSchema,
   password: z.string().min(8),
 });
 
 export const loginSchema = z.object({
-  email: z.string().email(),
+  email: emailSchema,
   password: z.string().min(1),
 });
 
 export const resendVerificationSchema = z.object({
-  email: z.string().email(),
+  email: emailSchema,
 });
 
 export const verifyOtpSchema = z.object({
-  email: z.string().email(),
+  email: emailSchema,
   code: z.string().length(6),
 });
 
 export const requestPasswordResetSchema = z.object({
-  email: z.string().email(),
+  email: emailSchema,
 });
 
 export const resetPasswordSchema = z.object({
-  email: z.string().email(),
+  email: emailSchema,
   code: z.string().length(6),
   password: z.string().min(8),
 });

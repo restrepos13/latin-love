@@ -3,6 +3,9 @@ import { env } from "./config/env";
 import { createApp } from "./app";
 import { initSocket } from "./realtime/socket";
 import { prisma } from "./lib/prisma";
+import { registerProcessErrorHandlers } from "./lib/processErrorHandlers";
+
+registerProcessErrorHandlers();
 
 const app = createApp();
 const server = http.createServer(app);

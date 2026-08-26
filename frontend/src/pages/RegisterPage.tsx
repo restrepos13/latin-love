@@ -319,6 +319,13 @@ export function RegisterPage() {
             </>
           )}
         </div>
+
+        {/* El paso 'sent' se queda en este bloque incluso después de un OTP
+            válido (handleVerifyOtp solo cambia showTerms, no step) — sin este
+            render acá, TermsModal solo existía en el otro bloque de abajo y el
+            registro por email quedaba atascado en la pantalla de OTP para
+            siempre tras verificar el código. */}
+        <AnimatePresence>{showTerms && <TermsModal onAccept={handleAcceptTerms} />}</AnimatePresence>
       </div>
     )
   }

@@ -59,11 +59,13 @@ function DailyCostChart({ byDay }: { byDay: AiUsageResponse['byDay'] }) {
 export function AiUsagePage() {
   const [usage, setUsage] = useState<AiUsageResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     api
       .get<AiUsageResponse>('/admin/ai-usage')
       .then((res) => setUsage(res.data))
+      .catch(() => setError('No se pudo cargar el gasto de IA. Intenta recargar la página.'))
       .finally(() => setIsLoading(false))
   }, [])
 
@@ -80,6 +82,7 @@ export function AiUsagePage() {
         </p>
 
         {isLoading && <p className="mt-4 text-gray-500">Cargando...</p>}
+        {error && <p className="mt-4 text-sm text-red-500">{error}</p>}
 
         {usage && (
           <>

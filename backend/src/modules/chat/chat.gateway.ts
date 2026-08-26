@@ -23,59 +23,77 @@ function otherParticipant(match: { userAId: string; userBId: string }, userId: s
 // a ese mensaje cuenta como que el destinatario también da like: si con eso el like queda
 // mutuo en ambas direcciones, el match pasa a ACTIVE y se dispara el mismo evento match:new
 // (mismo payload que arma swipes.router.ts) para que aparezca el modal "¡Es un match!".
+//
+// Se llama como `void ...(...)` desde message:send — nunca debe lanzar sin capturar: sin un
+// try/catch acá, un error transitorio (un blip de la base de datos) se vuelve una promesa
+// rechazada sin manejar, y Node mata todo el proceso del backend por eso desde la v15 — no
+// solo esta petición, todo el mundo conectado en ese momento.
 async function activatePendingMatchIfMutual(
   io: SocketIOServer,
   match: { id: string; userAId: string; userBId: string },
   senderId: string
-) {
-  const recipientId = otherParticipant(match, senderId);
+): Promise<void> {
+  try {
+    const recipientId = otherParticipant(match, senderId);
 
-  await prisma.swipe.upsert({
-    where: { fromUserId_toUserId: { fromUserId: senderId, toUserId: recipientId } },
-    create: { fromUserId: senderId, toUserId: recipientId, action: "LIKE" },
-    update: { action: "LIKE" },
-  });
-
-  const [forwardLike, reverseLike] = await Promise.all([
-    prisma.swipe.findUnique({ where: { fromUserId_toUserId: { fromUserId: senderId, toUserId: recipientId } } }),
-    prisma.swipe.findUnique({ where: { fromUserId_toUserId: { fromUserId: recipientId, toUserId: senderId } } }),
-  ]);
-  if (forwardLike?.action !== "LIKE" || reverseLike?.action !== "LIKE") return;
-
-  const updated = await prisma.match.update({ where: { id: match.id }, data: { status: "ACTIVE" } });
-
-  const [userA, userB] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: updated.userAId },
-      include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } },
-    }),
-    prisma.user.findUnique({
-      where: { id: updated.userBId },
-      include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } },
-    }),
-  ]);
-
-  function matchPayloadFor(userId: string) {
-    const other = updated.userAId === userId ? userB : userA;
-    return {
-      id: updated.id,
-      status: updated.status,
-      otherUser: { id: other?.id, name: other?.profile?.name ?? null, photoUrl: other?.photos[0]?.url ?? null },
-    };
-  }
-
-  io.to(userRoom(updated.userAId)).emit("match:new", { match: matchPayloadFor(updated.userAId) });
-  io.to(userRoom(updated.userBId)).emit("match:new", { match: matchPayloadFor(updated.userBId) });
-
-  for (const participantId of [updated.userAId, updated.userBId]) {
-    const otherName = matchPayloadFor(participantId).otherUser.name ?? "alguien";
-    void createNotification({
-      userId: participantId,
-      type: "MATCH",
-      title: "¡Nuevo match!",
-      body: `Hiciste match con ${otherName}.`,
-      linkPath: `/matches/${updated.id}`,
+    await prisma.swipe.upsert({
+      where: { fromUserId_toUserId: { fromUserId: senderId, toUserId: recipientId } },
+      create: { fromUserId: senderId, toUserId: recipientId, action: "LIKE" },
+      update: { action: "LIKE" },
     });
+
+    const [forwardLike, reverseLike] = await Promise.all([
+      prisma.swipe.findUnique({ where: { fromUserId_toUserId: { fromUserId: senderId, toUserId: recipientId } } }),
+      prisma.swipe.findUnique({ where: { fromUserId_toUserId: { fromUserId: recipientId, toUserId: senderId } } }),
+    ]);
+    if (forwardLike?.action !== "LIKE" || reverseLike?.action !== "LIKE") return;
+
+    // Puede que swipes.router.ts ya haya activado este mismo match por el otro lado (la
+    // persona le dio like de vuelta desde "Te dieron like" casi al mismo tiempo que
+    // respondía acá) — sin este chequeo, ambos caminos disparan match:new y la notificación
+    // por separado y la persona ve el popup de "¡es un match!" duplicado. No es una carrera
+    // rara: pasa siempre que dos personas interactúan con la misma conexión pendiente casi
+    // al mismo tiempo, algo común, no un caso extremo.
+    const current = await prisma.match.findUnique({ where: { id: match.id }, select: { status: true } });
+    if (current?.status === "ACTIVE") return;
+
+    const updated = await prisma.match.update({ where: { id: match.id }, data: { status: "ACTIVE" } });
+
+    const [userA, userB] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: updated.userAId },
+        include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } },
+      }),
+      prisma.user.findUnique({
+        where: { id: updated.userBId },
+        include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } },
+      }),
+    ]);
+
+    function matchPayloadFor(userId: string) {
+      const other = updated.userAId === userId ? userB : userA;
+      return {
+        id: updated.id,
+        status: updated.status,
+        otherUser: { id: other?.id, name: other?.profile?.name ?? null, photoUrl: other?.photos[0]?.url ?? null },
+      };
+    }
+
+    io.to(userRoom(updated.userAId)).emit("match:new", { match: matchPayloadFor(updated.userAId) });
+    io.to(userRoom(updated.userBId)).emit("match:new", { match: matchPayloadFor(updated.userBId) });
+
+    for (const participantId of [updated.userAId, updated.userBId]) {
+      const otherName = matchPayloadFor(participantId).otherUser.name ?? "alguien";
+      void createNotification({
+        userId: participantId,
+        type: "MATCH",
+        title: "¡Nuevo match!",
+        body: `Hiciste match con ${otherName}.`,
+        linkPath: `/matches/${updated.id}`,
+      });
+    }
+  } catch (err) {
+    console.error("activatePendingMatchIfMutual failed", err);
   }
 }
 

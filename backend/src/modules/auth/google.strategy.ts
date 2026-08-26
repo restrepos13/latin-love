@@ -19,14 +19,22 @@ if (googleOAuthEnabled) {
           // la cuenta, no en cada login de alguien que ya la tenía.
           if (existing) return done(null, existing, { isNew: false });
 
-          const email = profile.emails?.[0]?.value;
+          const email = profile.emails?.[0]?.value.toLowerCase();
           if (!email) return done(new Error("Google account has no email"));
 
           const byEmail = await prisma.user.findUnique({ where: { email } });
           if (byEmail) {
+            // Si esa cuenta nunca se había verificado, alguien pudo haberla
+            // pre-registrado con una contraseña que no es la del dueño real
+            // (ver [[growth_features_2026_08_26]]/auditoría de seguridad) — Google
+            // ya confirma que quien está entrando controla este correo, así que se
+            // confía en esa verificación Y se invalida la contraseña que hubiera
+            // quedado ahí, en vez de dejarla utilizable por quien la haya puesto.
+            // Una cuenta que YA estaba verificada (alguien agregando Google a una
+            // cuenta que ya usaba normalmente) no se toca.
             const linked = await prisma.user.update({
               where: { id: byEmail.id },
-              data: { googleId: profile.id },
+              data: byEmail.emailVerified ? { googleId: profile.id } : { googleId: profile.id, emailVerified: true, passwordHash: null },
             });
             return done(null, linked, { isNew: false });
           }

@@ -99,7 +99,7 @@ router.post(
     if (user.suspendedAt) throw new HttpError(403, "Account suspended");
 
     const accessToken = signAccessToken(user.id, user.role);
-    const refreshToken = signRefreshToken(user.id);
+    const refreshToken = signRefreshToken(user.id, user.tokenVersion);
     setRefreshCookie(res, refreshToken);
 
     res.json({ accessToken });
@@ -122,16 +122,43 @@ router.post(
     const user = await prisma.user.findUnique({ where: { id: payload.userId } });
     if (!user) throw new HttpError(401, "Invalid or expired refresh token");
     if (user.suspendedAt) throw new HttpError(403, "Account suspended");
+    // Un logout o un reset de contraseña incrementan tokenVersion — un refresh
+    // token firmado antes de eso (por ejemplo uno robado que el atacante todavía
+    // conserve) deja de servir de inmediato en vez de seguir siendo válido hasta
+    // que expire por sí solo a los 7 días.
+    if (payload.tokenVersion !== user.tokenVersion) {
+      throw new HttpError(401, "Invalid or expired refresh token");
+    }
 
     const accessToken = signAccessToken(user.id, user.role);
     res.json({ accessToken });
   })
 );
 
-router.post("/logout", (_req, res) => {
-  res.clearCookie(REFRESH_COOKIE_NAME);
-  res.status(204).send();
-});
+router.post(
+  "/logout",
+  asyncHandler(async (req, res) => {
+    const token = req.cookies?.[REFRESH_COOKIE_NAME];
+    if (token) {
+      // Best-effort: si el token es válido, invalida esa sesión (y cualquier otro
+      // refresh token emitido antes) subiendo tokenVersion. Si ya está vencido,
+      // corrupto, o no hay cookie, no hay nada real que revocar — igual se
+      // responde 204 y se borra la cookie, el logout del lado del cliente nunca
+      // debe depender de que esto tenga éxito.
+      try {
+        const payload = verifyRefreshToken(token);
+        await prisma.user.update({
+          where: { id: payload.userId },
+          data: { tokenVersion: { increment: 1 } },
+        });
+      } catch {
+        // token inválido/vencido — nada que revocar, se sigue igual.
+      }
+    }
+    res.clearCookie(REFRESH_COOKIE_NAME);
+    res.status(204).send();
+  })
+);
 
 router.post(
   "/verify-otp",
@@ -157,7 +184,7 @@ router.post(
     });
 
     const accessToken = signAccessToken(user.id, user.role);
-    const refreshToken = signRefreshToken(user.id);
+    const refreshToken = signRefreshToken(user.id, user.tokenVersion);
     setRefreshCookie(res, refreshToken);
 
     res.json({ accessToken });
@@ -192,9 +219,11 @@ router.post(
     const user = await prisma.user.findUnique({ where: { email } });
 
     let devResetCode: string | undefined;
-    // Solo aplica a cuentas con contraseña propia — una cuenta que solo usa
-    // Google no tiene passwordHash que resetear.
-    if (user?.passwordHash) {
+    // Solo aplica a cuentas con contraseña propia (una cuenta que solo usa
+    // Google no tiene passwordHash que resetear) y no suspendidas — de todos
+    // modos /reset-password rechaza a una cuenta suspendida al final, esto
+    // solo evita mandarle un código que nunca podrá usar.
+    if (user?.passwordHash && !user.suspendedAt) {
       const passwordResetCode = generateOtpCode();
       const passwordResetExpiresAt = new Date(Date.now() + OTP_TTL_MS);
       await prisma.user.update({
@@ -228,13 +257,22 @@ router.post(
     if (user.suspendedAt) throw new HttpError(403, "Account suspended");
 
     const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
-    await prisma.user.update({
+    // tokenVersion sube acá también — si alguien más tenía un refresh token válido
+    // de esta cuenta (el escenario que motivó este cambio: un atacante que haya
+    // filtrado el código de reset antes de este fix), cambiar la contraseña lo deja
+    // sin sesión de inmediato, no solo hasta que ese token expire por su cuenta.
+    const updated = await prisma.user.update({
       where: { id: user.id },
-      data: { passwordHash, passwordResetCode: null, passwordResetExpiresAt: null },
+      data: {
+        passwordHash,
+        passwordResetCode: null,
+        passwordResetExpiresAt: null,
+        tokenVersion: { increment: 1 },
+      },
     });
 
-    const accessToken = signAccessToken(user.id, user.role);
-    const refreshToken = signRefreshToken(user.id);
+    const accessToken = signAccessToken(updated.id, updated.role);
+    const refreshToken = signRefreshToken(updated.id, updated.tokenVersion);
     setRefreshCookie(res, refreshToken);
 
     res.json({ accessToken });
@@ -284,12 +322,17 @@ router.get(
     })(req, res, next);
   },
   (req, res) => {
-    const user = req.user as { id: string; role: "USER" | "ADMIN" | "DEV"; suspendedAt: Date | null };
+    const user = req.user as {
+      id: string;
+      role: "USER" | "ADMIN" | "DEV";
+      suspendedAt: Date | null;
+      tokenVersion: number;
+    };
     if (user.suspendedAt) {
       return res.redirect(`${env.FRONTEND_URL}/login?error=suspended`);
     }
     const accessToken = signAccessToken(user.id, user.role);
-    const refreshToken = signRefreshToken(user.id);
+    const refreshToken = signRefreshToken(user.id, user.tokenVersion);
     setRefreshCookie(res, refreshToken);
     const isNew = (req.authInfo as { isNew?: boolean } | undefined)?.isNew;
     const newParam = isNew ? "&isNew=true" : "";

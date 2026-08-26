@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import rateLimit from "express-rate-limit";
 import type { User, Profile, NpcProfile, Interest, Prisma } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
@@ -22,6 +23,19 @@ import {
 } from "./npc.schemas";
 
 const router = Router();
+
+// Ambos endpoints de acá llaman a Bedrock (dinero real por llamada) y antes no
+// tenían ningún límite propio más allá del genérico de toda la app — ser DEV-only
+// reduce el riesgo pero no lo elimina (un script con un loop por error cuesta
+// igual). Mismo patrón que reportLimiter/extractInterestsLimiter: por usuario, no
+// por IP.
+const bedrockAdminLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => (req.userId as string) ?? "anonymous",
+});
 
 type NpcUserFull = User & {
   profile: (Profile & { interests: Interest[] }) | null;
@@ -443,6 +457,7 @@ router.post(
   "/npcs/suggest",
   requireAuth,
   requireRole("DEV"),
+  bedrockAdminLimiter,
   asyncHandler(async (req, res) => {
     if (!bedrockEnabled) {
       throw new HttpError(503, "El asistente de IA no está configurado en este entorno.", "BEDROCK_DISABLED");
@@ -460,7 +475,7 @@ router.post(
 
 const auditChatSchema = z.object({
   history: z
-    .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string() }))
+    .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(2000) }))
     .max(40)
     .default([]),
   message: z.string().trim().min(1).max(2000),
@@ -470,6 +485,7 @@ router.post(
   "/audit-chat",
   requireAuth,
   requireRole("DEV"),
+  bedrockAdminLimiter,
   asyncHandler(async (req, res) => {
     if (!bedrockEnabled) {
       throw new HttpError(503, "El asistente de IA no está configurado en este entorno.", "BEDROCK_DISABLED");
@@ -489,6 +505,10 @@ router.post(
 );
 
 const AI_USAGE_DAYS = 30;
+// Panel de uso interno del equipo (Colombia, UTC-5 todo el año, sin horario de
+// verano) — sin este ajuste, una llamada hecha en la noche local aparecía en
+// la gráfica bajo el día siguiente por venir `createdAt` en UTC.
+const USAGE_CHART_TZ_OFFSET_MS = -5 * 60 * 60 * 1000;
 
 router.get(
   "/ai-usage",
@@ -517,7 +537,7 @@ router.get(
       feature.calls += 1;
       byFeatureMap.set(log.feature, feature);
 
-      const day = log.createdAt.toISOString().slice(0, 10);
+      const day = new Date(log.createdAt.getTime() + USAGE_CHART_TZ_OFFSET_MS).toISOString().slice(0, 10);
       byDayMap.set(day, (byDayMap.get(day) ?? 0) + log.estimatedCostUsd);
     }
 

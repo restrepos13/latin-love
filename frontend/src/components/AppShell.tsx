@@ -40,6 +40,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate()
   const location = useLocation()
   const accessToken = useAuthStore((state) => state.accessToken)
+  const storeLogout = useAuthStore((state) => state.logout)
   const pushToast = useToastStore((state) => state.push)
   const [me, setMe] = useState<OwnProfileSummary | null>(null)
   const [unreadCount, setUnreadCount] = useState(0)
@@ -86,7 +87,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [accessToken, pushToast])
 
   async function handleLogout() {
-    await api.post('/auth/logout').catch(() => {})
+    // Antes llamaba directo a /auth/logout sin pasar por el store — la cookie de
+    // refresh se borraba, pero accessToken/user se quedaban en memoria (y en
+    // localStorage vía zustand/persist), así que el socket y cualquier pestaña
+    // abierta seguían actuando como si la sesión siguiera activa.
+    await storeLogout()
     navigate('/login')
   }
 

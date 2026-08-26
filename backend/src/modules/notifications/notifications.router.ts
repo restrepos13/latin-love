@@ -106,6 +106,21 @@ pushRouter.get(
   })
 );
 
+// El permiso del navegador ("granted") y "esta cuenta tiene una suscripción
+// guardada" son cosas distintas — se puede tener el permiso sin que el POST
+// /subscribe haya llegado a completarse nunca (falló a medio camino, o el
+// permiso se concedió en otra cuenta de este mismo navegador). El frontend usa
+// esto para saber el estado real en vez de asumirlo del permiso.
+pushRouter.get(
+  "/subscription-status",
+  requireAuth,
+  requireRole("USER"),
+  asyncHandler(async (req, res) => {
+    const count = await prisma.pushSubscription.count({ where: { userId: req.userId as string } });
+    res.json({ subscribed: count > 0 });
+  })
+);
+
 pushRouter.post(
   "/subscribe",
   requireAuth,

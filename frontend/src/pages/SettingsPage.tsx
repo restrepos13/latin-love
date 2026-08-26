@@ -1,16 +1,30 @@
 import { useEffect, useState } from 'react'
 import { AppShell } from '../components/AppShell'
+import { api } from '../lib/api'
 import { useAuthStore } from '../stores/authStore'
 import { getPushPermissionState, subscribeToPush, unsubscribeFromPush, type PushPermissionState } from '../lib/push'
 
 export function SettingsPage() {
   const user = useAuthStore((state) => state.user)
   const [permission, setPermission] = useState<PushPermissionState>('default')
+  // null mientras se confirma con el backend — el permiso del navegador
+  // ("granted") no garantiza que la suscripción se haya guardado del lado del
+  // servidor (pudo fallar a medio camino, o venir de otra cuenta en este mismo
+  // navegador), así que no se asume nada hasta confirmarlo acá.
+  const [isSubscribed, setIsSubscribed] = useState<boolean | null>(null)
   const [isToggling, setIsToggling] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
+  function refreshSubscriptionStatus() {
     setPermission(getPushPermissionState())
+    api
+      .get<{ subscribed: boolean }>('/push/subscription-status')
+      .then((res) => setIsSubscribed(res.data.subscribed))
+      .catch(() => setIsSubscribed(false))
+  }
+
+  useEffect(() => {
+    refreshSubscriptionStatus()
   }, [])
 
   async function handleEnablePush() {
@@ -18,7 +32,7 @@ export function SettingsPage() {
     setIsToggling(true)
     try {
       const ok = await subscribeToPush()
-      setPermission(getPushPermissionState())
+      refreshSubscriptionStatus()
       if (!ok) setError('No se pudo activar — revisa los permisos de notificaciones de tu navegador.')
     } catch {
       setError('No se pudo activar las notificaciones. Intenta de nuevo.')
@@ -31,10 +45,13 @@ export function SettingsPage() {
     setIsToggling(true)
     try {
       await unsubscribeFromPush()
+      setIsSubscribed(false)
     } finally {
       setIsToggling(false)
     }
   }
+
+  const activated = permission === 'granted' && isSubscribed === true
 
   return (
     <AppShell>
@@ -57,7 +74,10 @@ export function SettingsPage() {
               navegador si quieres recibirlas.
             </p>
           )}
-          {permission === 'granted' && (
+          {isSubscribed === null && (permission === 'granted' || permission === 'default') && (
+            <p className="mt-3 text-sm text-gray-400">Comprobando...</p>
+          )}
+          {activated && (
             <div className="mt-3 flex items-center justify-between">
               <span className="text-sm font-semibold text-green-600">✓ Notificaciones activadas</span>
               <button
@@ -67,6 +87,21 @@ export function SettingsPage() {
                 className="text-sm font-semibold text-gray-500 hover:text-gray-700 disabled:opacity-60"
               >
                 Desactivar
+              </button>
+            </div>
+          )}
+          {permission === 'granted' && isSubscribed === false && (
+            <div className="mt-3">
+              <p className="text-sm text-amber-600">
+                Diste permiso, pero no quedaron activadas del todo — intenta de nuevo.
+              </p>
+              <button
+                type="button"
+                onClick={handleEnablePush}
+                disabled={isToggling}
+                className="mt-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+              >
+                {isToggling ? 'Activando...' : 'Reintentar'}
               </button>
             </div>
           )}
