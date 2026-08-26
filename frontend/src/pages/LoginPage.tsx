@@ -25,7 +25,7 @@ export function LoginPage() {
     if (tapCountRef.current >= HIDDEN_TAP_COUNT) {
       tapCountRef.current = 0
       if (tapTimerRef.current) clearTimeout(tapTimerRef.current)
-      navigate('/admin')
+      navigate('/staff-login')
     }
   }
   const login = useAuthStore((state) => state.login)
