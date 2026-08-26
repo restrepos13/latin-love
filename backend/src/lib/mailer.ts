@@ -1,5 +1,6 @@
 import { Resend } from "resend";
 import { env, resendEnabled } from "../config/env";
+import { verificationCodeEmail } from "./emailTemplates";
 
 const resend = resendEnabled ? new Resend(env.RESEND_API_KEY) : undefined;
 
@@ -20,8 +21,8 @@ export async function sendVerificationEmail(
   await resend.emails.send({
     from: env.MAIL_FROM,
     to: email,
-    subject: "Tu código de verificación de Latin Love",
-    html: `<p>Tu código de verificación es:</p><p style="font-size:32px;font-weight:bold;letter-spacing:4px;">${code}</p><p>Vence en 15 minutos.</p>`,
+    subject: "Tu código de verificación de Latin-love.com",
+    html: verificationCodeEmail(code),
   });
   return { sent: true };
 }

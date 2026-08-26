@@ -22,7 +22,7 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
-  MAIL_FROM: z.string().default("Latin Love <no-reply@latinlove.local>"),
+  MAIL_FROM: z.string().default("Latin-love.com <no-reply@latinlove.local>"),
   COOKIE_SECURE: z.enum(["true", "false"]).optional(),
 });
 
