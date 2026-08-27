@@ -22,6 +22,7 @@ import {
   definingEventSchema,
 } from "./npc.schemas";
 import { eventInputSchema } from "../events/events.schemas";
+import { uploadPhoto, resolvePhotoUrl, toPublicPhotoUrl, deletePhotoFile } from "../profile/storage";
 
 const router = Router();
 
@@ -121,6 +122,7 @@ function toNpcDetail(npcUser: NpcUserFull) {
     replyDelayMinMs: npcUser.npcProfile?.replyDelayMinMs ?? 2000,
     replyDelayMaxMs: npcUser.npcProfile?.replyDelayMaxMs ?? 6000,
     active: npcUser.npcProfile?.active ?? true,
+    matchBehavior: npcUser.npcProfile?.matchBehavior ?? "DECORATIVE_REJECT",
     updatedAt: npcUser.npcProfile?.updatedAt ?? null,
   };
 }
@@ -332,6 +334,7 @@ router.get(
       lastActiveAt: lastActiveBySender.get(npcUser.id) ?? null,
       archetype: npcUser.npcProfile?.archetype ?? null,
       active: npcUser.npcProfile?.active ?? true,
+      matchBehavior: npcUser.npcProfile?.matchBehavior ?? "DECORATIVE_REJECT",
       ...(isDev && {
         systemPrompt: npcUser.npcProfile?.systemPrompt,
         replyDelayMinMs: npcUser.npcProfile?.replyDelayMinMs,
@@ -479,6 +482,7 @@ router.post(
             replyDelayMinMs: input.replyDelayMinMs,
             replyDelayMaxMs: input.replyDelayMaxMs,
             active: input.active,
+            matchBehavior: input.matchBehavior,
           },
         },
       },
@@ -544,6 +548,7 @@ router.put(
           replyDelayMinMs: input.replyDelayMinMs,
           replyDelayMaxMs: input.replyDelayMaxMs,
           active: input.active,
+          matchBehavior: input.matchBehavior,
         },
       }),
     ]);
@@ -554,6 +559,78 @@ router.put(
     });
 
     res.json(toNpcDetail(npcUser));
+  })
+);
+
+router.delete(
+  "/npcs/:id",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const existing = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true, isNpc: true } });
+    if (!existing || !existing.isNpc) throw new HttpError(404, "Personaje no encontrado");
+
+    // Cascade en User -> Profile/NpcProfile/Photo/Swipe/NpcSwipeQueue ya está
+    // declarado en el schema (onDelete: Cascade) — borrar el User alcanza.
+    await prisma.user.delete({ where: { id: existing.id } });
+    res.status(204).send();
+  })
+);
+
+// No existía ningún endpoint de fotos para NPCs — el único (POST
+// /profile/photos) siempre sube al usuario autenticado, sin parámetro de
+// usuario objetivo, así que no sirve para subir "en nombre de" un NPC.
+router.post(
+  "/npcs/:id/photos",
+  requireAuth,
+  requireRole("DEV"),
+  uploadPhoto,
+  asyncHandler(async (req, res) => {
+    const npcUser = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true, isNpc: true } });
+    if (!npcUser || !npcUser.isNpc) throw new HttpError(404, "Personaje no encontrado");
+    if (!req.file) throw new HttpError(400, "Missing photo file");
+
+    const userId = npcUser.id;
+    const url = await resolvePhotoUrl(req.file);
+    const existingCount = await prisma.photo.count({ where: { userId } });
+
+    const photo = await prisma.photo.create({
+      data: { userId, url, order: existingCount, isPrimary: existingCount === 0 },
+    });
+
+    if (photo.isPrimary) {
+      await prisma.photo.updateMany({
+        where: { userId, isPrimary: true, id: { not: photo.id } },
+        data: { isPrimary: false },
+      });
+    }
+
+    res.status(201).json({ ...photo, url: await toPublicPhotoUrl(photo.url) });
+  })
+);
+
+router.delete(
+  "/npcs/:id/photos/:photoId",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const photo = await prisma.photo.findUnique({ where: { id: req.params.photoId } });
+    if (!photo || photo.userId !== req.params.id) throw new HttpError(404, "Photo not found");
+
+    await prisma.photo.delete({ where: { id: photo.id } });
+    await deletePhotoFile(photo.url);
+
+    if (photo.isPrimary) {
+      const nextPrimary = await prisma.photo.findFirst({
+        where: { userId: photo.userId },
+        orderBy: { order: "asc" },
+      });
+      if (nextPrimary) {
+        await prisma.photo.update({ where: { id: nextPrimary.id }, data: { isPrimary: true } });
+      }
+    }
+
+    res.status(204).send();
   })
 );
 

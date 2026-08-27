@@ -4,7 +4,7 @@ import { userRoom } from "../../realtime/socket";
 import { detectViolation } from "../../lib/contentFilter";
 import { scheduleNpcReplyIfApplicable } from "../npc/npc.service";
 import { createNotification } from "../notifications/notifications.service";
-import { toPublicPhotoUrl } from "../profile/storage";
+import { notifyMatchActivated } from "../discovery/matchEvents";
 
 type SendAck = (response: { ok: true } | { ok: false; reason: string }) => void;
 
@@ -60,44 +60,7 @@ async function activatePendingMatchIfMutual(
 
     const updated = await prisma.match.update({ where: { id: match.id }, data: { status: "ACTIVE" } });
 
-    const [userA, userB] = await Promise.all([
-      prisma.user.findUnique({
-        where: { id: updated.userAId },
-        include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } },
-      }),
-      prisma.user.findUnique({
-        where: { id: updated.userBId },
-        include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } },
-      }),
-    ]);
-
-    async function matchPayloadFor(userId: string) {
-      const other = updated.userAId === userId ? userB : userA;
-      const rawPhotoUrl = other?.photos[0]?.url ?? null;
-      return {
-        id: updated.id,
-        status: updated.status,
-        otherUser: {
-          id: other?.id,
-          name: other?.profile?.name ?? null,
-          photoUrl: rawPhotoUrl ? await toPublicPhotoUrl(rawPhotoUrl) : null,
-        },
-      };
-    }
-
-    io.to(userRoom(updated.userAId)).emit("match:new", { match: await matchPayloadFor(updated.userAId) });
-    io.to(userRoom(updated.userBId)).emit("match:new", { match: await matchPayloadFor(updated.userBId) });
-
-    for (const participantId of [updated.userAId, updated.userBId]) {
-      const otherName = (await matchPayloadFor(participantId)).otherUser.name ?? "alguien";
-      void createNotification({
-        userId: participantId,
-        type: "MATCH",
-        title: "¡Nuevo match!",
-        body: `Hiciste match con ${otherName}.`,
-        linkPath: `/matches/${updated.id}`,
-      });
-    }
+    await notifyMatchActivated(updated);
   } catch (err) {
     console.error("activatePendingMatchIfMutual failed", err);
   }

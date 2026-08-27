@@ -5,6 +5,7 @@ import { initSocket } from "./realtime/socket";
 import { prisma } from "./lib/prisma";
 import { registerProcessErrorHandlers } from "./lib/processErrorHandlers";
 import { startCampaignSender, stopCampaignSender } from "./lib/campaignSender";
+import { startNpcSwipeScheduler, stopNpcSwipeScheduler } from "./lib/npcSwipeScheduler";
 
 registerProcessErrorHandlers();
 
@@ -12,6 +13,7 @@ const app = createApp();
 const server = http.createServer(app);
 initSocket(server);
 startCampaignSender();
+startNpcSwipeScheduler();
 
 server.listen(env.PORT, () => {
   console.log(`latinlove backend listening on port ${env.PORT}`);
@@ -20,6 +22,7 @@ server.listen(env.PORT, () => {
 function shutdown(signal: string) {
   console.log(`${signal} received, shutting down gracefully...`);
   stopCampaignSender();
+  stopNpcSwipeScheduler();
 
   const forceExitTimer = setTimeout(() => {
     console.error("Graceful shutdown timed out, forcing exit");

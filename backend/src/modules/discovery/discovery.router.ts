@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import type { Interest, Profile } from "@prisma/client";
+import type { Interest, Profile, Prisma } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
@@ -104,26 +104,40 @@ router.get(
         id: { notIn: Array.from(excludedIds) },
         // Un NPC marcado inactivo desde el panel de dev no debe aparecer en el
         // descubrimiento de nadie más, aunque su perfil siga existiendo.
-        OR: [{ isNpc: false }, { npcProfile: { active: true } }],
-        // emailVerified vive en User, no en Profile — por eso el filtro de
-        // "Filtros avanzados" > "Mostrar solo perfiles verificados" se aplica
-        // acá y no dentro del bloque profile.is de abajo.
-        ...(myProfile.requireVerifiedMatches ? { emailVerified: true } : {}),
-        profile: {
-          is: {
-            gender: myProfile.preferredGenders.length
-              ? { in: myProfile.preferredGenders as ("MALE" | "FEMALE" | "OTHER")[] }
-              : undefined,
-            birthdate: {
-              gte: yearsAgo(myProfile.maxAge),
-              lte: yearsAgo(myProfile.minAge),
-            },
+        AND: [
+          { OR: [{ isNpc: false }, { npcProfile: { active: true } }] },
+          // emailVerified vive en User, no en Profile — por eso el filtro de
+          // "Filtros avanzados" > "Mostrar solo perfiles verificados" se aplica
+          // acá y no dentro del bloque profile.is de abajo.
+          ...(myProfile.requireVerifiedMatches ? [{ emailVerified: true }] : []),
+          {
+            // El bot FEATURED_MATCH debe llegarle a TODOS los usuarios reales
+            // sin importar su preferencia de género/edad — es "el único con
+            // el que todos terminan hablando", no un candidato más sujeto a
+            // las mismas reglas de afinidad romántica.
+            OR: [
+              {
+                profile: {
+                  is: {
+                    gender: myProfile.preferredGenders.length
+                      ? { in: myProfile.preferredGenders as ("MALE" | "FEMALE" | "OTHER")[] }
+                      : undefined,
+                    birthdate: {
+                      gte: yearsAgo(myProfile.maxAge),
+                      lte: yearsAgo(myProfile.minAge),
+                    },
+                  },
+                },
+              },
+              { npcProfile: { matchBehavior: "FEATURED_MATCH" } },
+            ],
           },
-        },
+        ],
       },
       include: {
         profile: { include: { interests: true } },
         photos: { orderBy: { order: "asc" } },
+        npcProfile: { select: { matchBehavior: true } },
       },
       take: CANDIDATE_POOL_SIZE,
     });
@@ -139,16 +153,29 @@ router.get(
       return distanceKm(myLat, myLng, candidate.profile.lat, candidate.profile.lng);
     }
 
+    function isFeatured(candidate: (typeof candidates)[number]): boolean {
+      return candidate.npcProfile?.matchBehavior === "FEATURED_MATCH";
+    }
+
+    // El bot destacado tampoco se filtra por distancia — es una conversación,
+    // no un plan presencial, y el punto es que le llegue a todo el mundo.
     const withinDistance = hasOwnLocation
       ? candidates.filter((candidate) => {
+          if (isFeatured(candidate)) return true;
           const distance = distanceToCandidate(candidate);
           return distance === undefined || distance <= myProfile.maxDistanceKm;
         })
       : candidates;
 
-    const sortedByAffinity = [...withinDistance].sort(
-      (a, b) => matcher.sharedInterests(b.profile).length - matcher.sharedInterests(a.profile).length
-    );
+    // Se antepone al resultado en vez de dejarlo al orden por afinidad de
+    // intereses — así aparece pronto para un usuario nuevo, no en algún punto
+    // arbitrario de las hasta 100 candidatas del pool.
+    const featured = withinDistance.filter(isFeatured);
+    const rest = withinDistance.filter((candidate) => !isFeatured(candidate));
+    const sortedByAffinity = [
+      ...featured,
+      ...rest.sort((a, b) => matcher.sharedInterests(b.profile).length - matcher.sharedInterests(a.profile).length),
+    ];
 
     const batch = await Promise.all(
       sortedByAffinity.slice(0, BATCH_SIZE).map(async (candidate) => ({
@@ -214,26 +241,37 @@ router.get(
       ...matches.map((m) => (m.userAId === userId ? m.userBId : m.userAId)),
     ]);
 
-    const where = {
+    const where: Prisma.UserWhereInput = {
       id: { notIn: Array.from(excludedIds) },
-      OR: [{ isNpc: false }, { npcProfile: { active: true } }],
-      ...(myProfile.requireVerifiedMatches ? { emailVerified: true } : {}),
-      profile: {
-        is: {
-          intentions: { has: intention },
-          ...(intention === "RELATIONSHIP"
-            ? {
-                gender: myProfile.preferredGenders.length
-                  ? { in: myProfile.preferredGenders as ("MALE" | "FEMALE" | "OTHER")[] }
-                  : undefined,
-                birthdate: {
-                  gte: yearsAgo(myProfile.maxAge),
-                  lte: yearsAgo(myProfile.minAge),
+      AND: [
+        { OR: [{ isNpc: false }, { npcProfile: { active: true } }] },
+        ...(myProfile.requireVerifiedMatches ? [{ emailVerified: true }] : []),
+        {
+          // Mismo motivo que en /next: el bot FEATURED_MATCH le debe llegar a
+          // todo el mundo sin importar categoría/intención ni preferencia.
+          OR: [
+            {
+              profile: {
+                is: {
+                  intentions: { has: intention },
+                  ...(intention === "RELATIONSHIP"
+                    ? {
+                        gender: myProfile.preferredGenders.length
+                          ? { in: myProfile.preferredGenders as ("MALE" | "FEMALE" | "OTHER")[] }
+                          : undefined,
+                        birthdate: {
+                          gte: yearsAgo(myProfile.maxAge),
+                          lte: yearsAgo(myProfile.minAge),
+                        },
+                      }
+                    : {}),
                 },
-              }
-            : {}),
+              },
+            },
+            { npcProfile: { matchBehavior: "FEATURED_MATCH" } },
+          ],
         },
-      },
+      ],
     };
 
     const [total, candidates] = await Promise.all([

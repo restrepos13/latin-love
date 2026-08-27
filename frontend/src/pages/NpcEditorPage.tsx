@@ -148,6 +148,10 @@ const EMPTY_DRAFT: NpcDraft = {
   replyDelayMinMs: 2000,
   replyDelayMaxMs: 6000,
   active: true,
+  // Quien usa este editor completo casi siempre está construyendo un
+  // personaje real — el pool de bots decorativos se crea aparte, en
+  // DecorativeBotsPage.tsx, que sí manda DECORATIVE_REJECT explícito.
+  matchBehavior: 'FEATURED_MATCH',
 }
 
 function detailToDraft(detail: NpcDetail): NpcDraft {
@@ -315,14 +319,27 @@ export function NpcEditorPage() {
             </h1>
             {isEdit && npcEmail && <p className="text-xs text-gray-400">{npcEmail}</p>}
           </div>
-          <button
-            type="button"
-            onClick={handleSuggest}
-            disabled={isSuggesting}
-            className="rounded-lg border border-brand-300 bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-100 disabled:opacity-60"
-          >
-            {isSuggesting ? 'Pensando...' : '✨ Sugerir con IA'}
-          </button>
+          <div className="flex items-center gap-3">
+            <label className="flex items-center gap-2 text-xs font-semibold text-gray-500">
+              Comportamiento
+              <select
+                value={draft.matchBehavior}
+                onChange={(event) => update('matchBehavior', event.target.value as NpcDraft['matchBehavior'])}
+                className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm font-medium text-gray-800"
+              >
+                <option value="FEATURED_MATCH">✨ Destacado (hace match y chatea)</option>
+                <option value="DECORATIVE_REJECT">🎭 Decorativo (siempre rechaza)</option>
+              </select>
+            </label>
+            <button
+              type="button"
+              onClick={handleSuggest}
+              disabled={isSuggesting}
+              className="rounded-lg border border-brand-300 bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-100 disabled:opacity-60"
+            >
+              {isSuggesting ? 'Pensando...' : '✨ Sugerir con IA'}
+            </button>
+          </div>
         </div>
       </header>
 

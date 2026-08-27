@@ -27,6 +27,7 @@ import { AiUsagePage } from './pages/AiUsagePage'
 import { BugsPage } from './pages/BugsPage'
 import { CampaignsPage } from './pages/CampaignsPage'
 import { EventsPage } from './pages/EventsPage'
+import { DecorativeBotsPage } from './pages/DecorativeBotsPage'
 import { useAuthStore } from './stores/authStore'
 
 export default function App() {
@@ -228,6 +229,17 @@ export default function App() {
             <ProtectedRoute>
               <RequireRole roles={['ADMIN', 'DEV']}>
                 <EventsPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/decorative-bots"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['DEV']}>
+                <DecorativeBotsPage />
               </RequireRole>
             </ProtectedRoute>
           }

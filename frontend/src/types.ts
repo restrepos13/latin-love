@@ -273,6 +273,7 @@ export interface NpcSummary {
   lastActiveAt: string | null
   archetype: string | null
   active: boolean
+  matchBehavior: NpcMatchBehavior
   systemPrompt?: string
   replyDelayMinMs?: number
   replyDelayMaxMs?: number
@@ -385,8 +386,11 @@ export interface NpcDetail {
   replyDelayMinMs: number
   replyDelayMaxMs: number
   active: boolean
+  matchBehavior: NpcMatchBehavior
   updatedAt: string | null
 }
+
+export type NpcMatchBehavior = 'FEATURED_MATCH' | 'DECORATIVE_REJECT'
 
 export type NpcDraft = Omit<NpcDetail, 'id' | 'email' | 'createdAt' | 'updatedAt'>
 

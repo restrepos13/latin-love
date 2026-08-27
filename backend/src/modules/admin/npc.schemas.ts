@@ -133,6 +133,9 @@ export const npcProfileSchema = z.object({
   replyDelayMinMs: z.coerce.number().int().min(0).max(600_000).default(2000),
   replyDelayMaxMs: z.coerce.number().int().min(0).max(600_000).default(6000),
   active: z.coerce.boolean().default(true),
+  // FEATURED_MATCH: el único personaje real, hace match y chatea de verdad.
+  // DECORATIVE_REJECT: solo bio+fotos, siempre rechaza después de una espera.
+  matchBehavior: z.enum(["FEATURED_MATCH", "DECORATIVE_REJECT"]).default("DECORATIVE_REJECT"),
 });
 
 export type NpcProfileInput = z.infer<typeof npcProfileSchema>;

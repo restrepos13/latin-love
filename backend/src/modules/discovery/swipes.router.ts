@@ -5,14 +5,27 @@ import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
 import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
-import { emitToUser } from "../../realtime/socket";
 import { createNotification } from "../notifications/notifications.service";
-import { toPublicPhotoUrl } from "../profile/storage";
+import { buildMatchPayload, notifyMatchActivated } from "./matchEvents";
 
 const swipeSchema = z.object({
   toUserId: z.string().min(1),
   action: z.enum(["LIKE", "PASS"]),
 });
+
+// Rangos de espera para que un bot "responda" a un like — deliberadamente
+// distintos: DECORATIVE_REJECT es más corto (se siente como alguien que
+// revisa el celular pronto y no le interesó), FEATURED_MATCH es más largo a
+// propósito para que, la mayoría de las veces, el usuario ya haya visto
+// varios rechazos antes de que "la única" le responda que sí. No se
+// coordina el orden explícitamente (sería frágil) — la separación de
+// rangos ya produce esa sensación la mayoría de las veces.
+const DECORATIVE_REJECT_DELAY_RANGE_MS: [number, number] = [5 * 60_000, 3 * 60 * 60_000];
+const FEATURED_MATCH_DELAY_RANGE_MS: [number, number] = [60 * 60_000, 24 * 60 * 60_000];
+
+function randomDelayMs([min, max]: [number, number]): number {
+  return Math.floor(min + Math.random() * (max - min));
+}
 
 const router = Router();
 
@@ -35,15 +48,45 @@ router.post(
       return res.json({ matched: false });
     }
 
-    const toUser = await prisma.user.findUnique({ where: { id: toUserId }, select: { isNpc: true } });
+    const toUser = await prisma.user.findUnique({
+      where: { id: toUserId },
+      select: { isNpc: true, npcProfile: { select: { matchBehavior: true } } },
+    });
+
     if (toUser?.isNpc) {
-      // Los NPCs siempre reciprocan un LIKE — se asegura esa fila antes de leerla,
-      // no se toca mi propio swipe todavía (ver por qué abajo).
+      // Un bot nunca reciproca al instante — registro mi like y encolo su
+      // "respuesta" para más tarde (npcSwipeScheduler.ts la resuelve de
+      // verdad). Sin notificación de "le gustas a alguien": un bot no la
+      // necesita, y mostrarla sería una pista de que del otro lado no hay
+      // nadie leyendo nada todavía.
       await prisma.swipe.upsert({
-        where: { fromUserId_toUserId: { fromUserId: toUserId, toUserId: fromUserId } },
-        create: { fromUserId: toUserId, toUserId: fromUserId, action: "LIKE" },
-        update: { action: "LIKE" },
+        where: { fromUserId_toUserId: { fromUserId, toUserId } },
+        create: { fromUserId, toUserId, action },
+        update: { action },
       });
+
+      // Un NPC sin fila npcProfile (no debería pasar — se crean juntos en
+      // POST /admin/npcs — pero por defensa) no encola nada: ni match ni
+      // rechazo, se queda como un like sin respuesta, igual que si nunca
+      // hubiera existido este bloque.
+      if (toUser.npcProfile) {
+        const isFeatured = toUser.npcProfile.matchBehavior === "FEATURED_MATCH";
+        await prisma.npcSwipeQueue.upsert({
+          where: { npcUserId_realUserId: { npcUserId: toUserId, realUserId: fromUserId } },
+          create: {
+            npcUserId: toUserId,
+            realUserId: fromUserId,
+            action: isFeatured ? "LIKE" : "PASS",
+            dueAt: new Date(
+              Date.now() +
+                randomDelayMs(isFeatured ? FEATURED_MATCH_DELAY_RANGE_MS : DECORATIVE_REJECT_DELAY_RANGE_MS)
+            ),
+          },
+          update: {}, // ya estaba encolado (ej. re-like tras un pass) — no reiniciar la espera
+        });
+      }
+
+      return res.json({ matched: false });
     }
 
     const reverseLike = await prisma.swipe.findUnique({
@@ -106,53 +149,16 @@ router.post(
       }),
     ]);
 
-    const [userA, userB] = await Promise.all([
-      prisma.user.findUnique({
-        where: { id: match.userAId },
-        include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } },
-      }),
-      prisma.user.findUnique({
-        where: { id: match.userBId },
-        include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } },
-      }),
-    ]);
-
-    async function matchPayloadFor(userId: string) {
-      const other = match.userAId === userId ? userB : userA;
-      const rawPhotoUrl = other?.photos[0]?.url ?? null;
-      return {
-        id: match.id,
-        status: match.status,
-        otherUser: {
-          id: other?.id,
-          name: other?.profile?.name ?? null,
-          photoUrl: rawPhotoUrl ? await toPublicPhotoUrl(rawPhotoUrl) : null,
-        },
-      };
-    }
-
     // wasAlreadyActive => el otro lado (chat.gateway.ts) ya emitió match:new y creó
     // las notificaciones para ambos hace un instante — repetirlo acá sería el
     // duplicado que se está evitando. La respuesta HTTP de ESTA petición sí sigue
     // llevando el match completo: quien acaba de hacer swipe merece ver el "¡es un
     // match!" en su propia pantalla sin importar por cuál camino se activó.
     if (!wasAlreadyActive) {
-      emitToUser(fromUserId, "match:new", { match: await matchPayloadFor(fromUserId) });
-      emitToUser(toUserId, "match:new", { match: await matchPayloadFor(toUserId) });
-
-      for (const userId of [fromUserId, toUserId]) {
-        const otherName = (await matchPayloadFor(userId)).otherUser.name ?? "alguien";
-        void createNotification({
-          userId,
-          type: "MATCH",
-          title: "¡Nuevo match!",
-          body: `Hiciste match con ${otherName}.`,
-          linkPath: `/matches/${match.id}`,
-        });
-      }
+      await notifyMatchActivated(match);
     }
 
-    return res.json({ matched: true, match: await matchPayloadFor(fromUserId) });
+    return res.json({ matched: true, match: await buildMatchPayload(match, fromUserId) });
   })
 );
 

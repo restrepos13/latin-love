@@ -147,6 +147,9 @@ model User {
   notifications     Notification[]
   pushSubscriptions PushSubscription[]
 
+  npcSwipeQueueAsNpc  NpcSwipeQueue[] @relation("NpcSwipeQueueNpc")
+  npcSwipeQueueAsReal NpcSwipeQueue[] @relation("NpcSwipeQueueReal")
+
   @@index([isNpc])
   @@index([createdAt])
   @@index([suspendedAt])
@@ -280,18 +283,28 @@ model BannedWord {
   createdAt DateTime @default(now())
 }
 
+enum NpcMatchBehavior {
+  FEATURED_MATCH // el único personaje real: hace match (con espera) y chatea de verdad
+  DECORATIVE_REJECT // rechaza después de una espera, nunca hace match, sin personalidad
+}
+
 model NpcProfile {
-  userId          String   @id
+  userId          String           @id
   archetype       String?
   personality     String?
   backstory       String?
   motivation      String?
   secrets         String?
   systemPrompt    String
-  replyDelayMinMs Int      @default(2000)
-  replyDelayMaxMs Int      @default(6000)
-  active          Boolean  @default(true)
-  updatedAt       DateTime @updatedAt
+  replyDelayMinMs Int              @default(2000)
+  replyDelayMaxMs Int              @default(6000)
+  active          Boolean          @default(true)
+  // Default DECORATIVE_REJECT a propósito: cualquier NPC ya existente (de
+  // pruebas anteriores) deja de auto-matchear al instante y pasa al flujo
+  // nuevo — correcto para todo el roster salvo el uno que el admin marque
+  // explícitamente como destacado.
+  matchBehavior   NpcMatchBehavior @default(DECORATIVE_REJECT)
+  updatedAt       DateTime         @updatedAt
 
   // 1. Estilo de conversación (11 dimensiones) — ConversationStyle en npc.schemas.ts
   conversationStyle Json?
@@ -506,4 +519,42 @@ model Event {
   updatedAt       DateTime @updatedAt
 
   @@index([active, startsAt])
+}
+
+enum NpcSwipeQueueAction {
+  LIKE
+  PASS
+}
+
+enum NpcSwipeQueueStatus {
+  PENDING
+  CLAIMED
+}
+
+// Cola de "respuestas pendientes" de bots a likes reales — separada de
+// Swipe a propósito: el Swipe recíproco del NPC no debe existir hasta que
+// se resuelve de verdad (así /likes/sent sigue mostrando "like enviado, sin
+// responder todavía" mientras espera, igual que con una persona real).
+model NpcSwipeQueue {
+  id         String              @id @default(cuid())
+  npcUserId  String
+  realUserId String
+  action     NpcSwipeQueueAction
+  // @db.Timestamptz a propósito: el scheduler compara esto contra now() en
+  // SQL crudo (npcSwipeScheduler.ts). Un timestamp SIN zona horaria se
+  // compararía mal contra now() (timestamptz) si la sesión de Postgres no
+  // está en UTC — en este servidor está en America/Bogota, y esa
+  // conversión implícita hacía que "dueAt <= now()" diera falso incluso con
+  // dueAt claramente en el pasado. Con timestamptz la comparación es
+  // inequívoca sin importar la zona horaria de la sesión.
+  dueAt      DateTime            @db.Timestamptz
+  status     NpcSwipeQueueStatus @default(PENDING)
+  claimedAt  DateTime?           @db.Timestamptz
+  createdAt  DateTime            @default(now())
+
+  npcUser  User @relation("NpcSwipeQueueNpc", fields: [npcUserId], references: [id], onDelete: Cascade)
+  realUser User @relation("NpcSwipeQueueReal", fields: [realUserId], references: [id], onDelete: Cascade)
+
+  @@unique([npcUserId, realUserId])
+  @@index([status, dueAt])
 }

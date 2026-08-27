@@ -107,6 +107,18 @@ describe("npcProfileSchema — personalización avanzada", () => {
     expect(result.conversationStyle.formality).toBe(3);
     expect(result.lifestyle.chronotype).toBe("flexible");
     expect(result.appearance.hair).toBe("");
+    expect(result.matchBehavior).toBe("DECORATIVE_REJECT");
+  });
+
+  it("accepts an explicit FEATURED_MATCH matchBehavior", () => {
+    const result = npcProfileSchema.safeParse({ ...VALID_NPC_BASE, matchBehavior: "FEATURED_MATCH" });
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.matchBehavior).toBe("FEATURED_MATCH");
+  });
+
+  it("rejects an unknown matchBehavior", () => {
+    const result = npcProfileSchema.safeParse({ ...VALID_NPC_BASE, matchBehavior: "SOMETHING_ELSE" });
+    expect(result.success).toBe(false);
   });
 
   it("accepts a fully filled-in advanced profile", () => {

@@ -118,6 +118,44 @@ describe("GET /admin/npcs", () => {
   });
 });
 
+describe("DELETE /admin/npcs/:id", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).delete("/admin/npcs/fake-id");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects a plain ADMIN with 403 (mutation is DEV-only)", async () => {
+    const res = await request(app).delete("/admin/npcs/fake-id").set("Authorization", bearerFor("ADMIN"));
+    expect(res.status).toBe(403);
+  });
+});
+
+describe("POST /admin/npcs/:id/photos", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).post("/admin/npcs/fake-id/photos");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects a plain ADMIN with 403 (mutation is DEV-only)", async () => {
+    const res = await request(app).post("/admin/npcs/fake-id/photos").set("Authorization", bearerFor("ADMIN"));
+    expect(res.status).toBe(403);
+  });
+});
+
+describe("DELETE /admin/npcs/:id/photos/:photoId", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).delete("/admin/npcs/fake-id/photos/fake-photo-id");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects a plain ADMIN with 403 (mutation is DEV-only)", async () => {
+    const res = await request(app)
+      .delete("/admin/npcs/fake-id/photos/fake-photo-id")
+      .set("Authorization", bearerFor("ADMIN"));
+    expect(res.status).toBe(403);
+  });
+});
+
 describe("POST /admin/npcs/suggest", () => {
   it("rejects requests without an access token with 401", async () => {
     const res = await request(app).post("/admin/npcs/suggest").send({});
