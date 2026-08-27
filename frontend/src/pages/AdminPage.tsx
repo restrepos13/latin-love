@@ -6,7 +6,7 @@ import { api } from '../lib/api'
 import { useAuthStore } from '../stores/authStore'
 import { NpcMetricsPanel } from '../components/admin/NpcMetricsPanel'
 import { RoleCapabilitiesCard } from '../components/admin/RoleCapabilitiesCard'
-import type { BannedWord, NpcSummary, Report, ReportsResponse } from '../types'
+import type { BannedWord, NpcMetrics, NpcSummary, Report, ReportsResponse } from '../types'
 
 function formatDate(value: string | null): string {
   if (!value) return 'Nunca'
@@ -20,6 +20,7 @@ export function AdminPage() {
   const [npcs, setNpcs] = useState<NpcSummary[]>([])
   const [isLoadingNpcs, setIsLoadingNpcs] = useState(true)
   const [expandedMetricsId, setExpandedMetricsId] = useState<string | null>(null)
+  const [metricsCache, setMetricsCache] = useState<Record<string, NpcMetrics>>({})
 
   const [reports, setReports] = useState<Report[]>([])
   const [isLoadingReports, setIsLoadingReports] = useState(true)
@@ -225,7 +226,11 @@ export function AdminPage() {
 
                   {expandedMetricsId === npc.id && (
                     <div className="mt-3 border-t border-gray-100 pt-3">
-                      <NpcMetricsPanel npcId={npc.id} />
+                      <NpcMetricsPanel
+                        npcId={npc.id}
+                        cached={metricsCache[npc.id]}
+                        onLoaded={(metrics) => setMetricsCache((current) => ({ ...current, [npc.id]: metrics }))}
+                      />
                     </div>
                   )}
                 </div>

@@ -14,6 +14,7 @@ import {
   type Affinity,
   type ProfileWithInterests,
 } from "../discovery/discovery.router";
+import { resolvePhotos } from "../profile/storage";
 
 const PAGE_SIZE = 10;
 const LIKES_POOL_SIZE = 200;
@@ -49,24 +50,29 @@ async function buildLikesResponse(
 
   const matcher = createMatcher(myProfile);
 
-  const cards = users
-    .filter((user) => user.profile)
-    .map((user) => {
-      const profile = user.profile!;
-      const score =
-        matcher.sharedInterests(profile).length +
-        matcher.sharedIntentions(profile).length +
-        matcher.sharedLanguages(profile).length;
-      return {
-        id: user.id,
-        name: profile.name,
-        country: profile.country ?? undefined,
-        city: profile.city ?? undefined,
-        photos: user.photos,
-        interests: [...profile.interests.map((interest) => interest.label), ...profile.customTags],
-        affinity: affinityFromScore(score),
-      };
-    })
+  const cards = (
+    await Promise.all(
+      users
+        .filter((user) => user.profile)
+        .map(async (user) => {
+          const profile = user.profile!;
+          const score =
+            matcher.sharedInterests(profile).length +
+            matcher.sharedIntentions(profile).length +
+            matcher.sharedLanguages(profile).length;
+          const photos = await resolvePhotos(user.photos);
+          return {
+            id: user.id,
+            name: profile.name,
+            country: profile.country ?? undefined,
+            city: profile.city ?? undefined,
+            photos,
+            interests: [...profile.interests.map((interest) => interest.label), ...profile.customTags],
+            affinity: affinityFromScore(score),
+          };
+        })
+    )
+  )
     .filter((card) => !affinityFilter || card.affinity === affinityFilter)
     .sort((a, b) => (orderIndex.get(a.id) ?? 0) - (orderIndex.get(b.id) ?? 0));
 

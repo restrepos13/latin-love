@@ -39,6 +39,7 @@ const DUMMY_PASSWORD_HASH = bcrypt.hashSync("no-such-account-timing-guard", BCRY
 
 const MAX_FAILED_LOGIN_ATTEMPTS = 5;
 const LOGIN_LOCKOUT_MS = 15 * 60 * 1000;
+const MAX_OTP_ATTEMPTS = 5;
 
 // Se usa tanto en /login como en /staff-login — cuenta el intento fallido de
 // forma atómica (increment, no lectura+escritura) y bloquea la cuenta una vez
@@ -69,7 +70,9 @@ async function issueVerificationEmail(userId: string, email: string) {
   const emailVerificationExpiresAt = new Date(Date.now() + OTP_TTL_MS);
   await prisma.user.update({
     where: { id: userId },
-    data: { emailVerificationCode, emailVerificationExpiresAt },
+    // Un código nuevo resetea el contador de intentos del anterior — cada
+    // código emitido tiene su propio presupuesto de intentos.
+    data: { emailVerificationCode, emailVerificationExpiresAt, emailVerificationAttempts: 0 },
   });
   return sendVerificationEmail(email, emailVerificationCode);
 }
@@ -280,6 +283,19 @@ router.post(
       throw new HttpError(400, "Invalid or expired code");
     }
     if (!otpCodeMatches(code, user.emailVerificationCode)) {
+      // Tope de intentos aparte del rate-limit por IP — un código de 6
+      // dígitos solo tiene 900mil valores; sin esto, alguien distribuyendo
+      // intentos entre varias IPs tiene una ventana real dentro de los 15
+      // minutos que dura el código. Al llegar al tope se invalida el código
+      // (obliga a reenviar) en vez de dejarlo abierto a más intentos.
+      const attempts = user.emailVerificationAttempts + 1;
+      await prisma.user.update({
+        where: { id: user.id },
+        data:
+          attempts >= MAX_OTP_ATTEMPTS
+            ? { emailVerificationCode: null, emailVerificationExpiresAt: null, emailVerificationAttempts: 0 }
+            : { emailVerificationAttempts: attempts },
+      });
       throw new HttpError(400, "Invalid or expired code");
     }
     if (!user.emailVerificationExpiresAt || user.emailVerificationExpiresAt < new Date()) {
@@ -289,7 +305,12 @@ router.post(
 
     await prisma.user.update({
       where: { id: user.id },
-      data: { emailVerified: true, emailVerificationCode: null, emailVerificationExpiresAt: null },
+      data: {
+        emailVerified: true,
+        emailVerificationCode: null,
+        emailVerificationExpiresAt: null,
+        emailVerificationAttempts: 0,
+      },
     });
 
     const accessToken = signAccessToken(user.id, user.role);
@@ -337,7 +358,7 @@ router.post(
       const passwordResetExpiresAt = new Date(Date.now() + OTP_TTL_MS);
       await prisma.user.update({
         where: { id: user.id },
-        data: { passwordResetCode, passwordResetExpiresAt },
+        data: { passwordResetCode, passwordResetExpiresAt, passwordResetAttempts: 0 },
       });
       const result = await sendPasswordResetEmail(user.email, passwordResetCode);
       devResetCode = result.sent ? undefined : result.devCode;
@@ -359,7 +380,17 @@ router.post(
 
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user || !user.passwordResetCode) throw new HttpError(400, "Invalid or expired code");
-    if (!otpCodeMatches(code, user.passwordResetCode)) throw new HttpError(400, "Invalid or expired code");
+    if (!otpCodeMatches(code, user.passwordResetCode)) {
+      const attempts = user.passwordResetAttempts + 1;
+      await prisma.user.update({
+        where: { id: user.id },
+        data:
+          attempts >= MAX_OTP_ATTEMPTS
+            ? { passwordResetCode: null, passwordResetExpiresAt: null, passwordResetAttempts: 0 }
+            : { passwordResetAttempts: attempts },
+      });
+      throw new HttpError(400, "Invalid or expired code");
+    }
     if (!user.passwordResetExpiresAt || user.passwordResetExpiresAt < new Date()) {
       throw new HttpError(400, "Invalid or expired code");
     }
@@ -376,6 +407,7 @@ router.post(
         passwordHash,
         passwordResetCode: null,
         passwordResetExpiresAt: null,
+        passwordResetAttempts: 0,
         tokenVersion: { increment: 1 },
         failedLoginAttempts: 0,
         lockedUntil: null,
@@ -412,6 +444,7 @@ router.get(
       id: user.id,
       email: user.email,
       role: user.role,
+      phone: user.phone,
       termsAcceptedAt: user.termsAcceptedAt,
       createdAt: user.createdAt,
     });

@@ -6,6 +6,7 @@ import { requireAuth } from "../../middleware/requireAuth";
 import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { isUserOnline } from "../../realtime/presence";
+import { toPublicPhotoUrl } from "../profile/storage";
 
 const messagesQuerySchema = z.object({
   cursor: z.string().optional(),
@@ -32,22 +33,25 @@ router.get(
       orderBy: { createdAt: "desc" },
     });
 
-    const result = matches.map((match) => {
-      const other = match.userAId === userId ? match.userB : match.userA;
-      return {
-        id: match.id,
-        createdAt: match.createdAt,
-        status: match.status,
-        unreadCount: match._count.messages,
-        otherUser: {
-          id: other.id,
-          name: other.profile?.name ?? null,
-          photoUrl: other.photos[0]?.url ?? null,
-          isOnline: isUserOnline(other.id),
-        },
-        lastMessage: match.messages[0] ?? null,
-      };
-    });
+    const result = await Promise.all(
+      matches.map(async (match) => {
+        const other = match.userAId === userId ? match.userB : match.userA;
+        const rawPhotoUrl = other.photos[0]?.url ?? null;
+        return {
+          id: match.id,
+          createdAt: match.createdAt,
+          status: match.status,
+          unreadCount: match._count.messages,
+          otherUser: {
+            id: other.id,
+            name: other.profile?.name ?? null,
+            photoUrl: rawPhotoUrl ? await toPublicPhotoUrl(rawPhotoUrl) : null,
+            isOnline: isUserOnline(other.id),
+          },
+          lastMessage: match.messages[0] ?? null,
+        };
+      })
+    );
 
     res.json(result);
   })

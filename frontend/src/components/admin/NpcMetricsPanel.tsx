@@ -25,16 +25,30 @@ function StatCard({ label, value, tone = 'default' }: { label: string; value: st
   )
 }
 
-export function NpcMetricsPanel({ npcId }: { npcId: string }) {
-  const [metrics, setMetrics] = useState<NpcMetrics | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
+interface NpcMetricsPanelProps {
+  npcId: string
+  // El panel se desmonta al colapsar (AdminPage lo renderiza condicionalmente)
+  // y se remonta al volver a abrirlo — sin este cache en el padre, cada
+  // toggle abrir/cerrar volvía a pedir /metrics desde cero.
+  cached?: NpcMetrics
+  onLoaded: (metrics: NpcMetrics) => void
+}
+
+export function NpcMetricsPanel({ npcId, cached, onLoaded }: NpcMetricsPanelProps) {
+  const [metrics, setMetrics] = useState<NpcMetrics | null>(cached ?? null)
+  const [isLoading, setIsLoading] = useState(!cached)
 
   useEffect(() => {
+    if (cached) return
     setIsLoading(true)
     api
       .get<NpcMetrics>(`/admin/npcs/${npcId}/metrics`)
-      .then((res) => setMetrics(res.data))
+      .then((res) => {
+        setMetrics(res.data)
+        onLoaded(res.data)
+      })
       .finally(() => setIsLoading(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [npcId])
 
   if (isLoading) return <p className="text-sm text-gray-400">Cargando métricas...</p>

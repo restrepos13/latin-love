@@ -4,6 +4,7 @@ import { userRoom } from "../../realtime/socket";
 import { detectViolation } from "../../lib/contentFilter";
 import { scheduleNpcReplyIfApplicable } from "../npc/npc.service";
 import { createNotification } from "../notifications/notifications.service";
+import { toPublicPhotoUrl } from "../profile/storage";
 
 type SendAck = (response: { ok: true } | { ok: false; reason: string }) => void;
 
@@ -70,20 +71,25 @@ async function activatePendingMatchIfMutual(
       }),
     ]);
 
-    function matchPayloadFor(userId: string) {
+    async function matchPayloadFor(userId: string) {
       const other = updated.userAId === userId ? userB : userA;
+      const rawPhotoUrl = other?.photos[0]?.url ?? null;
       return {
         id: updated.id,
         status: updated.status,
-        otherUser: { id: other?.id, name: other?.profile?.name ?? null, photoUrl: other?.photos[0]?.url ?? null },
+        otherUser: {
+          id: other?.id,
+          name: other?.profile?.name ?? null,
+          photoUrl: rawPhotoUrl ? await toPublicPhotoUrl(rawPhotoUrl) : null,
+        },
       };
     }
 
-    io.to(userRoom(updated.userAId)).emit("match:new", { match: matchPayloadFor(updated.userAId) });
-    io.to(userRoom(updated.userBId)).emit("match:new", { match: matchPayloadFor(updated.userBId) });
+    io.to(userRoom(updated.userAId)).emit("match:new", { match: await matchPayloadFor(updated.userAId) });
+    io.to(userRoom(updated.userBId)).emit("match:new", { match: await matchPayloadFor(updated.userBId) });
 
     for (const participantId of [updated.userAId, updated.userBId]) {
-      const otherName = matchPayloadFor(participantId).otherUser.name ?? "alguien";
+      const otherName = (await matchPayloadFor(participantId)).otherUser.name ?? "alguien";
       void createNotification({
         userId: participantId,
         type: "MATCH",

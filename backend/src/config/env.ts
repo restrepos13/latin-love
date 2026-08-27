@@ -37,6 +37,10 @@ const envSchema = z.object({
   TWILIO_AUTH_TOKEN: z.string().optional(),
   // Formato exigido por Twilio: "whatsapp:+14155238886"
   TWILIO_WHATSAPP_FROM: z.string().optional(),
+  // Número normal de Twilio para SMS (verificación de teléfono) — distinto
+  // del remitente de WhatsApp de arriba, que solo sirve para WhatsApp
+  // Business y no puede mandar SMS.
+  TWILIO_SMS_FROM: z.string().optional(),
 });
 
 export const env = envSchema.parse(process.env);
@@ -66,4 +70,8 @@ export const pushEnabled = Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY
 
 export const twilioEnabled = Boolean(
   env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_WHATSAPP_FROM
+);
+
+export const twilioSmsEnabled = Boolean(
+  env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_SMS_FROM
 );

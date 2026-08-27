@@ -6,6 +6,7 @@ import { requireAuth } from "../../middleware/requireAuth";
 import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { distanceKm } from "../../lib/geo";
+import { resolvePhotos } from "../profile/storage";
 
 const BATCH_SIZE = 10;
 const CANDIDATE_POOL_SIZE = 100;
@@ -144,19 +145,21 @@ router.get(
       (a, b) => matcher.sharedInterests(b.profile).length - matcher.sharedInterests(a.profile).length
     );
 
-    const batch = sortedByAffinity.slice(0, BATCH_SIZE).map((candidate) => ({
-      id: candidate.id,
-      name: candidate.profile?.name,
-      age: candidate.profile ? ageFromBirthdate(candidate.profile.birthdate) : undefined,
-      bio: candidate.profile?.bio,
-      photos: candidate.photos,
-      distanceKm: distanceToCandidate(candidate),
-      sharedInterests: matcher.sharedInterests(candidate.profile),
-      country: candidate.profile?.country,
-      city: candidate.profile?.city,
-      sharedIntentions: matcher.sharedIntentions(candidate.profile),
-      sharedLanguages: matcher.sharedLanguages(candidate.profile),
-    }));
+    const batch = await Promise.all(
+      sortedByAffinity.slice(0, BATCH_SIZE).map(async (candidate) => ({
+        id: candidate.id,
+        name: candidate.profile?.name,
+        age: candidate.profile ? ageFromBirthdate(candidate.profile.birthdate) : undefined,
+        bio: candidate.profile?.bio,
+        photos: await resolvePhotos(candidate.photos),
+        distanceKm: distanceToCandidate(candidate),
+        sharedInterests: matcher.sharedInterests(candidate.profile),
+        country: candidate.profile?.country,
+        city: candidate.profile?.city,
+        sharedIntentions: matcher.sharedIntentions(candidate.profile),
+        sharedLanguages: matcher.sharedLanguages(candidate.profile),
+      }))
+    );
 
     res.json(batch);
   })
@@ -209,7 +212,7 @@ router.get(
       name: target.profile.name,
       age: ageFromBirthdate(target.profile.birthdate),
       bio: target.profile.bio,
-      photos: target.photos,
+      photos: await resolvePhotos(target.photos),
       country: target.profile.country,
       city: target.profile.city,
       interests: [

@@ -1,7 +1,14 @@
 import twilio from "twilio";
-import { env, twilioEnabled } from "../config/env";
+import { env, twilioEnabled, twilioSmsEnabled } from "../config/env";
 
-const client = twilioEnabled ? twilio(env.TWILIO_ACCOUNT_SID, env.TWILIO_AUTH_TOKEN) : undefined;
+// Un solo cliente para las credenciales de cuenta compartidas — WhatsApp y
+// SMS solo difieren en cuál número "from" está configurado, así que el
+// cliente se arma si hay credenciales, y cada función de envío chequea su
+// propio flag (`twilioEnabled`/`twilioSmsEnabled`) por separado.
+const client =
+  env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN
+    ? twilio(env.TWILIO_ACCOUNT_SID, env.TWILIO_AUTH_TOKEN)
+    : undefined;
 
 export interface SendWhatsappTemplateInput {
   toPhone: string;
@@ -27,5 +34,19 @@ export async function sendWhatsappTemplate({ toPhone, templateSid, variables }: 
     contentSid: templateSid,
     contentVariables: JSON.stringify(variables),
   });
+  return { sent: true };
+}
+
+// SMS normal (no WhatsApp) — usada hoy solo para verificar el número de
+// teléfono desde Configuración (ver profile/phone.router.ts). No atrapa
+// errores, igual que sendWhatsappTemplate/sendCampaignEmail — el llamador
+// decide qué hacer con la falla.
+export async function sendSms(toPhone: string, body: string): Promise<{ sent: boolean }> {
+  if (!twilioSmsEnabled || !client) {
+    console.log(`[dev sms] To ${toPhone}: ${body}`);
+    return { sent: false };
+  }
+
+  await client.messages.create({ from: env.TWILIO_SMS_FROM, to: toPhone, body });
   return { sent: true };
 }

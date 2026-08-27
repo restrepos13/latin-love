@@ -7,6 +7,7 @@ import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { emitToUser } from "../../realtime/socket";
 import { createNotification } from "../notifications/notifications.service";
+import { toPublicPhotoUrl } from "../profile/storage";
 
 const swipeSchema = z.object({
   toUserId: z.string().min(1),
@@ -116,15 +117,16 @@ router.post(
       }),
     ]);
 
-    function matchPayloadFor(userId: string) {
+    async function matchPayloadFor(userId: string) {
       const other = match.userAId === userId ? userB : userA;
+      const rawPhotoUrl = other?.photos[0]?.url ?? null;
       return {
         id: match.id,
         status: match.status,
         otherUser: {
           id: other?.id,
           name: other?.profile?.name ?? null,
-          photoUrl: other?.photos[0]?.url ?? null,
+          photoUrl: rawPhotoUrl ? await toPublicPhotoUrl(rawPhotoUrl) : null,
         },
       };
     }
@@ -135,11 +137,11 @@ router.post(
     // llevando el match completo: quien acaba de hacer swipe merece ver el "¡es un
     // match!" en su propia pantalla sin importar por cuál camino se activó.
     if (!wasAlreadyActive) {
-      emitToUser(fromUserId, "match:new", { match: matchPayloadFor(fromUserId) });
-      emitToUser(toUserId, "match:new", { match: matchPayloadFor(toUserId) });
+      emitToUser(fromUserId, "match:new", { match: await matchPayloadFor(fromUserId) });
+      emitToUser(toUserId, "match:new", { match: await matchPayloadFor(toUserId) });
 
       for (const userId of [fromUserId, toUserId]) {
-        const otherName = matchPayloadFor(userId).otherUser.name ?? "alguien";
+        const otherName = (await matchPayloadFor(userId)).otherUser.name ?? "alguien";
         void createNotification({
           userId,
           type: "MATCH",
@@ -150,7 +152,7 @@ router.post(
       }
     }
 
-    return res.json({ matched: true, match: matchPayloadFor(fromUserId) });
+    return res.json({ matched: true, match: await matchPayloadFor(fromUserId) });
   })
 );
 

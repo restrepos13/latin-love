@@ -9,6 +9,7 @@ import { errorHandler } from "./middleware/errorHandler";
 import { uploadsDir } from "./modules/profile/storage";
 import authRouter from "./modules/auth/auth.router";
 import profileRouter from "./modules/profile/profile.router";
+import phoneRouter from "./modules/profile/phone.router";
 import discoveryRouter from "./modules/discovery/discovery.router";
 import swipesRouter from "./modules/discovery/swipes.router";
 import matchesRouter from "./modules/chat/chat.router";
@@ -53,6 +54,7 @@ export function createApp() {
 
   app.use("/auth", authRouter);
   app.use("/profile", profileRouter);
+  app.use("/profile/phone", phoneRouter);
   app.use("/discovery", discoveryRouter);
   app.use("/swipes", swipesRouter);
   app.use("/matches", matchesRouter);

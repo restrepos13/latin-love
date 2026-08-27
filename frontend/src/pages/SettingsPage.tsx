@@ -1,11 +1,66 @@
 import { useEffect, useState } from 'react'
+import { isAxiosError } from 'axios'
 import { AppShell } from '../components/AppShell'
+import { OtpInputs } from '../components/OtpInputs'
 import { api } from '../lib/api'
 import { useAuthStore } from '../stores/authStore'
 import { getPushPermissionState, subscribeToPush, unsubscribeFromPush, type PushPermissionState } from '../lib/push'
 
+function maskPhone(phone: string): string {
+  return phone.length > 4 ? `${phone.slice(0, -4).replace(/\d/g, '•')}${phone.slice(-4)}` : phone
+}
+
 export function SettingsPage() {
   const user = useAuthStore((state) => state.user)
+  const fetchMe = useAuthStore((state) => state.fetchMe)
+
+  const [isEditingPhone, setIsEditingPhone] = useState(false)
+  const [phoneInput, setPhoneInput] = useState('')
+  const [phoneStep, setPhoneStep] = useState<'input' | 'code'>('input')
+  const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', ''])
+  const [phoneError, setPhoneError] = useState<string | null>(null)
+  const [isSendingCode, setIsSendingCode] = useState(false)
+  const [isVerifyingCode, setIsVerifyingCode] = useState(false)
+  const [devPhoneCode, setDevPhoneCode] = useState<string | null>(null)
+
+  function startEditingPhone() {
+    setIsEditingPhone(true)
+    setPhoneStep('input')
+    setPhoneInput('')
+    setOtpDigits(['', '', '', '', '', ''])
+    setPhoneError(null)
+    setDevPhoneCode(null)
+  }
+
+  async function requestPhoneCode() {
+    setPhoneError(null)
+    setIsSendingCode(true)
+    try {
+      const { data } = await api.post<{ devCode?: string }>('/profile/phone/request-otp', { phone: phoneInput })
+      setDevPhoneCode(data.devCode ?? null)
+      setPhoneStep('code')
+    } catch (err) {
+      const message = isAxiosError(err) ? err.response?.data?.message : undefined
+      setPhoneError(message ?? 'No se pudo enviar el código. Revisa el número e intenta de nuevo.')
+    } finally {
+      setIsSendingCode(false)
+    }
+  }
+
+  async function verifyPhoneCode() {
+    setPhoneError(null)
+    setIsVerifyingCode(true)
+    try {
+      await api.post('/profile/phone/verify-otp', { code: otpDigits.join('') })
+      await fetchMe()
+      setIsEditingPhone(false)
+    } catch (err) {
+      const message = isAxiosError(err) ? err.response?.data?.message : undefined
+      setPhoneError(message ?? 'Código inválido o vencido. Intenta de nuevo.')
+    } finally {
+      setIsVerifyingCode(false)
+    }
+  }
   const [permission, setPermission] = useState<PushPermissionState>('default')
   // null mientras se confirma con el backend — el permiso del navegador
   // ("granted") no garantiza que la suscripción se haya guardado del lado del
@@ -116,6 +171,86 @@ export function SettingsPage() {
             </button>
           )}
           {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
+        </section>
+
+        <section className="mt-4 rounded-xl bg-white p-5 shadow-sm">
+          <h2 className="text-sm font-bold text-gray-800">Número de WhatsApp</h2>
+          <p className="mt-1 text-sm text-gray-500">
+            Úsalo para recibir avisos importantes por WhatsApp además de por correo.
+          </p>
+
+          {!isEditingPhone && (
+            <div className="mt-3 flex items-center justify-between">
+              <span className="text-sm text-gray-800">
+                {user?.phone ? maskPhone(user.phone) : 'Todavía no has agregado un número'}
+              </span>
+              <button
+                type="button"
+                onClick={startEditingPhone}
+                className="text-sm font-semibold text-brand-600 hover:text-brand-700"
+              >
+                {user?.phone ? 'Cambiar' : 'Agregar'}
+              </button>
+            </div>
+          )}
+
+          {isEditingPhone && phoneStep === 'input' && (
+            <div className="mt-3 flex flex-col gap-2">
+              <input
+                type="tel"
+                placeholder="+57 300 123 4567"
+                value={phoneInput}
+                onChange={(event) => setPhoneInput(event.target.value)}
+                className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none"
+              />
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={requestPhoneCode}
+                  disabled={isSendingCode || !phoneInput.trim()}
+                  className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                >
+                  {isSendingCode ? 'Enviando...' : 'Enviar código'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsEditingPhone(false)}
+                  className="rounded-lg px-4 py-2 text-sm font-semibold text-gray-500 hover:text-gray-700"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          )}
+
+          {isEditingPhone && phoneStep === 'code' && (
+            <div className="mt-3 flex flex-col items-start gap-3">
+              <p className="text-sm text-gray-500">Enviamos un código de 6 dígitos a {phoneInput}.</p>
+              <OtpInputs digits={otpDigits} onChange={setOtpDigits} />
+              {devPhoneCode && (
+                <p className="text-xs text-gray-400">(Solo desarrollo) Tu código es {devPhoneCode}.</p>
+              )}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={verifyPhoneCode}
+                  disabled={isVerifyingCode || otpDigits.some((d) => !d)}
+                  className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                >
+                  {isVerifyingCode ? 'Verificando...' : 'Verificar'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsEditingPhone(false)}
+                  className="rounded-lg px-4 py-2 text-sm font-semibold text-gray-500 hover:text-gray-700"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          )}
+
+          {phoneError && <p className="mt-2 text-sm text-red-500">{phoneError}</p>}
         </section>
 
         <section className="mt-4 rounded-xl bg-white p-5 shadow-sm">

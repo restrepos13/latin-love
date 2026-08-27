@@ -96,6 +96,11 @@ model User {
   // tiene ambos flujos pendientes al mismo tiempo.
   passwordResetCode          String?
   passwordResetExpiresAt     DateTime?
+  // Tope de intentos por código, aparte del rate-limit general por IP/cuenta
+  // — ver otpCodeMatches en auth.router.ts. Se resetean a 0 cada vez que se
+  // emite un código nuevo o cuando se verifica con éxito.
+  emailVerificationAttempts  Int       @default(0)
+  passwordResetAttempts      Int       @default(0)
   termsAcceptedAt            DateTime?
   // Se incrementa en logout y en reset de contraseña — cualquier refresh token
   // firmado con una versión anterior deja de servir de inmediato, sin necesidad
@@ -108,10 +113,15 @@ model User {
   role                       Role      @default(USER)
   isNpc                      Boolean   @default(false)
   suspendedAt                DateTime?
-  // Sin captura real de teléfono todavía (el paso de SMS en el registro es un
-  // placeholder) — este campo queda listo para cuando exista esa captura;
-  // hasta entonces las campañas de WhatsApp no tienen a quién mandarle nada.
+  // Verificado por SMS desde Configuración (ver phone.router.ts) — null hasta
+  // que el usuario lo confirma, no se toca en el registro (ese paso sigue
+  // siendo un placeholder aparte). pendingPhone/código/expiración son del
+  // intento de verificación en curso; `phone` solo se llena al confirmarlo.
   phone                      String?
+  pendingPhone               String?
+  phoneVerificationCode      String?
+  phoneVerificationExpiresAt DateTime?
+  phoneVerificationAttempts  Int       @default(0)
   marketingOptOut            Boolean   @default(false)
   createdAt                  DateTime  @default(now())
   updatedAt                  DateTime  @updatedAt

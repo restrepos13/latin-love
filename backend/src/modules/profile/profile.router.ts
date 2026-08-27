@@ -7,7 +7,7 @@ import { HttpError } from "../../middleware/errorHandler";
 import { bedrockEnabled } from "../../config/env";
 import { extractInterestsFromBio } from "../../lib/bedrock";
 import { extractInterestsSchema, upsertProfileSchema } from "./profile.schemas";
-import { deletePhotoFile, resolvePhotoUrl, uploadPhoto } from "./storage";
+import { deletePhotoFile, resolvePhotoUrl, resolvePhotos, toPublicPhotoUrl, uploadPhoto } from "./storage";
 
 const router = Router();
 
@@ -30,11 +30,13 @@ router.get(
       where: { userId: req.userId as string },
       include: { interests: true },
     });
-    const photos = await prisma.photo.findMany({
+    const rawPhotos = await prisma.photo.findMany({
       where: { userId: req.userId as string },
       orderBy: { order: "asc" },
     });
     if (!profile) return res.json(null);
+
+    const photos = await resolvePhotos(rawPhotos);
 
     const { interests, ...profileFields } = profile;
     return res.json({
@@ -122,7 +124,7 @@ router.post(
       });
     }
 
-    res.status(201).json(photo);
+    res.status(201).json({ ...photo, url: await toPublicPhotoUrl(photo.url) });
   })
 );
 

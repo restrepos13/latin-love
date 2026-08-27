@@ -8,6 +8,7 @@ export interface User {
   id: string
   email: string
   role: Role
+  phone?: string | null
   termsAcceptedAt?: string | null
   createdAt?: string
 }
