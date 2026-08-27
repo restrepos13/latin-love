@@ -55,6 +55,9 @@ export function AdminPage() {
     loadNpcs()
   }, [])
 
+  const featuredNpcs = npcs.filter((npc) => npc.matchBehavior === 'FEATURED_MATCH')
+  const decorativeNpcs = npcs.filter((npc) => npc.matchBehavior === 'DECORATIVE_REJECT')
+
   function toggleMetrics(id: string) {
     setExpandedMetricsId((current) => (current === id ? null : id))
   }
@@ -158,98 +161,129 @@ export function AdminPage() {
             >
               📣 Campañas
             </Link>
-            <Link
-              to="/admin/decorative-bots"
-              className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50"
-            >
-              🎭 Bots decorativos
-            </Link>
           </div>
         )}
 
         <section className="mt-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-gray-800">Personajes IA</h2>
-            {isDev && (
-              <Link
-                to="/admin/npcs/new"
-                className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700"
-              >
-                + Crear personaje
-              </Link>
+          <h2 className="text-lg font-semibold text-gray-800">Personajes IA</h2>
+          <p className="mt-1 text-sm text-gray-500">
+            Un solo <strong>bot destacado</strong> hace match de verdad y conversa con todo el mundo. El{' '}
+            <strong>pool de bots decorativos</strong> son perfiles de solo bio y fotos que siempre rechazan — se
+            gestionan aparte, no acá.
+          </p>
+
+          {isLoadingNpcs && <p className="mt-2 text-gray-500">Cargando...</p>}
+
+          <div className="mt-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold tracking-wide text-gray-500 uppercase">✨ Bot destacado</h3>
+              {isDev && featuredNpcs.length === 0 && (
+                <Link
+                  to="/admin/npcs/new"
+                  className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700"
+                >
+                  + Crear el bot destacado
+                </Link>
+              )}
+            </div>
+
+            {!isLoadingNpcs && featuredNpcs.length === 0 && (
+              <p className="mt-2 rounded-xl bg-white p-4 text-sm text-gray-500 shadow-sm">
+                Todavía no existe — es el único personaje con el que los usuarios reales hacen match y chatean de
+                verdad, así que conviene crear uno.
+              </p>
+            )}
+            {featuredNpcs.length > 1 && (
+              <p className="mt-2 rounded-lg bg-yellow-50 px-3 py-2 text-xs text-yellow-700">
+                Hay {featuredNpcs.length} bots destacados a la vez — cada usuario terminará matcheando con el que
+                le toque, no siempre el mismo. Si la idea es que todos hablen con la misma persona, deja solo uno.
+              </p>
+            )}
+
+            {!isDev && (
+              <ul className="mt-2 divide-y divide-gray-200 rounded-xl bg-white shadow-sm">
+                {featuredNpcs.map((npc) => (
+                  <li key={npc.id} className="flex flex-col gap-1 px-4 py-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold text-gray-800">{npc.name ?? npc.email}</span>
+                      <span className="text-xs text-gray-500">{npc.messageCount} mensajes enviados</span>
+                    </div>
+                    <p className="text-xs text-gray-500">
+                      Creado: {formatDate(npc.createdAt)} · Última actividad: {formatDate(npc.lastActiveAt)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {isDev && featuredNpcs.length > 0 && (
+              <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {featuredNpcs.map((npc) => (
+                  <div key={npc.id} className="rounded-xl bg-white p-4 shadow-sm">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-bold text-gray-900">{npc.name ?? npc.email}</p>
+                        {npc.archetype && <p className="text-xs text-brand-600">{npc.archetype}</p>}
+                      </div>
+                      <span
+                        className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
+                          npc.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
+                        }`}
+                      >
+                        {npc.active ? 'Activo' : 'Inactivo'}
+                      </span>
+                    </div>
+
+                    <p className="mt-2 text-xs text-gray-500">
+                      {npc.messageCount} mensajes · Última actividad: {formatDate(npc.lastActiveAt)}
+                    </p>
+
+                    <div className="mt-3 flex gap-4 border-t border-gray-100 pt-3">
+                      <Link
+                        to={`/admin/npcs/${npc.id}/edit`}
+                        className="text-sm font-semibold text-brand-600 hover:text-brand-700"
+                      >
+                        Editar
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => toggleMetrics(npc.id)}
+                        className="text-sm font-semibold text-gray-600 hover:text-gray-800"
+                      >
+                        {expandedMetricsId === npc.id ? 'Ocultar métricas' : 'Ver métricas'}
+                      </button>
+                    </div>
+
+                    {expandedMetricsId === npc.id && (
+                      <div className="mt-3 border-t border-gray-100 pt-3">
+                        <NpcMetricsPanel
+                          npcId={npc.id}
+                          cached={metricsCache[npc.id]}
+                          onLoaded={(metrics) => setMetricsCache((current) => ({ ...current, [npc.id]: metrics }))}
+                        />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             )}
           </div>
 
-          {isLoadingNpcs && <p className="mt-2 text-gray-500">Cargando...</p>}
-          {!isLoadingNpcs && npcs.length === 0 && (
-            <p className="mt-2 text-gray-500">No hay personajes IA todavía.</p>
-          )}
-
-          {!isDev && (
-            <ul className="mt-3 divide-y divide-gray-200 rounded-xl bg-white shadow-sm">
-              {npcs.map((npc) => (
-                <li key={npc.id} className="flex flex-col gap-1 px-4 py-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-gray-800">{npc.name ?? npc.email}</span>
-                    <span className="text-xs text-gray-500">{npc.messageCount} mensajes enviados</span>
-                  </div>
-                  <p className="text-xs text-gray-500">
-                    Creado: {formatDate(npc.createdAt)} · Última actividad: {formatDate(npc.lastActiveAt)}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          )}
-
           {isDev && (
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {npcs.map((npc) => (
-                <div key={npc.id} className="rounded-xl bg-white p-4 shadow-sm">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-sm font-bold text-gray-900">{npc.name ?? npc.email}</p>
-                      {npc.archetype && <p className="text-xs text-brand-600">{npc.archetype}</p>}
-                    </div>
-                    <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
-                        npc.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'
-                      }`}
-                    >
-                      {npc.active ? 'Activo' : 'Inactivo'}
-                    </span>
-                  </div>
-
-                  <p className="mt-2 text-xs text-gray-500">
-                    {npc.messageCount} mensajes · Última actividad: {formatDate(npc.lastActiveAt)}
-                  </p>
-
-                  <div className="mt-3 flex gap-4 border-t border-gray-100 pt-3">
-                    <Link
-                      to={`/admin/npcs/${npc.id}/edit`}
-                      className="text-sm font-semibold text-brand-600 hover:text-brand-700"
-                    >
-                      Editar
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => toggleMetrics(npc.id)}
-                      className="text-sm font-semibold text-gray-600 hover:text-gray-800"
-                    >
-                      {expandedMetricsId === npc.id ? 'Ocultar métricas' : 'Ver métricas'}
-                    </button>
-                  </div>
-
-                  {expandedMetricsId === npc.id && (
-                    <div className="mt-3 border-t border-gray-100 pt-3">
-                      <NpcMetricsPanel
-                        npcId={npc.id}
-                        cached={metricsCache[npc.id]}
-                        onLoaded={(metrics) => setMetricsCache((current) => ({ ...current, [npc.id]: metrics }))}
-                      />
-                    </div>
-                  )}
-                </div>
-              ))}
+            <div className="mt-6 flex items-center justify-between rounded-xl bg-white p-4 shadow-sm">
+              <div>
+                <h3 className="text-sm font-bold tracking-wide text-gray-500 uppercase">🎭 Bots decorativos</h3>
+                <p className="mt-1 text-sm text-gray-600">
+                  {decorativeNpcs.length} en el pool — solo bio y fotos, aparecen en Descubrir/Explorar pero
+                  siempre rechazan.
+                </p>
+              </div>
+              <Link
+                to="/admin/decorative-bots"
+                className="shrink-0 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+              >
+                Gestionar pool →
+              </Link>
             </div>
           )}
         </section>
