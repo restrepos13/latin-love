@@ -23,6 +23,8 @@ export const LIFE_GOAL_SUGGESTIONS = [
   'Independizarse de la casa familiar',
 ]
 
+// Miedos concretos y cotidianos a propósito — nada de dramatismo tipo
+// telenovela, son los que tendría una persona real.
 export const FEAR_SUGGESTIONS = [
   'Rechazo',
   'Soledad',
@@ -36,8 +38,24 @@ export const FEAR_SUGGESTIONS = [
   'Que la vean vulnerable',
   'Quedarse estancada',
   'Decepcionar a su familia',
+  'Perder el trabajo',
+  'No poder pagar las deudas',
+  'Que sus papás se enfermen',
+  'Envejecer sola',
+  'No cumplir las expectativas de su familia',
+  'Quedar atrapada en una rutina sin sentido',
+  'Que la traicionen',
+  'No lograr independizarse económicamente',
+  'Perder a sus amigos cercanos',
+  'Que la juzguen por sus decisiones',
+  'Fallar frente a otros',
+  'No encontrar a alguien que la entienda de verdad',
 ]
 
+// Incluye rasgos físicos a propósito, no solo inseguridades abstractas — esto
+// también alimenta appearance (ver system prompt de sugerencias en
+// bedrock.ts), así la imagen del personaje queda consistente con lo que
+// dice sentir inseguridad.
 export const INSECURITY_SUGGESTIONS = [
   'Apariencia',
   'Carrera profesional',
@@ -49,6 +67,18 @@ export const INSECURITY_SUGGESTIONS = [
   'Su forma de expresarse',
   'Comparación con otros',
   'Su pasado',
+  'Su peso',
+  'Su altura',
+  'Su nariz',
+  'Una cicatriz',
+  'Sus dientes',
+  'Su cabello',
+  'Su piel',
+  'La forma de su cuerpo',
+  'Una marca de nacimiento',
+  'Su voz',
+  'Su edad',
+  'No sentirse suficientemente atractiva',
 ]
 
 export const APP_GOAL_SUGGESTIONS = [
@@ -86,6 +116,11 @@ export const DISCOMFORT_TRIGGER_SUGGESTIONS = [
   'Comentarios sobre su cuerpo',
   'Que le hablen mientras está ocupada',
   'Mensajes muy largos de entrada',
+  // Evita hablar de esto directamente, no que le incomode el tema en sí — ver
+  // la regla de mente abierta sobre sexualidad en el system prompt de
+  // sugerencias (bedrock.ts): nunca le incomoda experimentar, solo ponerle
+  // una etiqueta fija a algo que siente fluido.
+  'Que le pidan poner una etiqueta exacta a su orientación sexual',
 ]
 
 export const MUTABLE_TRAIT_SUGGESTIONS = [
@@ -97,6 +132,16 @@ export const MUTABLE_TRAIT_SUGGESTIONS = [
   'Rutinas diarias',
   'Nivel de apertura emocional',
   'Opiniones sobre temas cotidianos',
+  'Estilo de vestir',
+  'Círculo social cercano',
+  'Prioridades de vida',
+  'Nivel de confianza en sí misma',
+  'Forma de manejar el estrés',
+  'Hábitos alimenticios',
+  'Nivel de actividad física',
+  'Tolerancia al riesgo',
+  'Forma de comunicarse en conflictos',
+  'Disponibilidad de tiempo libre',
 ]
 
 export const IMMUTABLE_TRAIT_SUGGESTIONS = [
@@ -107,6 +152,16 @@ export const IMMUTABLE_TRAIT_SUGGESTIONS = [
   'Eventos fundacionales',
   'Valores fundamentales',
   'Nombre y edad',
+  'Lugar de nacimiento',
+  'Idioma materno',
+  'Estructura familiar de origen',
+  'Recuerdos de infancia clave',
+  'Su sentido del humor base',
+  'Su forma innata de relacionarse (introvertida o extrovertida)',
+  'Principios éticos no negociables',
+  'Su nombre de nacimiento',
+  'Su cultura de origen',
+  'Traumas fundacionales ya procesados',
 ]
 
 export const LIKE_CATEGORY_SUGGESTIONS = [
@@ -152,6 +207,52 @@ export const KNOWLEDGE_TOPIC_SUGGESTIONS = [
   'Vinos',
   'Tecnología',
   'Literatura',
+  'Baloncesto',
+  'Béisbol',
+  'Boxeo',
+  'Ciclismo',
+  'Running',
+  'Senderismo',
+  'Yoga',
+  'Meditación',
+  'Nutrición',
+  'Psicología',
+  'Emprendimiento',
+  'Marketing digital',
+  'Programación',
+  'Inteligencia artificial',
+  'Criptomonedas',
+  'Bienes raíces',
+  'Derecho',
+  'Medicina',
+  'Arquitectura',
+  'Diseño gráfico',
+  'Ilustración',
+  'Escritura creativa',
+  'Poesía',
+  'Teatro',
+  'Música clásica',
+  'Guitarra',
+  'Piano',
+  'Producción musical',
+  'Stand-up comedy',
+  'Cómics y novela gráfica',
+  'Ciencia ficción',
+  'Mitología',
+  'Filosofía',
+  'Idiomas extranjeros',
+  'Culturas asiáticas',
+  'Cultura árabe',
+  'Camping y vida al aire libre',
+  'Jardinería',
+  'Veterinaria y mascotas',
+  'Astronomía',
+  'Historia del arte',
+  'Cerveza artesanal',
+  'Café de especialidad',
+  'Repostería',
+  'Sostenibilidad y ecología',
+  'Tarot y esoterismo',
 ]
 
 export const SOCIAL_CIRCLE_TYPE_SUGGESTIONS = [
@@ -177,4 +278,50 @@ export const DEFINING_EVENT_TITLE_SUGGESTIONS = [
   'Se mudó de ciudad sin conocer a nadie',
   'Volvió a estudiar de adulto',
   'Vivió una ruptura familiar',
+  'Se graduó siendo la primera de su familia en ir a la universidad',
+  'Perdió su primer trabajo importante',
+  'Vivió un accidente que la hizo replantearse la vida',
+  'Cuidó a un familiar enfermo por años',
+  'Se casó y se divorció',
+  'Tuvo un hijo joven',
+  'Dejó una carrera estable por seguir una pasión',
+  'Vivió fuera del país por trabajo',
+  'Sobrevivió a una ruptura muy dolorosa',
+  'Reconstruyó su vida después de una crisis económica',
+  'Se mudó sola a una ciudad grande sin conocer a nadie',
+  'Aprendió un oficio distinto al que estudió',
+  'Superó una adicción',
+  'Vivió un desastre natural',
+  'Perdió su casa y tuvo que empezar de nuevo',
+  'Fue voluntaria en una causa que la marcó',
+  'Descubrió un talento tarde en la vida',
+  'Rompió una tradición familiar',
+  'Se reconcilió con un padre ausente',
+  'Vivió el fallecimiento de una mascota muy querida',
+  'Cambió de religión o dejó de practicar una',
+  'Salió del clóset',
+  'Vivió una traición de un amigo cercano',
+  'Ganó una beca para estudiar en el extranjero',
+  'Empezó de cero después de una quiebra',
+  'Tuvo una crisis de identidad en sus 30',
+  'Encontró su vocación tarde',
+  'Fue diagnosticada con una condición crónica',
+  'Aprendió a vivir con una discapacidad',
+  'Rescató a alguien en una emergencia',
+  'Fue despedida injustamente',
+  'Montó su propio negocio desde cero',
+  'Vivió un tiempo en situación económica difícil',
+  'Reconstruyó la relación con un hermano',
+  'Perdió contacto con su mejor amiga de la infancia',
+  'Vivió la separación de sus padres',
+  'Creció mudándose de ciudad en ciudad',
+  'Tuvo que madurar rápido por responsabilidades familiares',
+  'Encontró comunidad en un grupo o colectivo',
+  'Hizo un viaje que le cambió la perspectiva de vida',
+  'Publicó su primer trabajo creativo',
+  'Ganó un reconocimiento importante en su campo',
+  'Vivió un tiempo aislada socialmente',
+  'Reconstruyó su autoestima después de una relación tóxica',
+  'Cuidó de sus hermanos menores',
+  'Emigró buscando mejores oportunidades',
 ]

@@ -1,3 +1,6 @@
+import { generateNpcChatReply } from "./bedrock";
+import { detectViolation } from "./contentFilter";
+
 export interface NpcReplyTurn {
   role: "user" | "npc";
   content: string;
@@ -17,12 +20,11 @@ function lastUserMessage(history: NpcReplyTurn[]): string {
   return "";
 }
 
-// TODO(bedrock): swap this template for a real call to AWS Bedrock
-// (system prompt = input.systemPrompt, turns = input.history) once the
-// Bedrock integration is wired up. Keep the same function signature so
-// nothing else in the codebase needs to change.
-export async function generateNpcReply(input: GenerateNpcReplyInput): Promise<string> {
-  const message = lastUserMessage(input.history).trim();
+// Respaldo si Bedrock no está configurado, la llamada falla, o el texto
+// generado no pasa el filtro de contenido — nunca debe dejar al usuario sin
+// respuesta ni exponer un error.
+function templateReply(history: NpcReplyTurn[]): string {
+  const message = lastUserMessage(history).trim();
 
   if (!message) {
     return "Hola! ¿Cómo estás?";
@@ -34,4 +36,16 @@ export async function generateNpcReply(input: GenerateNpcReplyInput): Promise<st
     return "Buena pregunta, déjame pensarlo un momento... cuéntame más de eso.";
   }
   return "Jaja me haces reír, cuéntame más de eso.";
+}
+
+export async function generateNpcReply(input: GenerateNpcReplyInput): Promise<string> {
+  const aiReply = await generateNpcChatReply(input.systemPrompt, input.history);
+  // Mismo filtro que ya corre sobre los mensajes de usuarios reales
+  // (contentFilter.ts) — la IA no debería generar esto nunca dado el system
+  // prompt, pero es la única red de seguridad antes de que un mensaje le
+  // llegue de verdad a otra persona.
+  if (aiReply && !(await detectViolation(aiReply))) {
+    return aiReply;
+  }
+  return templateReply(input.history);
 }

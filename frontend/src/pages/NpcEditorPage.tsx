@@ -93,7 +93,9 @@ const EMPTY_DRAFT: NpcDraft = {
   interestIds: [],
   customTags: [],
   intentions: [],
-  primaryLanguage: '',
+  // Toda la comunidad de la app es hispanohablante — el idioma por defecto de
+  // un personaje nuevo siempre es español, no "Sin especificar".
+  primaryLanguage: 'es',
   otherLanguages: [],
   archetype: '',
   personality: '',

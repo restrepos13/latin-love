@@ -5,6 +5,13 @@ import { pickRandom } from '../../../lib/pickRandom'
 import { composeNpcSystemPrompt } from '../../../lib/composeNpcSystemPrompt'
 import { Field, Section, inputClass, type TabProps } from './shared'
 
+const REPLY_DELAY_PRESETS = [
+  { label: 'Muy rápido (5-20s)', minMs: 5_000, maxMs: 20_000 },
+  { label: 'Rápido (15-45s)', minMs: 15_000, maxMs: 45_000 },
+  { label: 'Normal (30s-3min)', minMs: 30_000, maxMs: 180_000 },
+  { label: 'Ocupada (2-15min)', minMs: 120_000, maxMs: 900_000 },
+]
+
 export function BehaviorTab({ draft, update }: TabProps) {
   const [mutableSuggestions] = useState(() => pickRandom(MUTABLE_TRAIT_SUGGESTIONS, 6))
   const [immutableSuggestions] = useState(() => pickRandom(IMMUTABLE_TRAIT_SUGGESTIONS, 6))
@@ -35,14 +42,38 @@ export function BehaviorTab({ draft, update }: TabProps) {
         </Field>
       </Section>
 
-      <Section title="Latencia de respuesta">
-        <div className="grid grid-cols-2 gap-4">
+      <Section
+        title="Latencia de respuesta"
+        hint="No es un valor fijo: cada mensaje real elige un tiempo distinto al azar dentro de este rango, y el cronotipo (pestaña 'Vida y metas') lo ajusta según la hora del día — más rápido en su ventana activa, más lento fuera de ella."
+      >
+        <div className="flex flex-wrap gap-2">
+          {REPLY_DELAY_PRESETS.map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              onClick={() => {
+                update('replyDelayMinMs', preset.minMs)
+                update('replyDelayMaxMs', preset.maxMs)
+              }}
+              className="rounded-full border border-gray-300 px-3 py-1 text-xs font-semibold text-gray-600 hover:border-brand-400 hover:text-brand-600"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-4">
           <Field label="Responde en al menos (segundos)">
             <input
               type="number"
               min={0}
               value={Math.round(draft.replyDelayMinMs / 1000)}
-              onChange={(event) => update('replyDelayMinMs', Number(event.target.value) * 1000)}
+              onChange={(event) => {
+                const minMs = Math.max(0, Number(event.target.value)) * 1000
+                update('replyDelayMinMs', minMs)
+                // El rango debe seguir teniendo sentido aunque el dev mueva
+                // los campos en cualquier orden — nunca dejar min > max.
+                if (minMs > draft.replyDelayMaxMs) update('replyDelayMaxMs', minMs)
+              }}
               className={inputClass}
             />
           </Field>
@@ -51,15 +82,15 @@ export function BehaviorTab({ draft, update }: TabProps) {
               type="number"
               min={0}
               value={Math.round(draft.replyDelayMaxMs / 1000)}
-              onChange={(event) => update('replyDelayMaxMs', Number(event.target.value) * 1000)}
+              onChange={(event) => {
+                const maxMs = Math.max(0, Number(event.target.value)) * 1000
+                update('replyDelayMaxMs', maxMs)
+                if (maxMs < draft.replyDelayMinMs) update('replyDelayMinMs', maxMs)
+              }}
               className={inputClass}
             />
           </Field>
         </div>
-        <p className="text-xs text-gray-400">
-          El cronotipo (pestaña "Vida y metas") ajusta este rango según la hora del día — más rápido en su
-          ventana activa, más lento fuera de ella.
-        </p>
       </Section>
 
       <Section title="System prompt">

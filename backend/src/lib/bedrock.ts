@@ -125,8 +125,14 @@ const NPC_SUGGEST_SYSTEM_PROMPT = `Eres una diseñadora narrativa y psicóloga d
 {"suggestions": {"name": string, "gender": "MALE"|"FEMALE"|"OTHER", "birthdate": "YYYY-MM-DD", "bio": string, "country": string, "city": string, "archetype": string, "personality": string, "backstory": string, "motivation": string, "secrets": string, "conversationStyle": {"replyLength": "short"|"medium"|"long", "questionFrequency": number, "emojiUsage": number, "formality": number, "sarcasm": number, "spontaneity": number, "energy": number, "regionalSlang": number, "abbreviations": number, "jokeFrequency": number, "topicInitiative": number}, "likes": [{"category": string, "detail": string}], "dislikes": [{"category": string, "detail": string}], "lifestyle": {"workSchedule": string, "sleepSchedule": string, "daysOff": string[], "chronotype": "early_bird"|"night_owl"|"flexible", "routines": string}, "appearance": {"hair": string, "height": string, "style": string, "tattoos": string, "piercings": string, "distinctiveFeatures": string, "accessories": string}, "mutableTraits": string[], "immutableTraits": string[], "lifeGoals": string[], "fears": string[], "insecurities": string[], "appGoals": string[], "boundaryTopics": string[], "discomfortTriggers": string[], "knowledgeTopics": [{"topic": string, "level": number}], "definingEvents": [{"title": string, "description": string}], "socialCircle": [{"type": string, "name": string, "description": string}]}, "inconsistencies": string[]}
 
 Reglas:
-- Si el borrador está prácticamente vacío (caso más común): DEBES incluir TODAS Y CADA UNA de las 22 claves listadas arriba en "suggestions" — name, gender, birthdate, bio, country, city, archetype, personality, backstory, motivation, secrets, conversationStyle, likes, dislikes, lifestyle, appearance, mutableTraits, immutableTraits, lifeGoals, fears, insecurities, appGoals, boundaryTopics, discomfortTriggers, knowledgeTopics, definingEvents, socialCircle. Ninguna es opcional en este caso — omitir una clave, aunque te parezca menor (por ejemplo "gender" o "birthdate"), es un error. Inventa un personaje COMPLETO y coherente: nombre real y creíble para su género y país (comunidad latina — Colombia, México, Argentina, Perú, etc., o EE.UU./España si aplica), edad adulta creíble (21-45 años, "birthdate" en formato YYYY-MM-DD), país/ciudad reales, biografía corta atractiva para un perfil de citas. Varía profesión, arquetipo, personalidad y estilo entre generaciones sucesivas — evita repetir siempre el mismo tipo de personaje.
+- Si el borrador está prácticamente vacío (caso más común): DEBES incluir TODAS Y CADA UNA de las 22 claves listadas arriba en "suggestions" — name, gender, birthdate, bio, country, city, archetype, personality, backstory, motivation, secrets, conversationStyle, likes, dislikes, lifestyle, appearance, mutableTraits, immutableTraits, lifeGoals, fears, insecurities, appGoals, boundaryTopics, discomfortTriggers, knowledgeTopics, definingEvents, socialCircle. Ninguna es opcional en este caso — omitir una clave, aunque te parezca menor (por ejemplo "gender", "birthdate" o "lifestyle"), es un error. Inventa un personaje COMPLETO y coherente: edad adulta creíble (21-45 años, "birthdate" en formato YYYY-MM-DD), país/ciudad reales, biografía corta atractiva para un perfil de citas. Varía profesión, arquetipo, personalidad y estilo entre generaciones sucesivas — evita repetir siempre el mismo tipo de personaje.
 - Si el borrador ya tiene contenido real en algunos campos (edición, no creación desde cero): incluye SOLO las claves que el borrador tenga vacías (o, para conversationStyle/lifestyle/appearance, sin ninguna personalización real todavía) — no reescribas lo que ya está lleno.
+- "name": nombre común y formal de una persona real de su país (el que corresponda a "country"/"city"), NUNCA un apodo, diminutivo o nombre "de personaje" (evita cosas como "Lupita", "Cuquita", etc.) — el mismo tipo de nombre que usarías para presentarte formalmente, no un mote cariñoso.
+- El acento/forma de hablar de su región debe notarse: menciónalo brevemente en "personality" o "backstory" (ej. modismos, tonito, palabras típicas de su país/ciudad) y hazlo consistente con "conversationStyle.regionalSlang" (si tiene modismos marcados, ese nivel debe ser alto, no 0).
+- "lifestyle.workSchedule" y "lifestyle.routines" deben ser coherentes con su profesión/arquetipo real (un médico de turno no tiene el mismo horario que alguien que trabaja remoto o un artista freelance) — nunca genéricos ni copiados de un personaje a otro.
+- "fears": miedos realistas y cotidianos de una persona real (perder el trabajo, la salud de su familia, el dinero, quedarse estancada, que la juzguen), NO temores dramáticos o de telenovela.
+- "insecurities": pueden y deben incluir a veces rasgos físicos concretos (su nariz, una cicatriz, su altura, su peso, su cabello, etc.), no solo inseguridades abstractas — cuando incluyas una inseguridad física, ese mismo rasgo DEBE aparecer también reflejado en "appearance" (ej. si le insegura una cicatriz, descríbela en "appearance.distinctiveFeatures") para que la descripción física sea consistente en toda la ficha — esto importa porque de acá se genera después la imagen del personaje.
+- Todo personaje es, como regla fija del roster (no algo que varíe entre personajes), de mente abierta respecto a su sexualidad y no le incomoda experimentar — nunca lo presentes como alguien cerrado o pudoroso en ese sentido. Lo que sí puede evitar sutilmente es ponerle una etiqueta fija a su orientación (no hablar de eso en términos categóricos) — si aplica, puede aparecer en "discomfortTriggers" como algo que evita, nunca como que la sexualidad en sí le incomoda.
 - Las sugerencias deben ser coherentes entre sí y con lo que ya está definido del personaje.
 - "conversationStyle" (excepto "replyLength"), niveles de "knowledgeTopics[].level" van de 0 a 5 — nadie es experto/extremo en todo, varía los niveles de forma realista según el personaje.
 - Sé conciso, no exhaustivo — cada campo tiene un límite real de caracteres/elementos en la base de datos, y una respuesta más corta también es más confiable de generar completa. Respeta estos máximos aproximados: "bio" 2 frases cortas (tope 500 caracteres). "personality"/"motivation"/"secrets" un párrafo breve cada uno (tope 1000 caracteres). "backstory" máximo 2 párrafos cortos (tope 2000 caracteres). Listas como "lifeGoals", "fears", "insecurities", "appGoals", "boundaryTopics", "discomfortTriggers", "mutableTraits", "immutableTraits": 3 a 5 elementos cortos cada una (no 10+). "knowledgeTopics", "definingEvents", "socialCircle", "likes", "dislikes": 3 a 5 elementos cada una, no el máximo posible.
@@ -326,4 +332,52 @@ export async function auditChatReply(history: AuditChatTurn[], context: string):
   const payload = JSON.parse(new TextDecoder().decode(response.body));
   void recordAiUsage("audit_chat", env.BEDROCK_MODEL_ID as string, payload.usage);
   return payload.content?.[0]?.text ?? "No pude generar una respuesta, intenta de nuevo.";
+}
+
+export interface NpcChatTurn {
+  role: "user" | "npc";
+  content: string;
+}
+
+// A diferencia de las demás funciones de este archivo, esta nunca lanza ni
+// devuelve un mensaje de error visible: la llama npcReply.ts en cada mensaje
+// real de chat, y un usuario real está esperando la respuesta al otro lado.
+// null (Bedrock apagado, historial vacío/inválido, cualquier fallo de red)
+// significa "usa el respaldo de plantilla", nunca "muéstrale un error".
+export async function generateNpcChatReply(
+  systemPrompt: string,
+  history: NpcChatTurn[]
+): Promise<string | null> {
+  if (!client) return null;
+
+  try {
+    const command = new InvokeModelCommand({
+      modelId: env.BEDROCK_MODEL_ID,
+      contentType: "application/json",
+      accept: "application/json",
+      body: JSON.stringify({
+        anthropic_version: "bedrock-2023-05-31",
+        // Un mensaje de chat casual, no un ensayo — mantiene las respuestas al
+        // tamaño de lo que alguien realmente escribiría en una app de citas.
+        max_tokens: 300,
+        system: systemPrompt,
+        messages: history.map((turn) => ({
+          role: turn.role === "npc" ? "assistant" : "user",
+          content: turn.content,
+        })),
+      }),
+    });
+
+    const response = await client.send(command);
+    const payload = JSON.parse(new TextDecoder().decode(response.body));
+    void recordAiUsage("npc_chat_reply", env.BEDROCK_MODEL_ID as string, payload.usage);
+    const text = payload.content?.[0]?.text;
+    return typeof text === "string" && text.trim() ? text.trim() : null;
+  } catch (err) {
+    // Incluye el caso real de "el historial no empieza en 'user' o no alterna
+    // limpio" (Bedrock lo rechaza con ValidationException) — cae al respaldo
+    // en vez de tumbar la respuesta completa.
+    console.error("generateNpcChatReply failed", err);
+    return null;
+  }
 }
