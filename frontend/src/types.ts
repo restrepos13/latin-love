@@ -196,6 +196,55 @@ export interface BannedWord {
   createdAt: string
 }
 
+export type BugStatus = 'OPEN' | 'INVESTIGATING' | 'RESOLVED' | 'IGNORED'
+
+export type CampaignChannel = 'EMAIL' | 'WHATSAPP'
+export type CampaignStatus = 'DRAFT' | 'SENDING' | 'COMPLETED' | 'CANCELED'
+export type RecipientStatus = 'PENDING' | 'SENDING' | 'SENT' | 'FAILED' | 'SKIPPED'
+export type TemplateCategory = 'ANNOUNCEMENT' | 'PROMOTION' | 'REMINDER' | 'PLATFORM_UPDATE' | 'OTHER'
+
+export interface EmailTemplate {
+  id: string
+  name: string
+  category: TemplateCategory
+  subject: string
+  heading: string
+  bodyParagraphs: string[]
+  ctaLabel: string | null
+  ctaUrl: string | null
+  isAiGenerated: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface Campaign {
+  id: string
+  name: string
+  channel: CampaignChannel
+  status: CampaignStatus
+  subject: string | null
+  sendRatePerMinute: number
+  createdAt: string
+  startedAt: string | null
+  completedAt: string | null
+  recipientCounts: Partial<Record<RecipientStatus, number>>
+}
+
+export interface CampaignEmailGenerateResult {
+  subject: string
+  heading: string
+  bodyParagraphs: string[]
+  ctaLabel?: string
+  ctaUrl?: string
+}
+
+export interface CampaignPreview {
+  channel: CampaignChannel
+  html?: string
+  templateSid?: string
+  variables?: Record<string, string>
+}
+
 export interface ErrorLogSummary {
   id: string
   message: string
@@ -203,6 +252,9 @@ export interface ErrorLogSummary {
   method: string | null
   userId: string | null
   createdAt: string
+  status: BugStatus
+  occurrenceCount: number
+  lastSeenAt: string
 }
 
 export interface ErrorLogEntry extends ErrorLogSummary {

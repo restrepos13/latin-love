@@ -46,3 +46,39 @@ export async function sendPasswordResetEmail(email: string, code: string): Promi
   });
   return { sent: true };
 }
+
+export interface SendCampaignEmailInput {
+  to: string;
+  subject: string;
+  html: string;
+  unsubscribeUrl: string;
+}
+
+// A diferencia de las dos funciones de arriba, esta SÍ deja que un error de
+// Resend se propague (no lo atrapa) — campaignSender.ts necesita distinguir
+// una falla real (marca el destinatario FAILED) de una limitación temporal
+// como un 429 (lo reintenta más tarde), y solo puede hacer eso si el error
+// llega hasta allá.
+export async function sendCampaignEmail({ to, subject, html, unsubscribeUrl }: SendCampaignEmailInput): Promise<{ sent: boolean }> {
+  if (!resendEnabled || !resend) {
+    console.log(`[dev email] Campaign email to ${to}: ${subject}`);
+    return { sent: false };
+  }
+
+  // El SDK de Resend no lanza en fallas de la API — devuelve {data, error}.
+  // Se relanza acá como excepción real (con el statusCode adentro) para que
+  // campaignSender.ts pueda tratar un 429/5xx distinto de una falla terminal.
+  const { error } = await resend.emails.send({
+    from: env.MAIL_FROM,
+    to,
+    subject,
+    html,
+    headers: {
+      "List-Unsubscribe": `<${unsubscribeUrl}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
+  });
+  if (error) throw Object.assign(new Error(error.message), { statusCode: error.statusCode ?? undefined });
+
+  return { sent: true };
+}

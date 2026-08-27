@@ -48,6 +48,41 @@ enum NotificationType {
   MESSAGE_REQUEST
 }
 
+enum BugStatus {
+  OPEN
+  INVESTIGATING
+  RESOLVED
+  IGNORED
+}
+
+enum CampaignChannel {
+  EMAIL
+  WHATSAPP
+}
+
+enum CampaignStatus {
+  DRAFT
+  SENDING
+  COMPLETED
+  CANCELED
+}
+
+enum RecipientStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+enum TemplateCategory {
+  ANNOUNCEMENT
+  PROMOTION
+  REMINDER
+  PLATFORM_UPDATE
+  OTHER
+}
+
 model User {
   id                         String    @id @default(cuid())
   email                      String    @unique
@@ -73,6 +108,11 @@ model User {
   role                       Role      @default(USER)
   isNpc                      Boolean   @default(false)
   suspendedAt                DateTime?
+  // Sin captura real de teléfono todavía (el paso de SMS en el registro es un
+  // placeholder) — este campo queda listo para cuando exista esa captura;
+  // hasta entonces las campañas de WhatsApp no tienen a quién mandarle nada.
+  phone                      String?
+  marketingOptOut            Boolean   @default(false)
   createdAt                  DateTime  @default(now())
   updatedAt                  DateTime  @updatedAt
 
@@ -315,7 +355,78 @@ model ErrorLog {
   userId    String?
   createdAt DateTime @default(now())
 
+  // Hash de path+method+(primer frame real del stack, o el mensaje si no hay
+  // stack) — no el texto crudo, que no tiene tope de tamaño y puede repetirse
+  // por coincidencia entre bugs distintos con un mensaje genérico en la misma
+  // ruta. Ver errorHandler.ts: cada error nuevo hace upsert por este campo en
+  // vez de crear una fila por cada vez que ocurre el mismo bug.
+  fingerprint     String    @unique
+  status          BugStatus @default(OPEN)
+  occurrenceCount Int       @default(1)
+  lastSeenAt      DateTime  @default(now())
+
   @@index([createdAt])
+  @@index([status])
+}
+
+// Contenido guardado estructurado (no HTML ya armado) — igual que
+// Campaign.content, así "crear campaña desde esta plantilla" es una copia
+// directa de campos, y el HTML final (con el link de "darse de baja" de cada
+// destinatario) se sigue armando fresco en el momento del envío real.
+model EmailTemplate {
+  id             String           @id @default(cuid())
+  name           String
+  category       TemplateCategory
+  subject        String
+  heading        String
+  bodyParagraphs String[]
+  ctaLabel       String?
+  ctaUrl         String?
+  isAiGenerated  Boolean          @default(false)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+}
+
+// Una campaña de correo o WhatsApp. La audiencia se toma como foto al
+// *iniciar* (POST /admin/campaigns/:id/start), no al crear — así un borrador
+// que lleva tiempo sin enviarse no le manda nada a alguien que se desuscribió
+// o fue suspendido después de crearla. Ver campaignSender.ts para el envío
+// escalonado real.
+model Campaign {
+  id                String          @id @default(cuid())
+  name              String
+  channel           CampaignChannel
+  status            CampaignStatus  @default(DRAFT)
+  subject           String? // solo EMAIL
+  // EMAIL: {bodyHtml: string}. WHATSAPP: {templateSid: string, variables: Record<string,string>}
+  content           Json
+  sendRatePerMinute Int             @default(60)
+  createdByUserId   String
+  createdAt         DateTime        @default(now())
+  startedAt         DateTime?
+  completedAt       DateTime?
+
+  recipients CampaignRecipient[]
+
+  @@index([status])
+}
+
+model CampaignRecipient {
+  id         String          @id @default(cuid())
+  campaignId String
+  userId     String
+  status     RecipientStatus @default(PENDING)
+  // Se pone al reclamar la fila para enviarla (ver campaignSender.ts) — si
+  // queda en SENDING por más de unos minutos sin pasar a SENT/FAILED, es
+  // señal de un crash a mitad de envío y se recupera de vuelta a PENDING.
+  claimedAt  DateTime?
+  sentAt     DateTime?
+  error      String?
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, userId])
+  @@index([campaignId, status])
 }
 
 model Notification {

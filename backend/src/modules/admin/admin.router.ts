@@ -214,17 +214,41 @@ router.post(
   })
 );
 
+const errorsQuerySchema = z.object({
+  // Por defecto solo lo activo — Resueltos/Ignorados no compiten por
+  // atención salvo que se pidan explícitamente.
+  status: z.enum(["OPEN", "INVESTIGATING", "RESOLVED", "IGNORED", "ALL"]).default("OPEN"),
+});
+
 router.get(
   "/errors",
   requireAuth,
   requireRole("DEV"),
-  asyncHandler(async (_req, res) => {
+  asyncHandler(async (req, res) => {
+    const { status } = errorsQuerySchema.parse(req.query);
+    // "OPEN" en el filtro trae OPEN + INVESTIGATING — ambos son "todavía
+    // activo", solo Resuelto/Ignorado quedan afuera del default.
+    const activeStatuses: ("OPEN" | "INVESTIGATING")[] = ["OPEN", "INVESTIGATING"];
+    const where: Prisma.ErrorLogWhereInput =
+      status === "ALL" ? {} : status === "OPEN" ? { status: { in: activeStatuses } } : { status };
+
     // `stack` puede pesar varios KB por fila — se manda solo cuando se pide
     // el detalle de un error puntual (ver GET /errors/:id), no en la lista.
     const errors = await prisma.errorLog.findMany({
-      orderBy: { createdAt: "desc" },
+      where,
+      orderBy: { lastSeenAt: "desc" },
       take: 100,
-      select: { id: true, message: true, path: true, method: true, userId: true, createdAt: true },
+      select: {
+        id: true,
+        message: true,
+        path: true,
+        method: true,
+        userId: true,
+        createdAt: true,
+        status: true,
+        occurrenceCount: true,
+        lastSeenAt: true,
+      },
     });
     res.json(errors);
   })
@@ -237,6 +261,21 @@ router.get(
   asyncHandler(async (req, res) => {
     const error = await prisma.errorLog.findUnique({ where: { id: req.params.id } });
     if (!error) throw new HttpError(404, "Error not found");
+    res.json(error);
+  })
+);
+
+router.patch(
+  "/errors/:id/status",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const { status } = z
+      .object({ status: z.enum(["OPEN", "INVESTIGATING", "RESOLVED", "IGNORED"]) })
+      .parse(req.body);
+    const existing = await prisma.errorLog.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    if (!existing) throw new HttpError(404, "Error not found");
+    const error = await prisma.errorLog.update({ where: { id: existing.id }, data: { status } });
     res.json(error);
   })
 );

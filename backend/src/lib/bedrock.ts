@@ -7,6 +7,10 @@ import {
   type NpcSuggestRequestInput,
   type NpcSuggestResult,
 } from "../modules/admin/npc.schemas";
+import {
+  campaignEmailGenerateResponseSchema,
+  type CampaignEmailGenerateResult,
+} from "../modules/campaigns/campaigns.schemas";
 
 const client = bedrockEnabled
   ? new BedrockRuntimeClient({
@@ -173,6 +177,46 @@ export async function suggestNpcTraits(draft: NpcSuggestRequestInput): Promise<N
     suggestions: keepOnlyEmptyFields(draft, parsed.data.suggestions),
     inconsistencies: parsed.data.inconsistencies,
   };
+}
+
+const CAMPAIGN_EMAIL_SYSTEM_PROMPT = `Eres una redactora de marketing por correo para Latin-love.com, una app de citas para la comunidad latina. Te doy una descripción breve de lo que se quiere comunicar y una categoría. Responde ÚNICAMENTE con un objeto JSON válido, sin texto adicional ni bloques de código, con este formato exacto:
+{"subject": string, "heading": string, "bodyParagraphs": string[], "ctaLabel"?: string, "ctaUrl"?: string}
+
+Reglas:
+- "subject": línea de asunto del correo, corta y concreta, sin mayúsculas sostenidas ni exceso de signos de exclamación.
+- "heading": título dentro del correo, puede repetir o variar el tema del asunto.
+- "bodyParagraphs": 1 a 4 párrafos cortos en español, tono cálido y directo, sin emojis excesivos, sin inventar datos concretos (precios, fechas, porcentajes) que no estén en la descripción.
+- "ctaLabel"/"ctaUrl": inclúyelos SOLO si la descripción menciona una acción clara a la que dirigir al usuario (por ejemplo "invítalos a completar su perfil"); si no, omite ambos campos.
+- No inventes promesas legales, garantías, ni datos sensibles.`;
+
+// Igual que suggestNpcTraits: el 503 cuando Bedrock no está configurado lo
+// pone la ruta que llama a esto (ver campaigns.router.ts), no esta función —
+// acá solo queda el fail-open con un resultado vacío como defensa adicional.
+export async function generateCampaignEmail(
+  description: string,
+  category: string
+): Promise<CampaignEmailGenerateResult | null> {
+  if (!client) return null;
+
+  const command = new InvokeModelCommand({
+    modelId: env.BEDROCK_MODEL_ID,
+    contentType: "application/json",
+    accept: "application/json",
+    body: JSON.stringify({
+      anthropic_version: "bedrock-2023-05-31",
+      max_tokens: 1024,
+      system: CAMPAIGN_EMAIL_SYSTEM_PROMPT,
+      messages: [{ role: "user", content: `Categoría: ${category}\nDescripción: ${description}` }],
+    }),
+  });
+
+  const response = await client.send(command);
+  const payload = JSON.parse(new TextDecoder().decode(response.body));
+  void recordAiUsage("campaign_email_generate", env.BEDROCK_MODEL_ID as string, payload.usage);
+  const text: string = payload.content?.[0]?.text ?? "";
+
+  const parsed = campaignEmailGenerateResponseSchema.safeParse(extractJsonBlock(text));
+  return parsed.success ? parsed.data : null;
 }
 
 export interface AuditChatTurn {

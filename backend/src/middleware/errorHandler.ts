@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import { NextFunction, Request, Response } from "express";
 import { ZodError } from "zod";
 import { prisma } from "../lib/prisma";
@@ -13,19 +14,39 @@ export class HttpError extends Error {
   }
 }
 
+// Identifica "el mismo bug" sin usar el mensaje/stack crudo como clave (no
+// tienen tope de tamaño, y dos bugs distintos pueden compartir un mensaje
+// genérico en la misma ruta) — path + method + el primer frame real del
+// stack (la línea 0 suele ser solo "Error: <mensaje>", así que se toma la 1).
+function computeFingerprint(err: unknown, req: Request): string {
+  const path = req.path ?? "";
+  const method = req.method ?? "";
+  const message = err instanceof Error ? err.message : String(err);
+  const stackLine = err instanceof Error ? err.stack?.split("\n")[1]?.trim() : undefined;
+  return createHash("sha256").update(`${method} ${path} ${stackLine ?? message}`).digest("hex");
+}
+
 // Solo para errores 500 no anticipados (bugs reales) — nunca bloquea ni puede
 // hacer fallar la respuesta al cliente: es fire-and-forget con su propio catch,
-// así que un problema de base de datos acá jamás se propaga.
+// así que un problema de base de datos acá jamás se propaga. Es un upsert por
+// fingerprint, no un create — la misma falla ocurriendo muchas veces suma un
+// contador en una sola fila en vez de inundar la bitácora con duplicados.
 function persistErrorLog(err: unknown, req: Request): void {
+  const fingerprint = computeFingerprint(err, req);
   void prisma.errorLog
-    .create({
-      data: {
+    .upsert({
+      where: { fingerprint },
+      create: {
+        fingerprint,
         message: err instanceof Error ? err.message : String(err),
         stack: err instanceof Error ? (err.stack ?? null) : null,
         path: req.path ?? null,
         method: req.method ?? null,
         userId: req.userId ?? null,
       },
+      // Si estaba RESOLVED/IGNORED y vuelve a pasar, no estaba resuelto de
+      // verdad — vuelve a OPEN.
+      update: { occurrenceCount: { increment: 1 }, lastSeenAt: new Date(), status: "OPEN" },
     })
     .catch(() => {});
 }

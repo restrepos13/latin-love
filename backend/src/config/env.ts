@@ -28,6 +28,15 @@ const envSchema = z.object({
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
   VAPID_SUBJECT: z.string().default("mailto:soporte@latin-love.com"),
+  // Firma el link de "darse de baja" de campañas (ver campaigns.router.ts) —
+  // secreto propio, no se reusa JWT_ACCESS_SECRET, porque este token no debe
+  // expirar nunca (alguien debe poder desuscribirse de un correo de hace un
+  // año) y los secretos de JWT en este proyecto siempre implican expiración.
+  UNSUBSCRIBE_SECRET: z.string(),
+  TWILIO_ACCOUNT_SID: z.string().optional(),
+  TWILIO_AUTH_TOKEN: z.string().optional(),
+  // Formato exigido por Twilio: "whatsapp:+14155238886"
+  TWILIO_WHATSAPP_FROM: z.string().optional(),
 });
 
 export const env = envSchema.parse(process.env);
@@ -54,3 +63,7 @@ export const smtpEnabled = Boolean(env.SMTP_HOST && env.SMTP_PORT && env.SMTP_US
 export const resendEnabled = Boolean(env.RESEND_API_KEY);
 
 export const pushEnabled = Boolean(env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY);
+
+export const twilioEnabled = Boolean(
+  env.TWILIO_ACCOUNT_SID && env.TWILIO_AUTH_TOKEN && env.TWILIO_WHATSAPP_FROM
+);

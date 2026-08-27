@@ -23,6 +23,8 @@ import { AdminPage } from './pages/AdminPage'
 import { NpcEditorPage } from './pages/NpcEditorPage'
 import { AuditChatPage } from './pages/AuditChatPage'
 import { AiUsagePage } from './pages/AiUsagePage'
+import { BugsPage } from './pages/BugsPage'
+import { CampaignsPage } from './pages/CampaignsPage'
 import { useAuthStore } from './stores/authStore'
 
 export default function App() {
@@ -183,6 +185,26 @@ export default function App() {
             <ProtectedRoute>
               <RequireRole roles={['DEV']}>
                 <AiUsagePage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/bugs"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['DEV']}>
+                <BugsPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/campaigns"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['DEV']}>
+                <CampaignsPage />
               </RequireRole>
             </ProtectedRoute>
           }

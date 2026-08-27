@@ -6,7 +6,6 @@ import { api } from '../lib/api'
 import { useAuthStore } from '../stores/authStore'
 import { NpcMetricsPanel } from '../components/admin/NpcMetricsPanel'
 import { RoleCapabilitiesCard } from '../components/admin/RoleCapabilitiesCard'
-import { ErrorLogSection } from '../components/admin/ErrorLogSection'
 import type { BannedWord, NpcSummary, Report, ReportsResponse } from '../types'
 
 function formatDate(value: string | null): string {
@@ -136,6 +135,18 @@ export function AdminPage() {
               className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50"
             >
               💳 Gasto de IA
+            </Link>
+            <Link
+              to="/admin/bugs"
+              className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50"
+            >
+              🐛 Errores y bugs
+            </Link>
+            <Link
+              to="/admin/campaigns"
+              className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50"
+            >
+              📣 Campañas
             </Link>
           </div>
         )}
@@ -332,8 +343,6 @@ export function AdminPage() {
             </form>
           </section>
         )}
-
-        {isDev && <ErrorLogSection />}
       </main>
     </div>
   )

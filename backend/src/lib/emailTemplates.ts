@@ -1,6 +1,6 @@
 // Table-based layout with inline styles only — email clients (Outlook, Gmail)
 // strip <style> tags and don't reliably support flexbox/grid.
-const FONT_STACK =
+export const FONT_STACK =
   "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
 interface CodeEmailContent {
@@ -77,4 +77,69 @@ export function passwordResetCodeEmail(code: string): string {
     footerNote:
       "Vence en 15 minutos. Si tú no pediste este cambio, ignora este correo — tu contraseña actual sigue funcionando.",
   });
+}
+
+export interface CampaignEmailContent {
+  heading: string;
+  bodyParagraphs: string[];
+  ctaLabel?: string;
+  ctaUrl?: string;
+  unsubscribeUrl: string;
+}
+
+// Layout hermano de codeEmailLayout (mismo header de marca, misma tarjeta),
+// no una extensión de esa función — el "código de 6 dígitos" no encaja con
+// contenido de campaña (varios párrafos, botón opcional). Tanto las
+// plantillas escritas a mano como las generadas por IA pasan por acá, así el
+// HTML final siempre es válido y visualmente consistente sin importar qué lo
+// generó — el texto del modelo nunca se inserta como HTML crudo.
+export function campaignEmail({ heading, bodyParagraphs, ctaLabel, ctaUrl, unsubscribeUrl }: CampaignEmailContent): string {
+  const year = new Date().getFullYear();
+  const paragraphsHtml = bodyParagraphs
+    .map((p) => `<p style="margin:0 0 14px 0;font-size:15px;line-height:1.6;color:#374151;">${p}</p>`)
+    .join("");
+  const ctaHtml =
+    ctaLabel && ctaUrl
+      ? `<tr>
+          <td style="padding:8px 32px 0 32px;text-align:center;">
+            <a href="${ctaUrl}" style="display:inline-block;background-color:#e11d48;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;padding:12px 28px;border-radius:999px;">${ctaLabel}</a>
+          </td>
+        </tr>`
+      : "";
+
+  return `<!doctype html>
+<html>
+  <body style="margin:0;padding:0;background-color:#f5f4f6;font-family:${FONT_STACK};">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f5f4f6;padding:40px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;width:100%;background-color:#ffffff;border-radius:16px;">
+            <tr>
+              <td style="padding:32px 32px 0 32px;text-align:center;">
+                <span style="font-size:22px;font-weight:800;color:#111827;">
+                  <span style="color:#e11d48;">&#9829;</span> Latin-love.com
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:24px 32px 0 32px;">
+                <p style="margin:0 0 16px 0;font-size:19px;font-weight:700;color:#111827;text-align:center;">${heading}</p>
+                ${paragraphsHtml}
+              </td>
+            </tr>
+            ${ctaHtml}
+            <tr>
+              <td style="padding:28px 32px 0 32px;text-align:center;">
+                <p style="margin:0;font-size:12px;color:#9ca3af;">
+                  <a href="${unsubscribeUrl}" style="color:#9ca3af;text-decoration:underline;">Dejar de recibir estos correos</a>
+                </p>
+              </td>
+            </tr>
+          </table>
+          <p style="margin:20px 0 0 0;font-size:12px;color:#9ca3af;">&copy; ${year} Latin-love.com</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
 }
