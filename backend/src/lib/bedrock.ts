@@ -2,8 +2,9 @@ import { BedrockRuntimeClient, InvokeModelCommand } from "@aws-sdk/client-bedroc
 import { env, bedrockEnabled } from "../config/env";
 import { prisma } from "./prisma";
 import { estimateCostUsd } from "./aiPricing";
+import { z } from "zod";
 import {
-  npcSuggestResponseSchema,
+  suggestionTargetSchema,
   type NpcSuggestRequestInput,
   type NpcSuggestResult,
 } from "../modules/admin/npc.schemas";
@@ -120,15 +121,50 @@ export async function extractInterestsFromBio(
   return { matchedLabels, suggestedTags };
 }
 
-const NPC_SUGGEST_SYSTEM_PROMPT = `Eres una diseñadora narrativa y psicóloga de personajes para Latin-love.com, una app de citas con personajes automatizados que deben sentirse como personas reales y consistentes. Te doy el borrador actual de un personaje, que puede estar incompleto. Responde ÚNICAMENTE con un objeto JSON válido, sin texto adicional ni bloques de código, con este formato exacto:
-{"suggestions": {"lifeGoals": string[], "fears": string[], "insecurities": string[], "appGoals": string[], "boundaryTopics": string[], "discomfortTriggers": string[], "knowledgeTopics": [{"topic": string, "level": number}], "definingEvents": [{"title": string, "description": string}], "socialCircle": [{"type": string, "name": string, "description": string}]}, "inconsistencies": string[]}
+const NPC_SUGGEST_SYSTEM_PROMPT = `Eres una diseñadora narrativa y psicóloga de personajes para Latin-love.com, una app de citas latina con personajes automatizados que deben sentirse como personas reales, consistentes y variadas entre sí. Te doy el borrador actual de un personaje, que puede estar casi vacío (crear uno nuevo de cero) o parcialmente lleno (completar lo que falta). Responde ÚNICAMENTE con un objeto JSON válido, sin texto adicional ni bloques de código, con este formato exacto:
+{"suggestions": {"name": string, "gender": "MALE"|"FEMALE"|"OTHER", "birthdate": "YYYY-MM-DD", "bio": string, "country": string, "city": string, "archetype": string, "personality": string, "backstory": string, "motivation": string, "secrets": string, "conversationStyle": {"replyLength": "short"|"medium"|"long", "questionFrequency": number, "emojiUsage": number, "formality": number, "sarcasm": number, "spontaneity": number, "energy": number, "regionalSlang": number, "abbreviations": number, "jokeFrequency": number, "topicInitiative": number}, "likes": [{"category": string, "detail": string}], "dislikes": [{"category": string, "detail": string}], "lifestyle": {"workSchedule": string, "sleepSchedule": string, "daysOff": string[], "chronotype": "early_bird"|"night_owl"|"flexible", "routines": string}, "appearance": {"hair": string, "height": string, "style": string, "tattoos": string, "piercings": string, "distinctiveFeatures": string, "accessories": string}, "mutableTraits": string[], "immutableTraits": string[], "lifeGoals": string[], "fears": string[], "insecurities": string[], "appGoals": string[], "boundaryTopics": string[], "discomfortTriggers": string[], "knowledgeTopics": [{"topic": string, "level": number}], "definingEvents": [{"title": string, "description": string}], "socialCircle": [{"type": string, "name": string, "description": string}]}, "inconsistencies": string[]}
 
 Reglas:
-- Solo incluye en "suggestions" las claves de campos que el borrador tenga vacíos — si un campo ya tiene contenido, NO lo incluyas en la respuesta.
-- Las sugerencias deben ser coherentes entre sí y con lo que ya está definido del personaje (nombre, arquetipo, personalidad, historia, motivación, país/ciudad).
-- "knowledgeTopics[].level" va de 0 (no sabe nada) a 5 (experto o apasionado) — un personaje no debe ser experto en todo, varía los niveles.
+- Si el borrador está prácticamente vacío (caso más común): DEBES incluir TODAS Y CADA UNA de las 22 claves listadas arriba en "suggestions" — name, gender, birthdate, bio, country, city, archetype, personality, backstory, motivation, secrets, conversationStyle, likes, dislikes, lifestyle, appearance, mutableTraits, immutableTraits, lifeGoals, fears, insecurities, appGoals, boundaryTopics, discomfortTriggers, knowledgeTopics, definingEvents, socialCircle. Ninguna es opcional en este caso — omitir una clave, aunque te parezca menor (por ejemplo "gender" o "birthdate"), es un error. Inventa un personaje COMPLETO y coherente: nombre real y creíble para su género y país (comunidad latina — Colombia, México, Argentina, Perú, etc., o EE.UU./España si aplica), edad adulta creíble (21-45 años, "birthdate" en formato YYYY-MM-DD), país/ciudad reales, biografía corta atractiva para un perfil de citas. Varía profesión, arquetipo, personalidad y estilo entre generaciones sucesivas — evita repetir siempre el mismo tipo de personaje.
+- Si el borrador ya tiene contenido real en algunos campos (edición, no creación desde cero): incluye SOLO las claves que el borrador tenga vacías (o, para conversationStyle/lifestyle/appearance, sin ninguna personalización real todavía) — no reescribas lo que ya está lleno.
+- Las sugerencias deben ser coherentes entre sí y con lo que ya está definido del personaje.
+- "conversationStyle" (excepto "replyLength"), niveles de "knowledgeTopics[].level" van de 0 a 5 — nadie es experto/extremo en todo, varía los niveles de forma realista según el personaje.
+- Sé conciso, no exhaustivo — cada campo tiene un límite real de caracteres/elementos en la base de datos, y una respuesta más corta también es más confiable de generar completa. Respeta estos máximos aproximados: "bio" 2 frases cortas (tope 500 caracteres). "personality"/"motivation"/"secrets" un párrafo breve cada uno (tope 1000 caracteres). "backstory" máximo 2 párrafos cortos (tope 2000 caracteres). Listas como "lifeGoals", "fears", "insecurities", "appGoals", "boundaryTopics", "discomfortTriggers", "mutableTraits", "immutableTraits": 3 a 5 elementos cortos cada una (no 10+). "knowledgeTopics", "definingEvents", "socialCircle", "likes", "dislikes": 3 a 5 elementos cada una, no el máximo posible.
 - "inconsistencies": frases cortas en español señalando contradicciones reales entre campos ya llenos del personaje (por ejemplo, una motivación que contradice su historia). Si no encuentras ninguna, devuelve un array vacío.
 - No inventes datos sensibles, ofensivos o discriminatorios. No agregues texto fuera del JSON.`;
+
+const DEFAULT_CONVERSATION_STYLE = {
+  replyLength: "medium",
+  questionFrequency: 3,
+  emojiUsage: 3,
+  formality: 3,
+  sarcasm: 3,
+  spontaneity: 3,
+  energy: 3,
+  regionalSlang: 3,
+  abbreviations: 3,
+  jokeFrequency: 3,
+  topicInitiative: 3,
+};
+const DEFAULT_LIFESTYLE = { workSchedule: "", sleepSchedule: "", daysOff: [], chronotype: "flexible", routines: "" };
+const DEFAULT_APPEARANCE = {
+  hair: "",
+  height: "",
+  style: "",
+  tattoos: "",
+  piercings: "",
+  distinctiveFeatures: "",
+  accessories: "",
+};
+// gender/birthdate no tienen un valor "vacío" real (el formulario siempre manda
+// algo, aunque sea el default del select/date input) — se incluyen siempre que
+// la IA los sugiera, el dev los revisa/ajusta después igual que el resto.
+const ALWAYS_INCLUDE_FIELDS = new Set(["gender", "birthdate"]);
+const NESTED_OBJECT_DEFAULTS: Record<string, unknown> = {
+  conversationStyle: DEFAULT_CONVERSATION_STYLE,
+  lifestyle: DEFAULT_LIFESTYLE,
+  appearance: DEFAULT_APPEARANCE,
+};
 
 function keepOnlyEmptyFields<T extends Record<string, unknown>>(
   draft: Record<string, unknown>,
@@ -136,8 +172,18 @@ function keepOnlyEmptyFields<T extends Record<string, unknown>>(
 ): T {
   const filtered = {} as T;
   for (const key of Object.keys(suggestions) as (keyof T)[]) {
-    const current = draft[key as string];
-    const isEmpty = Array.isArray(current) ? current.length === 0 : !current;
+    const k = key as string;
+    if (ALWAYS_INCLUDE_FIELDS.has(k)) {
+      filtered[key] = suggestions[key];
+      continue;
+    }
+    const current = draft[k];
+    const defaultValue = NESTED_OBJECT_DEFAULTS[k];
+    const isEmpty = Array.isArray(current)
+      ? current.length === 0
+      : defaultValue !== undefined
+        ? JSON.stringify(current) === JSON.stringify(defaultValue)
+        : !current;
     if (isEmpty) filtered[key] = suggestions[key];
   }
   return filtered;
@@ -159,7 +205,12 @@ export async function suggestNpcTraits(draft: NpcSuggestRequestInput): Promise<N
     accept: "application/json",
     body: JSON.stringify({
       anthropic_version: "bedrock-2023-05-31",
-      max_tokens: 1536,
+      // Generar un personaje completo (22+ campos, varios de ellos narrativos)
+      // puede necesitar bastante más que las 1536 originales — con un límite
+      // ajustado, Bedrock corta la respuesta a mitad de JSON y la vuelve
+      // irrecuperable entera (ver validación tolerante campo-a-campo abajo,
+      // que solo cubre campos individuales inválidos, no un JSON truncado).
+      max_tokens: 8192,
       system: NPC_SUGGEST_SYSTEM_PROMPT,
       messages: [{ role: "user", content: JSON.stringify(draft) }],
     }),
@@ -170,12 +221,36 @@ export async function suggestNpcTraits(draft: NpcSuggestRequestInput): Promise<N
   void recordAiUsage("npc_suggest", env.BEDROCK_MODEL_ID as string, payload.usage);
   const text: string = payload.content?.[0]?.text ?? "";
 
-  const parsed = npcSuggestResponseSchema.safeParse(extractJsonBlock(text));
-  if (!parsed.success) return empty;
+  const raw = extractJsonBlock(text) as { suggestions?: unknown; inconsistencies?: unknown } | null;
+  if (!raw || typeof raw !== "object" || typeof raw.suggestions !== "object" || raw.suggestions === null) {
+    console.error("suggestNpcTraits: respuesta de Bedrock no fue JSON extraíble", {
+      stopReason: payload.stop_reason,
+      outputTokens: payload.usage?.output_tokens,
+      textLength: text.length,
+    });
+    return empty;
+  }
+
+  // Validación campo-a-campo, no del objeto completo de una — con ~27 campos
+  // posibles, que uno solo se pase de un límite (ej. backstory muy largo) no
+  // debe tirar toda la generación a la basura, solo ese campo puntual.
+  const suggestions: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw.suggestions as Record<string, unknown>)) {
+    const fieldSchema = suggestionTargetSchema.shape[key as keyof typeof suggestionTargetSchema.shape];
+    if (!fieldSchema) continue;
+    const fieldParsed = fieldSchema.safeParse(value);
+    if (fieldParsed.success) {
+      suggestions[key] = fieldParsed.data;
+    } else {
+      console.error(`suggestNpcTraits: campo "${key}" inválido, se descarta solo ese campo`, fieldParsed.error.issues);
+    }
+  }
+
+  const inconsistencies = z.array(z.string()).safeParse(raw.inconsistencies);
 
   return {
-    suggestions: keepOnlyEmptyFields(draft, parsed.data.suggestions),
-    inconsistencies: parsed.data.inconsistencies,
+    suggestions: keepOnlyEmptyFields(draft, suggestions),
+    inconsistencies: inconsistencies.success ? inconsistencies.data : [],
   };
 }
 

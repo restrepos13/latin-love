@@ -12,6 +12,7 @@ import { LifeGoalsTab } from '../components/admin/npcEditor/LifeGoalsTab'
 import { FearsTab } from '../components/admin/npcEditor/FearsTab'
 import { AppearanceRelationsTab } from '../components/admin/npcEditor/AppearanceRelationsTab'
 import { BehaviorTab } from '../components/admin/npcEditor/BehaviorTab'
+import { composeNpcSystemPrompt } from '../lib/composeNpcSystemPrompt'
 import type { NpcDetail, NpcDraft, NpcSuggestResponse } from '../types'
 
 const TAB_KEYS = [
@@ -228,13 +229,22 @@ export function NpcEditorPage() {
     try {
       const { data } = await api.post<NpcSuggestResponse>('/admin/npcs/suggest', {
         name: draft.name,
+        gender: draft.gender,
         archetype: draft.archetype,
         personality: draft.personality,
         backstory: draft.backstory,
         motivation: draft.motivation,
+        secrets: draft.secrets,
         bio: draft.bio,
         country: draft.country,
         city: draft.city,
+        conversationStyle: draft.conversationStyle,
+        likes: draft.likes,
+        dislikes: draft.dislikes,
+        lifestyle: draft.lifestyle,
+        appearance: draft.appearance,
+        mutableTraits: draft.mutableTraits,
+        immutableTraits: draft.immutableTraits,
         lifeGoals: draft.lifeGoals,
         fears: draft.fears,
         insecurities: draft.insecurities,
@@ -245,12 +255,23 @@ export function NpcEditorPage() {
         definingEvents: draft.definingEvents,
         socialCircle: draft.socialCircle,
       })
-      setDraft((current) => ({ ...current, ...data.suggestions }))
+
+      // Con el borrador vacío, la IA genera el personaje completo (identidad
+      // incluida); con uno parcial, solo llena lo que falta (ver
+      // keepOnlyEmptyFields en el backend). El systemPrompt nunca lo genera la
+      // IA directamente — se compone acá a partir de todo lo demás, igual que
+      // el botón "Generar" de la pestaña Comportamiento, pero solo si el dev no
+      // había escrito ya el suyo.
+      const merged: NpcDraft = { ...draft, ...data.suggestions }
+      const withPrompt = draft.systemPrompt.trim()
+        ? merged
+        : { ...merged, systemPrompt: composeNpcSystemPrompt(merged) }
+      setDraft(withPrompt)
       setInconsistencies(data.inconsistencies)
 
-      // La IA solo llena categorías narrativas (metas, miedos, conocimiento...),
-      // nunca identidad/personalidad — si el dev se queda en la pestaña por
-      // defecto no ve ningún cambio y parece que el botón no hizo nada.
+      // Salta a la primera pestaña que la IA rellenó — si el dev se queda en la
+      // pestaña por defecto sin que nada cambiara ahí, parece que el botón no
+      // hizo nada.
       const touchedTabs = Array.from(
         new Set(
           Object.keys(data.suggestions)

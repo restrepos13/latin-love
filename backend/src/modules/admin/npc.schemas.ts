@@ -138,17 +138,27 @@ export const npcProfileSchema = z.object({
 export type NpcProfileInput = z.infer<typeof npcProfileSchema>;
 
 // Asistente de creación con IA (Bedrock) — request laxo a propósito: el borrador
-// puede estar a medio llenar, así que nada de las validaciones estrictas de
-// npcProfileSchema (edad mínima, systemPrompt requerido, etc.) aplican acá.
+// puede estar a medio llenar (o completamente vacío, para generar un personaje
+// nuevo de cero), así que nada de las validaciones estrictas de npcProfileSchema
+// (edad mínima, systemPrompt requerido, etc.) aplican acá.
 export const npcSuggestRequestSchema = z.object({
   name: z.string().trim().max(60).optional(),
+  gender: z.enum(["MALE", "FEMALE", "OTHER"]).optional(),
   archetype: z.string().trim().max(60).optional(),
   personality: z.string().trim().max(1000).optional(),
   backstory: z.string().trim().max(2000).optional(),
   motivation: z.string().trim().max(1000).optional(),
+  secrets: z.string().trim().max(1000).optional(),
   bio: z.string().trim().max(500).optional(),
   country: z.string().trim().max(60).optional(),
   city: z.string().trim().max(100).optional(),
+  conversationStyle: conversationStyleSchema,
+  likes: z.array(categoryDetailItemSchema).default([]),
+  dislikes: z.array(categoryDetailItemSchema).default([]),
+  lifestyle: lifestyleSchema,
+  appearance: appearanceSchema,
+  mutableTraits: z.array(z.string()).default([]),
+  immutableTraits: z.array(z.string()).default([]),
   lifeGoals: z.array(z.string()).default([]),
   fears: z.array(z.string()).default([]),
   insecurities: z.array(z.string()).default([]),
@@ -161,7 +171,28 @@ export const npcSuggestRequestSchema = z.object({
 });
 export type NpcSuggestRequestInput = z.infer<typeof npcSuggestRequestSchema>;
 
-const suggestionTargetSchema = z.object({
+export const suggestionTargetSchema = z.object({
+  name: z.string().trim().min(1).max(60).optional(),
+  gender: z.enum(["MALE", "FEMALE", "OTHER"]).optional(),
+  birthdate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida")
+    .optional(),
+  bio: z.string().trim().max(500).optional(),
+  country: z.string().trim().max(60).optional(),
+  city: z.string().trim().max(100).optional(),
+  archetype: z.string().trim().max(60).optional(),
+  personality: z.string().trim().max(1000).optional(),
+  backstory: z.string().trim().max(2000).optional(),
+  motivation: z.string().trim().max(1000).optional(),
+  secrets: z.string().trim().max(1000).optional(),
+  conversationStyle: conversationStyleSchema.optional(),
+  likes: z.array(categoryDetailItemSchema).optional(),
+  dislikes: z.array(categoryDetailItemSchema).optional(),
+  lifestyle: lifestyleSchema.optional(),
+  appearance: appearanceSchema.optional(),
+  mutableTraits: z.array(z.string()).optional(),
+  immutableTraits: z.array(z.string()).optional(),
   lifeGoals: z.array(z.string()).optional(),
   fears: z.array(z.string()).optional(),
   insecurities: z.array(z.string()).optional(),
