@@ -21,6 +21,7 @@ import {
   socialCircleEntrySchema,
   definingEventSchema,
 } from "./npc.schemas";
+import { eventInputSchema } from "../events/events.schemas";
 
 const router = Router();
 
@@ -686,6 +687,55 @@ router.delete(
   requireRole("DEV"),
   asyncHandler(async (req, res) => {
     await prisma.bannedWord.delete({ where: { id: req.params.id } });
+    res.status(204).send();
+  })
+);
+
+const EVENTS_LIST_CAP = 500;
+
+// Igual que el listado de NPCs: visible para ADMIN+DEV, mutación DEV-only —
+// crear/editar un evento es contenido, pero se mantiene el mismo split de
+// privilegios que ya usa el resto del panel para no introducir una excepción.
+router.get(
+  "/events",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (_req, res) => {
+    const events = await prisma.event.findMany({ orderBy: { startsAt: "desc" }, take: EVENTS_LIST_CAP });
+    res.json(events);
+  })
+);
+
+router.post(
+  "/events",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const input = eventInputSchema.parse(req.body);
+    const event = await prisma.event.create({ data: { ...input, createdByUserId: req.userId as string } });
+    res.status(201).json(event);
+  })
+);
+
+router.put(
+  "/events/:id",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const existing = await prisma.event.findUnique({ where: { id: req.params.id } });
+    if (!existing) throw new HttpError(404, "Evento no encontrado");
+    const input = eventInputSchema.parse(req.body);
+    const event = await prisma.event.update({ where: { id: existing.id }, data: input });
+    res.json(event);
+  })
+);
+
+router.delete(
+  "/events/:id",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    await prisma.event.delete({ where: { id: req.params.id } });
     res.status(204).send();
   })
 );

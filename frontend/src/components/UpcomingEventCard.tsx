@@ -1,0 +1,37 @@
+import { useEffect, useState } from 'react'
+import { api } from '../lib/api'
+import type { EventSummary } from '../types'
+
+function formatEventWhen(startsAtIso: string): string {
+  const date = new Date(startsAtIso)
+  const weekday = date.toLocaleDateString('es-ES', { weekday: 'long' })
+  const time = date.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' })
+  return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} · ${time}`
+}
+
+export function UpcomingEventCard() {
+  const [event, setEvent] = useState<EventSummary | null | undefined>(undefined)
+
+  useEffect(() => {
+    api
+      .get<EventSummary | null>('/events/next')
+      .then((res) => setEvent(res.data))
+      .catch(() => setEvent(null))
+  }, [])
+
+  if (!event) return null
+
+  return (
+    <div className="overflow-hidden rounded-2xl bg-brand-50">
+      {event.imageUrl && (
+        <img src={event.imageUrl} alt="" className="h-32 w-full object-cover" />
+      )}
+      <div className="p-5">
+        <p className="text-xs font-bold tracking-wide text-brand-600 uppercase">Próximo para ti</p>
+        <p className="mt-2 text-sm font-semibold text-gray-500">{formatEventWhen(event.startsAt)}</p>
+        <h3 className="mt-1 text-xl leading-snug font-bold text-gray-900">{event.title}</h3>
+        {event.location && <p className="mt-2 text-sm text-gray-600">📍 {event.location}</p>}
+      </div>
+    </div>
+  )
+}

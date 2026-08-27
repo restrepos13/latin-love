@@ -149,6 +149,59 @@ describe("POST /admin/npcs/suggest", () => {
   });
 });
 
+describe("GET /discovery/explore", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).get("/discovery/explore").query({ intention: "RELATIONSHIP" });
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app)
+        .get("/discovery/explore")
+        .query({ intention: "RELATIONSHIP" })
+        .set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
+describe("GET /events/next", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).get("/events/next");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app).get("/events/next").set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
+describe("GET /admin/events", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).get("/admin/events");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects a USER with 403", async () => {
+    const res = await request(app).get("/admin/events").set("Authorization", bearerFor("USER"));
+    expect(res.status).toBe(403);
+  });
+});
+
+describe("POST /admin/events", () => {
+  it("rejects a plain ADMIN with 403 (mutation is DEV-only)", async () => {
+    const res = await request(app)
+      .post("/admin/events")
+      .set("Authorization", bearerFor("ADMIN"))
+      .send({});
+    expect(res.status).toBe(403);
+  });
+});
+
 describe("ADMIN/DEV cannot interact with the app as a participant", () => {
   it("blocks GET /discovery/next for ADMIN and DEV", async () => {
     for (const role of ["ADMIN", "DEV"] as const) {

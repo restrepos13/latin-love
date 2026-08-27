@@ -12,6 +12,7 @@ import { OAuthCallbackPage } from './pages/OAuthCallbackPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
 import { OnboardingPage } from './pages/OnboardingPage'
 import { DiscoverPage } from './pages/DiscoverPage'
+import { ExplorePage } from './pages/ExplorePage'
 import { ProfileDetailPage } from './pages/ProfileDetailPage'
 import { LikesPage } from './pages/LikesPage'
 import { MatchesPage } from './pages/MatchesPage'
@@ -25,6 +26,7 @@ import { AuditChatPage } from './pages/AuditChatPage'
 import { AiUsagePage } from './pages/AiUsagePage'
 import { BugsPage } from './pages/BugsPage'
 import { CampaignsPage } from './pages/CampaignsPage'
+import { EventsPage } from './pages/EventsPage'
 import { useAuthStore } from './stores/authStore'
 
 export default function App() {
@@ -75,6 +77,16 @@ export default function App() {
             <ProtectedRoute>
               <RequireUserRole>
                 <ProfileDetailPage />
+              </RequireUserRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/explore"
+          element={
+            <ProtectedRoute>
+              <RequireUserRole>
+                <ExplorePage />
               </RequireUserRole>
             </ProtectedRoute>
           }
@@ -205,6 +217,17 @@ export default function App() {
             <ProtectedRoute>
               <RequireRole roles={['DEV']}>
                 <CampaignsPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/events"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['ADMIN', 'DEV']}>
+                <EventsPage />
               </RequireRole>
             </ProtectedRoute>
           }

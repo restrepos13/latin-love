@@ -487,3 +487,23 @@ model AiUsageLog {
   @@index([createdAt])
   @@index([feature])
 }
+
+// Tarjeta "PRÓXIMO PARA TI" de Explorar — sin RSVP por ahora, solo contenido.
+// No ligado a Intention: se muestra el mismo próximo evento sin importar la
+// categoría seleccionada.
+model Event {
+  id              String   @id @default(cuid())
+  title           String
+  description     String
+  location        String
+  startsAt        DateTime
+  imageUrl        String?
+  active          Boolean  @default(true)
+  // Igual que Campaign.createdByUserId: String plano, sin @relation/cascade
+  // a propósito — borrar la cuenta del admin no debe borrar el evento.
+  createdByUserId String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([active, startsAt])
+}

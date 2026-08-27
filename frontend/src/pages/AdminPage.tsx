@@ -123,6 +123,15 @@ export function AdminPage() {
 
         <RoleCapabilitiesCard />
 
+        <div className="mt-4 flex gap-3">
+          <Link
+            to="/admin/events"
+            className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50"
+          >
+            📅 Eventos
+          </Link>
+        </div>
+
         {isDev && (
           <div className="mt-4 flex gap-3">
             <Link

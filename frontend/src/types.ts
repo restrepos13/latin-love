@@ -435,6 +435,39 @@ export interface NpcSuggestResponse {
   inconsistencies: string[]
 }
 
+export interface EventSummary {
+  id: string
+  title: string
+  description: string
+  location: string
+  startsAt: string
+  imageUrl: string | null
+}
+
+export interface EventItem extends EventSummary {
+  active: boolean
+  createdByUserId: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface EventInput {
+  title: string
+  description: string
+  location: string
+  startsAt: string
+  imageUrl?: string
+  active: boolean
+}
+
+export interface ExploreResponse {
+  items: Candidate[]
+  total: number
+  page: number
+  pageSize: number
+  hasMore: boolean
+}
+
 export type NotificationType = 'MATCH' | 'MESSAGE' | 'LIKE' | 'MESSAGE_REQUEST'
 
 export interface AppNotification {

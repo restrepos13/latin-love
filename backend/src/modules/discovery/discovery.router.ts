@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { z } from "zod";
 import type { Interest, Profile } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
@@ -166,6 +167,103 @@ router.get(
     );
 
     res.json(batch);
+  })
+);
+
+const EXPLORE_PAGE_SIZE = 12;
+
+const exploreQuerySchema = z.object({
+  intention: z.enum(["RELATIONSHIP", "CASUAL", "INTERCULTURAL", "NEW_EXPERIENCES"]),
+  page: z.coerce.number().int().positive().default(1),
+});
+
+// A diferencia de /next (la cola de swipe), Explorar es una superficie de
+// navegación aparte: no excluye ya-swipeados (reaparecer acá está bien), sí
+// excluye ya-matcheados (verlos como "por descubrir" sería confuso). Los
+// filtros de preferencia de citas (género/edad) solo aplican para la
+// categoría RELATIONSHIP — para Amistad/Planes/Negocios no tiene sentido
+// limitar por preferencia romántica.
+router.get(
+  "/explore",
+  requireAuth,
+  requireRole("USER"),
+  asyncHandler(async (req, res) => {
+    const userId = req.userId as string;
+    const { intention, page } = exploreQuerySchema.parse(req.query);
+
+    const myProfile = await prisma.profile.findUnique({
+      where: { userId },
+      include: { interests: true },
+    });
+    if (!myProfile) throw new HttpError(400, "Complete your profile before browsing");
+
+    const [blocks, matches] = await Promise.all([
+      prisma.block.findMany({
+        where: { OR: [{ userId }, { blockedUserId: userId }] },
+        select: { userId: true, blockedUserId: true },
+      }),
+      prisma.match.findMany({
+        where: { OR: [{ userAId: userId }, { userBId: userId }], status: "ACTIVE", unmatchedAt: null },
+        select: { userAId: true, userBId: true },
+      }),
+    ]);
+
+    const excludedIds = new Set<string>([
+      userId,
+      ...blocks.map((b) => (b.userId === userId ? b.blockedUserId : b.userId)),
+      ...matches.map((m) => (m.userAId === userId ? m.userBId : m.userAId)),
+    ]);
+
+    const where = {
+      id: { notIn: Array.from(excludedIds) },
+      OR: [{ isNpc: false }, { npcProfile: { active: true } }],
+      ...(myProfile.requireVerifiedMatches ? { emailVerified: true } : {}),
+      profile: {
+        is: {
+          intentions: { has: intention },
+          ...(intention === "RELATIONSHIP"
+            ? {
+                gender: myProfile.preferredGenders.length
+                  ? { in: myProfile.preferredGenders as ("MALE" | "FEMALE" | "OTHER")[] }
+                  : undefined,
+                birthdate: {
+                  gte: yearsAgo(myProfile.maxAge),
+                  lte: yearsAgo(myProfile.minAge),
+                },
+              }
+            : {}),
+        },
+      },
+    };
+
+    const [total, candidates] = await Promise.all([
+      prisma.user.count({ where }),
+      prisma.user.findMany({
+        where,
+        include: { profile: { include: { interests: true } }, photos: { orderBy: { order: "asc" } } },
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * EXPLORE_PAGE_SIZE,
+        take: EXPLORE_PAGE_SIZE,
+      }),
+    ]);
+
+    const matcher = createMatcher(myProfile);
+    const items = await Promise.all(
+      candidates.map(async (candidate) => ({
+        id: candidate.id,
+        name: candidate.profile?.name,
+        age: candidate.profile ? ageFromBirthdate(candidate.profile.birthdate) : undefined,
+        bio: candidate.profile?.bio,
+        photos: await resolvePhotos(candidate.photos),
+        sharedInterests: matcher.sharedInterests(candidate.profile),
+        country: candidate.profile?.country,
+        city: candidate.profile?.city,
+        sharedIntentions: matcher.sharedIntentions(candidate.profile),
+        sharedLanguages: matcher.sharedLanguages(candidate.profile),
+      }))
+    );
+
+    res.json({ items, total, page, pageSize: EXPLORE_PAGE_SIZE, hasMore: page * EXPLORE_PAGE_SIZE < total });
   })
 );
 
