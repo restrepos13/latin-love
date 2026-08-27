@@ -166,6 +166,7 @@ export function NpcEditorPage() {
   const [isSaving, setIsSaving] = useState(false)
   const [isSuggesting, setIsSuggesting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [suggestSuccess, setSuggestSuccess] = useState<string | null>(null)
   const [inconsistencies, setInconsistencies] = useState<string[]>([])
 
   useEffect(() => {
@@ -223,6 +224,7 @@ export function NpcEditorPage() {
   async function handleSuggest() {
     setIsSuggesting(true)
     setError(null)
+    setSuggestSuccess(null)
     try {
       const { data } = await api.post<NpcSuggestResponse>('/admin/npcs/suggest', {
         name: draft.name,
@@ -245,6 +247,22 @@ export function NpcEditorPage() {
       })
       setDraft((current) => ({ ...current, ...data.suggestions }))
       setInconsistencies(data.inconsistencies)
+
+      // La IA solo llena categorías narrativas (metas, miedos, conocimiento...),
+      // nunca identidad/personalidad — si el dev se queda en la pestaña por
+      // defecto no ve ningún cambio y parece que el botón no hizo nada.
+      const touchedTabs = Array.from(
+        new Set(
+          Object.keys(data.suggestions)
+            .map((field) => FIELD_TO_TAB[field])
+            .filter((tab): tab is TabKey => Boolean(tab))
+        )
+      )
+      if (touchedTabs.length > 0) {
+        setActiveTab(touchedTabs[0])
+        const labels = touchedTabs.map((key) => TABS.find((t) => t.key === key)?.label ?? key)
+        setSuggestSuccess(`Sugerencias aplicadas en: ${labels.join(', ')}.`)
+      }
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
       setError(message ?? 'No se pudo generar sugerencias.')
@@ -284,6 +302,22 @@ export function NpcEditorPage() {
           </button>
         </div>
       </header>
+
+      {suggestSuccess && (
+        <div className="mx-auto mt-4 w-full max-w-4xl px-4">
+          <div className="flex items-start justify-between gap-3 rounded-lg bg-green-100 px-4 py-3 text-sm text-green-700">
+            <p>✨ {suggestSuccess}</p>
+            <button
+              type="button"
+              onClick={() => setSuggestSuccess(null)}
+              className="shrink-0 text-green-700 hover:text-green-900"
+              aria-label="Descartar"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
 
       {inconsistencies.length > 0 && (
         <div className="mx-auto mt-4 w-full max-w-4xl px-4">
