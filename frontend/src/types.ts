@@ -182,20 +182,31 @@ export interface Report {
   targetUser: { id: string; email: string; suspendedAt: string | null }
 }
 
+export interface ReportsResponse {
+  items: Report[]
+  total: number
+  page: number
+  pageSize: number
+  hasMore: boolean
+}
+
 export interface BannedWord {
   id: string
   term: string
   createdAt: string
 }
 
-export interface ErrorLogEntry {
+export interface ErrorLogSummary {
   id: string
   message: string
-  stack: string | null
   path: string | null
   method: string | null
   userId: string | null
   createdAt: string
+}
+
+export interface ErrorLogEntry extends ErrorLogSummary {
+  stack: string | null
 }
 
 export interface NpcSummary {

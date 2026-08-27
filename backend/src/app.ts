@@ -30,6 +30,14 @@ const generalLimiter = rateLimit({
 export function createApp() {
   const app = express();
 
+  // Sin esto, detrás de un load balancer/proxy Express ve la IP del proxy para
+  // TODAS las peticiones — lo que colapsa a todos los usuarios reales en un
+  // solo cupo compartido de rate-limit (generalLimiter, los límites de /auth,
+  // etc). "1" asume un solo salto de proxy (el caso típico de un load
+  // balancer/nginx delante de una sola instancia); si la topología real en AWS
+  // tiene más saltos (ej. CloudFront + ALB) hay que ajustar este número.
+  app.set("trust proxy", 1);
+
   app.use(helmet());
   app.use(cors({ origin: env.FRONTEND_URL, credentials: true }));
   app.use(cookieParser());

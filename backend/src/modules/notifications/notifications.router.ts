@@ -129,10 +129,21 @@ pushRouter.post(
     const { endpoint, keys } = subscribeSchema.parse(req.body);
     const userId = req.userId as string;
 
+    // El upsert original reasignaba `userId` a quien fuera que llamara con un
+    // endpoint existente, sin comprobar dueño — si alguien llegaba a conocer
+    // el endpoint de otra cuenta (no es adivinable, pero puede filtrarse por
+    // logs o un dispositivo compartido), podía robarle la suscripción y
+    // empezar a recibir sus notificaciones. Un endpoint que ya es de otra
+    // cuenta se reemplaza en vez de reasignarse.
+    const existing = await prisma.pushSubscription.findUnique({ where: { endpoint } });
+    if (existing && existing.userId !== userId) {
+      await prisma.pushSubscription.delete({ where: { endpoint } });
+    }
+
     const subscription = await prisma.pushSubscription.upsert({
       where: { endpoint },
       create: { userId, endpoint, p256dh: keys.p256dh, auth: keys.auth },
-      update: { userId, p256dh: keys.p256dh, auth: keys.auth },
+      update: { p256dh: keys.p256dh, auth: keys.auth },
     });
 
     res.status(201).json({ id: subscription.id });

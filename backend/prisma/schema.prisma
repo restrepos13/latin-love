@@ -66,6 +66,10 @@ model User {
   // firmado con una versión anterior deja de servir de inmediato, sin necesidad
   // de una lista de tokens revocados aparte. Ver backend/src/lib/jwt.ts.
   tokenVersion               Int       @default(0)
+  // Bloqueo de cuenta tras intentos fallidos de login — ver /auth/login y
+  // /auth/staff-login en auth.router.ts. Se resetean en cada login exitoso.
+  failedLoginAttempts        Int       @default(0)
+  lockedUntil                DateTime?
   role                       Role      @default(USER)
   isNpc                      Boolean   @default(false)
   suspendedAt                DateTime?
@@ -92,6 +96,10 @@ model User {
 
   notifications     Notification[]
   pushSubscriptions PushSubscription[]
+
+  @@index([isNpc])
+  @@index([createdAt])
+  @@index([suspendedAt])
 }
 
 model Profile {
@@ -143,6 +151,10 @@ model Swipe {
   toUser   User @relation("SwipesReceived", fields: [toUserId], references: [id], onDelete: Cascade)
 
   @@unique([fromUserId, toUserId])
+  // El unique de arriba es (fromUserId, toUserId) — no sirve para buscar solo
+  // por toUserId (ej. "likes recibidos"), que es justo lo que hace
+  // /admin/npcs/:id/metrics.
+  @@index([toUserId])
 }
 
 model Match {
@@ -159,6 +171,9 @@ model Match {
   messages Message[]
 
   @@unique([userAId, userBId])
+  // Mismo caso que Swipe.toUserId — el unique de arriba no sirve para buscar
+  // solo por userBId.
+  @@index([userBId])
 }
 
 model Message {
@@ -171,6 +186,12 @@ model Message {
 
   match  Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
   sender User  @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  // Tabla que más rápido crece de toda la app (es el chat) — sin estos
+  // índices, cualquier conteo/orden por remitente o por match hace un scan
+  // completo de la tabla. Antes no tenía ningún índice más allá de la PK.
+  @@index([senderId, createdAt])
+  @@index([matchId, createdAt])
 }
 
 model Report {
@@ -183,6 +204,8 @@ model Report {
 
   reporter   User @relation("ReportsMade", fields: [reporterId], references: [id], onDelete: Cascade)
   targetUser User @relation("ReportsReceived", fields: [targetUserId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
 }
 
 model Block {
@@ -261,6 +284,8 @@ model NpcProfile {
   definingEvents Json?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([active])
 }
 
 // Solo para búsqueda/autocompletado de ciudad en el onboarding — no tiene

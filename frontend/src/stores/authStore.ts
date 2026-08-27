@@ -10,6 +10,7 @@ interface AuthState {
   setUser: (user: User | null) => void
   fetchMe: () => Promise<void>
   login: (email: string, password: string) => Promise<void>
+  staffLogin: (email: string, password: string) => Promise<void>
   register: (email: string, password: string) => Promise<RegisterResponse>
   verifyOtp: (email: string, code: string) => Promise<void>
   resendVerification: (email: string) => Promise<{ devVerificationCode?: string }>
@@ -32,6 +33,13 @@ export const useAuthStore = create<AuthState>()(
       },
       login: async (email, password) => {
         const { data } = await api.post<AuthResponse>('/auth/login', { email, password })
+        set({ accessToken: data.accessToken })
+      },
+      // Ruta aparte del login normal — el backend solo emite un token acá si
+      // la cuenta es ADMIN/DEV, verificado del lado del servidor antes de
+      // firmar nada (ver /auth/staff-login en auth.router.ts).
+      staffLogin: async (email, password) => {
+        const { data } = await api.post<AuthResponse>('/auth/staff-login', { email, password })
         set({ accessToken: data.accessToken })
       },
       register: async (email, password) => {

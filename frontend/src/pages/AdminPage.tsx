@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { isAxiosError } from 'axios'
 import { Navbar } from '../components/Navbar'
 import { api } from '../lib/api'
 import { useAuthStore } from '../stores/authStore'
 import { NpcMetricsPanel } from '../components/admin/NpcMetricsPanel'
 import { RoleCapabilitiesCard } from '../components/admin/RoleCapabilitiesCard'
 import { ErrorLogSection } from '../components/admin/ErrorLogSection'
-import type { BannedWord, NpcSummary, Report } from '../types'
+import type { BannedWord, NpcSummary, Report, ReportsResponse } from '../types'
 
 function formatDate(value: string | null): string {
   if (!value) return 'Nunca'
@@ -23,15 +24,21 @@ export function AdminPage() {
 
   const [reports, setReports] = useState<Report[]>([])
   const [isLoadingReports, setIsLoadingReports] = useState(true)
+  const [reportsPage, setReportsPage] = useState(1)
+  const [reportsHasMore, setReportsHasMore] = useState(false)
 
   const [bannedWords, setBannedWords] = useState<BannedWord[]>([])
   const [newTerm, setNewTerm] = useState('')
 
-  function loadReports() {
+  function loadReports(page = 1) {
     setIsLoadingReports(true)
     api
-      .get<Report[]>('/admin/reports')
-      .then((res) => setReports(res.data))
+      .get<ReportsResponse>('/admin/reports', { params: { page } })
+      .then((res) => {
+        setReports((current) => (page === 1 ? res.data.items : [...current, ...res.data.items]))
+        setReportsHasMore(res.data.hasMore)
+        setReportsPage(page)
+      })
       .finally(() => setIsLoadingReports(false))
   }
 
@@ -57,20 +64,37 @@ export function AdminPage() {
     api.get<BannedWord[]>('/admin/banned-words').then((res) => setBannedWords(res.data))
   }, [isDev])
 
+  // Estas tres actualizan el estado local en vez de volver a pedir toda la
+  // lista de reportes — con cientos/miles de reportes, refrescar todo por
+  // cada clic individual es un desperdicio; la fila que cambió es la única
+  // que necesita reflejar el cambio.
   async function resolveReport(id: string) {
     await api.post(`/admin/reports/${id}/resolve`)
-    loadReports()
+    setReports((current) => current.map((r) => (r.id === id ? { ...r, status: 'REVIEWED' } : r)))
   }
 
   async function suspendUser(userId: string) {
     if (!window.confirm('¿Suspender esta cuenta? El usuario no podrá volver a iniciar sesión.')) return
-    await api.post(`/admin/users/${userId}/suspend`)
-    loadReports()
+    try {
+      const { data } = await api.post<{ suspendedAt: string }>(`/admin/users/${userId}/suspend`)
+      setReports((current) =>
+        current.map((r) =>
+          r.targetUser.id === userId ? { ...r, targetUser: { ...r.targetUser, suspendedAt: data.suspendedAt } } : r
+        )
+      )
+    } catch (err) {
+      const message = isAxiosError(err) ? err.response?.data?.message : undefined
+      window.alert(message ?? 'No se pudo suspender la cuenta.')
+    }
   }
 
   async function unsuspendUser(userId: string) {
     await api.post(`/admin/users/${userId}/unsuspend`)
-    loadReports()
+    setReports((current) =>
+      current.map((r) =>
+        r.targetUser.id === userId ? { ...r, targetUser: { ...r.targetUser, suspendedAt: null } } : r
+      )
+    )
   }
 
   async function addBannedWord(event: FormEvent) {
@@ -255,6 +279,16 @@ export function AdminPage() {
               </li>
             ))}
           </ul>
+          {reportsHasMore && (
+            <button
+              type="button"
+              onClick={() => loadReports(reportsPage + 1)}
+              disabled={isLoadingReports}
+              className="mt-3 text-sm font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-60"
+            >
+              {isLoadingReports ? 'Cargando...' : 'Cargar más reportes'}
+            </button>
+          )}
         </section>
 
         {isDev && (

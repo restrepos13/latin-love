@@ -124,19 +124,34 @@ function toNpcDetail(npcUser: NpcUserFull) {
   };
 }
 
+const REPORTS_PAGE_SIZE = 30;
+
+const reportsQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+});
+
 router.get(
   "/reports",
   requireAuth,
   requireRole("ADMIN", "DEV"),
-  asyncHandler(async (_req, res) => {
-    const reports = await prisma.report.findMany({
-      orderBy: { createdAt: "desc" },
-      include: {
-        reporter: { select: { id: true, email: true } },
-        targetUser: { select: { id: true, email: true, suspendedAt: true } },
-      },
-    });
-    res.json(reports);
+  asyncHandler(async (req, res) => {
+    const { page } = reportsQuerySchema.parse(req.query);
+    const start = (page - 1) * REPORTS_PAGE_SIZE;
+
+    const [items, total] = await Promise.all([
+      prisma.report.findMany({
+        orderBy: { createdAt: "desc" },
+        skip: start,
+        take: REPORTS_PAGE_SIZE,
+        include: {
+          reporter: { select: { id: true, email: true } },
+          targetUser: { select: { id: true, email: true, suspendedAt: true } },
+        },
+      }),
+      prisma.report.count(),
+    ]);
+
+    res.json({ items, total, page, pageSize: REPORTS_PAGE_SIZE, hasMore: start + REPORTS_PAGE_SIZE < total });
   })
 );
 
@@ -145,21 +160,38 @@ router.post(
   requireAuth,
   requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
+    const existing = await prisma.report.findUnique({ where: { id: req.params.id } });
+    if (!existing) throw new HttpError(404, "Report not found");
+
     const report = await prisma.report.update({
-      where: { id: req.params.id },
+      where: { id: existing.id },
       data: { status: "REVIEWED" },
     });
     res.json(report);
   })
 );
 
+// Solo DEV puede suspender/reactivar una cuenta de staff (ADMIN o DEV) — un
+// ADMIN comprometido o malicioso no debe poder dejar sin acceso a otro admin
+// o al equipo de dev. Suspender cuentas normales de USER sigue abierto a
+// cualquier ADMIN/DEV, que es el caso de uso real de moderación.
 router.post(
   "/users/:id/suspend",
   requireAuth,
   requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
-    const user = await prisma.user.update({
+    const target = await prisma.user.findUnique({
       where: { id: req.params.id },
+      select: { id: true, email: true, role: true },
+    });
+    if (!target) throw new HttpError(404, "User not found");
+    if (target.id === req.userId) throw new HttpError(400, "No puedes suspender tu propia cuenta");
+    if ((target.role === "ADMIN" || target.role === "DEV") && req.userRole !== "DEV") {
+      throw new HttpError(403, "Solo un DEV puede suspender una cuenta de staff");
+    }
+
+    const user = await prisma.user.update({
+      where: { id: target.id },
       data: { suspendedAt: new Date() },
     });
     res.json({ id: user.id, email: user.email, suspendedAt: user.suspendedAt });
@@ -171,8 +203,11 @@ router.post(
   requireAuth,
   requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
+    const existing = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    if (!existing) throw new HttpError(404, "User not found");
+
     const user = await prisma.user.update({
-      where: { id: req.params.id },
+      where: { id: existing.id },
       data: { suspendedAt: null },
     });
     res.json({ id: user.id, email: user.email, suspendedAt: user.suspendedAt });
@@ -184,11 +219,25 @@ router.get(
   requireAuth,
   requireRole("DEV"),
   asyncHandler(async (_req, res) => {
+    // `stack` puede pesar varios KB por fila — se manda solo cuando se pide
+    // el detalle de un error puntual (ver GET /errors/:id), no en la lista.
     const errors = await prisma.errorLog.findMany({
       orderBy: { createdAt: "desc" },
       take: 100,
+      select: { id: true, message: true, path: true, method: true, userId: true, createdAt: true },
     });
     res.json(errors);
+  })
+);
+
+router.get(
+  "/errors/:id",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const error = await prisma.errorLog.findUnique({ where: { id: req.params.id } });
+    if (!error) throw new HttpError(404, "Error not found");
+    res.json(error);
   })
 );
 
@@ -202,6 +251,12 @@ router.delete(
   })
 );
 
+// Techo de seguridad, no paginación real — el roster de NPCs lo crea el
+// equipo a mano (no crece con el tráfico de usuarios), así que esto es solo
+// para no devolver una lista sin límite si algún día crece mucho más de lo
+// esperado.
+const NPC_LIST_CAP = 500;
+
 router.get(
   "/npcs",
   requireAuth,
@@ -211,36 +266,38 @@ router.get(
       where: { isNpc: true },
       include: { profile: true, npcProfile: true },
       orderBy: { createdAt: "asc" },
+      take: NPC_LIST_CAP,
     });
+    const npcIds = npcUsers.map((npcUser) => npcUser.id);
+
+    // Antes esto era 1 + 2N consultas (un count + un findFirst por NPC, en un
+    // Promise.all) — con un roster grande eso es cientos de round-trips a la
+    // base de datos en un solo cargue de página. Acá son 2 consultas fijas,
+    // sin importar cuántos NPCs haya.
+    const [messageCounts, lastMessages] = await Promise.all([
+      prisma.message.groupBy({ by: ["senderId"], where: { senderId: { in: npcIds } }, _count: { _all: true } }),
+      prisma.message.groupBy({ by: ["senderId"], where: { senderId: { in: npcIds } }, _max: { createdAt: true } }),
+    ]);
+    const messageCountBySender = new Map(messageCounts.map((row) => [row.senderId, row._count._all]));
+    const lastActiveBySender = new Map(lastMessages.map((row) => [row.senderId, row._max.createdAt]));
 
     const isDev = req.userRole === "DEV";
 
-    const npcs = await Promise.all(
-      npcUsers.map(async (npcUser) => {
-        const messageCount = await prisma.message.count({ where: { senderId: npcUser.id } });
-        const lastMessage = await prisma.message.findFirst({
-          where: { senderId: npcUser.id },
-          orderBy: { createdAt: "desc" },
-          select: { createdAt: true },
-        });
-
-        return {
-          id: npcUser.id,
-          email: npcUser.email,
-          name: npcUser.profile?.name ?? null,
-          createdAt: npcUser.createdAt,
-          messageCount,
-          lastActiveAt: lastMessage?.createdAt ?? null,
-          archetype: npcUser.npcProfile?.archetype ?? null,
-          active: npcUser.npcProfile?.active ?? true,
-          ...(isDev && {
-            systemPrompt: npcUser.npcProfile?.systemPrompt,
-            replyDelayMinMs: npcUser.npcProfile?.replyDelayMinMs,
-            replyDelayMaxMs: npcUser.npcProfile?.replyDelayMaxMs,
-          }),
-        };
-      })
-    );
+    const npcs = npcUsers.map((npcUser) => ({
+      id: npcUser.id,
+      email: npcUser.email,
+      name: npcUser.profile?.name ?? null,
+      createdAt: npcUser.createdAt,
+      messageCount: messageCountBySender.get(npcUser.id) ?? 0,
+      lastActiveAt: lastActiveBySender.get(npcUser.id) ?? null,
+      archetype: npcUser.npcProfile?.archetype ?? null,
+      active: npcUser.npcProfile?.active ?? true,
+      ...(isDev && {
+        systemPrompt: npcUser.npcProfile?.systemPrompt,
+        replyDelayMinMs: npcUser.npcProfile?.replyDelayMinMs,
+        replyDelayMaxMs: npcUser.npcProfile?.replyDelayMaxMs,
+      }),
+    }));
 
     res.json(npcs);
   })
@@ -284,9 +341,16 @@ router.get(
         orderBy: { createdAt: "desc" },
         select: { createdAt: true },
       }),
+      // Antes esto traía el historial completo de mensajes de todos los matches
+      // del NPC, sin límite — para uno popular con miles de mensajes eso crece
+      // para siempre y termina cargando todo en memoria en cada clic de "Ver
+      // métricas". Se toma una muestra acotada de los más recientes: sigue
+      // dando un promedio representativo de latencia sin ese crecimiento sin
+      // techo.
       prisma.message.findMany({
         where: { matchId: { in: matchIds } },
-        orderBy: { createdAt: "asc" },
+        orderBy: { createdAt: "desc" },
+        take: 2000,
         select: { matchId: true, senderId: true, createdAt: true },
       }),
     ]);
@@ -296,7 +360,7 @@ router.get(
     // la diferencia de tiempo es una respuesta real medida (no el delay configurado).
     const latenciesMs: number[] = [];
     const previousByMatch = new Map<string, { senderId: string; createdAt: Date }>();
-    for (const message of allMessages) {
+    for (const message of [...allMessages].reverse()) {
       const previous = previousByMatch.get(message.matchId);
       if (previous && previous.senderId !== npcId && message.senderId === npcId) {
         latenciesMs.push(message.createdAt.getTime() - previous.createdAt.getTime());
@@ -522,6 +586,9 @@ router.get(
         where: { createdAt: { gte: since } },
         select: { feature: true, model: true, inputTokens: true, outputTokens: true, estimatedCostUsd: true, createdAt: true },
         orderBy: { createdAt: "asc" },
+        // Techo de seguridad — sin esto, 30 días de uso muy alto de IA se
+        // cargan enteros en memoria en cada visita al panel.
+        take: 50_000,
       }),
       prisma.aiUsageLog.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
     ]);

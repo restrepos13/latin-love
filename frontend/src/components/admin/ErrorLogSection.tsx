@@ -1,16 +1,19 @@
 import { useEffect, useState } from 'react'
 import { api } from '../../lib/api'
-import type { ErrorLogEntry } from '../../types'
+import type { ErrorLogEntry, ErrorLogSummary } from '../../types'
 
 export function ErrorLogSection() {
-  const [errors, setErrors] = useState<ErrorLogEntry[]>([])
+  const [errors, setErrors] = useState<ErrorLogSummary[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [expandedId, setExpandedId] = useState<string | null>(null)
+  // El stack de cada error puede pesar varios KB — se pide solo al abrir el
+  // detalle de uno puntual (GET /admin/errors/:id), no junto con la lista.
+  const [stacksById, setStacksById] = useState<Record<string, string | null>>({})
 
   function load() {
     setIsLoading(true)
     api
-      .get<ErrorLogEntry[]>('/admin/errors')
+      .get<ErrorLogSummary[]>('/admin/errors')
       .then((res) => setErrors(res.data))
       .finally(() => setIsLoading(false))
   }
@@ -18,6 +21,18 @@ export function ErrorLogSection() {
   useEffect(() => {
     load()
   }, [])
+
+  async function toggleDetail(id: string) {
+    if (expandedId === id) {
+      setExpandedId(null)
+      return
+    }
+    setExpandedId(id)
+    if (!(id in stacksById)) {
+      const { data } = await api.get<ErrorLogEntry>(`/admin/errors/${id}`)
+      setStacksById((current) => ({ ...current, [id]: data.stack }))
+    }
+  }
 
   async function dismiss(id: string) {
     await api.delete(`/admin/errors/${id}`)
@@ -66,18 +81,16 @@ export function ErrorLogSection() {
               </button>
             </div>
 
-            {error.stack && (
-              <button
-                type="button"
-                onClick={() => setExpandedId((current) => (current === error.id ? null : error.id))}
-                className="mt-1 text-xs font-semibold text-brand-600 hover:text-brand-700"
-              >
-                {expandedId === error.id ? 'Ocultar detalle' : 'Ver detalle'}
-              </button>
-            )}
-            {expandedId === error.id && error.stack && (
+            <button
+              type="button"
+              onClick={() => toggleDetail(error.id)}
+              className="mt-1 text-xs font-semibold text-brand-600 hover:text-brand-700"
+            >
+              {expandedId === error.id ? 'Ocultar detalle' : 'Ver detalle'}
+            </button>
+            {expandedId === error.id && (
               <pre className="mt-2 overflow-x-auto rounded-lg bg-gray-900 p-3 text-xs whitespace-pre-wrap text-gray-100">
-                {error.stack}
+                {stacksById[error.id] ?? 'Cargando...'}
               </pre>
             )}
           </li>

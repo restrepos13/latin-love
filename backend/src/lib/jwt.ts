@@ -3,6 +3,11 @@ import { env } from "../config/env";
 
 const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 const REFRESH_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60;
+// Una cuenta ADMIN/DEV puede actuar sobre cualquier usuario — si un refresh
+// token de staff llega a filtrarse, vale la pena que la ventana de exposición
+// sea mucho más corta que la de una cuenta normal, incluso si nunca vuelve a
+// iniciar sesión por su cuenta.
+export const STAFF_REFRESH_TOKEN_TTL_SECONDS = 24 * 60 * 60;
 
 export type UserRole = "USER" | "ADMIN" | "DEV";
 
@@ -28,9 +33,13 @@ export function signAccessToken(userId: string, role: UserRole): string {
 // reset de contraseña incrementan ese contador, lo que invalida de una vez
 // cualquier refresh token emitido antes (incluido uno robado que el atacante
 // todavía tenga), sin necesidad de una lista de tokens revocados aparte.
-export function signRefreshToken(userId: string, tokenVersion: number): string {
+export function signRefreshToken(
+  userId: string,
+  tokenVersion: number,
+  ttlSeconds: number = REFRESH_TOKEN_TTL_SECONDS
+): string {
   return jwt.sign({ userId, tokenVersion, type: "refresh" }, env.JWT_REFRESH_SECRET, {
-    expiresIn: REFRESH_TOKEN_TTL_SECONDS,
+    expiresIn: ttlSeconds,
   });
 }
 
@@ -51,3 +60,4 @@ export function verifyRefreshToken(token: string): RefreshTokenPayload {
 
 export const REFRESH_COOKIE_NAME = "refreshToken";
 export const REFRESH_COOKIE_MAX_AGE_MS = REFRESH_TOKEN_TTL_SECONDS * 1000;
+export const STAFF_REFRESH_COOKIE_MAX_AGE_MS = STAFF_REFRESH_TOKEN_TTL_SECONDS * 1000;

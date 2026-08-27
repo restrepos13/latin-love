@@ -6,10 +6,12 @@ import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { HttpError } from "../../middleware/errorHandler";
 import { sendPasswordResetEmail, sendVerificationEmail } from "../../lib/mailer";
-import { generateOtpCode } from "../../lib/otp";
+import { generateOtpCode, otpCodeMatches } from "../../lib/otp";
 import {
   REFRESH_COOKIE_MAX_AGE_MS,
   REFRESH_COOKIE_NAME,
+  STAFF_REFRESH_COOKIE_MAX_AGE_MS,
+  STAFF_REFRESH_TOKEN_TTL_SECONDS,
   signAccessToken,
   signRefreshToken,
   verifyRefreshToken,
@@ -29,6 +31,39 @@ import "./google.strategy";
 const BCRYPT_SALT_ROUNDS = 12;
 const OTP_TTL_MS = 15 * 60 * 1000;
 
+// Hash fijo, calculado una sola vez al arrancar, para comparar contra él
+// cuando el email no existe — así bcrypt.compare siempre corre, y el tiempo
+// de respuesta de "no existe esa cuenta" no se puede distinguir de "existe
+// pero la contraseña está mal" (canal de tiempo clásico de enumeración).
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync("no-such-account-timing-guard", BCRYPT_SALT_ROUNDS);
+
+const MAX_FAILED_LOGIN_ATTEMPTS = 5;
+const LOGIN_LOCKOUT_MS = 15 * 60 * 1000;
+
+// Se usa tanto en /login como en /staff-login — cuenta el intento fallido de
+// forma atómica (increment, no lectura+escritura) y bloquea la cuenta una vez
+// se cruza el umbral. El rate-limit por IP se evade rotando IPs; esto no.
+async function registerFailedLogin(userId: string): Promise<void> {
+  const updated = await prisma.user.update({
+    where: { id: userId },
+    data: { failedLoginAttempts: { increment: 1 } },
+    select: { failedLoginAttempts: true },
+  });
+  if (updated.failedLoginAttempts >= MAX_FAILED_LOGIN_ATTEMPTS) {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { lockedUntil: new Date(Date.now() + LOGIN_LOCKOUT_MS) },
+    });
+  }
+}
+
+async function clearFailedLogins(userId: string): Promise<void> {
+  await prisma.user.update({
+    where: { id: userId },
+    data: { failedLoginAttempts: 0, lockedUntil: null },
+  });
+}
+
 async function issueVerificationEmail(userId: string, email: string) {
   const emailVerificationCode = generateOtpCode();
   const emailVerificationExpiresAt = new Date(Date.now() + OTP_TTL_MS);
@@ -39,27 +74,38 @@ async function issueVerificationEmail(userId: string, email: string) {
   return sendVerificationEmail(email, emailVerificationCode);
 }
 
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
-});
+// Antes esto era un único limiter compartido entre las 6 rutas de abajo —
+// agotar el cupo en una (ej. reintentando el registro, o pidiendo reenvíos de
+// OTP) dejaba sin cupo a las demás, incluido el login. Cada ruta tiene ahora
+// su propio presupuesto independiente.
+function makeAuthLimiter(max: number) {
+  return rateLimit({ windowMs: 15 * 60 * 1000, max, standardHeaders: true, legacyHeaders: false });
+}
+
+const registerLimiter = makeAuthLimiter(10);
+const loginLimiter = makeAuthLimiter(10);
+// Login de staff: mismo endpoint que va a intentar cualquiera que le dé por
+// tocar 5 veces el logo — el bloqueo por cuenta (registerFailedLogin) es la
+// defensa real acá, esto es solo para no dejar el endpoint completamente
+// abierto a intentos ilimitados desde una sola IP.
+const staffLoginLimiter = makeAuthLimiter(10);
+const otpLimiter = makeAuthLimiter(10);
+const passwordResetLimiter = makeAuthLimiter(10);
 
 const router = Router();
 
-function setRefreshCookie(res: Response, token: string) {
+function setRefreshCookie(res: Response, token: string, maxAgeMs: number = REFRESH_COOKIE_MAX_AGE_MS) {
   res.cookie(REFRESH_COOKIE_NAME, token, {
     httpOnly: true,
     secure: cookieSecure,
     sameSite: "strict",
-    maxAge: REFRESH_COOKIE_MAX_AGE_MS,
+    maxAge: maxAgeMs,
   });
 }
 
 router.post(
   "/register",
-  authLimiter,
+  registerLimiter,
   asyncHandler(async (req, res) => {
     const { email, password } = registerSchema.parse(req.body);
 
@@ -83,24 +129,87 @@ router.post(
 
 router.post(
   "/login",
-  authLimiter,
+  loginLimiter,
   asyncHandler(async (req, res) => {
     const { email, password } = loginSchema.parse(req.body);
 
     const user = await prisma.user.findUnique({ where: { email } });
-    if (!user?.passwordHash) throw new HttpError(401, "Invalid credentials");
 
-    const valid = await bcrypt.compare(password, user.passwordHash);
-    if (!valid) throw new HttpError(401, "Invalid credentials");
+    if (user?.lockedUntil && user.lockedUntil > new Date()) {
+      throw new HttpError(429, "Too many failed attempts. Try again in a few minutes.");
+    }
 
-    if (!user.emailVerified) {
+    // bcrypt.compare siempre corre, exista o no la cuenta (contra un hash fijo
+    // si no existe) — así el tiempo de respuesta no delata si el email está
+    // registrado o no. Cortar antes cuando `user` es null (como hacía la
+    // versión anterior) es justo el canal de tiempo que esto cierra.
+    const valid = user?.passwordHash
+      ? await bcrypt.compare(password, user.passwordHash)
+      : await bcrypt.compare(password, DUMMY_PASSWORD_HASH).then(() => false);
+
+    if (!valid) {
+      if (user) await registerFailedLogin(user.id);
+      throw new HttpError(401, "Invalid credentials");
+    }
+
+    if (!user!.emailVerified) {
       throw new HttpError(403, "Email not verified", "EMAIL_NOT_VERIFIED");
     }
-    if (user.suspendedAt) throw new HttpError(403, "Account suspended");
+    if (user!.suspendedAt) throw new HttpError(403, "Account suspended");
 
-    const accessToken = signAccessToken(user.id, user.role);
-    const refreshToken = signRefreshToken(user.id, user.tokenVersion);
+    await clearFailedLogins(user!.id);
+
+    const accessToken = signAccessToken(user!.id, user!.role);
+    const refreshToken = signRefreshToken(user!.id, user!.tokenVersion);
     setRefreshCookie(res, refreshToken);
+
+    res.json({ accessToken });
+  })
+);
+
+// Ruta separada para el login de staff (ver StaffLoginPage.tsx en el
+// frontend, la entrada oculta tocando 5 veces el logo) — antes usaba el mismo
+// /auth/login y el chequeo de rol pasaba del lado del cliente, lo que dejaba
+// a cualquier usuario normal sosteniendo brevemente un access token válido
+// antes de que el JS decidiera descartarlo. Acá el rol se verifica en el
+// servidor antes de emitir cualquier token, y toda falla (contraseña
+// incorrecta, cuenta inexistente, o credenciales válidas pero sin rol de
+// staff) responde exactamente igual — nada distingue "esa cuenta existe pero
+// no es admin" de "credenciales inválidas".
+router.post(
+  "/staff-login",
+  staffLoginLimiter,
+  asyncHandler(async (req, res) => {
+    const { email, password } = loginSchema.parse(req.body);
+
+    const user = await prisma.user.findUnique({ where: { email } });
+
+    if (user?.lockedUntil && user.lockedUntil > new Date()) {
+      throw new HttpError(429, "Too many failed attempts. Try again in a few minutes.");
+    }
+
+    const valid = user?.passwordHash
+      ? await bcrypt.compare(password, user.passwordHash)
+      : await bcrypt.compare(password, DUMMY_PASSWORD_HASH).then(() => false);
+
+    const isStaff = valid && (user!.role === "ADMIN" || user!.role === "DEV");
+
+    if (!isStaff) {
+      // Solo cuenta como intento fallido cuando la contraseña estaba mal —
+      // una cuenta real sin rol de staff que entra con su propia contraseña
+      // correcta no es un intento de adivinar nada.
+      if (user && !valid) await registerFailedLogin(user.id);
+      console.warn(`[staff-login] denied for ${email} from ${req.ip}`);
+      throw new HttpError(401, "Invalid credentials");
+    }
+    if (user!.suspendedAt) throw new HttpError(403, "Account suspended");
+
+    await clearFailedLogins(user!.id);
+    console.warn(`[staff-login] granted for ${email} (${user!.role}) from ${req.ip}`);
+
+    const accessToken = signAccessToken(user!.id, user!.role);
+    const refreshToken = signRefreshToken(user!.id, user!.tokenVersion, STAFF_REFRESH_TOKEN_TTL_SECONDS);
+    setRefreshCookie(res, refreshToken, STAFF_REFRESH_COOKIE_MAX_AGE_MS);
 
     res.json({ accessToken });
   })
@@ -162,7 +271,7 @@ router.post(
 
 router.post(
   "/verify-otp",
-  authLimiter,
+  otpLimiter,
   asyncHandler(async (req, res) => {
     const { email, code } = verifyOtpSchema.parse(req.body);
 
@@ -170,7 +279,7 @@ router.post(
     if (!user || !user.emailVerificationCode) {
       throw new HttpError(400, "Invalid or expired code");
     }
-    if (user.emailVerificationCode !== code) {
+    if (!otpCodeMatches(code, user.emailVerificationCode)) {
       throw new HttpError(400, "Invalid or expired code");
     }
     if (!user.emailVerificationExpiresAt || user.emailVerificationExpiresAt < new Date()) {
@@ -193,7 +302,7 @@ router.post(
 
 router.post(
   "/resend-verification",
-  authLimiter,
+  otpLimiter,
   asyncHandler(async (req, res) => {
     const { email } = resendVerificationSchema.parse(req.body);
     const user = await prisma.user.findUnique({ where: { email } });
@@ -213,7 +322,7 @@ router.post(
 
 router.post(
   "/request-password-reset",
-  authLimiter,
+  passwordResetLimiter,
   asyncHandler(async (req, res) => {
     const { email } = requestPasswordResetSchema.parse(req.body);
     const user = await prisma.user.findUnique({ where: { email } });
@@ -244,13 +353,13 @@ router.post(
 
 router.post(
   "/reset-password",
-  authLimiter,
+  passwordResetLimiter,
   asyncHandler(async (req, res) => {
     const { email, code, password } = resetPasswordSchema.parse(req.body);
 
     const user = await prisma.user.findUnique({ where: { email } });
     if (!user || !user.passwordResetCode) throw new HttpError(400, "Invalid or expired code");
-    if (user.passwordResetCode !== code) throw new HttpError(400, "Invalid or expired code");
+    if (!otpCodeMatches(code, user.passwordResetCode)) throw new HttpError(400, "Invalid or expired code");
     if (!user.passwordResetExpiresAt || user.passwordResetExpiresAt < new Date()) {
       throw new HttpError(400, "Invalid or expired code");
     }
@@ -268,6 +377,8 @@ router.post(
         passwordResetCode: null,
         passwordResetExpiresAt: null,
         tokenVersion: { increment: 1 },
+        failedLoginAttempts: 0,
+        lockedUntil: null,
       },
     });
 

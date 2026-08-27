@@ -8,9 +8,8 @@ import { useAuthStore } from '../stores/authStore'
 // la separación visual es parte del pedido, no solo la ruta oculta.
 export function StaffLoginPage() {
   const navigate = useNavigate()
-  const login = useAuthStore((state) => state.login)
+  const staffLogin = useAuthStore((state) => state.staffLogin)
   const fetchMe = useAuthStore((state) => state.fetchMe)
-  const logout = useAuthStore((state) => state.logout)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -21,16 +20,11 @@ export function StaffLoginPage() {
     setError(null)
     setIsSubmitting(true)
     try {
-      await login(email, password)
+      // El backend ya verifica el rol antes de emitir cualquier token — si la
+      // llamada tiene éxito, la cuenta es ADMIN o DEV, no hace falta
+      // comprobarlo de nuevo ni tener un logout de respaldo acá.
+      await staffLogin(email, password)
       await fetchMe()
-      const role = useAuthStore.getState().user?.role
-
-      if (role !== 'ADMIN' && role !== 'DEV') {
-        await logout()
-        setError('Esta cuenta no tiene acceso administrativo.')
-        return
-      }
-
       navigate('/admin')
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
