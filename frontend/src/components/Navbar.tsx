@@ -1,5 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../stores/authStore'
+import { BrandMark } from './BrandMark'
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   `rounded-md px-2 py-2 text-sm font-medium sm:px-3 ${
@@ -35,9 +36,7 @@ export function Navbar() {
 
   return (
     <nav className="flex items-center justify-between border-b border-gray-200 bg-white px-3 py-3 sm:px-4">
-      <span className="shrink-0 whitespace-nowrap text-base font-bold text-brand-600 sm:text-lg">
-        Latin Love
-      </span>
+      <BrandMark className="shrink-0 whitespace-nowrap text-base sm:text-lg" />
       <div className="flex items-center gap-1 sm:gap-2">
         <NavLink to="/discover" className={linkClass} aria-label="Discover">
           <NavLabel icon="🔥" label="Discover" />

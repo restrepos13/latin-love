@@ -1,3 +1,5 @@
+import { BrandMark } from './BrandMark'
+
 function WhatsappIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -43,15 +45,7 @@ export function Footer() {
     <footer className="bg-gradient-to-r from-brand-800 to-brand-900 px-6 py-10 text-white sm:px-8">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
-            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                d="M12 20.2S3 14.6 3 8.6A5 5 0 0 1 12 5a5 5 0 0 1 9 3.6c0 6-9 11.6-9 11.6z"
-                fill="white"
-              />
-            </svg>
-            <span className="text-lg font-extrabold">Latin-love.com</span>
-          </div>
+          <BrandMark variant="light" />
           <p className="mt-2 text-sm text-white/70">Conectamos personas en diferentes continentes.</p>
         </div>
 

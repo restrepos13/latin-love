@@ -6,6 +6,7 @@ import { TranslationFeatureSection } from '../components/TranslationFeatureSecti
 import { StoriesSection } from '../components/StoriesSection'
 import { TrustSection } from '../components/TrustSection'
 import { Footer } from '../components/Footer'
+import { BrandMark } from '../components/BrandMark'
 
 function CheckIcon() {
   return (
@@ -65,15 +66,7 @@ export function LandingPage() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-white">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6 sm:px-8">
-        <div className="flex items-center gap-2">
-          <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M12 20.2S3 14.6 3 8.6A5 5 0 0 1 12 5a5 5 0 0 1 9 3.6c0 6-9 11.6-9 11.6z"
-              className="fill-brand-600"
-            />
-          </svg>
-          <span className="text-xl font-extrabold tracking-tight text-gray-900">Latin-love.com</span>
-        </div>
+        <BrandMark className="text-xl" />
         <div className="flex items-center gap-3">
           <Link
             to="/login"
