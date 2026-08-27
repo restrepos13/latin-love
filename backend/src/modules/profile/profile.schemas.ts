@@ -34,6 +34,7 @@ export const upsertProfileSchema = z.object({
     .default([]),
   primaryLanguage: languageCodeSchema.optional(),
   otherLanguages: z.array(languageCodeSchema).default([]),
+  requireVerifiedMatches: z.boolean().default(false),
 });
 
 export type UpsertProfileInput = z.infer<typeof upsertProfileSchema>;

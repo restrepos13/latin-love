@@ -325,6 +325,9 @@ export function OnboardingPage() {
         intentions,
         primaryLanguage: primaryLanguage || undefined,
         otherLanguages,
+        // Se define después, desde "Filtros avanzados" en Descubrir — un
+        // perfil recién creado no tiene ninguna preferencia de esto todavía.
+        requireVerifiedMatches: false,
       }
       await api.put('/profile/me', payload)
       navigate('/discover')

@@ -31,6 +31,7 @@ export function ProfilePage() {
   const [intentions, setIntentions] = useState<Intention[]>([])
   const [primaryLanguage, setPrimaryLanguage] = useState('')
   const [otherLanguages, setOtherLanguages] = useState<string[]>([])
+  const [requireVerifiedMatches, setRequireVerifiedMatches] = useState(false)
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null)
   const [photos, setPhotos] = useState<Photo[]>([])
   const [isUploading, setIsUploading] = useState(false)
@@ -56,6 +57,7 @@ export function ProfilePage() {
         setIntentions(profile.intentions)
         setPrimaryLanguage(profile.primaryLanguage ?? '')
         setOtherLanguages(profile.otherLanguages)
+        setRequireVerifiedMatches(profile.requireVerifiedMatches)
         setPhotos(profile.photos)
         if (profile.lat !== null && profile.lng !== null) {
           setLocation({ lat: profile.lat, lng: profile.lng })
@@ -146,6 +148,10 @@ export function ProfilePage() {
         intentions,
         primaryLanguage: primaryLanguage || undefined,
         otherLanguages,
+        // Esta página no la edita — solo la preserva tal como venía, para no
+        // resetearla en silencio cada vez que se guarda el perfil desde acá
+        // (se edita desde "Filtros avanzados" en Descubrir).
+        requireVerifiedMatches,
       }
       await api.put('/profile/me', payload)
       setSaved(true)

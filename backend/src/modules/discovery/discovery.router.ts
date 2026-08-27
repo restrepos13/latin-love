@@ -104,6 +104,10 @@ router.get(
         // Un NPC marcado inactivo desde el panel de dev no debe aparecer en el
         // descubrimiento de nadie más, aunque su perfil siga existiendo.
         OR: [{ isNpc: false }, { npcProfile: { active: true } }],
+        // emailVerified vive en User, no en Profile — por eso el filtro de
+        // "Filtros avanzados" > "Mostrar solo perfiles verificados" se aplica
+        // acá y no dentro del bloque profile.is de abajo.
+        ...(myProfile.requireVerifiedMatches ? { emailVerified: true } : {}),
         profile: {
           is: {
             gender: myProfile.preferredGenders.length

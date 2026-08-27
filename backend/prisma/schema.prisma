@@ -172,6 +172,10 @@ model Profile {
   intentions       Intention[]
   primaryLanguage  String?
   otherLanguages   String[]
+  // Filtro de "Filtros avanzados" en Descubrir — cuando está activo,
+  // /discovery/next solo trae candidatos con User.emailVerified true (ese
+  // campo vive en User, no acá, por eso el join en discovery.router.ts).
+  requireVerifiedMatches Boolean @default(false)
 }
 
 model Interest {

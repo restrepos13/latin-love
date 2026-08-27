@@ -6,3 +6,39 @@ body {
   margin: 0;
   color-scheme: light;
 }
+
+/* Slider de doble mango (AgeRangeSlider, usado en AdvancedFiltersModal) — dos
+   <input type="range"> superpuestos con el track transparente; solo el
+   "thumb" de cada uno queda clickeable y visible, así cada extremo se puede
+   arrastrar por separado. Colores en hex porque las utilidades de Tailwind
+   no llegan a pseudo-elementos como ::-webkit-slider-thumb. */
+.range-thumb-only {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.range-thumb-only::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #e11d48;
+  border: 3px solid white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+.range-thumb-only::-moz-range-thumb {
+  pointer-events: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: #e11d48;
+  border: 3px solid white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  border-style: solid;
+}
+.range-thumb-only::-moz-range-track {
+  background: transparent;
+}

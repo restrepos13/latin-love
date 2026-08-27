@@ -43,6 +43,7 @@ export interface Profile {
   intentions: Intention[]
   primaryLanguage: string | null
   otherLanguages: string[]
+  requireVerifiedMatches: boolean
   photos: Photo[]
 }
 
@@ -64,6 +65,7 @@ export interface ProfileUpdateInput {
   intentions: Intention[]
   primaryLanguage?: string
   otherLanguages: string[]
+  requireVerifiedMatches: boolean
 }
 
 export interface Candidate {

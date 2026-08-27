@@ -9,6 +9,7 @@ interface DiscoveryState {
   exhausted: boolean
   fetchNext: () => Promise<void>
   swipe: (candidate: Candidate, action: SwipeAction) => Promise<SwipeResult>
+  reset: () => void
 }
 
 export const useDiscoveryStore = create<DiscoveryState>((set, get) => ({
@@ -50,4 +51,8 @@ export const useDiscoveryStore = create<DiscoveryState>((set, get) => ({
       throw err
     }
   },
+  // Se usa al aplicar nuevos filtros avanzados — los candidatos ya cargados
+  // pudieron quedar de una foto vieja de las preferencias, así que se
+  // descartan en vez de seguir agregando encima.
+  reset: () => set({ candidates: [], hasFetchedOnce: false, exhausted: false }),
 }))
