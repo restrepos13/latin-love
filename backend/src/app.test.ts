@@ -300,6 +300,20 @@ describe("GET /discovery/explore", () => {
   });
 });
 
+describe("GET /events", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).get("/events");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app).get("/events").set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
 describe("GET /events/next", () => {
   it("rejects requests without an access token with 401", async () => {
     const res = await request(app).get("/events/next");

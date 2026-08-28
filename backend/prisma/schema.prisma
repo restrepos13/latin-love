@@ -535,6 +535,13 @@ model AiUsageLog {
   @@index([feature])
 }
 
+enum EventCategory {
+  SOLTEROS
+  DIVORCIADOS
+  AMISTAD
+  NEGOCIOS
+}
+
 // Tarjeta "PRÓXIMO PARA TI" de Explorar — sin RSVP por ahora, solo contenido.
 // No ligado a Intention: se muestra el mismo próximo evento sin importar la
 // categoría seleccionada.
@@ -551,6 +558,17 @@ model Event {
   createdByUserId String
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+
+  // Campos para la página de exploración/filtrado de eventos por el usuario
+  // (pills de categoría + dropdown de país) — el seguimiento real de
+  // RSVP/asistentes queda fuera de alcance por ahora a propósito.
+  category EventCategory?
+  country  String?
+  // Cupo total que el admin escribe a mano al crear el evento — NO es un
+  // contador de "cupos restantes" que baje solo, porque todavía no existe
+  // sistema de reservas. Un futuro dev no debe asumir que este número se
+  // actualiza automáticamente con las reservas.
+  capacity Int?
 
   @@index([active, startsAt])
 }

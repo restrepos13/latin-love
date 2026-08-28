@@ -448,11 +448,16 @@ export interface EventSummary {
   imageUrl: string | null
 }
 
+export type EventCategory = 'SOLTEROS' | 'DIVORCIADOS' | 'AMISTAD' | 'NEGOCIOS'
+
 export interface EventItem extends EventSummary {
   active: boolean
   createdByUserId: string
   createdAt: string
   updatedAt: string
+  category?: EventCategory | null
+  country?: string | null
+  capacity?: number | null
 }
 
 export interface EventInput {
@@ -462,6 +467,23 @@ export interface EventInput {
   startsAt: string
   imageUrl?: string
   active: boolean
+  category?: EventCategory | null
+  country?: string | null
+  capacity?: number | null
+}
+
+export interface EventOrganizer {
+  id: string
+  name: string
+  photoUrl: string | null
+}
+
+/** Lo que devuelve GET /events (browsing público) — distinto del CRUD admin en EventItem. */
+export interface EventListItem extends EventSummary {
+  category: EventCategory | null
+  country: string | null
+  capacity: number | null
+  organizer: EventOrganizer | null
 }
 
 export interface ExploreResponse {

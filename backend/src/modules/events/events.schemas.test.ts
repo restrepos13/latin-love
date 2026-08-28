@@ -35,4 +35,40 @@ describe("eventInputSchema", () => {
     const result = eventInputSchema.safeParse({ ...VALID_EVENT, imageUrl: "https://example.com/event.jpg" });
     expect(result.success).toBe(true);
   });
+
+  it("omitting category, country and capacity still passes (all optional)", () => {
+    const result = eventInputSchema.safeParse(VALID_EVENT);
+    expect(result.success).toBe(true);
+  });
+
+  it("accepts a valid category value", () => {
+    const result = eventInputSchema.safeParse({ ...VALID_EVENT, category: "SOLTEROS" });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects an invalid category string", () => {
+    const result = eventInputSchema.safeParse({ ...VALID_EVENT, category: "NOT_A_CATEGORY" });
+    expect(result.success).toBe(false);
+  });
+
+  it("accepts a valid country", () => {
+    const result = eventInputSchema.safeParse({ ...VALID_EVENT, country: "Colombia" });
+    expect(result.success).toBe(true);
+  });
+
+  it("accepts a positive integer capacity", () => {
+    const result = eventInputSchema.safeParse({ ...VALID_EVENT, capacity: 50 });
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.capacity).toBe(50);
+  });
+
+  it("rejects a zero or negative capacity", () => {
+    expect(eventInputSchema.safeParse({ ...VALID_EVENT, capacity: 0 }).success).toBe(false);
+    expect(eventInputSchema.safeParse({ ...VALID_EVENT, capacity: -5 }).success).toBe(false);
+  });
+
+  it("rejects a non-integer capacity", () => {
+    const result = eventInputSchema.safeParse({ ...VALID_EVENT, capacity: 12.5 });
+    expect(result.success).toBe(false);
+  });
 });

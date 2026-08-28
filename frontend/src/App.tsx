@@ -28,6 +28,7 @@ import { AiUsagePage } from './pages/AiUsagePage'
 import { BugsPage } from './pages/BugsPage'
 import { CampaignsPage } from './pages/CampaignsPage'
 import { EventsPage } from './pages/EventsPage'
+import { UserEventsPage } from './pages/UserEventsPage'
 import { AdvancedFeaturesPage } from './pages/AdvancedFeaturesPage'
 import { CupidoIaPage } from './pages/CupidoIaPage'
 import { AfinidadCupidoPage } from './pages/AfinidadCupidoPage'
@@ -152,6 +153,16 @@ export default function App() {
             <ProtectedRoute>
               <RequireUserRole>
                 <CommunityPage />
+              </RequireUserRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/events"
+          element={
+            <ProtectedRoute>
+              <RequireUserRole>
+                <UserEventsPage />
               </RequireUserRole>
             </ProtectedRoute>
           }
