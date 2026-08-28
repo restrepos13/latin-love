@@ -1,6 +1,9 @@
 import { prisma } from "./prisma";
 
-const PHONE_LIKE_PATTERN = /(\+?\d[\d\s\-().]{5,}\d)/g;
+// Incluye "," y "/" además de espacio/guion/paréntesis — sin ellos, un número
+// separado así (ej. "301,555,1234" o "301/555/1234") no formaba una sola
+// coincidencia contigua y se colaba sin bloquearse.
+const PHONE_LIKE_PATTERN = /(\+?\d[\d\s\-(),/]{5,}\d)/g;
 const MIN_PHONE_DIGITS = 7;
 
 export function containsPhoneNumber(text: string): boolean {

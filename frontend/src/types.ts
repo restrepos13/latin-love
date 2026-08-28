@@ -152,6 +152,8 @@ export interface ChatMessage {
   body: string
   createdAt: string
   readAt: string | null
+  translatedBody: string | null
+  translatedLang: string | null
 }
 
 export interface MessagesPage {

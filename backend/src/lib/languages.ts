@@ -12,6 +12,8 @@ export const LANGUAGES: Language[] = [
   { code: "en", name: "English" },
   { code: "pt", name: "Português" },
   { code: "ar", name: "عربي" },
+  { code: "fr", name: "Français" },
+  { code: "hi", name: "हिन्दी" },
 ];
 
 const LANGUAGE_CODES = new Set(LANGUAGES.map((l) => l.code));

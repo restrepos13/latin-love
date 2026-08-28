@@ -5,21 +5,83 @@ import { detectViolation } from "../../lib/contentFilter";
 import { scheduleNpcReplyIfApplicable } from "../npc/npc.service";
 import { createNotification } from "../notifications/notifications.service";
 import { notifyMatchActivated } from "../discovery/matchEvents";
+import { shouldTranslate, translateText } from "../../lib/translation";
 
 type SendAck = (response: { ok: true } | { ok: false; reason: string }) => void;
 
 // Exportada para que los endpoints de Cupido IA (backend/src/modules/cupidoIa/cupidoIa.router.ts)
 // reusen el mismo chequeo de "match existente, no unmatched, soy participante" en vez de
 // re-escribirlo una cuarta vez (ya está duplicado 3 veces en el código existente).
+//
+// Bloqueo: si cualquiera de los dos bloqueó al otro (en cualquier dirección), el match deja
+// de ser accesible para el chat — antes de este chequeo, bloquear a alguien no impedía que
+// esa persona siguiera mandando mensajes ni que le siguieran llegando notificaciones.
 export async function findParticipantMatch(matchId: string, userId: string) {
   const match = await prisma.match.findUnique({ where: { id: matchId } });
   if (!match || match.unmatchedAt) return null;
   if (match.userAId !== userId && match.userBId !== userId) return null;
+
+  const otherId = match.userAId === userId ? match.userBId : match.userAId;
+  const block = await prisma.block.findFirst({
+    where: {
+      OR: [
+        { userId, blockedUserId: otherId },
+        { userId: otherId, blockedUserId: userId },
+      ],
+    },
+    select: { id: true },
+  });
+  if (block) return null;
+
   return match;
 }
 
 function otherParticipant(match: { userAId: string; userBId: string }, userId: string): string {
   return match.userAId === userId ? match.userBId : match.userAId;
+}
+
+// Traduce un mensaje recién creado al idioma del destinatario, si hace falta
+// (Profile.primaryLanguage de ambos participantes) — antes de emitir
+// message:new, para que el payload del socket ya incluya la traducción sin
+// un segundo viaje. Para dos personas con el mismo idioma (el caso común
+// hoy, ambos en español) esto no hace ninguna llamada extra. Nunca lanza:
+// si la traducción falla, el mensaje se manda igual, solo sin traducción.
+async function translateMessageIfNeeded<T extends { id: string; senderId: string; body: string }>(
+  message: T,
+  recipientId: string
+): Promise<T & { translatedBody: string | null; translatedLang: string | null }> {
+  // Nunca debe poder colgar el envío del mensaje: a diferencia de
+  // activatePendingMatchIfMutual (una tarea de fondo, void-lanzada), esta
+  // función corre en el camino síncrono de message:send — sin este
+  // try/catch, un error transitorio acá (ej. un blip de la base de datos al
+  // buscar los perfiles) dejaba el mensaje ya creado pero sin ack ni
+  // message:new, colgado del lado de quien lo mandó.
+  try {
+    const [senderProfile, recipientProfile] = await Promise.all([
+      prisma.profile.findUnique({ where: { userId: message.senderId }, select: { primaryLanguage: true } }),
+      prisma.profile.findUnique({ where: { userId: recipientId }, select: { primaryLanguage: true } }),
+    ]);
+
+    const decision = shouldTranslate(senderProfile?.primaryLanguage ?? null, recipientProfile?.primaryLanguage ?? null);
+    if (!decision.translate) {
+      return { ...message, translatedBody: null, translatedLang: null };
+    }
+
+    const translated = await translateText(message.body, decision.targetLang);
+    if (!translated) {
+      return { ...message, translatedBody: null, translatedLang: null };
+    }
+
+    await prisma.message.update({
+      where: { id: message.id },
+      data: { translatedBody: translated, translatedLang: decision.targetLang },
+    });
+
+    return { ...message, translatedBody: translated, translatedLang: decision.targetLang };
+  } catch (err) {
+    console.error("translateMessageIfNeeded failed", err);
+    return { ...message, translatedBody: null, translatedLang: null };
+  }
 }
 
 // Un match nace PENDING cuando viene de un mensaje previo al match (POST
@@ -54,14 +116,25 @@ async function activatePendingMatchIfMutual(
 
     // Puede que swipes.router.ts ya haya activado este mismo match por el otro lado (la
     // persona le dio like de vuelta desde "Te dieron like" casi al mismo tiempo que
-    // respondía acá) — sin este chequeo, ambos caminos disparan match:new y la notificación
+    // respondía acá) — sin esto, ambos caminos disparan match:new y la notificación
     // por separado y la persona ve el popup de "¡es un match!" duplicado. No es una carrera
     // rara: pasa siempre que dos personas interactúan con la misma conexión pendiente casi
     // al mismo tiempo, algo común, no un caso extremo.
-    const current = await prisma.match.findUnique({ where: { id: match.id }, select: { status: true } });
-    if (current?.status === "ACTIVE") return;
-
-    const updated = await prisma.match.update({ where: { id: match.id }, data: { status: "ACTIVE" } });
+    //
+    // El "leer estado, luego escribir" de antes tenía una ventana real: si este código y
+    // swipes.router.ts leían "PENDING" antes de que cualquiera de los dos escribiera,
+    // ambos pasaban el chequeo. El SELECT ... FOR UPDATE (dentro de una transacción)
+    // bloquea la fila hasta que termine — swipes.router.ts hace el mismo bloqueo sobre
+    // la misma fila, así que los dos caminos quedan serializados entre sí.
+    const { updated, wasAlreadyActive } = await prisma.$transaction(async (tx) => {
+      const locked = await tx.$queryRaw<{ status: string }[]>`
+        SELECT status FROM "Match" WHERE id = ${match.id} FOR UPDATE
+      `;
+      const wasAlreadyActive = locked[0]?.status === "ACTIVE";
+      const updated = await tx.match.update({ where: { id: match.id }, data: { status: "ACTIVE" } });
+      return { updated, wasAlreadyActive };
+    });
+    if (wasAlreadyActive) return;
 
     await notifyMatchActivated(updated);
   } catch (err) {
@@ -76,9 +149,21 @@ export function registerChatHandlers(io: SocketIOServer, socket: Socket) {
 
   socket.on(
     "message:send",
-    async ({ matchId, body }: { matchId: string; body: string }, ack?: SendAck) => {
+    async ({ matchId, body }: { matchId: string; body: unknown }, ack?: SendAck) => {
+      // `body` solo está tipado por TypeScript, no validado en tiempo real —
+      // un cliente de socket.io mal formado (o malicioso) puede mandar
+      // cualquier cosa. Sin este chequeo explícito, un `body` no-string (ej.
+      // un número) tira `body.trim is not a function` como excepción
+      // síncrona dentro del handler async, y el `ack` nunca llega a
+      // llamarse — el envío se queda colgado en vez de recibir el mismo
+      // { ok: false, reason: "invalid" } que un body vacío ya recibe.
+      if (typeof body !== "string" || !body.trim()) {
+        ack?.({ ok: false, reason: "invalid" });
+        return;
+      }
+
       const match = await findParticipantMatch(matchId, userId);
-      if (!match || !body?.trim()) {
+      if (!match) {
         ack?.({ ok: false, reason: "invalid" });
         return;
       }
@@ -89,14 +174,16 @@ export function registerChatHandlers(io: SocketIOServer, socket: Socket) {
         return;
       }
 
-      const message = await prisma.message.create({
+      const created = await prisma.message.create({
         data: { matchId: match.id, senderId: userId, body },
       });
+
+      const recipientId = otherParticipant(match, userId);
+      const message = await translateMessageIfNeeded(created, recipientId);
 
       io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("message:new", message);
       ack?.({ ok: true });
 
-      const recipientId = otherParticipant(match, userId);
       const senderProfile = await prisma.profile.findUnique({ where: { userId }, select: { name: true } });
       void createNotification({
         userId: recipientId,

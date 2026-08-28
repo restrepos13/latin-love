@@ -4,6 +4,7 @@ import { prisma } from "../../lib/prisma";
 import { userRoom } from "../../realtime/socket";
 import { generateNpcReply, splitIntoMessageFragments, type NpcReplyTurn } from "../../lib/npcReply";
 import { createNotification } from "../notifications/notifications.service";
+import { shouldTranslate, translateText } from "../../lib/translation";
 
 const HISTORY_SIZE = 10;
 
@@ -104,11 +105,24 @@ export async function scheduleNpcReplyIfApplicable(
     take: HISTORY_SIZE,
   });
 
+  // El bot solo "lee" español: para un mensaje del bot se usa su propio
+  // `body` (ya es español); para uno del humano se usa `translatedBody` si
+  // existe (la versión en español que ya calculó chat.gateway.ts al
+  // enviarlo) o `body` tal cual si el humano ya tiene primaryLanguage "es" y
+  // nunca hizo falta traducir. Esto es transparente para el router y el
+  // generador de respuesta — nunca ven que existe traducción de por medio.
+  // Caso límite aceptado: si hacía falta traducir pero los dos intentos de
+  // translateText fallaron (ver translation.ts), `translatedBody` también
+  // queda null — acá no hay forma de distinguir eso de "nunca hizo falta" sin
+  // reintentar la traducción bajo demanda (agregaría latencia real a cada
+  // respuesta solo para reconstruir historial viejo), así que se cae al
+  // `body` original sin traducir en ese caso raro, en vez de bloquear la
+  // respuesta del bot.
   const history: NpcReplyTurn[] = recentMessages
     .reverse()
     .map((message) => ({
       role: message.senderId === otherUserId ? "npc" : "user",
-      content: message.body,
+      content: message.senderId === otherUserId ? message.body : (message.translatedBody ?? message.body),
     }));
 
   const chronotype = readChronotype(npcProfile.lifestyle);
@@ -126,6 +140,19 @@ export async function scheduleNpcReplyIfApplicable(
   // Se calcula acá arriba (no dentro del setTimeout) porque también lo
   // necesita la notificación más abajo, y así queda una sola vez.
   const recipientId = match.userAId === otherUserId ? match.userBId : match.userAId;
+
+  // Idiomas de ambos participantes, resueltos una sola vez (no cambian
+  // fragmento a fragmento) — el bot casi siempre tiene primaryLanguage "es",
+  // pero se lee del perfil real en vez de asumirlo, por si alguna vez no
+  // está configurado así.
+  const [npcLangProfile, recipientLangProfile] = await Promise.all([
+    prisma.profile.findUnique({ where: { userId: otherUserId }, select: { primaryLanguage: true } }),
+    prisma.profile.findUnique({ where: { userId: recipientId }, select: { primaryLanguage: true } }),
+  ]);
+  const translationDecision = shouldTranslate(
+    npcLangProfile?.primaryLanguage ?? null,
+    recipientLangProfile?.primaryLanguage ?? null
+  );
 
   setTimeout(() => {
     void (async () => {
@@ -157,9 +184,20 @@ export async function scheduleNpcReplyIfApplicable(
             await withTypingKeepAlive(emitTyping, sleep(typingDelayForFragment(fragments[i])));
           }
 
-          const message = await prisma.message.create({
+          let message = await prisma.message.create({
             data: { matchId: match.id, senderId: otherUserId, body: fragments[i] },
           });
+
+          if (translationDecision.translate) {
+            const translated = await translateText(fragments[i], translationDecision.targetLang);
+            if (translated) {
+              message = await prisma.message.update({
+                where: { id: message.id },
+                data: { translatedBody: translated, translatedLang: translationDecision.targetLang },
+              });
+            }
+          }
+
           io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("message:new", message);
         }
 

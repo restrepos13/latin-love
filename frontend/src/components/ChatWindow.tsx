@@ -22,7 +22,17 @@ export function ChatWindow({ matchId, otherUserId }: ChatWindowProps) {
   const markRead = useChatStore((state) => state.markRead)
   const [draft, setDraft] = useState('')
   const [sendError, setSendError] = useState<string | null>(null)
+  const [showingOriginal, setShowingOriginal] = useState<Set<string>>(new Set())
   const bottomRef = useRef<HTMLDivElement>(null)
+
+  function toggleOriginal(messageId: string) {
+    setShowingOriginal((current) => {
+      const next = new Set(current)
+      if (next.has(messageId)) next.delete(messageId)
+      else next.add(messageId)
+      return next
+    })
+  }
 
   useEffect(() => {
     fetchMessages(matchId)
@@ -93,6 +103,10 @@ export function ChatWindow({ matchId, otherUserId }: ChatWindowProps) {
       <div className="flex-1 space-y-2 overflow-y-auto p-4">
         {messages.map((message) => {
           const isMine = message.senderId !== otherUserId
+          // El propio mensaje siempre se ve tal cual se escribió — la
+          // traducción es para quien lo recibe, no para quien lo mandó.
+          const isShowingOriginal = showingOriginal.has(message.id)
+          const displayBody = isMine || isShowingOriginal || !message.translatedBody ? message.body : message.translatedBody
           return (
             <div key={message.id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
               <div
@@ -100,11 +114,20 @@ export function ChatWindow({ matchId, otherUserId }: ChatWindowProps) {
                   isMine ? 'bg-brand-500 text-white' : 'bg-gray-100 text-gray-800'
                 }`}
               >
-                {message.body}
+                {displayBody}
                 {isMine && (
                   <span className={`ml-2 text-xs ${message.readAt ? 'text-white' : 'text-white/60'}`}>
                     {message.readAt ? '✓✓' : '✓'}
                   </span>
+                )}
+                {!isMine && message.translatedBody && (
+                  <button
+                    type="button"
+                    onClick={() => toggleOriginal(message.id)}
+                    className="mt-1 block text-xs text-gray-400 underline hover:text-gray-600"
+                  >
+                    {isShowingOriginal ? 'Ver traducción' : 'Ver original'}
+                  </button>
                 )}
               </div>
             </div>

@@ -266,6 +266,12 @@ model Message {
   body      String
   createdAt DateTime  @default(now())
   readAt    DateTime?
+  // Traducción al idioma del destinatario, calculada una sola vez al enviar
+  // el mensaje (no bajo demanda) — null cuando emisor y receptor comparten
+  // idioma (Profile.primaryLanguage), o cuando la traducción falló. Nunca
+  // bloquea el envío: sin esto se muestra `body` tal cual.
+  translatedBody String?
+  translatedLang String?
 
   match  Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
   sender User  @relation(fields: [senderId], references: [id], onDelete: Cascade)

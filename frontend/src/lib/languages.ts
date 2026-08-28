@@ -17,4 +17,6 @@ export const LANGUAGES: Language[] = [
   { code: 'en', name: 'English', spanishName: 'Inglés', flag: '🇬🇧' },
   { code: 'pt', name: 'Português', spanishName: 'Portugués', flag: '🇵🇹' },
   { code: 'ar', name: 'عربي', spanishName: 'Árabe', flag: '🇸🇦' },
+  { code: 'fr', name: 'Français', spanishName: 'Francés', flag: '🇫🇷' },
+  { code: 'hi', name: 'हिन्दी', spanishName: 'Hindi', flag: '🇮🇳' },
 ]

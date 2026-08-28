@@ -7,6 +7,7 @@ import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { isUserOnline } from "../../realtime/presence";
 import { toPublicPhotoUrl } from "../profile/storage";
+import { findParticipantMatch } from "./chat.gateway";
 
 const messagesQuerySchema = z.object({
   cursor: z.string().optional(),
@@ -22,8 +23,24 @@ router.get(
   asyncHandler(async (req, res) => {
     const userId = req.userId as string;
 
+    // Un match con alguien bloqueado (en cualquier dirección) desaparece de
+    // la lista — bloquear ya no debe dejar la conversación visible ni
+    // seguir generando notificaciones de mensajes nuevos.
+    const blocks = await prisma.block.findMany({
+      where: { OR: [{ userId }, { blockedUserId: userId }] },
+      select: { userId: true, blockedUserId: true },
+    });
+    const blockedUserIds = new Set(blocks.map((b) => (b.userId === userId ? b.blockedUserId : b.userId)));
+
     const matches = await prisma.match.findMany({
-      where: { OR: [{ userAId: userId }, { userBId: userId }], unmatchedAt: null },
+      where: {
+        OR: [{ userAId: userId }, { userBId: userId }],
+        unmatchedAt: null,
+        AND: [
+          { userAId: blockedUserIds.size ? { notIn: Array.from(blockedUserIds) } : undefined },
+          { userBId: blockedUserIds.size ? { notIn: Array.from(blockedUserIds) } : undefined },
+        ],
+      },
       include: {
         userA: { include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } } },
         userB: { include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } } },
@@ -68,6 +85,13 @@ router.get(
   asyncHandler(async (req, res) => {
     const userId = req.userId as string;
 
+    // findParticipantMatch (chat.gateway.ts) ya cubre "existe, no unmatched,
+    // soy participante, nadie bloqueó a nadie" en un solo lugar — evita
+    // repetir esa regla una tercera vez con el riesgo de que una de las
+    // copias se quede desactualizada (como pasaba con el chequeo de bloqueo).
+    const accessible = await findParticipantMatch(req.params.id, userId);
+    if (!accessible) throw new HttpError(404, "Match not found");
+
     const match = await prisma.match.findUnique({
       where: { id: req.params.id },
       include: {
@@ -75,8 +99,7 @@ router.get(
         userB: { include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } } },
       },
     });
-    if (!match || match.unmatchedAt) throw new HttpError(404, "Match not found");
-    if (match.userAId !== userId && match.userBId !== userId) throw new HttpError(404, "Match not found");
+    if (!match) throw new HttpError(404, "Match not found");
 
     const other = match.userAId === userId ? match.userB : match.userA;
     const rawPhotoUrl = other.photos[0]?.url ?? null;
@@ -101,14 +124,16 @@ router.get(
     const userId = req.userId as string;
     const { cursor, limit } = messagesQuerySchema.parse(req.query);
 
-    const match = await prisma.match.findUnique({ where: { id: req.params.id } });
-    if (!match || (match.userAId !== userId && match.userBId !== userId)) {
-      throw new HttpError(403, "Not a participant of this match");
-    }
+    const match = await findParticipantMatch(req.params.id, userId);
+    if (!match) throw new HttpError(404, "Match not found");
 
     const page = await prisma.message.findMany({
       where: { matchId: match.id },
-      orderBy: { createdAt: "desc" },
+      // Desempate por `id` además de `createdAt`: dos mensajes en el mismo
+      // milisegundo (posible, createdAt es timestamp(3)) dejaban la posición
+      // del cursor ambigua — sin esto, la página siguiente podía saltarse o
+      // repetir uno de esos mensajes empatados.
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       take: limit + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     });

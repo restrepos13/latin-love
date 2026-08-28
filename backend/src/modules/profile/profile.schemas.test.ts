@@ -99,7 +99,7 @@ describe("upsertProfileSchema language validation", () => {
   });
 
   it("rejects an unsupported primaryLanguage code", () => {
-    const result = upsertProfileSchema.safeParse({ ...basePayload, primaryLanguage: "fr" });
+    const result = upsertProfileSchema.safeParse({ ...basePayload, primaryLanguage: "de" });
     expect(result.success).toBe(false);
   });
 

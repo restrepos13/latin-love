@@ -117,37 +117,42 @@ router.post(
 
     const [userAId, userBId] = [fromUserId, toUserId].sort();
 
-    // Se lee el estado ANTES de escribir para no repetir el aviso de match si este
-    // mismo match ya se activó por el otro lado (alguien respondiendo un mensaje
-    // previo al match casi al mismo tiempo, ver chat.gateway.ts) — no cierra la
-    // carrera del todo, pero la reduce a una ventana de milisegundos en vez de
-    // "siempre pasa cuando dos personas interactúan con la misma conexión a la vez".
-    const existingMatch = await prisma.match.findUnique({ where: { userAId_userBId: { userAId, userBId } } });
-    const wasAlreadyActive = existingMatch?.status === "ACTIVE";
-
-    // Mi swipe y la activación del match van en una sola transacción: si la conexión
-    // se cae entre las dos escrituras, ninguna de las dos queda a medias — antes, mi
-    // like podía quedar guardado sin que el match se creara nunca si fallaba justo
-    // después del primer upsert, sin ninguna forma fácil de recuperarlo.
-    //
-    // El reverseLike check de arriba ya garantiza que el like es mutuo acá, así que si
-    // existía un Match PENDING (de un mensaje previo al match, ver likes.router.ts /
-    // message-request) se sube a ACTIVE en vez de dejarlo pegado — sin esto, alguien podía
-    // darle like de vuelta al remitente desde "Te dieron Like" (ese Swipe ya existe: el
-    // remitente tuvo que darte like primero para poder escribirte) y el match nunca se
-    // activaba porque este upsert no tocaba `status`.
-    const [, match] = await prisma.$transaction([
-      prisma.swipe.upsert({
+    // Mi swipe, el bloqueo de fila, y la activación del match van en una sola
+    // transacción interactiva (no la forma en array de antes, que no permite
+    // leer entre escrituras). El SELECT ... FOR UPDATE bloquea la fila del
+    // match (si ya existe, ej. PENDING por un mensaje previo al match) hasta
+    // que esta transacción termine — así, si alguien responde ese mensaje
+    // desde el chat casi al mismo tiempo (ver activatePendingMatchIfMutual en
+    // chat.gateway.ts, que hace el mismo bloqueo), el segundo camino espera a
+    // que el primero termine de commitear antes de poder leer el estado, en
+    // vez de que los dos lean "PENDING" antes de que cualquiera escriba —
+    // eso era lo que permitía la notificación de match duplicada.
+    const [, { match, wasAlreadyActive }] = await prisma.$transaction(async (tx) => {
+      const swipe = await tx.swipe.upsert({
         where: { fromUserId_toUserId: { fromUserId, toUserId } },
         create: { fromUserId, toUserId, action },
         update: { action },
-      }),
-      prisma.match.upsert({
+      });
+
+      const locked = await tx.$queryRaw<{ status: string }[]>`
+        SELECT status FROM "Match" WHERE "userAId" = ${userAId} AND "userBId" = ${userBId} FOR UPDATE
+      `;
+      const wasAlreadyActive = locked[0]?.status === "ACTIVE";
+
+      // El reverseLike check de arriba ya garantiza que el like es mutuo acá, así que si
+      // existía un Match PENDING (de un mensaje previo al match, ver likes.router.ts /
+      // message-request) se sube a ACTIVE en vez de dejarlo pegado — sin esto, alguien podía
+      // darle like de vuelta al remitente desde "Te dieron Like" (ese Swipe ya existe: el
+      // remitente tuvo que darte like primero para poder escribirte) y el match nunca se
+      // activaba porque este upsert no tocaba `status`.
+      const match = await tx.match.upsert({
         where: { userAId_userBId: { userAId, userBId } },
         create: { userAId, userBId },
         update: { status: "ACTIVE" },
-      }),
-    ]);
+      });
+
+      return [swipe, { match, wasAlreadyActive }] as const;
+    });
 
     // wasAlreadyActive => el otro lado (chat.gateway.ts) ya emitió match:new y creó
     // las notificaciones para ambos hace un instante — repetirlo acá sería el
