@@ -23,4 +23,16 @@ describe("estimateCostUsd", () => {
     const outputOnly = estimateCostUsd(HAIKU_MODEL, 0, 1000);
     expect(outputOnly).toBeGreaterThan(inputOnly);
   });
+
+  it("computes cost for Claude Sonnet 5 using real per-1k pricing", () => {
+    // 1000 input tokens @ $0.002/1k + 1000 output tokens @ $0.01/1k = $0.012
+    const cost = estimateCostUsd("anthropic.claude-sonnet-5", 1000, 1000);
+    expect(cost).toBeCloseTo(0.012, 6);
+  });
+
+  it("computes cost for GPT-5.6 Sol using real per-1k pricing", () => {
+    // 1000 input tokens @ $0.0044/1k + 1000 output tokens @ $0.022/1k = $0.0264
+    const cost = estimateCostUsd("openai.gpt-5.6-sol", 1000, 1000);
+    expect(cost).toBeCloseTo(0.0264, 6);
+  });
 });

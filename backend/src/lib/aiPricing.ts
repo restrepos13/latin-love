@@ -9,6 +9,15 @@ interface ModelPricing {
 
 const PRICING: Record<string, ModelPricing> = {
   "us.anthropic.claude-haiku-4-5-20251001-v1:0": { inputPer1kUsd: 0.001, outputPer1kUsd: 0.005 },
+  // Precios agregados el 2026-08-28 desde la página de pricing de Bedrock del
+  // usuario (tier "In-Region", sin cache, ventana de contexto corta para
+  // GPT-5.6 Sol) — sonnetEnabled sigue en false hasta que se habilite el
+  // acceso al modelo en la consola, y "sol" hoy corre con
+  // openai.gpt-oss-20b-1:0 (sin precio real todavía, cuesta $0 en el panel
+  // hasta que se cargue) — este precio queda listo para cuando se use
+  // openai.gpt-5.6-sol en su lugar.
+  "anthropic.claude-sonnet-5": { inputPer1kUsd: 0.002, outputPer1kUsd: 0.01 },
+  "openai.gpt-5.6-sol": { inputPer1kUsd: 0.0044, outputPer1kUsd: 0.022 },
 };
 
 export function estimateCostUsd(model: string, inputTokens: number, outputTokens: number): number {
