@@ -24,6 +24,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/profile', icon: '👤', label: 'Perfil' },
   { to: '/notifications', icon: '🔔', label: 'Notificaciones' },
   { to: '/community', icon: '👥', label: 'Comunidad' },
+  { to: '/advanced-features', icon: '💡', label: 'Funciones Avanzadas' },
   { to: '/settings', icon: '⚙️', label: 'Configuración' },
 ]
 

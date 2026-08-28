@@ -28,6 +28,7 @@ import { AiUsagePage } from './pages/AiUsagePage'
 import { BugsPage } from './pages/BugsPage'
 import { CampaignsPage } from './pages/CampaignsPage'
 import { EventsPage } from './pages/EventsPage'
+import { AdvancedFeaturesPage } from './pages/AdvancedFeaturesPage'
 import { DecorativeBotsPage } from './pages/DecorativeBotsPage'
 import { useAuthStore } from './stores/authStore'
 
@@ -149,6 +150,16 @@ export default function App() {
             <ProtectedRoute>
               <RequireUserRole>
                 <CommunityPage />
+              </RequireUserRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/advanced-features"
+          element={
+            <ProtectedRoute>
+              <RequireUserRole>
+                <AdvancedFeaturesPage />
               </RequireUserRole>
             </ProtectedRoute>
           }
