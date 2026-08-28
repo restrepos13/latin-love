@@ -1,6 +1,7 @@
 import { BedrockRuntimeClient, InvokeModelCommand } from "@aws-sdk/client-bedrock-runtime";
 import { env, imageGenEnabled } from "../config/env";
 import { prisma } from "./prisma";
+import { client as textClient, recordAiUsage, extractJsonBlock } from "./bedrock";
 
 // Stable Image Ultra vive en us-west-2, no en AWS_REGION (donde vive Haiku/Sonnet/Sol) —
 // necesita su propio cliente, aunque reusa las mismas credenciales AWS.
@@ -30,11 +31,24 @@ interface StableImageResponse {
   finish_reasons?: (string | null)[];
 }
 
-// Nunca lanza: Bedrock apagado, modelo sin acceso, respuesta inesperada o
-// bloqueada por el filtro de contenido de Stability devuelven null — el
-// llamador (el endpoint DEV) es quien decide qué error mostrarle al dev.
-export async function generateImage(prompt: string, aspectRatio: ImageAspectRatio): Promise<string | null> {
-  if (!client) return null;
+// "filtered" se distingue de "error" a propósito: el filtro de contenido de
+// Stability rechaza el prompt y devuelve 200 con finish_reasons
+// ["Filter reason: prompt"] y sin imagen — confirmado en vivo. Colapsar eso en
+// un error genérico dejaba al dev sin saber que el problema era su texto (y no
+// AWS), que es exactamente lo que pasó la primera vez que se usó esto.
+export type ImageGenerationResult =
+  | { ok: true; image: string }
+  | { ok: false; reason: "filtered" | "error" };
+
+// Nunca lanza: Bedrock apagado, modelo sin acceso o cualquier fallo de red
+// vuelven como { ok: false } — el llamador (el endpoint DEV) decide qué
+// mostrarle al dev.
+export async function generateImage(
+  prompt: string,
+  aspectRatio: ImageAspectRatio,
+  negativePrompt?: string
+): Promise<ImageGenerationResult> {
+  if (!client) return { ok: false, reason: "error" };
 
   try {
     const command = new InvokeModelCommand({
@@ -43,6 +57,10 @@ export async function generateImage(prompt: string, aspectRatio: ImageAspectRati
       accept: "application/json",
       body: JSON.stringify({
         prompt,
+        // Campo real de la API de Stability — antes no se mandaba, así que un
+        // "negative prompt" escrito dentro del prompt principal se leía como
+        // algo A INCLUIR en la imagen, no a excluir.
+        ...(negativePrompt ? { negative_prompt: negativePrompt } : {}),
         mode: "text-to-image",
         aspect_ratio: aspectRatio,
         output_format: "png",
@@ -56,14 +74,16 @@ export async function generateImage(prompt: string, aspectRatio: ImageAspectRati
 
     const image = payload.images?.[0];
     if (!image) {
-      console.error("generateImage: respuesta sin imagen", { finishReasons: payload.finish_reasons });
-      return null;
+      const reasons = payload.finish_reasons ?? [];
+      const wasFiltered = reasons.some((reason) => typeof reason === "string" && reason.includes("Filter"));
+      console.error("generateImage: respuesta sin imagen", { finishReasons: reasons });
+      return { ok: false, reason: wasFiltered ? "filtered" : "error" };
     }
 
-    return image;
+    return { ok: true, image };
   } catch (err) {
     console.error("generateImage failed", err);
-    return null;
+    return { ok: false, reason: "error" };
   }
 }
 
@@ -83,5 +103,65 @@ async function recordImageUsage(): Promise<void> {
     });
   } catch (err) {
     console.error("recordImageUsage failed", err);
+  }
+}
+
+const PROMPT_OPTIMIZER_SYSTEM_PROMPT = `Eres un experto en escribir prompts para Stable Image Ultra (Stability AI). Recibes la descripción de una imagen, que puede venir como JSON estructurado, como lista de campos, o como texto suelto. Tu trabajo es convertirla en un prompt que este modelo entienda bien.
+
+Responde ÚNICAMENTE con un objeto JSON válido, sin texto adicional ni bloques de código, con este formato exacto:
+{"prompt": string, "negativePrompt": string}
+
+Reglas:
+- "prompt": una sola descripción en INGLÉS, en lenguaje natural corrido (frases separadas por comas y puntos), describiendo la imagen como se la describirías a un fotógrafo. NUNCA devuelvas JSON, llaves, comillas de campos ni pares clave-valor dentro de este texto — el modelo de imagen lee el texto literal y la sintaxis lo confunde.
+- Máximo 1500 caracteres. Si la entrada trae mucho detalle, prioriza: sujeto y su apariencia física, ropa, pose, escena/lugar, iluminación, y estilo/cámara. Descarta lo redundante o lo que no sea visible en una foto.
+- "negativePrompt": lista corta separada por comas, en inglés, SOLO con lo que NO debe aparecer. Si la entrada trae un campo tipo "negative_prompt", "avoid", "exclude" o similar, su contenido va ACÁ y nunca dentro de "prompt". Si no hay nada que excluir, devuelve una cadena vacía.
+- El filtro de contenido de Stability rechaza prompts con descripciones corporales sexualizadas. Reformula ese tipo de descripciones en términos neutros de vestuario y encuadre (por ejemplo, describe la ropa y la pose, no las proporciones del cuerpo), o simplemente omítelas. Nunca produzcas contenido sexual ni de menores de edad.
+- Si la entrada ofrece VARIAS opciones alternativas para lo mismo (por ejemplo una lista de estilos de foto posibles, o varias poses), elige UNA sola y descríbela de forma concreta. Nunca las mezcles en una misma frase: el modelo de imagen no entiende "o", y pedirle dos encuadres a la vez produce imágenes incoherentes. Ejemplo: si la entrada permite "selfie frontal" o "selfie al espejo", quédate con una y describe explícitamente qué hace con el celular.
+- Si la escena implica que la persona se está tomando la foto, di explícitamente que sostiene el celular y cómo (por ejemplo "holding her smartphone up, visible in her hand") — si no se menciona, el modelo suele omitir el celular y la foto deja de parecer una selfie.
+- No inventes elementos importantes que la entrada no menciona; sí puedes agregar detalle fotográfico neutro (tipo de luz, lente) si falta.`;
+
+export interface OptimizedImagePrompt {
+  prompt: string;
+  negativePrompt: string;
+}
+
+// Convierte una descripción estructurada (JSON de ficha de personaje, lista de
+// campos, etc.) en un prompt en lenguaje natural + un negative prompt aparte.
+// Existe porque Stable Image Ultra lee el prompt como TEXTO LITERAL: al pegarle
+// un JSON, el modelo "ve" las llaves, las comillas y los nombres de los campos,
+// y —lo más grave— lee el contenido de un campo "negative_prompt" incrustado
+// como cosas que SÍ debe dibujar. Usa el modelo de texto (Haiku, en la región
+// AWS_REGION), no el de imagen: son dos clientes distintos a propósito.
+// Devuelve null ante cualquier fallo — el llamador decide qué mostrar.
+export async function optimizeImagePrompt(rawDescription: string): Promise<OptimizedImagePrompt | null> {
+  if (!textClient) return null;
+
+  try {
+    const command = new InvokeModelCommand({
+      modelId: env.BEDROCK_MODEL_ID,
+      contentType: "application/json",
+      accept: "application/json",
+      body: JSON.stringify({
+        anthropic_version: "bedrock-2023-05-31",
+        max_tokens: 1500,
+        system: PROMPT_OPTIMIZER_SYSTEM_PROMPT,
+        messages: [{ role: "user", content: rawDescription }],
+      }),
+    });
+
+    const response = await textClient.send(command);
+    const payload = JSON.parse(new TextDecoder().decode(response.body));
+    void recordAiUsage("image_prompt_optimize", env.BEDROCK_MODEL_ID as string, payload.usage);
+
+    const parsed = extractJsonBlock(payload.content?.[0]?.text ?? "") as Partial<OptimizedImagePrompt> | null;
+    if (!parsed || typeof parsed.prompt !== "string" || !parsed.prompt.trim()) return null;
+
+    return {
+      prompt: parsed.prompt.trim(),
+      negativePrompt: typeof parsed.negativePrompt === "string" ? parsed.negativePrompt.trim() : "",
+    };
+  } catch (err) {
+    console.error("optimizeImagePrompt failed", err);
+    return null;
   }
 }

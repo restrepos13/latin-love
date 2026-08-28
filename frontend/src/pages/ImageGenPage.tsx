@@ -9,12 +9,50 @@ const ASPECT_RATIOS = ['1:1', '16:9', '21:9', '2:3', '3:2', '4:5', '5:4', '9:16'
 // Debe coincidir con el máximo del schema del backend (admin.router.ts).
 const MAX_PROMPT_LENGTH = 8000
 
+// El prompt se manda como texto literal al modelo de imagen: si trae sintaxis
+// de JSON, el modelo la "lee" como parte de la descripción. Detectarlo permite
+// avisar antes de gastar una generación.
+function looksStructured(text: string): boolean {
+  return /^\s*[{[]/.test(text) || /"\s*:\s*"/.test(text)
+}
+
 export function ImageGenPage() {
   const [prompt, setPrompt] = useState('')
+  const [negativePrompt, setNegativePrompt] = useState('')
   const [aspectRatio, setAspectRatio] = useState<(typeof ASPECT_RATIOS)[number]>('1:1')
   const [image, setImage] = useState<string | null>(null)
   const [isGenerating, setIsGenerating] = useState(false)
+  const [isOptimizing, setIsOptimizing] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Cuando el backend rechaza el body (ZodError), el mensaje genérico es
+  // "Validation failed" y el detalle real vive en `issues` — mostrarlo evita
+  // quedarse sin saber qué campo falló.
+  function readError(err: unknown, fallback: string): string {
+    const data = isAxiosError(err) ? err.response?.data : undefined
+    const issueMessage = Array.isArray(data?.issues) ? data.issues[0]?.message : undefined
+    return issueMessage ?? data?.message ?? fallback
+  }
+
+  async function handleOptimize() {
+    const text = prompt.trim()
+    if (!text || isOptimizing || isGenerating) return
+
+    setIsOptimizing(true)
+    setError(null)
+    try {
+      const { data } = await api.post<{ prompt: string; negativePrompt: string }>(
+        '/admin/image-gen/optimize-prompt',
+        { description: text },
+      )
+      setPrompt(data.prompt)
+      setNegativePrompt(data.negativePrompt)
+    } catch (err) {
+      setError(readError(err, 'No se pudo optimizar el prompt.'))
+    } finally {
+      setIsOptimizing(false)
+    }
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -26,17 +64,12 @@ export function ImageGenPage() {
     try {
       const { data } = await api.post<{ image: string }>('/admin/image-gen', {
         prompt: text,
+        negativePrompt: negativePrompt.trim() || undefined,
         aspectRatio,
       })
       setImage(data.image)
     } catch (err) {
-      // Cuando el backend rechaza el body (ZodError), el mensaje genérico es
-      // "Validation failed" y el detalle real vive en `issues` — mostrarlo
-      // evita quedarse sin saber qué campo falló (ej. el prompt superó el
-      // límite de caracteres).
-      const data = isAxiosError(err) ? err.response?.data : undefined
-      const issueMessage = Array.isArray(data?.issues) ? data.issues[0]?.message : undefined
-      setError(issueMessage ?? data?.message ?? 'No se pudo generar la imagen.')
+      setError(readError(err, 'No se pudo generar la imagen.'))
     } finally {
       setIsGenerating(false)
     }
@@ -67,6 +100,23 @@ export function ImageGenPage() {
             {prompt.length} / {MAX_PROMPT_LENGTH}
           </p>
 
+          {looksStructured(prompt) && (
+            <div className="-mt-1 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+              Esto parece JSON. El modelo lee el prompt como texto literal, así que las llaves,
+              comillas y nombres de campos entran en la descripción — y un <code>negative_prompt</code>{' '}
+              escrito adentro se interpreta como algo <strong>a incluir</strong> en la imagen.
+              Usa “Optimizar con IA” para convertirlo a lenguaje natural.
+            </div>
+          )}
+
+          <textarea
+            value={negativePrompt}
+            onChange={(event) => setNegativePrompt(event.target.value)}
+            placeholder="Negative prompt (opcional) — qué NO debe aparecer: cartoon, watermark, deformed hands..."
+            rows={2}
+            className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none"
+          />
+
           <label className="flex items-center gap-2 text-sm text-gray-600">
             Formato
             <select
@@ -82,13 +132,23 @@ export function ImageGenPage() {
             </select>
           </label>
 
-          <button
-            type="submit"
-            disabled={isGenerating || !prompt.trim()}
-            className="self-start rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
-          >
-            {isGenerating ? 'Generando...' : 'Generar imagen'}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="submit"
+              disabled={isGenerating || isOptimizing || !prompt.trim()}
+              className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+            >
+              {isGenerating ? 'Generando...' : 'Generar imagen'}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleOptimize()}
+              disabled={isGenerating || isOptimizing || !prompt.trim()}
+              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+            >
+              {isOptimizing ? 'Optimizando...' : '✨ Optimizar con IA'}
+            </button>
+          </div>
         </form>
 
         {error && <p className="mt-2 text-sm text-red-500">{error}</p>}

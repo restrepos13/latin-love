@@ -9,7 +9,7 @@ import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { bedrockEnabled, imageGenEnabled } from "../../config/env";
 import { suggestNpcTraits, auditChatReply, type AuditChatTurn } from "../../lib/bedrock";
-import { generateImage, IMAGE_ASPECT_RATIOS } from "../../lib/imageGeneration";
+import { generateImage, optimizeImagePrompt, IMAGE_ASPECT_RATIOS } from "../../lib/imageGeneration";
 import { gatherSystemAuditContext } from "../../lib/auditContext";
 import {
   npcProfileSchema,
@@ -754,6 +754,7 @@ const imageGenSchema = z.object({
   // Bedrock. 8000 deja margen amplio bajo el límite real de la API de
   // Stability (10000 caracteres).
   prompt: z.string().trim().min(3).max(8000),
+  negativePrompt: z.string().trim().max(8000).optional(),
   aspectRatio: z.enum(IMAGE_ASPECT_RATIOS).default("1:1"),
 });
 
@@ -766,14 +767,44 @@ router.post(
     if (!imageGenEnabled) {
       throw new HttpError(503, "El generador de imágenes no está configurado en este entorno.", "IMAGE_GEN_DISABLED");
     }
-    const { prompt, aspectRatio } = imageGenSchema.parse(req.body);
+    const { prompt, negativePrompt, aspectRatio } = imageGenSchema.parse(req.body);
 
-    const image = await generateImage(prompt, aspectRatio);
-    if (!image) {
+    const result = await generateImage(prompt, aspectRatio, negativePrompt);
+    if (!result.ok) {
+      // El filtro de contenido no es un fallo del sistema: el prompt es
+      // recuperable reescribiéndolo, así que se dice explícitamente en vez de
+      // mandar el mismo "intenta de nuevo" que un error real de red.
+      if (result.reason === "filtered") {
+        throw new HttpError(
+          422,
+          "Stability rechazó el prompt por su filtro de contenido. Suele pasar con descripciones corporales explícitas — reescríbelas en términos de ropa y encuadre.",
+          "IMAGE_GEN_FILTERED"
+        );
+      }
       throw new HttpError(502, "No se pudo generar la imagen, intenta de nuevo.", "IMAGE_GEN_FAILED");
     }
 
-    res.json({ image: `data:image/png;base64,${image}` });
+    res.json({ image: `data:image/png;base64,${result.image}` });
+  })
+);
+
+router.post(
+  "/image-gen/optimize-prompt",
+  requireAuth,
+  requireRole("DEV"),
+  bedrockAdminLimiter,
+  asyncHandler(async (req, res) => {
+    if (!bedrockEnabled) {
+      throw new HttpError(503, "El asistente de IA no está configurado en este entorno.", "BEDROCK_DISABLED");
+    }
+    const { description } = z.object({ description: z.string().trim().min(3).max(8000) }).parse(req.body);
+
+    const optimized = await optimizeImagePrompt(description);
+    if (!optimized) {
+      throw new HttpError(502, "No se pudo optimizar el prompt, intenta de nuevo.", "PROMPT_OPTIMIZE_FAILED");
+    }
+
+    res.json(optimized);
   })
 );
 
