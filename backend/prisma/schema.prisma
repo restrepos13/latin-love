@@ -512,6 +512,14 @@ model AiUsageLog {
   inputTokens      Int
   outputTokens     Int
   estimatedCostUsd Float
+  // Poblados solo cuando feature = "npc_chat_reply" — null/false para
+  // el resto de features que ya usan esta tabla (interests, npc_suggest,
+  // campaign_email, audit_chat).
+  reason           String?
+  latencyMs        Int?
+  fallback         Boolean  @default(false)
+  matchId          String?
+  userId           String?
   createdAt        DateTime @default(now())
 
   @@index([createdAt])

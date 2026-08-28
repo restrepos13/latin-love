@@ -13,7 +13,11 @@ import {
   type CampaignEmailGenerateResult,
 } from "../modules/campaigns/campaigns.schemas";
 
-const client = bedrockEnabled
+// Exportado para que modelRouter.ts pueda reusar la misma instancia (mismo
+// cliente/credenciales de AWS) para su propia llamada de clasificación en vez
+// de crear un segundo cliente redundante — no genera import circular porque
+// este archivo no importa nada de modelRouter.ts.
+export const client = bedrockEnabled
   ? new BedrockRuntimeClient({
       region: env.AWS_REGION,
       credentials: {
@@ -25,10 +29,29 @@ const client = bedrockEnabled
 
 const MAX_SUGGESTED_TAGS = 5;
 
+// Metadata opcional de una llamada de chat de NPC, poblada solo por
+// generateNpcChatReply (feature "npc_chat_reply") y classifyMessageComplexity
+// (feature "npc_reply_router") — el resto de callers de recordAiUsage en este
+// archivo no la usan.
+export interface NpcChatMeta {
+  reason?: string;
+  latencyMs?: number;
+  fallback?: boolean;
+  matchId?: string;
+  userId?: string;
+}
+
 // Se llama después de cada respuesta real de Bedrock (éxito o no del parseo
 // posterior — igual se cobró la llamada) — nunca lanza, es puro registro para
 // el panel de gasto, no debe poder afectar el resultado real de la llamada.
-async function recordAiUsage(feature: string, model: string, usage: { input_tokens?: number; output_tokens?: number } | undefined): Promise<void> {
+// Exportado para que modelRouter.ts registre gasto por el mismo camino sin
+// duplicar esta lógica.
+export async function recordAiUsage(
+  feature: string,
+  model: string,
+  usage: { input_tokens?: number; output_tokens?: number } | undefined,
+  meta?: NpcChatMeta
+): Promise<void> {
   const inputTokens = usage?.input_tokens ?? 0;
   const outputTokens = usage?.output_tokens ?? 0;
   try {
@@ -39,6 +62,11 @@ async function recordAiUsage(feature: string, model: string, usage: { input_toke
         inputTokens,
         outputTokens,
         estimatedCostUsd: estimateCostUsd(model, inputTokens, outputTokens),
+        reason: meta?.reason,
+        latencyMs: meta?.latencyMs,
+        fallback: meta?.fallback,
+        matchId: meta?.matchId,
+        userId: meta?.userId,
       },
     });
   } catch (err) {
@@ -55,7 +83,10 @@ export interface ExtractedInterests {
 // instrucción del system prompt — se extrae el primer objeto `{...}` del texto de
 // forma defensiva en vez de asumir que la respuesta completa es JSON puro.
 // Devuelve null (nunca lanza) ante cualquier texto que no contenga JSON válido.
-function extractJsonBlock(text: string): unknown | null {
+// Exportada porque modelRouter.ts la reusa (el mismo problema aplica a la
+// respuesta de clasificación del router — confirmado en vivo: Haiku a veces
+// envuelve el JSON en ```json...``` pese a la instrucción de no hacerlo).
+export function extractJsonBlock(text: string): unknown | null {
   const jsonStart = text.indexOf("{");
   const jsonEnd = text.lastIndexOf("}");
   if (jsonStart === -1 || jsonEnd === -1) return null;
@@ -349,7 +380,11 @@ export interface NpcChatTurn {
 // npc.service.ts corta la respuesta en estos mensajes separados por línea en
 // blanco y los manda en secuencia con una pausa proporcional a cada uno, para
 // que se sienta como alguien texteando de verdad en vez de un solo bloque.
-const CHAT_FORMAT_RULES = `
+// Exportada (junto a las dos constantes siguientes) porque npcReply.ts arma
+// el prompt final UNA sola vez ahí, concatenando las tres — así los tres
+// niveles de modelo (Haiku/Sonnet/Sol) reciben exactamente el mismo texto,
+// por construcción, en vez de duplicar la concatenación por modelo.
+export const CHAT_FORMAT_RULES = `
 
 Reglas de formato para tus respuestas de chat (aplican siempre, sin excepción):
 - Escribes como alguien texteando de verdad, no como quien redacta un correo — oraciones cortas, nada de párrafos largos.
@@ -362,7 +397,7 @@ Reglas de formato para tus respuestas de chat (aplican siempre, sin excepción):
 // (swipes.router.ts los fuerza a PASS) y por lo tanto nunca chatean. Si
 // algún día un bot decorativo pudiera matchear, esta regla se le
 // aplicaría igual sin darse cuenta — revisar si eso cambia.
-const COMMUNITY_AWARENESS_RULE = `
+export const COMMUNITY_AWARENESS_RULE = `
 
 Sabes que la app tiene una sección llamada "Comunidad", un foro donde
 usuarios reales publican preguntas con su propia respuesta y otros
@@ -371,15 +406,42 @@ menciona en el chat, puedes reconocerlo con naturalidad (no actúes como
 si no supieras qué es), pero nunca pretendas haber publicado ahí ni
 ofrezcas hacerlo.`;
 
+// Punto 11 del prompt original del usuario para el routing multi-modelo: evita
+// el patrón típico de "IA de chat" de siempre cerrar con una pregunta para
+// sostener la conversación — una persona real también puede solo comentar,
+// reaccionar, cambiar de tema, contestar corto o dejar que la charla se apague
+// un rato.
+export const NATURAL_CONVERSATION_RULES = `
+
+Reglas de naturalidad en la conversación (aplican siempre, sin excepción):
+- No preguntes algo solo para mantener viva la conversación — está bien reaccionar, comentar o cambiar de tema sin cerrar con una pregunta.
+- Una respuesta corta, de una sola línea, también es una respuesta válida — no todo mensaje necesita desarrollarse más.
+- Evita las frases de empatía genéricas y automáticas (como "entiendo cómo te sientes" o "eso debe ser difícil") — si algo te importa de verdad, dilo con tus propias palabras, no con una fórmula hecha.
+- Deja que la conversación se apague naturalmente cuando ya no hay más que decir — no la fuerces a seguir.
+- Nunca menciones que eres una inteligencia artificial, un modelo, que tienes memoria como sistema, ni qué modelo o tecnología está generando tu respuesta.
+- Nunca inventes recuerdos, hechos o mensajes previos que no estén en el contexto que se te dio.`;
+
+// modelId explícito (antes hardcodeado a env.BEDROCK_MODEL_ID) porque
+// npcReply.ts ahora puede invocar esta misma función con distintos modelos
+// (Haiku, Sonnet o Sol) según la decisión del router — pasarlo así, y no seguir
+// leyendo la env var acá adentro, es lo que evita que una respuesta de Sonnet
+// quede registrada (costo y dashboard) como si fuera Haiku.
+// systemPrompt llega ya completo (systemPrompt propio + CHAT_FORMAT_RULES +
+// COMMUNITY_AWARENESS_RULE + NATURAL_CONVERSATION_RULES, armado una sola vez
+// en npcReply.ts) — esta función ya no concatena nada acá, precisamente para
+// que los tres niveles de modelo reciban el mismo texto por construcción.
 export async function generateNpcChatReply(
+  modelId: string,
   systemPrompt: string,
-  history: NpcChatTurn[]
+  history: NpcChatTurn[],
+  meta?: NpcChatMeta
 ): Promise<string | null> {
   if (!client) return null;
 
   try {
+    const startedAt = Date.now();
     const command = new InvokeModelCommand({
-      modelId: env.BEDROCK_MODEL_ID,
+      modelId,
       contentType: "application/json",
       accept: "application/json",
       body: JSON.stringify({
@@ -389,7 +451,7 @@ export async function generateNpcChatReply(
         // Un poco más alto que antes (300) para dejar espacio a los saltos de
         // línea extra de hasta 4 fragmentos separados.
         max_tokens: 400,
-        system: systemPrompt + CHAT_FORMAT_RULES + COMMUNITY_AWARENESS_RULE,
+        system: systemPrompt,
         messages: history.map((turn) => ({
           role: turn.role === "npc" ? "assistant" : "user",
           content: turn.content,
@@ -399,7 +461,10 @@ export async function generateNpcChatReply(
 
     const response = await client.send(command);
     const payload = JSON.parse(new TextDecoder().decode(response.body));
-    void recordAiUsage("npc_chat_reply", env.BEDROCK_MODEL_ID as string, payload.usage);
+    void recordAiUsage("npc_chat_reply", modelId, payload.usage, {
+      ...meta,
+      latencyMs: Date.now() - startedAt,
+    });
     const text = payload.content?.[0]?.text;
     return typeof text === "string" && text.trim() ? text.trim() : null;
   } catch (err) {

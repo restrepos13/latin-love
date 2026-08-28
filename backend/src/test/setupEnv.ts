@@ -17,4 +17,6 @@ process.env.AWS_ACCESS_KEY_ID = "";
 process.env.AWS_SECRET_ACCESS_KEY = "";
 process.env.AWS_REGION = "";
 process.env.BEDROCK_MODEL_ID = "";
+process.env.BEDROCK_SONNET_MODEL_ID = "";
+process.env.BEDROCK_SOL_MODEL_ID = "";
 process.env.S3_BUCKET_NAME = "";

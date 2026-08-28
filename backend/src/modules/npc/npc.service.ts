@@ -120,6 +120,13 @@ export async function scheduleNpcReplyIfApplicable(
   );
   const delayMs = randomDelayMs(adjustedMinMs, adjustedMaxMs);
 
+  // El usuario real de esta conversación (no el NPC) — es quien se atribuye
+  // en AiUsageLog.userId para que el panel de gasto de IA muestre "cuánto
+  // cuesta responderle a este usuario", no siempre el mismo id de bot.
+  // Se calcula acá arriba (no dentro del setTimeout) porque también lo
+  // necesita la notificación más abajo, y así queda una sola vez.
+  const recipientId = match.userAId === otherUserId ? match.userBId : match.userAId;
+
   setTimeout(() => {
     void (async () => {
       try {
@@ -131,7 +138,12 @@ export async function scheduleNpcReplyIfApplicable(
 
         const replyBody = await withTypingKeepAlive(
           emitTyping,
-          generateNpcReply({ systemPrompt: npcProfile.systemPrompt, history })
+          generateNpcReply({
+            systemPrompt: npcProfile.systemPrompt,
+            history,
+            matchId: match.id,
+            userId: recipientId,
+          })
         );
 
         // Una persona real no manda un párrafo largo de una — lo divide en
@@ -153,8 +165,9 @@ export async function scheduleNpcReplyIfApplicable(
 
         // Una sola notificación por todo el intercambio, con el texto
         // completo — una por fragmento sería spam de notificaciones para
-        // lo que en realidad es una sola respuesta.
-        const recipientId = match.userAId === otherUserId ? match.userBId : match.userAId;
+        // lo que en realidad es una sola respuesta. (recipientId se calculó
+        // arriba, antes del setTimeout, para reusarlo también en el registro
+        // de gasto de generateNpcReply.)
         const npcName = await prisma.profile.findUnique({ where: { userId: otherUserId }, select: { name: true } });
         void createNotification({
           userId: recipientId,

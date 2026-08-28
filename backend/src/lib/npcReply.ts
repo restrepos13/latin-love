@@ -1,4 +1,12 @@
-import { generateNpcChatReply } from "./bedrock";
+import { env, sonnetEnabled, solEnabled } from "../config/env";
+import {
+  generateNpcChatReply,
+  CHAT_FORMAT_RULES,
+  COMMUNITY_AWARENESS_RULE,
+  NATURAL_CONVERSATION_RULES,
+  type NpcChatMeta,
+} from "./bedrock";
+import { classifyMessageComplexity, applyModelOverrides, type RouterDecision } from "./modelRouter";
 import { detectViolation } from "./contentFilter";
 
 export interface NpcReplyTurn {
@@ -9,6 +17,12 @@ export interface NpcReplyTurn {
 export interface GenerateNpcReplyInput {
   systemPrompt: string;
   history: NpcReplyTurn[];
+  // Para atribuir el costo/registro de esta conversación en AiUsageLog — se
+  // agregan como opcionales para no romper llamadores/tests existentes que
+  // todavía no los pasan; sin ellos, el registro simplemente queda sin
+  // matchId/userId (igual que hoy).
+  matchId?: string;
+  userId?: string;
 }
 
 const GREETING_PATTERN = /^\s*(hola|hey|hi|buenas|qu[eé] tal)/i;
@@ -38,15 +52,81 @@ function templateReply(history: NpcReplyTurn[]): string {
   return "Jaja me haces reír, cuéntame más de eso.";
 }
 
-export async function generateNpcReply(input: GenerateNpcReplyInput): Promise<string> {
-  const aiReply = await generateNpcChatReply(input.systemPrompt, input.history);
-  // Mismo filtro que ya corre sobre los mensajes de usuarios reales
-  // (contentFilter.ts) — la IA no debería generar esto nunca dado el system
-  // prompt, pero es la única red de seguridad antes de que un mensaje le
-  // llegue de verdad a otra persona.
-  if (aiReply && !(await detectViolation(aiReply))) {
-    return aiReply;
+type Tier = RouterDecision["model"];
+
+// Cascada FIJA por nivel de arranque — arrays literales, no aritmética de
+// índices, para que sea estructuralmente imposible loopear o saltarse un
+// nivel. sol siempre cae hacia sonnet y luego haiku; sonnet cae a haiku;
+// haiku no tiene a dónde caer (ya es el nivel base).
+const CASCADE: Record<Tier, Tier[]> = {
+  sol: ["sol", "sonnet", "haiku"],
+  sonnet: ["sonnet", "haiku"],
+  haiku: ["haiku"],
+};
+
+// Se filtra ANTES de intentar la llamada (no se depende únicamente del
+// "if (!client) return null" interno de cada generador como red de
+// seguridad) — evita un round-trip desperdiciado y una línea de log confusa
+// cuando un nivel simplemente no está configurado.
+function tierEnabled(tier: Tier): boolean {
+  if (tier === "sonnet") return sonnetEnabled;
+  if (tier === "sol") return solEnabled;
+  return true; // haiku: siempre disponible si Bedrock está configurado (si no, generateNpcChatReply devuelve null igual)
+}
+
+// Los tres niveles son Bedrock — mismo cliente/credenciales de AWS, solo
+// cambia qué modelId se invoca.
+function generateForTier(
+  tier: Tier,
+  fullSystemPrompt: string,
+  history: NpcReplyTurn[],
+  meta: NpcChatMeta
+): Promise<string | null> {
+  if (tier === "sonnet") {
+    return generateNpcChatReply(env.BEDROCK_SONNET_MODEL_ID as string, fullSystemPrompt, history, meta);
   }
+  if (tier === "sol") {
+    return generateNpcChatReply(env.BEDROCK_SOL_MODEL_ID as string, fullSystemPrompt, history, meta);
+  }
+  return generateNpcChatReply(env.BEDROCK_MODEL_ID as string, fullSystemPrompt, history, meta);
+}
+
+export async function generateNpcReply(input: GenerateNpcReplyInput): Promise<string> {
+  const decision = applyModelOverrides(
+    await classifyMessageComplexity(lastUserMessage(input.history), input.history)
+  );
+
+  // Se arma UNA sola vez acá, no por modelo — así los tres niveles (Haiku,
+  // Sonnet, Sol) reciben exactamente el mismo texto de personalidad + reglas,
+  // por construcción, y "suenan a la misma persona" sin importar cuál termine
+  // respondiendo.
+  const fullSystemPrompt =
+    input.systemPrompt + CHAT_FORMAT_RULES + COMMUNITY_AWARENESS_RULE + NATURAL_CONVERSATION_RULES;
+
+  for (const [i, tier] of CASCADE[decision.model].entries()) {
+    if (!tierEnabled(tier)) continue;
+
+    const aiReply = await generateForTier(tier, fullSystemPrompt, input.history, {
+      reason: decision.reason,
+      // El orquestador lo sabe ANTES de llamar, a partir del índice en el
+      // array de cascada — nunca se infiere después del hecho a partir de
+      // éxito/fracaso.
+      fallback: i > 0,
+      matchId: input.matchId,
+      userId: input.userId,
+    });
+
+    // Mismo filtro que ya corre sobre los mensajes de usuarios reales
+    // (contentFilter.ts) — corre DENTRO del loop, en cada intento, no una
+    // sola vez al final: si un nivel genera algo que el filtro rechaza, el
+    // siguiente nivel de la cascada todavía debe poder intentarlo antes de
+    // caer a la plantilla (si no, un rechazo en Sol saltaría directo a la
+    // plantilla en vez de darle su oportunidad a Sonnet/Haiku).
+    if (aiReply && !(await detectViolation(aiReply))) {
+      return aiReply;
+    }
+  }
+
   return templateReply(input.history);
 }
 

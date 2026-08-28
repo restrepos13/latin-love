@@ -18,6 +18,13 @@ const envSchema = z.object({
   AWS_REGION: z.string().optional(),
   S3_BUCKET_NAME: z.string().optional(),
   BEDROCK_MODEL_ID: z.string().optional(),
+  // ID exacto del inference profile de Claude Sonnet en Bedrock (mismo formato
+  // que BEDROCK_MODEL_ID, ej. con prefijo "us."). Reusa el mismo cliente/
+  // credenciales de AWS que Haiku — solo cambia qué modelo se invoca.
+  BEDROCK_SONNET_MODEL_ID: z.string().optional(),
+  // Nivel premium de la cascada ("sol") — también vía Bedrock, mismo cliente/
+  // credenciales que Haiku/Sonnet, solo cambia el modelo invocado.
+  BEDROCK_SOL_MODEL_ID: z.string().optional(),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().optional(),
   SMTP_USER: z.string().optional(),
@@ -61,6 +68,14 @@ export const s3Enabled = Boolean(
 export const bedrockEnabled = Boolean(
   env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY && env.AWS_REGION && env.BEDROCK_MODEL_ID
 );
+
+// Reusa el mismo cliente/credenciales de Bedrock que Haiku (bedrockEnabled) —
+// solo se agrega el requisito de tener el inference profile de Sonnet.
+export const sonnetEnabled = Boolean(bedrockEnabled && env.BEDROCK_SONNET_MODEL_ID);
+
+// Mismo cliente/credenciales de Bedrock que Haiku/Sonnet — el nivel premium
+// también vive en Bedrock, no en una API separada.
+export const solEnabled = Boolean(bedrockEnabled && env.BEDROCK_SOL_MODEL_ID);
 
 export const smtpEnabled = Boolean(env.SMTP_HOST && env.SMTP_PORT && env.SMTP_USER && env.SMTP_PASS);
 
