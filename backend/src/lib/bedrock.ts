@@ -475,3 +475,84 @@ export async function generateNpcChatReply(
     return null;
   }
 }
+
+// Los modelos "openai.*" en Bedrock (nivel "sol") NO hablan el formato de
+// Anthropic — confirmado en vivo probando openai.gpt-oss-20b-1:0: el body va
+// en formato chat de OpenAI (system como mensaje dentro de `messages`, no un
+// campo `system` aparte) y la respuesta viene en `choices[0].message.content`
+// con `usage.prompt_tokens`/`completion_tokens` (no `content[0].text` ni
+// `input_tokens`/`output_tokens`) — por eso generateNpcChatReply no sirve acá,
+// necesita su propio parseo, aunque reusa el mismo cliente/credenciales de
+// Bedrock (bedrockEnabled), no una integración separada.
+export function stripReasoningBlock(text: string): string | null {
+  // Si no arranca con la etiqueta, nunca hubo bloque de razonamiento — el
+  // texto ya es la respuesta final tal cual.
+  if (!text.startsWith("<reasoning>")) return text;
+
+  const match = text.match(/^<reasoning>[\s\S]*?<\/reasoning>\s*/);
+  // Se abrió el bloque pero nunca se cerró (la respuesta se cortó por
+  // max_tokens a mitad de razonar) — no hay forma de saber qué habría dicho
+  // realmente, así que se trata como fallo (null) en vez de mostrarle al
+  // usuario un fragmento de razonamiento interno crudo.
+  if (!match) return null;
+
+  const rest = text.slice(match[0].length).trim();
+  return rest.length > 0 ? rest : null;
+}
+
+export async function generateOpenAiOnBedrockChatReply(
+  modelId: string,
+  systemPrompt: string,
+  history: NpcChatTurn[],
+  meta?: NpcChatMeta
+): Promise<string | null> {
+  if (!client) return null;
+
+  try {
+    const startedAt = Date.now();
+    const command = new InvokeModelCommand({
+      modelId,
+      contentType: "application/json",
+      accept: "application/json",
+      body: JSON.stringify({
+        // Formato chat de OpenAI: el system prompt es un mensaje más, no un
+        // campo aparte como en Anthropic.
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...history.map((turn) => ({
+            role: turn.role === "npc" ? "assistant" : "user",
+            content: turn.content,
+          })),
+        ],
+        // Más alto que generateNpcChatReply a propósito: este modelo gasta
+        // una parte real de max_tokens "pensando" en el bloque <reasoning>
+        // antes de escribir la respuesta visible — confirmado en vivo que
+        // con 400 el modelo se corta a mitad de razonar y nunca llega a
+        // responder. 1200 deja margen para el razonamiento más una respuesta
+        // de varias frases sin cortarse.
+        max_tokens: 1200,
+      }),
+    });
+
+    const response = await client.send(command);
+    const payload = JSON.parse(new TextDecoder().decode(response.body));
+    // Traduce el shape de "usage" de OpenAI (prompt_tokens/completion_tokens)
+    // al que espera recordAiUsage (input_tokens/output_tokens) — si no, esta
+    // llamada quedaría registrada siempre con 0 tokens y $0 de costo.
+    const usage = payload.usage
+      ? { input_tokens: payload.usage.prompt_tokens, output_tokens: payload.usage.completion_tokens }
+      : undefined;
+    void recordAiUsage("npc_chat_reply", modelId, usage, {
+      ...meta,
+      latencyMs: Date.now() - startedAt,
+    });
+
+    const rawText = payload.choices?.[0]?.message?.content;
+    if (typeof rawText !== "string" || !rawText.trim()) return null;
+    const finalText = stripReasoningBlock(rawText.trim());
+    return finalText && finalText.length > 0 ? finalText : null;
+  } catch (err) {
+    console.error("generateOpenAiOnBedrockChatReply failed", err);
+    return null;
+  }
+}

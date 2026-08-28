@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractInterestsFromBio, suggestNpcTraits } from "./bedrock";
+import { extractInterestsFromBio, suggestNpcTraits, stripReasoningBlock } from "./bedrock";
 
 describe("extractInterestsFromBio", () => {
   it("fails open with empty arrays when Bedrock isn't configured (no BEDROCK_MODEL_ID in test env)", async () => {
@@ -54,5 +54,28 @@ describe("suggestNpcTraits", () => {
       socialCircle: [],
     });
     expect(result).toEqual({ suggestions: {}, inconsistencies: [] });
+  });
+});
+
+describe("stripReasoningBlock", () => {
+  it("strips a well-formed reasoning block and returns the text after it", () => {
+    const text = "<reasoning>internal chain of thought here</reasoning>La respuesta real.";
+    expect(stripReasoningBlock(text)).toBe("La respuesta real.");
+  });
+
+  it("returns the text unchanged when there's no reasoning block", () => {
+    expect(stripReasoningBlock("Solo la respuesta, sin razonamiento.")).toBe(
+      "Solo la respuesta, sin razonamiento."
+    );
+  });
+
+  it("returns null when the reasoning block never closes (truncated by max_tokens)", () => {
+    const truncated = "<reasoning>el modelo se quedó pensando y nunca llegó a responder";
+    expect(stripReasoningBlock(truncated)).toBeNull();
+  });
+
+  it("returns null when a closed reasoning block leaves nothing after it", () => {
+    const onlyReasoning = "<reasoning>pensó pero no llegó a escribir nada más</reasoning>";
+    expect(stripReasoningBlock(onlyReasoning)).toBeNull();
   });
 });

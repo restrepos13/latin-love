@@ -1,6 +1,7 @@
 import { env, sonnetEnabled, solEnabled } from "../config/env";
 import {
   generateNpcChatReply,
+  generateOpenAiOnBedrockChatReply,
   CHAT_FORMAT_RULES,
   COMMUNITY_AWARENESS_RULE,
   NATURAL_CONVERSATION_RULES,
@@ -74,8 +75,10 @@ function tierEnabled(tier: Tier): boolean {
   return true; // haiku: siempre disponible si Bedrock está configurado (si no, generateNpcChatReply devuelve null igual)
 }
 
-// Los tres niveles son Bedrock — mismo cliente/credenciales de AWS, solo
-// cambia qué modelId se invoca.
+// Los tres niveles son Bedrock — mismo cliente/credenciales de AWS. Haiku y
+// Sonnet son modelos Anthropic (formato de mensajes propio de Claude); "sol"
+// es un modelo "openai.*" en Bedrock, que habla el formato de chat de OpenAI
+// y necesita su propio parseo (ver generateOpenAiOnBedrockChatReply).
 function generateForTier(
   tier: Tier,
   fullSystemPrompt: string,
@@ -86,7 +89,7 @@ function generateForTier(
     return generateNpcChatReply(env.BEDROCK_SONNET_MODEL_ID as string, fullSystemPrompt, history, meta);
   }
   if (tier === "sol") {
-    return generateNpcChatReply(env.BEDROCK_SOL_MODEL_ID as string, fullSystemPrompt, history, meta);
+    return generateOpenAiOnBedrockChatReply(env.BEDROCK_SOL_MODEL_ID as string, fullSystemPrompt, history, meta);
   }
   return generateNpcChatReply(env.BEDROCK_MODEL_ID as string, fullSystemPrompt, history, meta);
 }
