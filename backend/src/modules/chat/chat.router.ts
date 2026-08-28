@@ -57,6 +57,42 @@ router.get(
   })
 );
 
+// Resuelve un solo match a partir de su id — lo necesita el frontend cuando
+// solo tiene el matchId (ej. desde una notificación de MATCH/PENDING_MATCH)
+// y necesita saber quién es el otro participante, sin traer la lista
+// completa de matches solo para encontrar uno.
+router.get(
+  "/:id",
+  requireAuth,
+  requireRole("USER"),
+  asyncHandler(async (req, res) => {
+    const userId = req.userId as string;
+
+    const match = await prisma.match.findUnique({
+      where: { id: req.params.id },
+      include: {
+        userA: { include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } } },
+        userB: { include: { profile: true, photos: { where: { isPrimary: true }, take: 1 } } },
+      },
+    });
+    if (!match || match.unmatchedAt) throw new HttpError(404, "Match not found");
+    if (match.userAId !== userId && match.userBId !== userId) throw new HttpError(404, "Match not found");
+
+    const other = match.userAId === userId ? match.userB : match.userA;
+    const rawPhotoUrl = other.photos[0]?.url ?? null;
+    res.json({
+      id: match.id,
+      status: match.status,
+      otherUser: {
+        id: other.id,
+        name: other.profile?.name ?? null,
+        photoUrl: rawPhotoUrl ? await toPublicPhotoUrl(rawPhotoUrl) : null,
+        isOnline: isUserOnline(other.id),
+      },
+    });
+  })
+);
+
 router.get(
   "/:id/messages",
   requireAuth,

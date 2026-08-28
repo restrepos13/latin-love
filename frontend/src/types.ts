@@ -472,7 +472,13 @@ export interface ExploreResponse {
   hasMore: boolean
 }
 
-export type NotificationType = 'MATCH' | 'MESSAGE' | 'LIKE' | 'MESSAGE_REQUEST'
+export type NotificationType =
+  | 'MATCH'
+  | 'MESSAGE'
+  | 'LIKE'
+  | 'MESSAGE_REQUEST'
+  | 'PENDING_MATCH'
+  | 'RECOMMENDATION'
 
 export interface AppNotification {
   id: string

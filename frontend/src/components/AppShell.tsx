@@ -23,12 +23,13 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/matches', icon: '💬', label: 'Mensajes' },
   { to: '/profile', icon: '👤', label: 'Perfil' },
   { to: '/notifications', icon: '🔔', label: 'Notificaciones' },
+  { to: '/community', icon: '👥', label: 'Comunidad' },
   { to: '/settings', icon: '⚙️', label: 'Configuración' },
 ]
 
 // Rutas del sidebar que todavía no tienen pantalla propia — se muestran tal como en el
 // diseño, pero inertes (sin navegar) hasta que lleguen esas capturas.
-const INERT_ROUTES = new Set<string>([])
+const INERT_ROUTES = new Set<string>(['/community'])
 
 interface OwnProfileSummary {
   name: string

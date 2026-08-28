@@ -46,6 +46,8 @@ enum NotificationType {
   MESSAGE
   LIKE
   MESSAGE_REQUEST
+  PENDING_MATCH // match activo, cero mensajes, pasó el tiempo prudente
+  RECOMMENDATION // candidato de alta afinidad nunca contactado
 }
 
 enum BugStatus {
@@ -150,6 +152,8 @@ model User {
   npcSwipeQueueAsNpc  NpcSwipeQueue[] @relation("NpcSwipeQueueNpc")
   npcSwipeQueueAsReal NpcSwipeQueue[] @relation("NpcSwipeQueueReal")
 
+  recommendationsSent RecommendationSent[] @relation("RecommendationSentFrom")
+
   @@index([isNpc])
   @@index([createdAt])
   @@index([suspendedAt])
@@ -179,6 +183,10 @@ model Profile {
   // /discovery/next solo trae candidatos con User.emailVerified true (ese
   // campo vive en User, no acá, por eso el join en discovery.router.ts).
   requireVerifiedMatches Boolean @default(false)
+  // Último tick de engagementNudges.ts que revisó a este usuario para la
+  // notificación de "Nueva recomendación" — permite ciclar por todo el
+  // roster sin recalcular a quien ya se revisó hace poco.
+  lastRecommendationCheckAt DateTime?
 }
 
 model Interest {
@@ -221,6 +229,10 @@ model Match {
   createdAt   DateTime    @default(now())
   unmatchedAt DateTime?
   status      MatchStatus @default(ACTIVE)
+  // Se pone la primera (y única) vez que engagementNudges.ts avisa a un
+  // match sin mensajes que "dé el primer paso" — evita re-avisar el mismo
+  // match en cada tick.
+  firstMessageNudgeSentAt DateTime?
 
   userA User @relation("MatchUserA", fields: [userAId], references: [id], onDelete: Cascade)
   userB User @relation("MatchUserB", fields: [userBId], references: [id], onDelete: Cascade)
@@ -557,4 +569,20 @@ model NpcSwipeQueue {
 
   @@unique([npcUserId, realUserId])
   @@index([status, dueAt])
+}
+
+// Evita recomendar dos veces al mismo par de personas — engagementNudges.ts
+// consulta esto antes de crear una notificación RECOMMENDATION nueva.
+// candidateId es un String plano sin @relation a propósito (igual que
+// Campaign.createdByUserId): no hace falta navegarlo, y así borrar al
+// candidato no borra el registro de deduplicación.
+model RecommendationSent {
+  id          String   @id @default(cuid())
+  userId      String
+  candidateId String
+  createdAt   DateTime @default(now())
+
+  user User @relation("RecommendationSentFrom", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, candidateId])
 }

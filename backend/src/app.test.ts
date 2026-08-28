@@ -264,6 +264,20 @@ describe("ADMIN/DEV cannot interact with the app as a participant", () => {
       expect(res.status).toBe(403);
     }
   });
+
+  it("blocks GET /matches/:id for ADMIN and DEV", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app).get("/matches/fake-id").set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
+describe("GET /matches/:id", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).get("/matches/fake-id");
+    expect(res.status).toBe(401);
+  });
 });
 
 describe("GET /notifications", () => {
