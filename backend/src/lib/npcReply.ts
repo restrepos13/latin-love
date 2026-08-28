@@ -49,3 +49,28 @@ export async function generateNpcReply(input: GenerateNpcReplyInput): Promise<st
   }
   return templateReply(input.history);
 }
+
+// Al menos 1, como mucho 4 — más que eso empieza a sentirse como una
+// ráfaga de notificaciones en vez de alguien texteando.
+const MAX_FRAGMENTS = 4;
+
+// npc.service.ts manda cada fragmento como su propia fila de Message, con
+// una pausa entre cada uno — separado de generateNpcReply a propósito para
+// que el filtro de contenido siga evaluando el texto completo de una sola
+// vez, no fragmento por fragmento.
+export function splitIntoMessageFragments(text: string): string[] {
+  const parts = text
+    .split(/\n{2,}/)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+
+  if (parts.length === 0) return [text.trim()];
+  if (parts.length <= MAX_FRAGMENTS) return parts;
+
+  // El prompt pide 2-4, pero no es una garantía dura — si el modelo se pasó,
+  // se agrupan los sobrantes en el último fragmento en vez de perder
+  // contenido o mandar una avalancha de mensajes.
+  const head = parts.slice(0, MAX_FRAGMENTS - 1);
+  const tail = parts.slice(MAX_FRAGMENTS - 1).join(" ");
+  return [...head, tail];
+}

@@ -344,6 +344,19 @@ export interface NpcChatTurn {
 // real de chat, y un usuario real está esperando la respuesta al otro lado.
 // null (Bedrock apagado, historial vacío/inválido, cualquier fallo de red)
 // significa "usa el respaldo de plantilla", nunca "muéstrale un error".
+// Regla de formato compartida por TODOS los personajes, agregada aparte del
+// systemPrompt propio de cada uno (que es puro contenido de personalidad) —
+// npc.service.ts corta la respuesta en estos mensajes separados por línea en
+// blanco y los manda en secuencia con una pausa proporcional a cada uno, para
+// que se sienta como alguien texteando de verdad en vez de un solo bloque.
+const CHAT_FORMAT_RULES = `
+
+Reglas de formato para tus respuestas de chat (aplican siempre, sin excepción):
+- Escribes como alguien texteando de verdad, no como quien redacta un correo — oraciones cortas, nada de párrafos largos.
+- Si tienes más de una idea que decir, sepárala en 2 a 4 mensajes distintos, cada uno en su propia línea separados por una línea en blanco — como si fueran burbujas de chat separadas, no un solo bloque de texto.
+- Nunca satures esos "mensajes": 1-2 oraciones cada uno, como mucho.
+- No repitas saludos en cada fragmento — un saludo va una sola vez si aplica.`;
+
 export async function generateNpcChatReply(
   systemPrompt: string,
   history: NpcChatTurn[]
@@ -359,8 +372,10 @@ export async function generateNpcChatReply(
         anthropic_version: "bedrock-2023-05-31",
         // Un mensaje de chat casual, no un ensayo — mantiene las respuestas al
         // tamaño de lo que alguien realmente escribiría en una app de citas.
-        max_tokens: 300,
-        system: systemPrompt,
+        // Un poco más alto que antes (300) para dejar espacio a los saltos de
+        // línea extra de hasta 4 fragmentos separados.
+        max_tokens: 400,
+        system: systemPrompt + CHAT_FORMAT_RULES,
         messages: history.map((turn) => ({
           role: turn.role === "npc" ? "assistant" : "user",
           content: turn.content,

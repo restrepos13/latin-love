@@ -2,13 +2,43 @@ import { Server as SocketIOServer } from "socket.io";
 import type { Match, Prisma } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { userRoom } from "../../realtime/socket";
-import { generateNpcReply, type NpcReplyTurn } from "../../lib/npcReply";
+import { generateNpcReply, splitIntoMessageFragments, type NpcReplyTurn } from "../../lib/npcReply";
 import { createNotification } from "../notifications/notifications.service";
 
 const HISTORY_SIZE = 10;
 
 function randomDelayMs(min: number, max: number): number {
   return Math.floor(min + Math.random() * (max - min));
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// El frontend autolimpia "escribiendo..." 3s después del último evento
+// "typing" recibido — cualquier espera más larga que eso (la llamada a
+// Bedrock, o la pausa entre fragmentos, que puede llegar a
+// MAX_FRAGMENT_DELAY_MS) hace que el indicador desaparezca antes de que
+// llegue el siguiente mensaje. Se reemite cada 2.5s mientras dure `work`.
+const TYPING_KEEPALIVE_INTERVAL_MS = 2500;
+
+function withTypingKeepAlive<T>(emitTyping: () => void, work: Promise<T>): Promise<T> {
+  emitTyping();
+  const interval = setInterval(emitTyping, TYPING_KEEPALIVE_INTERVAL_MS);
+  return work.finally(() => clearInterval(interval));
+}
+
+// Simula cuánto tardaría alguien en teclear ESE fragmento — el primero se
+// manda apenas vuelve Bedrock (esa latencia real ya hace de "está
+// escribiendo"), estos delays son solo para el segundo fragmento en
+// adelante, cuando ya hay más de uno.
+const MIN_FRAGMENT_DELAY_MS = 800;
+const MAX_FRAGMENT_DELAY_MS = 4500;
+const TYPING_CHARS_PER_MINUTE = 600;
+
+function typingDelayForFragment(fragment: string): number {
+  const raw = (fragment.length / TYPING_CHARS_PER_MINUTE) * 60_000;
+  return Math.min(MAX_FRAGMENT_DELAY_MS, Math.max(MIN_FRAGMENT_DELAY_MS, raw));
 }
 
 type Chronotype = "early_bird" | "night_owl" | "flexible";
@@ -93,22 +123,37 @@ export async function scheduleNpcReplyIfApplicable(
   setTimeout(() => {
     void (async () => {
       try {
-        io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("typing", {
-          matchId: match.id,
-          userId: otherUserId,
-        });
+        const emitTyping = () =>
+          io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("typing", {
+            matchId: match.id,
+            userId: otherUserId,
+          });
 
-        const replyBody = await generateNpcReply({
-          systemPrompt: npcProfile.systemPrompt,
-          history,
-        });
+        const replyBody = await withTypingKeepAlive(
+          emitTyping,
+          generateNpcReply({ systemPrompt: npcProfile.systemPrompt, history })
+        );
 
-        const message = await prisma.message.create({
-          data: { matchId: match.id, senderId: otherUserId, body: replyBody },
-        });
+        // Una persona real no manda un párrafo largo de una — lo divide en
+        // varios mensajes seguidos. El primero se manda ya (la espera de
+        // Bedrock ya cumplió el rol de "está escribiendo"); del segundo en
+        // adelante se reemite "typing" y se espera un tiempo proporcional a
+        // ese fragmento, no al mensaje completo.
+        const fragments = splitIntoMessageFragments(replyBody);
+        for (let i = 0; i < fragments.length; i += 1) {
+          if (i > 0) {
+            await withTypingKeepAlive(emitTyping, sleep(typingDelayForFragment(fragments[i])));
+          }
 
-        io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("message:new", message);
+          const message = await prisma.message.create({
+            data: { matchId: match.id, senderId: otherUserId, body: fragments[i] },
+          });
+          io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("message:new", message);
+        }
 
+        // Una sola notificación por todo el intercambio, con el texto
+        // completo — una por fragmento sería spam de notificaciones para
+        // lo que en realidad es una sola respuesta.
         const recipientId = match.userAId === otherUserId ? match.userBId : match.userAId;
         const npcName = await prisma.profile.findUnique({ where: { userId: otherUserId }, select: { name: true } });
         void createNotification({
