@@ -1,15 +1,44 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
+import type { Profile } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
+import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { bedrockEnabled } from "../../config/env";
 import { extractInterestsFromBio } from "../../lib/bedrock";
-import { extractInterestsSchema, upsertProfileSchema } from "./profile.schemas";
+import { cupidoAffinityInputSchema, extractInterestsSchema, upsertProfileSchema } from "./profile.schemas";
 import { deletePhotoFile, resolvePhotoUrl, resolvePhotos, toPublicPhotoUrl, uploadPhoto } from "./storage";
 
 const router = Router();
+
+export type AffinityQuizFields = Pick<Profile, "seekingType" | "idealWeekend" | "partnerValue" | "wantsKids">;
+
+// Heurística simple para mostrar un "% de afinidad" en el carrusel de
+// Afinidad de Cupido (GET /discovery/cupido-recommendations) — NO es un score
+// de compatibilidad validado científicamente, es solo una cuenta de
+// coincidencias visibles escalada a un rango creíble:
+// - Base 50 (nadie ve "0% de afinidad" con alguien que ya es candidato elegible).
+// - +10 por cada respuesta del quiz de 4 preguntas que coincide entre los dos
+//   perfiles (hasta +40).
+// - +5 por cada señal compartida que ya calcula createMatcher (intereses,
+//   intenciones, idiomas), topado en 5 señales (hasta +25).
+// - Tope final en 98 — nunca 100%, para no prometer una precisión que esta
+//   heurística no tiene.
+export function computeAffinityPercentage(
+  myProfile: AffinityQuizFields,
+  matchOrCandidateSharedSignals: { candidateQuiz: AffinityQuizFields; sharedSignalsCount: number }
+): number {
+  const { candidateQuiz, sharedSignalsCount } = matchOrCandidateSharedSignals;
+  const quizFields: (keyof AffinityQuizFields)[] = ["seekingType", "idealWeekend", "partnerValue", "wantsKids"];
+  const quizMatches = quizFields.filter(
+    (field) => myProfile[field] != null && myProfile[field] === candidateQuiz[field]
+  ).length;
+
+  const raw = 50 + quizMatches * 10 + Math.min(sharedSignalsCount, 5) * 5;
+  return Math.min(raw, 98);
+}
 
 // El único endpoint que llama a Bedrock accesible por cualquier USER (los demás
 // son solo para DEV) — sin límite propio, cualquier cuenta real podría generar
@@ -94,6 +123,28 @@ router.post(
       console.error("extractInterestsFromBio failed", err);
       return res.json({ interestIds: [], customTags: [] });
     }
+  })
+);
+
+// Poblado por el quiz "Afinidad de Cupido" del frontend — sobreescribible si
+// el usuario lo repite (siempre pisa las 4 respuestas anteriores, no hace
+// merge parcial). Requiere que el Profile ya exista (se crea en el
+// onboarding obligatorio vía PUT /profile/me) — acá solo se actualizan los 4
+// campos nuevos, nunca se crea el Profile desde cero.
+router.post(
+  "/cupido-affinity",
+  requireAuth,
+  requireRole("USER"),
+  asyncHandler(async (req, res) => {
+    const data = cupidoAffinityInputSchema.parse(req.body);
+    const userId = req.userId as string;
+
+    const existing = await prisma.profile.findUnique({ where: { userId } });
+    if (!existing) throw new HttpError(400, "Complete your profile before continuing");
+
+    await prisma.profile.update({ where: { userId }, data });
+
+    res.status(204).send();
   })
 );
 

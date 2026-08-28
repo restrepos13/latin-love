@@ -570,3 +570,49 @@ export interface CommunityComment {
   author: { id: string; name: string; photoUrl: string | null }
   isMine: boolean
 }
+
+export interface CupidoAdvice {
+  headline: string
+  description: string
+  tips: [string, string, string]
+}
+
+export interface ExpandTipResult {
+  text: string
+}
+
+export type CupidoSeekingType = 'seria' | 'casual' | 'amistad'
+export type CupidoIdealWeekend = 'aventura' | 'cena' | 'casa'
+export type CupidoPartnerValue = 'lealtad' | 'humor' | 'ambicion'
+export type CupidoWantsKids = 'si' | 'no' | 'quizas'
+
+export interface CupidoAffinityQuizInput {
+  seekingType: CupidoSeekingType
+  idealWeekend: CupidoIdealWeekend
+  partnerValue: CupidoPartnerValue
+  wantsKids: CupidoWantsKids
+}
+
+export interface CupidoRecommendationPhoto {
+  url: string
+  isPrimary: boolean
+  order: number
+}
+
+export interface CupidoRecommendationCard {
+  id: string
+  name: string
+  age: number
+  bio: string | null
+  photos: CupidoRecommendationPhoto[]
+  country?: string | null
+  city?: string | null
+  sharedInterests: string[]
+  isFeatured: boolean
+  affinityPercent: number
+}
+
+export interface CupidoRecommendationsResponse {
+  items: CupidoRecommendationCard[]
+  total: number
+}

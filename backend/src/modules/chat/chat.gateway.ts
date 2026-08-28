@@ -8,7 +8,10 @@ import { notifyMatchActivated } from "../discovery/matchEvents";
 
 type SendAck = (response: { ok: true } | { ok: false; reason: string }) => void;
 
-async function findParticipantMatch(matchId: string, userId: string) {
+// Exportada para que los endpoints de Cupido IA (backend/src/modules/cupidoIa/cupidoIa.router.ts)
+// reusen el mismo chequeo de "match existente, no unmatched, soy participante" en vez de
+// re-escribirlo una cuarta vez (ya está duplicado 3 veces en el código existente).
+export async function findParticipantMatch(matchId: string, userId: string) {
   const match = await prisma.match.findUnique({ where: { id: matchId } });
   if (!match || match.unmatchedAt) return null;
   if (match.userAId !== userId && match.userBId !== userId) return null;

@@ -192,6 +192,15 @@ model Profile {
   // notificación de "Nueva recomendación" — permite ciclar por todo el
   // roster sin recalcular a quien ya se revisó hace poco.
   lastRecommendationCheckAt DateTime?
+
+  // Poblados por el quiz "Afinidad de Cupido" (POST /profile/cupido-affinity),
+  // sobreescribibles si el usuario repite el quiz. String simple en vez de un
+  // enum de Postgres por campo a propósito: las opciones fijas se validan con
+  // Zod en la capa de API y así se pueden ajustar más adelante sin migración.
+  seekingType  String?
+  idealWeekend String?
+  partnerValue String?
+  wantsKids    String?
 }
 
 model Interest {

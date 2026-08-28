@@ -44,3 +44,21 @@ export const extractInterestsSchema = z.object({
 });
 
 export type ExtractInterestsInput = z.infer<typeof extractInterestsSchema>;
+
+// Quiz "Afinidad de Cupido" — 4 preguntas de opción fija. Los valores son
+// códigos cortos en español (no las frases completas del mockup), validados
+// acá como literales fijos en vez de un enum de Postgres por campo: más
+// fácil de ajustar si cambian las opciones del quiz más adelante, sin
+// migración. Mapeo opción del mockup -> código:
+// seekingType:  "Una relación seria" -> seria | "Conocer y ver qué pasa" -> casual | "Nuevas amistades" -> amistad
+// idealWeekend: "Aventura y naturaleza" -> aventura | "Cena y conversación" -> cena | "Casa, película y descanso" -> casa
+// partnerValue: "Lealtad" -> lealtad | "Sentido del humor" -> humor | "Ambición" -> ambicion
+// wantsKids:    "Sí" -> si | "No" -> no | "Quizás" -> quizas
+export const cupidoAffinityInputSchema = z.object({
+  seekingType: z.enum(["seria", "casual", "amistad"]),
+  idealWeekend: z.enum(["aventura", "cena", "casa"]),
+  partnerValue: z.enum(["lealtad", "humor", "ambicion"]),
+  wantsKids: z.enum(["si", "no", "quizas"]),
+});
+
+export type CupidoAffinityInput = z.infer<typeof cupidoAffinityInputSchema>;

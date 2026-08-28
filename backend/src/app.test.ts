@@ -187,6 +187,102 @@ describe("POST /admin/npcs/suggest", () => {
   });
 });
 
+describe("GET /discovery/cupido-recommendations", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).get("/discovery/cupido-recommendations");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app)
+        .get("/discovery/cupido-recommendations")
+        .set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
+describe("POST /profile/cupido-affinity", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).post("/profile/cupido-affinity").send({});
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app)
+        .post("/profile/cupido-affinity")
+        .set("Authorization", bearerFor(role))
+        .send({});
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
+describe("GET /cupido-ia/flechazo/:matchId", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).get("/cupido-ia/flechazo/fake-match-id");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app)
+        .get("/cupido-ia/flechazo/fake-match-id")
+        .set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
+describe("GET /cupido-ia/openers/:matchId", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).get("/cupido-ia/openers/fake-match-id");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app)
+        .get("/cupido-ia/openers/fake-match-id")
+        .set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
+describe("GET /cupido-ia/profile-tips", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).get("/cupido-ia/profile-tips");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app).get("/cupido-ia/profile-tips").set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
+describe("POST /cupido-ia/expand-tip", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).post("/cupido-ia/expand-tip").send({});
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app)
+        .post("/cupido-ia/expand-tip")
+        .set("Authorization", bearerFor(role))
+        .send({});
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
 describe("GET /discovery/explore", () => {
   it("rejects requests without an access token with 401", async () => {
     const res = await request(app).get("/discovery/explore").query({ intention: "RELATIONSHIP" });

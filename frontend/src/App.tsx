@@ -29,6 +29,8 @@ import { BugsPage } from './pages/BugsPage'
 import { CampaignsPage } from './pages/CampaignsPage'
 import { EventsPage } from './pages/EventsPage'
 import { AdvancedFeaturesPage } from './pages/AdvancedFeaturesPage'
+import { CupidoIaPage } from './pages/CupidoIaPage'
+import { AfinidadCupidoPage } from './pages/AfinidadCupidoPage'
 import { DecorativeBotsPage } from './pages/DecorativeBotsPage'
 import { useAuthStore } from './stores/authStore'
 
@@ -160,6 +162,26 @@ export default function App() {
             <ProtectedRoute>
               <RequireUserRole>
                 <AdvancedFeaturesPage />
+              </RequireUserRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/cupido-ia"
+          element={
+            <ProtectedRoute>
+              <RequireUserRole>
+                <CupidoIaPage />
+              </RequireUserRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/afinidad-cupido"
+          element={
+            <ProtectedRoute>
+              <RequireUserRole>
+                <AfinidadCupidoPage />
               </RequireUserRole>
             </ProtectedRoute>
           }

@@ -8,6 +8,12 @@ import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { distanceKm } from "../../lib/geo";
 import { resolvePhotos } from "../profile/storage";
+import { computeAffinityPercentage } from "../profile/profile.router";
+import {
+  buildRomanticEligibilityWhere,
+  buildSwipeAndBlockExclusions,
+  partitionFeaturedAndFilterDistance,
+} from "./eligibility";
 
 const BATCH_SIZE = 10;
 const CANDIDATE_POOL_SIZE = 100;
@@ -84,55 +90,16 @@ router.get(
 
     const matcher = createMatcher(myProfile);
 
-    const swiped = await prisma.swipe.findMany({
-      where: { fromUserId: userId },
-      select: { toUserId: true },
-    });
-    const blocks = await prisma.block.findMany({
-      where: { OR: [{ userId }, { blockedUserId: userId }] },
-      select: { userId: true, blockedUserId: true },
-    });
-
-    const excludedIds = new Set<string>([
-      userId,
-      ...swiped.map((s) => s.toUserId),
-      ...blocks.map((b) => (b.userId === userId ? b.blockedUserId : b.userId)),
-    ]);
+    const excludedIds = await buildSwipeAndBlockExclusions(userId);
 
     const candidates = await prisma.user.findMany({
       where: {
         id: { notIn: Array.from(excludedIds) },
         // Un NPC marcado inactivo desde el panel de dev no debe aparecer en el
-        // descubrimiento de nadie más, aunque su perfil siga existiendo.
-        AND: [
-          { OR: [{ isNpc: false }, { npcProfile: { active: true } }] },
-          // emailVerified vive en User, no en Profile — por eso el filtro de
-          // "Filtros avanzados" > "Mostrar solo perfiles verificados" se aplica
-          // acá y no dentro del bloque profile.is de abajo.
-          ...(myProfile.requireVerifiedMatches ? [{ emailVerified: true }] : []),
-          {
-            // El bot FEATURED_MATCH debe llegarle a TODOS los usuarios reales
-            // sin importar su preferencia de género/edad — es "el único con
-            // el que todos terminan hablando", no un candidato más sujeto a
-            // las mismas reglas de afinidad romántica.
-            OR: [
-              {
-                profile: {
-                  is: {
-                    gender: myProfile.preferredGenders.length
-                      ? { in: myProfile.preferredGenders as ("MALE" | "FEMALE" | "OTHER")[] }
-                      : undefined,
-                    birthdate: {
-                      gte: yearsAgo(myProfile.maxAge),
-                      lte: yearsAgo(myProfile.minAge),
-                    },
-                  },
-                },
-              },
-              { npcProfile: { matchBehavior: "FEATURED_MATCH" } },
-            ],
-          },
-        ],
+        // descubrimiento de nadie más, aunque su perfil siga existiendo — ver
+        // eligibility.ts para el resto de la regla (edad/género/bypass del
+        // bot destacado).
+        ...buildRomanticEligibilityWhere(myProfile, { verifiedOnly: myProfile.requireVerifiedMatches }),
       },
       include: {
         profile: { include: { interests: true } },
@@ -144,7 +111,6 @@ router.get(
 
     const myLat = myProfile.lat;
     const myLng = myProfile.lng;
-    const hasOwnLocation = myLat != null && myLng != null;
 
     function distanceToCandidate(candidate: (typeof candidates)[number]): number | undefined {
       if (myLat == null || myLng == null || candidate.profile?.lat == null || candidate.profile?.lng == null) {
@@ -153,25 +119,13 @@ router.get(
       return distanceKm(myLat, myLng, candidate.profile.lat, candidate.profile.lng);
     }
 
-    function isFeatured(candidate: (typeof candidates)[number]): boolean {
-      return candidate.npcProfile?.matchBehavior === "FEATURED_MATCH";
-    }
-
-    // El bot destacado tampoco se filtra por distancia — es una conversación,
-    // no un plan presencial, y el punto es que le llegue a todo el mundo.
-    const withinDistance = hasOwnLocation
-      ? candidates.filter((candidate) => {
-          if (isFeatured(candidate)) return true;
-          const distance = distanceToCandidate(candidate);
-          return distance === undefined || distance <= myProfile.maxDistanceKm;
-        })
-      : candidates;
+    // Filtro de distancia (saltado para el destacado) + partición isFeatured
+    // — ver eligibility.ts, reusado tal cual por GET /discovery/cupido-recommendations.
+    const { featured, rest } = partitionFeaturedAndFilterDistance(candidates, myProfile);
 
     // Se antepone al resultado en vez de dejarlo al orden por afinidad de
     // intereses — así aparece pronto para un usuario nuevo, no en algún punto
     // arbitrario de las hasta 100 candidatas del pool.
-    const featured = withinDistance.filter(isFeatured);
-    const rest = withinDistance.filter((candidate) => !isFeatured(candidate));
     const sortedByAffinity = [
       ...featured,
       ...rest.sort((a, b) => matcher.sharedInterests(b.profile).length - matcher.sharedInterests(a.profile).length),
@@ -194,6 +148,151 @@ router.get(
     );
 
     res.json(batch);
+  })
+);
+
+const RECOMMENDATION_SLOTS = 3;
+
+// El bot NPC (destacado o decorativo) no tiene un Profile propio impulsado
+// por el quiz de Afinidad de Cupido en el mismo sentido que un usuario real
+// (nadie llenó el quiz "como" el bot) — se le asigna un porcentaje fijo alto
+// en vez de intentar calcular una señal que no existe. 92 (no 100): mismo
+// espíritu que el tope de computeAffinityPercentage, nunca prometer 100%.
+const NPC_AFFINITY_PERCENTAGE = 92;
+
+function totalAffinityScore(matcher: ReturnType<typeof createMatcher>, profile: ProfileLike): number {
+  return (
+    matcher.sharedInterests(profile).length +
+    matcher.sharedIntentions(profile).length +
+    matcher.sharedLanguages(profile).length
+  );
+}
+
+// GET /discovery/cupido-recommendations — carrusel de 3 tarjetas del quiz
+// "Afinidad de Cupido". Reusa la misma elegibilidad de /next (eligibility.ts)
+// para no duplicar la regla del bot destacado en un segundo lugar. Escalera
+// de respaldo explícita (ver plan): destacado -> reales por afinidad ->
+// decorativos elegibles -> decorativos con elegibilidad relajada. Si aun así
+// no se llega a 3 (mercado nuevo sin suficientes NPCs sembrados), se
+// devuelven los que se encontraron más un total real — nunca se asume que
+// siempre hay 3, y nunca se lanza/500 por un pool corto.
+router.get(
+  "/cupido-recommendations",
+  requireAuth,
+  requireRole("USER"),
+  asyncHandler(async (req, res) => {
+    const userId = req.userId as string;
+
+    const myProfile = await prisma.profile.findUnique({
+      where: { userId },
+      include: { interests: true },
+    });
+    if (!myProfile) throw new HttpError(400, "Complete your profile before browsing");
+
+    const matcher = createMatcher(myProfile);
+    const excludedIds = await buildSwipeAndBlockExclusions(userId);
+    const eligibilityWhere = buildRomanticEligibilityWhere(myProfile, {
+      verifiedOnly: myProfile.requireVerifiedMatches,
+    });
+
+    const pool = await prisma.user.findMany({
+      where: {
+        id: { notIn: Array.from(excludedIds) },
+        ...eligibilityWhere,
+      },
+      include: {
+        profile: { include: { interests: true } },
+        photos: { orderBy: { order: "asc" } },
+        npcProfile: { select: { matchBehavior: true } },
+      },
+      take: CANDIDATE_POOL_SIZE,
+    });
+
+    const { featured, rest } = partitionFeaturedAndFilterDistance(pool, myProfile);
+
+    // 2. Usuarios reales elegibles, ordenados por afinidad (createMatcher).
+    const realUsers = rest
+      .filter((candidate) => !candidate.isNpc)
+      .sort((a, b) => totalAffinityScore(matcher, b.profile) - totalAffinityScore(matcher, a.profile));
+
+    // 3. Bots decorativos elegibles (misma WHERE que el resto del pool) —
+    // todo NPC que llegue a `rest` es DECORATIVE_REJECT por definición (el
+    // único otro valor del enum, FEATURED_MATCH, ya quedó en `featured`).
+    const decorativeFromPool = rest.filter((candidate) => candidate.isNpc);
+
+    type Candidate = (typeof pool)[number];
+    const selected: Candidate[] = [];
+    const selectedIds = new Set<string>();
+
+    function take(list: Candidate[]): void {
+      for (const candidate of list) {
+        if (selected.length >= RECOMMENDATION_SLOTS) break;
+        if (selectedIds.has(candidate.id)) continue;
+        selected.push(candidate);
+        selectedIds.add(candidate.id);
+      }
+    }
+
+    // 1. Bot destacado, si es elegible → slot 1 (a lo sumo un bot destacado
+    // real en todo el roster, pero por si acaso solo se toma uno).
+    take(featured.slice(0, 1));
+    take(realUsers);
+    take(decorativeFromPool);
+
+    // 4. Si todavía faltan, relajar la WHERE de elegibilidad SOLO para bots
+    // decorativos (sin filtro de edad/género/distancia) — extensión directa
+    // del mismo principio que ya existe para el destacado: un bot decorativo
+    // nunca chatea de verdad, así que no hay riesgo en mostrarlo fuera de la
+    // preferencia romántica declarada.
+    if (selected.length < RECOMMENDATION_SLOTS) {
+      const relaxedDecorative = await prisma.user.findMany({
+        where: {
+          id: { notIn: Array.from(new Set([...excludedIds, ...selectedIds])) },
+          isNpc: true,
+          npcProfile: { matchBehavior: "DECORATIVE_REJECT", active: true },
+        },
+        include: {
+          profile: { include: { interests: true } },
+          photos: { orderBy: { order: "asc" } },
+          npcProfile: { select: { matchBehavior: true } },
+        },
+        take: RECOMMENDATION_SLOTS - selected.length,
+      });
+      take(relaxedDecorative);
+    }
+
+    // 5. Se devuelve lo que se haya encontrado (puede ser menos de 3) más un
+    // total real — el frontend debe poder renderizar 1-2 tarjetas o un
+    // estado vacío sin romperse.
+    const items = await Promise.all(
+      selected.map(async (candidate) => {
+        const isFeatured = candidate.npcProfile?.matchBehavior === "FEATURED_MATCH";
+        return {
+          id: candidate.id,
+          name: candidate.profile?.name ?? "",
+          age: candidate.profile ? ageFromBirthdate(candidate.profile.birthdate) : 0,
+          bio: candidate.profile?.bio ?? null,
+          photos: await resolvePhotos(candidate.photos),
+          country: candidate.profile?.country ?? null,
+          city: candidate.profile?.city ?? null,
+          sharedInterests: matcher.sharedInterests(candidate.profile),
+          isFeatured,
+          affinityPercent: candidate.isNpc
+            ? NPC_AFFINITY_PERCENTAGE
+            : computeAffinityPercentage(myProfile, {
+                candidateQuiz: candidate.profile ?? {
+                  seekingType: null,
+                  idealWeekend: null,
+                  partnerValue: null,
+                  wantsKids: null,
+                },
+                sharedSignalsCount: totalAffinityScore(matcher, candidate.profile),
+              }),
+        };
+      })
+    );
+
+    res.json({ items, total: items.length });
   })
 );
 

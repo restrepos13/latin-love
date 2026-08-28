@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import { AppShell } from '../components/AppShell'
 import { useToastStore } from '../stores/toastStore'
 
@@ -62,9 +63,18 @@ const FEATURES: AdvancedFeature[] = [
 ]
 
 export function AdvancedFeaturesPage() {
+  const navigate = useNavigate()
   const pushToast = useToastStore((state) => state.push)
 
   function handleFeatureClick(feature: AdvancedFeature) {
+    if (feature.key === 'cupido-ia') {
+      navigate('/cupido-ia')
+      return
+    }
+    if (feature.key === 'afinidad-cupido') {
+      navigate('/afinidad-cupido')
+      return
+    }
     pushToast({ title: 'Muy pronto', body: `${feature.title} todavía se está preparando.` })
   }
 
