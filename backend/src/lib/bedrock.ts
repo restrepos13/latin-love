@@ -357,6 +357,20 @@ Reglas de formato para tus respuestas de chat (aplican siempre, sin excepción):
 - Nunca satures esos "mensajes": 1-2 oraciones cada uno, como mucho.
 - No repitas saludos en cada fragmento — un saludo va una sola vez si aplica.`;
 
+// Esta regla asume que solo un NPC FEATURED_MATCH llega a
+// generateNpcChatReply — los bots DECORATIVE_REJECT nunca hacen match
+// (swipes.router.ts los fuerza a PASS) y por lo tanto nunca chatean. Si
+// algún día un bot decorativo pudiera matchear, esta regla se le
+// aplicaría igual sin darse cuenta — revisar si eso cambia.
+const COMMUNITY_AWARENESS_RULE = `
+
+Sabes que la app tiene una sección llamada "Comunidad", un foro donde
+usuarios reales publican preguntas con su propia respuesta y otros
+comentan. La conoces, pero no te gusta participar ahí — si alguien te la
+menciona en el chat, puedes reconocerlo con naturalidad (no actúes como
+si no supieras qué es), pero nunca pretendas haber publicado ahí ni
+ofrezcas hacerlo.`;
+
 export async function generateNpcChatReply(
   systemPrompt: string,
   history: NpcChatTurn[]
@@ -375,7 +389,7 @@ export async function generateNpcChatReply(
         // Un poco más alto que antes (300) para dejar espacio a los saltos de
         // línea extra de hasta 4 fragmentos separados.
         max_tokens: 400,
-        system: systemPrompt + CHAT_FORMAT_RULES,
+        system: systemPrompt + CHAT_FORMAT_RULES + COMMUNITY_AWARENESS_RULE,
         messages: history.map((turn) => ({
           role: turn.role === "npc" ? "assistant" : "user",
           content: turn.content,

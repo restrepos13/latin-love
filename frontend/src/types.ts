@@ -532,3 +532,41 @@ export interface AiUsageResponse {
   byDay: AiUsageDayStat[]
   recent: AiUsageLogEntry[]
 }
+
+export interface CommunityAuthorSummary {
+  id: string
+  name: string
+  photoUrl: string | null
+  country: string | null
+  city: string | null
+  isOnline: boolean
+}
+
+export interface CommunityQuestion {
+  id: string
+  question: string
+  answer: string
+  createdAt: string
+  author: CommunityAuthorSummary
+  likeCount: number
+  commentCount: number
+  likedByMe: boolean
+  savedByMe: boolean
+  isMine: boolean
+}
+
+export interface CommunityQuestionsResponse {
+  items: CommunityQuestion[]
+  total: number
+  page: number
+  pageSize: number
+  hasMore: boolean
+}
+
+export interface CommunityComment {
+  id: string
+  body: string
+  createdAt: string
+  author: { id: string; name: string; photoUrl: string | null }
+  isMine: boolean
+}

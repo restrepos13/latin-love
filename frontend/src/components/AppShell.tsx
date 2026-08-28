@@ -29,7 +29,7 @@ const NAV_ITEMS: NavItem[] = [
 
 // Rutas del sidebar que todavía no tienen pantalla propia — se muestran tal como en el
 // diseño, pero inertes (sin navegar) hasta que lleguen esas capturas.
-const INERT_ROUTES = new Set<string>(['/community'])
+const INERT_ROUTES = new Set<string>()
 
 interface OwnProfileSummary {
   name: string

@@ -23,6 +23,7 @@ import notificationsRouter, { pushRouter } from "./modules/notifications/notific
 import campaignsRouter from "./modules/campaigns/campaigns.router";
 import unsubscribeRouter from "./modules/campaigns/unsubscribe.router";
 import eventsRouter from "./modules/events/events.router";
+import communityRouter from "./modules/community/community.router";
 
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -69,6 +70,7 @@ export function createApp() {
   app.use("/notifications", notificationsRouter);
   app.use("/push", pushRouter);
   app.use("/events", eventsRouter);
+  app.use("/community", communityRouter);
   // Sin auth a propósito — quien hace clic en el link de un correo no tiene
   // una sesión iniciada en el navegador que lo abre.
   app.use(unsubscribeRouter);

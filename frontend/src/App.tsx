@@ -19,6 +19,7 @@ import { MatchesPage } from './pages/MatchesPage'
 import { ChatPage } from './pages/ChatPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { NotificationsPage } from './pages/NotificationsPage'
+import { CommunityPage } from './pages/CommunityPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { AdminPage } from './pages/AdminPage'
 import { NpcEditorPage } from './pages/NpcEditorPage'
@@ -138,6 +139,16 @@ export default function App() {
             <ProtectedRoute>
               <RequireUserRole>
                 <NotificationsPage />
+              </RequireUserRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/community"
+          element={
+            <ProtectedRoute>
+              <RequireUserRole>
+                <CommunityPage />
               </RequireUserRole>
             </ProtectedRoute>
           }

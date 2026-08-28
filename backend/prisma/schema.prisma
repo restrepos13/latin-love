@@ -154,6 +154,11 @@ model User {
 
   recommendationsSent RecommendationSent[] @relation("RecommendationSentFrom")
 
+  communityQuestions CommunityQuestion[]
+  communityLikes     CommunityLike[]
+  communitySaves     CommunitySave[]
+  communityComments  CommunityComment[]
+
   @@index([isNpc])
   @@index([createdAt])
   @@index([suspendedAt])
@@ -585,4 +590,50 @@ model RecommendationSent {
   user User @relation("RecommendationSentFrom", fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, candidateId])
+}
+
+model CommunityQuestion {
+  id        String   @id @default(cuid())
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  question  String
+  answer    String
+  createdAt DateTime @default(now())
+
+  likes    CommunityLike[]
+  saves    CommunitySave[]
+  comments CommunityComment[]
+
+  @@index([createdAt])
+}
+
+model CommunityLike {
+  id         String   @id @default(cuid())
+  questionId String
+  userId     String
+  createdAt  DateTime @default(now())
+  question   CommunityQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([questionId, userId])
+}
+
+model CommunitySave {
+  id         String   @id @default(cuid())
+  questionId String
+  userId     String
+  createdAt  DateTime @default(now())
+  question   CommunityQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([questionId, userId])
+}
+
+model CommunityComment {
+  id         String   @id @default(cuid())
+  questionId String
+  authorId   String
+  body       String
+  createdAt  DateTime @default(now())
+  question   CommunityQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  author     User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  @@index([questionId, createdAt])
 }

@@ -343,3 +343,131 @@ describe("GET /admin/ai-usage", () => {
     expect(res.status).toBe(403);
   });
 });
+
+describe("GET /community/questions", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).get("/community/questions");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app).get("/community/questions").set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
+describe("POST /community/questions", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).post("/community/questions").send({});
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app)
+        .post("/community/questions")
+        .set("Authorization", bearerFor(role))
+        .send({});
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
+describe("DELETE /community/questions/:id", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).delete("/community/questions/fake-id");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app)
+        .delete("/community/questions/fake-id")
+        .set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
+describe("POST /community/questions/:id/like", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).post("/community/questions/fake-id/like");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app)
+        .post("/community/questions/fake-id/like")
+        .set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
+describe("POST /community/questions/:id/save", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).post("/community/questions/fake-id/save");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app)
+        .post("/community/questions/fake-id/save")
+        .set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
+describe("GET /community/questions/:id/comments", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).get("/community/questions/fake-id/comments");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app)
+        .get("/community/questions/fake-id/comments")
+        .set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
+describe("POST /community/questions/:id/comments", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).post("/community/questions/fake-id/comments").send({});
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app)
+        .post("/community/questions/fake-id/comments")
+        .set("Authorization", bearerFor(role))
+        .send({});
+      expect(res.status).toBe(403);
+    }
+  });
+});
+
+describe("DELETE /community/comments/:id", () => {
+  it("rejects requests without an access token with 401", async () => {
+    const res = await request(app).delete("/community/comments/fake-id");
+    expect(res.status).toBe(401);
+  });
+
+  it("rejects ADMIN/DEV (not participants) with 403", async () => {
+    for (const role of ["ADMIN", "DEV"] as const) {
+      const res = await request(app)
+        .delete("/community/comments/fake-id")
+        .set("Authorization", bearerFor(role));
+      expect(res.status).toBe(403);
+    }
+  });
+});
