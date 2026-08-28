@@ -7,8 +7,9 @@ import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
 import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
-import { bedrockEnabled } from "../../config/env";
+import { bedrockEnabled, imageGenEnabled } from "../../config/env";
 import { suggestNpcTraits, auditChatReply, type AuditChatTurn } from "../../lib/bedrock";
+import { generateImage, IMAGE_ASPECT_RATIOS } from "../../lib/imageGeneration";
 import { gatherSystemAuditContext } from "../../lib/auditContext";
 import {
   npcProfileSchema,
@@ -732,6 +733,42 @@ router.get(
       byDay: [...byDayMap.entries()].map(([date, costUsd]) => ({ date, costUsd })),
       recent,
     });
+  })
+);
+
+// Límite propio, más bajo que bedrockAdminLimiter: cada llamada acá cuesta
+// dinero real por imagen (~$0.14), no una fracción de centavo como las
+// llamadas de texto — un loop por error acá sale mucho más caro.
+const imageGenLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => (req.userId as string) ?? "anonymous",
+});
+
+const imageGenSchema = z.object({
+  prompt: z.string().trim().min(3).max(2000),
+  aspectRatio: z.enum(IMAGE_ASPECT_RATIOS).default("1:1"),
+});
+
+router.post(
+  "/image-gen",
+  requireAuth,
+  requireRole("DEV"),
+  imageGenLimiter,
+  asyncHandler(async (req, res) => {
+    if (!imageGenEnabled) {
+      throw new HttpError(503, "El generador de imágenes no está configurado en este entorno.", "IMAGE_GEN_DISABLED");
+    }
+    const { prompt, aspectRatio } = imageGenSchema.parse(req.body);
+
+    const image = await generateImage(prompt, aspectRatio);
+    if (!image) {
+      throw new HttpError(502, "No se pudo generar la imagen, intenta de nuevo.", "IMAGE_GEN_FAILED");
+    }
+
+    res.json({ image: `data:image/png;base64,${image}` });
   })
 );
 

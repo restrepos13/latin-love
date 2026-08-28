@@ -1,0 +1,100 @@
+import { useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
+import { isAxiosError } from 'axios'
+import { Navbar } from '../components/Navbar'
+import { api } from '../lib/api'
+
+const ASPECT_RATIOS = ['1:1', '16:9', '21:9', '2:3', '3:2', '4:5', '5:4', '9:16', '9:21'] as const
+
+export function ImageGenPage() {
+  const [prompt, setPrompt] = useState('')
+  const [aspectRatio, setAspectRatio] = useState<(typeof ASPECT_RATIOS)[number]>('1:1')
+  const [image, setImage] = useState<string | null>(null)
+  const [isGenerating, setIsGenerating] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    const text = prompt.trim()
+    if (!text || isGenerating) return
+
+    setIsGenerating(true)
+    setError(null)
+    try {
+      const { data } = await api.post<{ image: string }>('/admin/image-gen', {
+        prompt: text,
+        aspectRatio,
+      })
+      setImage(data.image)
+    } catch (err) {
+      const message = isAxiosError(err) ? err.response?.data?.message : undefined
+      setError(message ?? 'No se pudo generar la imagen.')
+    } finally {
+      setIsGenerating(false)
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-gray-50">
+      <Navbar />
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-6">
+        <Link to="/admin" className="text-xs font-semibold text-gray-400 hover:text-gray-600">
+          ← Volver al dashboard
+        </Link>
+        <h1 className="mt-1 text-2xl font-extrabold text-brand-600">Generar imágenes</h1>
+        <p className="mt-1 text-sm text-gray-500">
+          Stable Image Ultra (AWS Bedrock) — útil para probar fotos de personajes IA antes de
+          integrarlo al resto del sistema.
+        </p>
+
+        <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3 rounded-xl bg-white p-4 shadow-sm">
+          <textarea
+            value={prompt}
+            onChange={(event) => setPrompt(event.target.value)}
+            placeholder="Describe la imagen que quieres generar..."
+            rows={4}
+            className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none"
+          />
+
+          <label className="flex items-center gap-2 text-sm text-gray-600">
+            Formato
+            <select
+              value={aspectRatio}
+              onChange={(event) => setAspectRatio(event.target.value as (typeof ASPECT_RATIOS)[number])}
+              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-brand-500 focus:outline-none"
+            >
+              {ASPECT_RATIOS.map((ratio) => (
+                <option key={ratio} value={ratio}>
+                  {ratio}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <button
+            type="submit"
+            disabled={isGenerating || !prompt.trim()}
+            className="self-start rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+          >
+            {isGenerating ? 'Generando...' : 'Generar imagen'}
+          </button>
+        </form>
+
+        {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
+
+        {image && (
+          <div className="mt-4 rounded-xl bg-white p-4 shadow-sm">
+            <img src={image} alt="Imagen generada" className="w-full rounded-lg" />
+            <a
+              href={image}
+              download="imagen-generada.png"
+              className="mt-3 inline-block rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+            >
+              Descargar
+            </a>
+          </div>
+        )}
+      </main>
+    </div>
+  )
+}

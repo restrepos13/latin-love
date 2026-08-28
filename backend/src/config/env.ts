@@ -25,6 +25,11 @@ const envSchema = z.object({
   // Nivel premium de la cascada ("sol") — también vía Bedrock, mismo cliente/
   // credenciales que Haiku/Sonnet, solo cambia el modelo invocado.
   BEDROCK_SOL_MODEL_ID: z.string().optional(),
+  // Stable Image Ultra vive en una región de Bedrock distinta a AWS_REGION —
+  // reusa AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY, pero necesita su propio
+  // cliente scoped a esta región.
+  BEDROCK_IMAGE_REGION: z.string().optional(),
+  BEDROCK_IMAGE_MODEL_ID: z.string().optional(),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.coerce.number().optional(),
   SMTP_USER: z.string().optional(),
@@ -76,6 +81,13 @@ export const sonnetEnabled = Boolean(bedrockEnabled && env.BEDROCK_SONNET_MODEL_
 // Mismo cliente/credenciales de Bedrock que Haiku/Sonnet — el nivel premium
 // también vive en Bedrock, no en una API separada.
 export const solEnabled = Boolean(bedrockEnabled && env.BEDROCK_SOL_MODEL_ID);
+
+// No depende de bedrockEnabled — usa las mismas credenciales AWS, pero un
+// cliente scoped a otra región (BEDROCK_IMAGE_REGION), así que puede estar
+// activo aunque BEDROCK_MODEL_ID (región AWS_REGION) no lo esté, o viceversa.
+export const imageGenEnabled = Boolean(
+  env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY && env.BEDROCK_IMAGE_REGION && env.BEDROCK_IMAGE_MODEL_ID
+);
 
 export const smtpEnabled = Boolean(env.SMTP_HOST && env.SMTP_PORT && env.SMTP_USER && env.SMTP_PASS);
 

@@ -24,6 +24,7 @@ import { SettingsPage } from './pages/SettingsPage'
 import { AdminPage } from './pages/AdminPage'
 import { NpcEditorPage } from './pages/NpcEditorPage'
 import { AuditChatPage } from './pages/AuditChatPage'
+import { ImageGenPage } from './pages/ImageGenPage'
 import { AiUsagePage } from './pages/AiUsagePage'
 import { BugsPage } from './pages/BugsPage'
 import { CampaignsPage } from './pages/CampaignsPage'
@@ -253,6 +254,16 @@ export default function App() {
             <ProtectedRoute>
               <RequireRole roles={['DEV']}>
                 <AiUsagePage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/image-gen"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['DEV']}>
+                <ImageGenPage />
               </RequireRole>
             </ProtectedRoute>
           }

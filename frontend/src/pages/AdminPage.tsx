@@ -161,6 +161,12 @@ export function AdminPage() {
             >
               📣 Campañas
             </Link>
+            <Link
+              to="/admin/image-gen"
+              className="flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50"
+            >
+              🖼️ Generar imágenes
+            </Link>
           </div>
         )}
 
