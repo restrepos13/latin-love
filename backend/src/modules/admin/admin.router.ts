@@ -748,7 +748,12 @@ const imageGenLimiter = rateLimit({
 });
 
 const imageGenSchema = z.object({
-  prompt: z.string().trim().min(3).max(2000),
+  // 2000 se quedaba corto para un prompt estructurado tipo JSON (resolución,
+  // iluminación, encuadre, etc.) — confirmado en vivo que un prompt real de
+  // ese estilo lo supera y Zod lo rechazaba con 400 antes de llegar a
+  // Bedrock. 8000 deja margen amplio bajo el límite real de la API de
+  // Stability (10000 caracteres).
+  prompt: z.string().trim().min(3).max(8000),
   aspectRatio: z.enum(IMAGE_ASPECT_RATIOS).default("1:1"),
 });
 

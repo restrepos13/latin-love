@@ -6,6 +6,9 @@ import { api } from '../lib/api'
 
 const ASPECT_RATIOS = ['1:1', '16:9', '21:9', '2:3', '3:2', '4:5', '5:4', '9:16', '9:21'] as const
 
+// Debe coincidir con el máximo del schema del backend (admin.router.ts).
+const MAX_PROMPT_LENGTH = 8000
+
 export function ImageGenPage() {
   const [prompt, setPrompt] = useState('')
   const [aspectRatio, setAspectRatio] = useState<(typeof ASPECT_RATIOS)[number]>('1:1')
@@ -27,8 +30,13 @@ export function ImageGenPage() {
       })
       setImage(data.image)
     } catch (err) {
-      const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      setError(message ?? 'No se pudo generar la imagen.')
+      // Cuando el backend rechaza el body (ZodError), el mensaje genérico es
+      // "Validation failed" y el detalle real vive en `issues` — mostrarlo
+      // evita quedarse sin saber qué campo falló (ej. el prompt superó el
+      // límite de caracteres).
+      const data = isAxiosError(err) ? err.response?.data : undefined
+      const issueMessage = Array.isArray(data?.issues) ? data.issues[0]?.message : undefined
+      setError(issueMessage ?? data?.message ?? 'No se pudo generar la imagen.')
     } finally {
       setIsGenerating(false)
     }
@@ -55,6 +63,9 @@ export function ImageGenPage() {
             rows={4}
             className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none"
           />
+          <p className={`-mt-2 text-right text-xs ${prompt.length > MAX_PROMPT_LENGTH ? 'text-red-500' : 'text-gray-400'}`}>
+            {prompt.length} / {MAX_PROMPT_LENGTH}
+          </p>
 
           <label className="flex items-center gap-2 text-sm text-gray-600">
             Formato
