@@ -756,6 +756,9 @@ const imageGenSchema = z.object({
   prompt: z.string().trim().min(3).max(8000),
   negativePrompt: z.string().trim().max(8000).optional(),
   aspectRatio: z.enum(IMAGE_ASPECT_RATIOS).default("1:1"),
+  // Rango exacto de la API de Stability. Reusar la semilla de una generación
+  // que salió bien es lo que permite volver al mismo personaje.
+  seed: z.number().int().min(0).max(4294967295).optional(),
 });
 
 router.post(
@@ -767,9 +770,9 @@ router.post(
     if (!imageGenEnabled) {
       throw new HttpError(503, "El generador de imágenes no está configurado en este entorno.", "IMAGE_GEN_DISABLED");
     }
-    const { prompt, negativePrompt, aspectRatio } = imageGenSchema.parse(req.body);
+    const { prompt, negativePrompt, aspectRatio, seed } = imageGenSchema.parse(req.body);
 
-    const result = await generateImage(prompt, aspectRatio, negativePrompt);
+    const result = await generateImage(prompt, aspectRatio, { negativePrompt, seed });
     if (!result.ok) {
       // El filtro de contenido no es un fallo del sistema: el prompt es
       // recuperable reescribiéndolo, así que se dice explícitamente en vez de
@@ -784,7 +787,7 @@ router.post(
       throw new HttpError(502, "No se pudo generar la imagen, intenta de nuevo.", "IMAGE_GEN_FAILED");
     }
 
-    res.json({ image: `data:image/png;base64,${result.image}` });
+    res.json({ image: `data:image/png;base64,${result.image}`, seed: result.seed });
   })
 );
 

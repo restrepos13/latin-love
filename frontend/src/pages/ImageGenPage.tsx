@@ -24,6 +24,14 @@ export function ImageGenPage() {
   const [isGenerating, setIsGenerating] = useState(false)
   const [isOptimizing, setIsOptimizing] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // Semilla que se ENVÍA (vacío = aleatoria) vs la que Bedrock reportó haber
+  // usado. Fijar la primera con el valor de la segunda es lo que permite
+  // volver al mismo personaje cambiando solo la escena.
+  const [seed, setSeed] = useState('')
+  const [lastSeed, setLastSeed] = useState<number | null>(null)
+
+  const isTooLong = prompt.length > MAX_PROMPT_LENGTH
+  const isBusy = isGenerating || isOptimizing
 
   // Cuando el backend rechaza el body (ZodError), el mensaje genérico es
   // "Validation failed" y el detalle real vive en `issues` — mostrarlo evita
@@ -62,12 +70,15 @@ export function ImageGenPage() {
     setIsGenerating(true)
     setError(null)
     try {
-      const { data } = await api.post<{ image: string }>('/admin/image-gen', {
+      const parsedSeed = seed.trim() ? Number(seed.trim()) : undefined
+      const { data } = await api.post<{ image: string; seed: number | null }>('/admin/image-gen', {
         prompt: text,
         negativePrompt: negativePrompt.trim() || undefined,
         aspectRatio,
+        seed: Number.isFinite(parsedSeed) ? parsedSeed : undefined,
       })
       setImage(data.image)
+      setLastSeed(data.seed)
     } catch (err) {
       setError(readError(err, 'No se pudo generar la imagen.'))
     } finally {
@@ -117,25 +128,38 @@ export function ImageGenPage() {
             className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none"
           />
 
-          <label className="flex items-center gap-2 text-sm text-gray-600">
-            Formato
-            <select
-              value={aspectRatio}
-              onChange={(event) => setAspectRatio(event.target.value as (typeof ASPECT_RATIOS)[number])}
-              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-brand-500 focus:outline-none"
-            >
-              {ASPECT_RATIOS.map((ratio) => (
-                <option key={ratio} value={ratio}>
-                  {ratio}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="flex items-center gap-2 text-sm text-gray-600">
+              Formato
+              <select
+                value={aspectRatio}
+                onChange={(event) => setAspectRatio(event.target.value as (typeof ASPECT_RATIOS)[number])}
+                className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-brand-500 focus:outline-none"
+              >
+                {ASPECT_RATIOS.map((ratio) => (
+                  <option key={ratio} value={ratio}>
+                    {ratio}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex items-center gap-2 text-sm text-gray-600">
+              Semilla
+              <input
+                value={seed}
+                onChange={(event) => setSeed(event.target.value.replace(/\D/g, ''))}
+                placeholder="aleatoria"
+                inputMode="numeric"
+                className="w-32 rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-brand-500 focus:outline-none"
+              />
+            </label>
+          </div>
 
           <div className="flex flex-wrap gap-2">
             <button
               type="submit"
-              disabled={isGenerating || isOptimizing || !prompt.trim()}
+              disabled={isBusy || !prompt.trim() || isTooLong}
               className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
             >
               {isGenerating ? 'Generando...' : 'Generar imagen'}
@@ -143,7 +167,7 @@ export function ImageGenPage() {
             <button
               type="button"
               onClick={() => void handleOptimize()}
-              disabled={isGenerating || isOptimizing || !prompt.trim()}
+              disabled={isBusy || !prompt.trim()}
               className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
             >
               {isOptimizing ? 'Optimizando...' : '✨ Optimizar con IA'}
@@ -156,13 +180,32 @@ export function ImageGenPage() {
         {image && (
           <div className="mt-4 rounded-xl bg-white p-4 shadow-sm">
             <img src={image} alt="Imagen generada" className="w-full rounded-lg" />
-            <a
-              href={image}
-              download="imagen-generada.png"
-              className="mt-3 inline-block rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-            >
-              Descargar
-            </a>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <a
+                href={image}
+                download="imagen-generada.png"
+                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+              >
+                Descargar
+              </a>
+              {lastSeed !== null && (
+                <button
+                  type="button"
+                  onClick={() => setSeed(String(lastSeed))}
+                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                >
+                  Reusar semilla {lastSeed}
+                </button>
+              )}
+            </div>
+            {lastSeed !== null && (
+              <p className="mt-2 text-xs text-gray-400">
+                Ojo: probado contra el modelo, la semilla <strong>no</strong> hace la salida
+                reproducible ni mantiene el mismo personaje entre fotos — el endpoint la acepta y la
+                devuelve, pero cada generación sale distinta igual. Queda expuesta por si el
+                comportamiento cambia.
+              </p>
+            )}
           </div>
         )}
       </main>

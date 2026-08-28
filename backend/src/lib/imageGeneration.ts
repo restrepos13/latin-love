@@ -29,6 +29,14 @@ const COST_PER_IMAGE_USD = 0.14;
 interface StableImageResponse {
   images?: string[];
   finish_reasons?: (string | null)[];
+  // Bedrock devuelve la semilla que realmente usó (antes se descartaba).
+  // OJO: probado en vivo contra este endpoint, la semilla NO hace la salida
+  // determinista — mismo prompt + misma semilla dio dos imágenes distintas, y
+  // misma semilla + prompt distinto dio dos personas distintas. Se manda y se
+  // devuelve porque es un parámetro documentado de la API, pero no sirve como
+  // mecanismo de consistencia de personaje: para eso haría falta image-to-image
+  // (campo `image` + `strength`, no implementado acá).
+  seeds?: number[];
 }
 
 // "filtered" se distingue de "error" a propósito: el filtro de contenido de
@@ -37,8 +45,14 @@ interface StableImageResponse {
 // un error genérico dejaba al dev sin saber que el problema era su texto (y no
 // AWS), que es exactamente lo que pasó la primera vez que se usó esto.
 export type ImageGenerationResult =
-  | { ok: true; image: string }
+  | { ok: true; image: string; seed: number | null }
   | { ok: false; reason: "filtered" | "error" };
+
+export interface GenerateImageOptions {
+  negativePrompt?: string;
+  // Rango válido de la API: 0–4294967295. 0 (u omitirlo) = aleatoria.
+  seed?: number;
+}
 
 // Nunca lanza: Bedrock apagado, modelo sin acceso o cualquier fallo de red
 // vuelven como { ok: false } — el llamador (el endpoint DEV) decide qué
@@ -46,9 +60,11 @@ export type ImageGenerationResult =
 export async function generateImage(
   prompt: string,
   aspectRatio: ImageAspectRatio,
-  negativePrompt?: string
+  options: GenerateImageOptions = {}
 ): Promise<ImageGenerationResult> {
   if (!client) return { ok: false, reason: "error" };
+
+  const { negativePrompt, seed } = options;
 
   try {
     const command = new InvokeModelCommand({
@@ -61,6 +77,7 @@ export async function generateImage(
         // "negative prompt" escrito dentro del prompt principal se leía como
         // algo A INCLUIR en la imagen, no a excluir.
         ...(negativePrompt ? { negative_prompt: negativePrompt } : {}),
+        ...(typeof seed === "number" ? { seed } : {}),
         mode: "text-to-image",
         aspect_ratio: aspectRatio,
         output_format: "png",
@@ -70,17 +87,22 @@ export async function generateImage(
     const response = await client.send(command);
     const payload: StableImageResponse = JSON.parse(new TextDecoder().decode(response.body));
 
-    void recordImageUsage();
-
     const image = payload.images?.[0];
     if (!image) {
       const reasons = payload.finish_reasons ?? [];
       const wasFiltered = reasons.some((reason) => typeof reason === "string" && reason.includes("Filter"));
       console.error("generateImage: respuesta sin imagen", { finishReasons: reasons });
+      // Se registra igual, pero marcado: no está verificado si AWS cobra una
+      // petición bloqueada por el filtro, así que dejarla indistinguible de una
+      // generación real haría que el panel de gasto mienta en un sentido u
+      // otro. Con la marca, el número se puede leer bien en cualquier caso.
+      void recordImageUsage(wasFiltered ? "filtered" : "no_image");
       return { ok: false, reason: wasFiltered ? "filtered" : "error" };
     }
 
-    return { ok: true, image };
+    void recordImageUsage();
+
+    return { ok: true, image, seed: payload.seeds?.[0] ?? null };
   } catch (err) {
     console.error("generateImage failed", err);
     return { ok: false, reason: "error" };
@@ -90,7 +112,7 @@ export async function generateImage(
 // Registro de gasto separado de recordAiUsage (bedrock.ts) porque este costo
 // es fijo por imagen, no calculado a partir de inputTokens/outputTokens —
 // nunca lanza, es puro registro para el panel de gasto.
-async function recordImageUsage(): Promise<void> {
+async function recordImageUsage(reason?: string): Promise<void> {
   try {
     await prisma.aiUsageLog.create({
       data: {
@@ -99,6 +121,7 @@ async function recordImageUsage(): Promise<void> {
         inputTokens: 0,
         outputTokens: 0,
         estimatedCostUsd: COST_PER_IMAGE_USD,
+        reason,
       },
     });
   } catch (err) {
@@ -113,7 +136,9 @@ Responde ÚNICAMENTE con un objeto JSON válido, sin texto adicional ni bloques 
 
 Reglas:
 - "prompt": una sola descripción en INGLÉS, en lenguaje natural corrido (frases separadas por comas y puntos), describiendo la imagen como se la describirías a un fotógrafo. NUNCA devuelvas JSON, llaves, comillas de campos ni pares clave-valor dentro de este texto — el modelo de imagen lee el texto literal y la sintaxis lo confunde.
-- Máximo 1500 caracteres. Si la entrada trae mucho detalle, prioriza: sujeto y su apariencia física, ropa, pose, escena/lugar, iluminación, y estilo/cámara. Descarta lo redundante o lo que no sea visible en una foto.
+- Máximo 1200 caracteres, y mientras más corto mejor. Este modelo usa dos encoders CLIP con una ventana dura de 77 tokens (~300 caracteres): TODO lo que pase de ahí lo ve solo T5, no CLIP, y cuando los dos encoders "no coinciden" el modelo fusiona sujetos (produce caras o cuerpos mezclados).
+- Por eso el ORDEN importa: mete en las primeras ~300 caracteres lo que define la foto — quién es el sujeto, qué hace y dónde. Los detalles finos (textura de piel, imperfecciones de lente, estilo de cámara) van al final, donde perderlos no rompe la imagen.
+- Descarta lo redundante, lo que no sea visible en una foto, y los términos meta que no aportan contenido visual ("high resolution", "sharpness", "8k", "quality"). Gastan presupuesto de tokens sin cambiar la imagen.
 - "negativePrompt": lista corta separada por comas, en inglés, SOLO con lo que NO debe aparecer. Si la entrada trae un campo tipo "negative_prompt", "avoid", "exclude" o similar, su contenido va ACÁ y nunca dentro de "prompt". Si no hay nada que excluir, devuelve una cadena vacía.
 - El filtro de contenido de Stability rechaza prompts con descripciones corporales sexualizadas. Reformula ese tipo de descripciones en términos neutros de vestuario y encuadre (por ejemplo, describe la ropa y la pose, no las proporciones del cuerpo), o simplemente omítelas. Nunca produzcas contenido sexual ni de menores de edad.
 - Si la entrada ofrece VARIAS opciones alternativas para lo mismo (por ejemplo una lista de estilos de foto posibles, o varias poses), elige UNA sola y descríbela de forma concreta. Nunca las mezcles en una misma frase: el modelo de imagen no entiende "o", y pedirle dos encuadres a la vez produce imágenes incoherentes. Ejemplo: si la entrada permite "selfie frontal" o "selfie al espejo", quédate con una y describe explícitamente qué hace con el celular.
