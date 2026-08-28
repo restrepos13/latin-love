@@ -29,6 +29,10 @@ export function ImageGenPage() {
   // volver al mismo personaje cambiando solo la escena.
   const [seed, setSeed] = useState('')
   const [lastSeed, setLastSeed] = useState<number | null>(null)
+  // Qué texto vio realmente el modelo. Si el backend convirtió un prompt
+  // estructurado, sin mostrarlo la conversión sería una caja negra.
+  const [usedPrompt, setUsedPrompt] = useState<string | null>(null)
+  const [wasAutoOptimized, setWasAutoOptimized] = useState(false)
 
   const isTooLong = prompt.length > MAX_PROMPT_LENGTH
   const isBusy = isGenerating || isOptimizing
@@ -71,7 +75,12 @@ export function ImageGenPage() {
     setError(null)
     try {
       const parsedSeed = seed.trim() ? Number(seed.trim()) : undefined
-      const { data } = await api.post<{ image: string; seed: number | null }>('/admin/image-gen', {
+      const { data } = await api.post<{
+        image: string
+        seed: number | null
+        usedPrompt: string
+        autoOptimized: boolean
+      }>('/admin/image-gen', {
         prompt: text,
         negativePrompt: negativePrompt.trim() || undefined,
         aspectRatio,
@@ -79,6 +88,8 @@ export function ImageGenPage() {
       })
       setImage(data.image)
       setLastSeed(data.seed)
+      setUsedPrompt(data.usedPrompt)
+      setWasAutoOptimized(data.autoOptimized)
     } catch (err) {
       setError(readError(err, 'No se pudo generar la imagen.'))
     } finally {
@@ -116,7 +127,8 @@ export function ImageGenPage() {
               Esto parece JSON. El modelo lee el prompt como texto literal, así que las llaves,
               comillas y nombres de campos entran en la descripción — y un <code>negative_prompt</code>{' '}
               escrito adentro se interpreta como algo <strong>a incluir</strong> en la imagen.
-              Usa “Optimizar con IA” para convertirlo a lenguaje natural.
+              Se convertirá <strong>automáticamente</strong> a lenguaje natural al generar; usa
+              “Optimizar con IA” si quieres verlo y ajustarlo antes.
             </div>
           )}
 
@@ -198,6 +210,25 @@ export function ImageGenPage() {
                 </button>
               )}
             </div>
+            {usedPrompt && (
+              <details className="mt-3 rounded-lg bg-gray-50 p-3 text-xs text-gray-600">
+                <summary className="cursor-pointer font-semibold">
+                  {wasAutoOptimized
+                    ? 'Tu prompt se convirtió automáticamente — ver el texto que recibió el modelo'
+                    : 'Ver el prompt que recibió el modelo'}
+                </summary>
+                <p className="mt-2 whitespace-pre-wrap">{usedPrompt}</p>
+                {wasAutoOptimized && (
+                  <button
+                    type="button"
+                    onClick={() => setPrompt(usedPrompt)}
+                    className="mt-2 rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-semibold text-gray-700 hover:bg-gray-50"
+                  >
+                    Usar este texto como mi prompt
+                  </button>
+                )}
+              </details>
+            )}
             {lastSeed !== null && (
               <p className="mt-2 text-xs text-gray-400">
                 Ojo: probado contra el modelo, la semilla <strong>no</strong> hace la salida

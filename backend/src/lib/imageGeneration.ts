@@ -150,6 +150,15 @@ export interface OptimizedImagePrompt {
   negativePrompt: string;
 }
 
+// Un prompt con sintaxis de JSON (o muy largo) es exactamente el caso que este
+// modelo no sabe leer: se le va la ventana de CLIP en llaves, comillas y
+// nombres de campo. Se detecta para poder convertirlo automáticamente en vez de
+// depender de que el dev se acuerde de apretar un botón — dejar el camino malo
+// como predeterminado hacía que el arreglo no arreglara nada en la práctica.
+export function looksStructured(text: string): boolean {
+  return /^\s*[{[]/.test(text) || /"\s*:\s*"/.test(text) || text.length > 1200;
+}
+
 // Convierte una descripción estructurada (JSON de ficha de personaje, lista de
 // campos, etc.) en un prompt en lenguaje natural + un negative prompt aparte.
 // Existe porque Stable Image Ultra lee el prompt como TEXTO LITERAL: al pegarle

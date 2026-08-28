@@ -9,7 +9,12 @@ import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { bedrockEnabled, imageGenEnabled } from "../../config/env";
 import { suggestNpcTraits, auditChatReply, type AuditChatTurn } from "../../lib/bedrock";
-import { generateImage, optimizeImagePrompt, IMAGE_ASPECT_RATIOS } from "../../lib/imageGeneration";
+import {
+  generateImage,
+  optimizeImagePrompt,
+  looksStructured,
+  IMAGE_ASPECT_RATIOS,
+} from "../../lib/imageGeneration";
 import { gatherSystemAuditContext } from "../../lib/auditContext";
 import {
   npcProfileSchema,
@@ -756,9 +761,12 @@ const imageGenSchema = z.object({
   prompt: z.string().trim().min(3).max(8000),
   negativePrompt: z.string().trim().max(8000).optional(),
   aspectRatio: z.enum(IMAGE_ASPECT_RATIOS).default("1:1"),
-  // Rango exacto de la API de Stability. Reusar la semilla de una generación
-  // que salió bien es lo que permite volver al mismo personaje.
+  // Rango exacto de la API de Stability.
   seed: z.number().int().min(0).max(4294967295).optional(),
+  // Por defecto true: el caso común es pegar una ficha estructurada, y mandarla
+  // cruda al modelo es justamente lo que produce imágenes sin relación con lo
+  // pedido. Se puede apagar para mandar el texto exactamente como se escribió.
+  autoOptimize: z.boolean().default(true),
 });
 
 router.post(
@@ -770,9 +778,33 @@ router.post(
     if (!imageGenEnabled) {
       throw new HttpError(503, "El generador de imágenes no está configurado en este entorno.", "IMAGE_GEN_DISABLED");
     }
-    const { prompt, negativePrompt, aspectRatio, seed } = imageGenSchema.parse(req.body);
+    const { prompt, negativePrompt, aspectRatio, seed, autoOptimize } = imageGenSchema.parse(req.body);
 
-    const result = await generateImage(prompt, aspectRatio, { negativePrompt, seed });
+    // Stable Image Ultra lee el prompt como texto literal: un JSON pegado tal
+    // cual gasta la ventana de CLIP (77 tokens) en sintaxis y el modelo termina
+    // fusionando sujetos. Convertirlo acá —y no solo cuando el dev aprieta
+    // "Optimizar"— es lo que evita que el camino roto siga siendo el
+    // predeterminado. Si la conversión falla, se sigue con el texto original en
+    // vez de tumbar la petición.
+    let finalPrompt = prompt;
+    let finalNegativePrompt = negativePrompt;
+    let wasAutoOptimized = false;
+
+    if (autoOptimize && bedrockEnabled && looksStructured(prompt)) {
+      const optimized = await optimizeImagePrompt(prompt);
+      if (optimized) {
+        finalPrompt = optimized.prompt;
+        // Un negative prompt escrito a mano gana sobre el deducido: si el dev
+        // lo llenó explícitamente, no se le pisa.
+        finalNegativePrompt = negativePrompt || optimized.negativePrompt || undefined;
+        wasAutoOptimized = true;
+      }
+    }
+
+    const result = await generateImage(finalPrompt, aspectRatio, {
+      negativePrompt: finalNegativePrompt,
+      seed,
+    });
     if (!result.ok) {
       // El filtro de contenido no es un fallo del sistema: el prompt es
       // recuperable reescribiéndolo, así que se dice explícitamente en vez de
@@ -787,7 +819,16 @@ router.post(
       throw new HttpError(502, "No se pudo generar la imagen, intenta de nuevo.", "IMAGE_GEN_FAILED");
     }
 
-    res.json({ image: `data:image/png;base64,${result.image}`, seed: result.seed });
+    // Se devuelve el prompt REALMENTE enviado: sin esto, una conversión
+    // automática es una caja negra y el dev no puede entender por qué salió lo
+    // que salió ni iterar sobre el texto que de verdad vio el modelo.
+    res.json({
+      image: `data:image/png;base64,${result.image}`,
+      seed: result.seed,
+      usedPrompt: finalPrompt,
+      usedNegativePrompt: finalNegativePrompt ?? null,
+      autoOptimized: wasAutoOptimized,
+    });
   })
 );
 
