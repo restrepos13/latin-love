@@ -136,6 +136,15 @@ export const npcProfileSchema = z.object({
   // FEATURED_MATCH: el único personaje real, hace match y chatea de verdad.
   // DECORATIVE_REJECT: solo bio+fotos, siempre rechaza después de una espera.
   matchBehavior: z.enum(["FEATURED_MATCH", "DECORATIVE_REJECT"]).default("DECORATIVE_REJECT"),
+
+  // Número que este personaje entrega cuando ya confía en la persona. Va por
+  // personaje porque va a haber varios bots maestros y cada uno necesita el
+  // suyo. Cadena vacía = no tiene número y nunca lo dará.
+  contactPhone: z.string().trim().max(30).default(""),
+  // Confianza mínima (0-100) para estar dispuesto a darlo. La confianza es por
+  // persona (ver NpcRelationship), así que este umbral se evalúa contra cada
+  // conversación por separado.
+  phoneTrustThreshold: z.coerce.number().int().min(0).max(100).default(50),
 });
 
 export type NpcProfileInput = z.infer<typeof npcProfileSchema>;

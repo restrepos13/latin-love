@@ -31,6 +31,15 @@ import { CampaignsPage } from './pages/CampaignsPage'
 import { EventsPage } from './pages/EventsPage'
 import { UserEventsPage } from './pages/UserEventsPage'
 import { AdvancedFeaturesPage } from './pages/AdvancedFeaturesPage'
+import { LanguagesPage } from './pages/LanguagesPage'
+import { PrivacyPage, TermsPage } from './pages/LegalPage'
+import { ReportsPage } from './pages/admin/ReportsPage'
+import { NpcsPage } from './pages/admin/NpcsPage'
+import { BannedWordsPage } from './pages/admin/BannedWordsPage'
+import { UsersPage } from './pages/admin/UsersPage'
+import { SystemSettingsPage } from './pages/admin/SystemSettingsPage'
+import { PrivacyTravelPage } from './pages/PrivacyTravelPage'
+import { SecurityPage } from './pages/SecurityPage'
 import { CupidoIaPage } from './pages/CupidoIaPage'
 import { AfinidadCupidoPage } from './pages/AfinidadCupidoPage'
 import { DecorativeBotsPage } from './pages/DecorativeBotsPage'
@@ -54,6 +63,9 @@ export default function App() {
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        {/* Públicas a propósito: tienen que poder consultarse sin cuenta. */}
+        <Route path="/terms" element={<TermsPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/staff-login" element={<StaffLoginPage />} />
         <Route path="/oauth-callback" element={<OAuthCallbackPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
@@ -179,6 +191,36 @@ export default function App() {
           }
         />
         <Route
+          path="/idiomas"
+          element={
+            <ProtectedRoute>
+              <RequireUserRole>
+                <LanguagesPage />
+              </RequireUserRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/privacidad"
+          element={
+            <ProtectedRoute>
+              <RequireUserRole>
+                <PrivacyTravelPage />
+              </RequireUserRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/seguridad"
+          element={
+            <ProtectedRoute>
+              <RequireUserRole>
+                <SecurityPage />
+              </RequireUserRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/cupido-ia"
           element={
             <ProtectedRoute>
@@ -214,6 +256,56 @@ export default function App() {
             <ProtectedRoute>
               <RequireRole roles={['ADMIN', 'DEV']}>
                 <AdminPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/reports"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['ADMIN', 'DEV']}>
+                <ReportsPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/npcs"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['ADMIN', 'DEV']}>
+                <NpcsPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['ADMIN', 'DEV']}>
+                <UsersPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/settings"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['DEV']}>
+                <SystemSettingsPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/banned-words"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['DEV']}>
+                <BannedWordsPage />
               </RequireRole>
             </ProtectedRoute>
           }

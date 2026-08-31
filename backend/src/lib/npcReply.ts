@@ -1,4 +1,5 @@
-import { env, sonnetEnabled, solEnabled } from "../config/env";
+import { sonnetEnabled, solEnabled } from "../config/env";
+import { getStringSetting } from "./settings";
 import {
   generateNpcChatReply,
   generateOpenAiOnBedrockChatReply,
@@ -24,6 +25,14 @@ export interface GenerateNpcReplyInput {
   // matchId/userId (igual que hoy).
   matchId?: string;
   userId?: string;
+  /**
+   * Número propio que este personaje SÍ puede entregar en esta conversación
+   * (ver canSharePhone en npcRelationship.ts). Sin esto, el filtro de contenido
+   * rechazaría la respuesta por contener un teléfono y la cascada acabaría
+   * cayendo en una frase enlatada — la persona pediría el número y recibiría
+   * "cuéntame más de eso".
+   */
+  allowedPhone?: string | null;
 }
 
 const GREETING_PATTERN = /^\s*(hola|hey|hi|buenas|qu[eé] tal)/i;
@@ -65,33 +74,46 @@ const CASCADE: Record<Tier, Tier[]> = {
   haiku: ["haiku"],
 };
 
+// El ID de cada nivel se lee de la configuración en caliente, con la variable
+// de entorno como valor por defecto (ver settingsCatalog.ts). Así, corregir un
+// ID mal escrito —como el prefijo "us." que faltaba en Sonnet y hacía fallar
+// cada llamada— es editar un campo en el panel, no entrar al servidor.
+async function modelIdForTier(tier: Tier): Promise<string> {
+  if (tier === "sonnet") return getStringSetting("bedrock_sonnet_model_id");
+  if (tier === "sol") return getStringSetting("bedrock_sol_model_id");
+  return getStringSetting("bedrock_model_id");
+}
+
 // Se filtra ANTES de intentar la llamada (no se depende únicamente del
 // "if (!client) return null" interno de cada generador como red de
 // seguridad) — evita un round-trip desperdiciado y una línea de log confusa
 // cuando un nivel simplemente no está configurado.
-function tierEnabled(tier: Tier): boolean {
+//
+// Un nivel cuyo ID quedó vacío en el panel cuenta como apagado: es justamente
+// la forma de desactivarlo sin desplegar.
+async function tierEnabled(tier: Tier): Promise<boolean> {
+  const modelId = await modelIdForTier(tier);
+  if (!modelId) return false;
   if (tier === "sonnet") return sonnetEnabled;
   if (tier === "sol") return solEnabled;
-  return true; // haiku: siempre disponible si Bedrock está configurado (si no, generateNpcChatReply devuelve null igual)
+  return true; // haiku: si Bedrock no está configurado, generateNpcChatReply devuelve null igual
 }
 
 // Los tres niveles son Bedrock — mismo cliente/credenciales de AWS. Haiku y
 // Sonnet son modelos Anthropic (formato de mensajes propio de Claude); "sol"
 // es un modelo "openai.*" en Bedrock, que habla el formato de chat de OpenAI
 // y necesita su propio parseo (ver generateOpenAiOnBedrockChatReply).
-function generateForTier(
+async function generateForTier(
   tier: Tier,
   fullSystemPrompt: string,
   history: NpcReplyTurn[],
   meta: NpcChatMeta
 ): Promise<string | null> {
-  if (tier === "sonnet") {
-    return generateNpcChatReply(env.BEDROCK_SONNET_MODEL_ID as string, fullSystemPrompt, history, meta);
-  }
+  const modelId = await modelIdForTier(tier);
   if (tier === "sol") {
-    return generateOpenAiOnBedrockChatReply(env.BEDROCK_SOL_MODEL_ID as string, fullSystemPrompt, history, meta);
+    return generateOpenAiOnBedrockChatReply(modelId, fullSystemPrompt, history, meta);
   }
-  return generateNpcChatReply(env.BEDROCK_MODEL_ID as string, fullSystemPrompt, history, meta);
+  return generateNpcChatReply(modelId, fullSystemPrompt, history, meta);
 }
 
 export async function generateNpcReply(input: GenerateNpcReplyInput): Promise<string> {
@@ -107,7 +129,9 @@ export async function generateNpcReply(input: GenerateNpcReplyInput): Promise<st
     input.systemPrompt + CHAT_FORMAT_RULES + COMMUNITY_AWARENESS_RULE + NATURAL_CONVERSATION_RULES;
 
   for (const [i, tier] of CASCADE[decision.model].entries()) {
-    if (!tierEnabled(tier)) continue;
+    // El await es obligatorio: sin él se evaluaría `!Promise`, que siempre es
+    // false, y la cascada intentaría niveles apagados o sin ID configurado.
+    if (!(await tierEnabled(tier))) continue;
 
     const aiReply = await generateForTier(tier, fullSystemPrompt, input.history, {
       reason: decision.reason,
@@ -125,7 +149,7 @@ export async function generateNpcReply(input: GenerateNpcReplyInput): Promise<st
     // siguiente nivel de la cascada todavía debe poder intentarlo antes de
     // caer a la plantilla (si no, un rechazo en Sol saltaría directo a la
     // plantilla en vez de darle su oportunidad a Sonnet/Haiku).
-    if (aiReply && !(await detectViolation(aiReply))) {
+    if (aiReply && !(await detectViolation(aiReply, { allowedPhone: input.allowedPhone }))) {
       return aiReply;
     }
   }

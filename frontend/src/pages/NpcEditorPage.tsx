@@ -152,6 +152,8 @@ const EMPTY_DRAFT: NpcDraft = {
   // personaje real — el pool de bots decorativos se crea aparte, en
   // DecorativeBotsPage.tsx, que sí manda DECORATIVE_REJECT explícito.
   matchBehavior: 'FEATURED_MATCH',
+  contactPhone: '',
+  phoneTrustThreshold: 50,
 }
 
 function detailToDraft(detail: NpcDetail): NpcDraft {

@@ -152,6 +152,9 @@ model User {
   npcSwipeQueueAsNpc  NpcSwipeQueue[] @relation("NpcSwipeQueueNpc")
   npcSwipeQueueAsReal NpcSwipeQueue[] @relation("NpcSwipeQueueReal")
 
+  npcRelationshipsAsNpc  NpcRelationship[] @relation("NpcRelationshipNpc")
+  npcRelationshipsAsUser NpcRelationship[] @relation("NpcRelationshipUser")
+
   recommendationsSent RecommendationSent[] @relation("RecommendationSentFrom")
 
   communityQuestions CommunityQuestion[]
@@ -201,6 +204,31 @@ model Profile {
   idealWeekend String?
   partnerValue String?
   wantsKids    String?
+
+  // "Idiomas y traducción". La traducción automática ya decide por idioma
+  // (ver lib/translation.ts): esto es el interruptor del DESTINATARIO para
+  // apagarla y recibir los mensajes tal cual los escribió la otra persona.
+  // Default true porque es el comportamiento que ya existía antes del toggle.
+  autoTranslate Boolean @default(true)
+
+  // Muestra el texto original debajo de cada mensaje traducido, en vez de
+  // esconderlo detrás del enlace "Ver original" del chat. Default false para
+  // no cambiarle la vista a quien ya venía usando el chat.
+  showOriginalAlways Boolean @default(false)
+
+  // "Privacidad y viajes". discoverable=false esconde el perfil de Descubrir
+  // y Explorar sin borrar nada: los matches y chats que ya existen siguen
+  // funcionando igual, solo deja de aparecerle a gente nueva.
+  discoverable Boolean @default(true)
+
+  // Modo viaje: cuando travelLat/travelLng están puestos, el descubrimiento
+  // calcula distancias desde ahí en vez de desde lat/lng reales — permite ver
+  // perfiles de otra ciudad antes de llegar. No sobrescribe la ubicación real
+  // (country/city siguen intactos) para poder volver con un solo borrado.
+  travelCity    String?
+  travelCountry String?
+  travelLat     Float?
+  travelLng     Float?
 }
 
 model Interest {
@@ -382,9 +410,68 @@ model NpcProfile {
   // 12. Evento definitorio — DefiningEvent[] en npc.schemas.ts
   definingEvents Json?
 
+  // Número que el personaje entrega cuando confía lo suficiente (ver
+  // NpcRelationship.trust). Vive por personaje y no como ajuste global porque
+  // va a haber varios bots maestros y cada uno necesita el suyo.
+  contactPhone String?
+  // Confianza mínima (0-100) para estar dispuesto a darlo. Configurable por
+  // personaje: uno reservado puede exigir 80 y otro más abierto 40.
+  phoneTrustThreshold Int @default(50)
+
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([active])
+}
+
+// Estado dinámico del personaje CON UNA PERSONA CONCRETA.
+//
+// Es por pareja (personaje, persona), no del personaje: el bot maestro habla
+// con mucha gente a la vez y la confianza que tiene con una no puede
+// contaminar a las demás. Sin esta tabla, ganarse su confianza una vez se la
+// abriría a todo el mundo.
+//
+// Complementa las 12 categorías de NpcProfile sin tocarlas: aquello es quién
+// ES el personaje (fijo), esto es cómo va ESTA relación (cambia).
+model NpcRelationship {
+  id         String @id @default(cuid())
+  npcUserId  String
+  realUserId String
+
+  // Niveles independientes, 0-100. Se recalculan al refrescar el resumen, no
+  // en cada mensaje: es la misma llamada de IA que lee la conversación, así
+  // que sale gratis. Pueden BAJAR — si solo subieran serían un contador de
+  // mensajes disfrazado.
+  trust    Int @default(0)  // gobierna la entrega del número
+  interest Int @default(50) // cuánto le interesa esa persona: iniciativa y largo de respuesta
+  comfort  Int @default(50) // cercanía: cuánta confianza se toma al hablar
+
+  // Memoria acumulada. Resuelve el techo de 10 mensajes: lo viejo se comprime
+  // acá una vez y deja de pagar tokens, mientras la ventana reciente sigue
+  // yendo textual.
+  summary  String?
+  keyFacts String[]
+  // Lo que el personaje prometió y aún no cumplió. Es lo que más rompe la
+  // ilusión si se pierde, y lo que viaja en el traspaso.
+  promises String[]
+
+  // Hasta dónde llega el resumen: los mensajes posteriores a esta marca son
+  // los que van textuales, y los que disparan el siguiente refresco.
+  summarizedUpTo    DateTime?
+  summarizedCount   Int       @default(0)
+  lastSummaryFailed Boolean   @default(false)
+
+  // Momento en que se entregó el número — dispara la secuencia de traspaso y
+  // evita darlo dos veces.
+  phoneSharedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  npcUser  User @relation("NpcRelationshipNpc", fields: [npcUserId], references: [id], onDelete: Cascade)
+  realUser User @relation("NpcRelationshipUser", fields: [realUserId], references: [id], onDelete: Cascade)
+
+  @@unique([npcUserId, realUserId])
+  @@index([realUserId])
 }
 
 // Solo para búsqueda/autocompletado de ciudad en el onboarding — no tiene
@@ -405,6 +492,24 @@ model City {
 // se pierdan en la consola del proceso. Nunca guarda el body del request (podría
 // traer contraseñas u otros datos sensibles) — solo lo necesario para ubicar y
 // reproducir el error.
+// Configuración editable en caliente desde el panel. Existe para que un
+// incidente no obligue a entrar por SSH, editar .env y reiniciar el proceso:
+// cambiar el ID de un modelo, bajar un tope de gasto o apagar una función pasa
+// a ser un formulario.
+//
+// Todo se guarda como texto y se interpreta contra un catálogo tipado
+// (lib/settingsCatalog.ts), que también define el valor por defecto — que sale
+// de la variable de entorno. Una clave ausente acá significa "usa el default",
+// así que la tabla vacía se comporta exactamente como antes de existir.
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+  // Correo de quien lo cambió, para poder reconstruir qué pasó tras un
+  // incidente. No es una FK: si esa cuenta se borra, el rastro debe permanecer.
+  updatedBy String?
+}
+
 model ErrorLog {
   id        String   @id @default(cuid())
   message   String

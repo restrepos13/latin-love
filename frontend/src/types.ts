@@ -9,6 +9,7 @@ export interface User {
   email: string
   role: Role
   phone?: string | null
+  emailVerified?: boolean
   termsAcceptedAt?: string | null
   createdAt?: string
 }
@@ -44,7 +45,33 @@ export interface Profile {
   primaryLanguage: string | null
   otherLanguages: string[]
   requireVerifiedMatches: boolean
+  // "Idiomas y traducción" y "Privacidad y viajes". No se envían en
+  // ProfileUpdateInput a propósito: tienen endpoints propios
+  // (PATCH /profile/me/translation, /privacy, PUT|DELETE /profile/me/travel)
+  // para que guardar el perfil desde otra pantalla no los pise.
+  autoTranslate: boolean
+  showOriginalAlways: boolean
+  discoverable: boolean
+  travelCity: string | null
+  travelCountry: string | null
+  travelLat: number | null
+  travelLng: number | null
   photos: Photo[]
+}
+
+export interface BlockedUser {
+  blockedUserId: string
+  name: string
+  createdAt: string
+}
+
+export interface CitySuggestion {
+  id: string
+  name: string
+  countryCode: string
+  countryName: string
+  lat: number
+  lng: number
 }
 
 export interface ProfileUpdateInput {
@@ -389,6 +416,10 @@ export interface NpcDetail {
   replyDelayMaxMs: number
   active: boolean
   matchBehavior: NpcMatchBehavior
+  // Número que este personaje entrega cuando confía lo suficiente, y el umbral
+  // (0-100) que hace falta. La confianza se lleva por persona, no por personaje.
+  contactPhone: string
+  phoneTrustThreshold: number
   updatedAt: string | null
 }
 
