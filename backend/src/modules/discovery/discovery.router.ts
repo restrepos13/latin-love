@@ -12,6 +12,7 @@ import { computeAffinityPercentage } from "../profile/profile.router";
 import {
   buildRomanticEligibilityWhere,
   buildSwipeAndBlockExclusions,
+  effectiveCoords,
   partitionFeaturedAndFilterDistance,
 } from "./eligibility";
 
@@ -109,8 +110,9 @@ router.get(
       take: CANDIDATE_POOL_SIZE,
     });
 
-    const myLat = myProfile.lat;
-    const myLng = myProfile.lng;
+    // Modo viaje: si está activo, las distancias se miden desde la ciudad
+    // elegida, igual que el filtro de partitionFeaturedAndFilterDistance.
+    const { lat: myLat, lng: myLng } = effectiveCoords(myProfile);
 
     function distanceToCandidate(candidate: (typeof candidates)[number]): number | undefined {
       if (myLat == null || myLng == null || candidate.profile?.lat == null || candidate.profile?.lng == null) {
@@ -344,6 +346,12 @@ router.get(
       id: { notIn: Array.from(excludedIds) },
       AND: [
         { OR: [{ isNpc: false }, { npcProfile: { active: true } }] },
+        // Mismo filtro de "ocultarme" que /next (ver eligibility.ts). Se repite
+        // acá en vez de reusar buildRomanticEligibilityWhere porque /explore
+        // diverge a propósito en el resto de sus reglas — pero esconderse es
+        // una promesa de privacidad, no una regla de afinidad: tiene que valer
+        // en las dos pantallas o no vale en ninguna.
+        { NOT: { profile: { is: { discoverable: false } } } },
         ...(myProfile.requireVerifiedMatches ? [{ emailVerified: true }] : []),
         {
           // Mismo motivo que en /next: el bot FEATURED_MATCH le debe llegar a

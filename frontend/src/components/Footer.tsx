@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { BrandMark } from './BrandMark'
 
 function WhatsappIcon() {
@@ -38,7 +39,14 @@ function FacebookIcon() {
   )
 }
 
-const LINKS = ['Términos y condiciones', 'Política de privacidad', 'Política de cookies']
+// Antes eran tres <span> inertes: se veían como enlaces legales pero no
+// llevaban a ninguna parte. Cookies apunta a Privacidad hasta que exista su
+// propio texto — mejor un destino real y honesto que un enlace muerto.
+const LINKS: { label: string; to: string }[] = [
+  { label: 'Términos y condiciones', to: '/terms' },
+  { label: 'Política de privacidad', to: '/privacy' },
+  { label: 'Política de cookies', to: '/privacy' },
+]
 
 export function Footer() {
   return (
@@ -50,10 +58,10 @@ export function Footer() {
         </div>
 
         <nav className="flex flex-col gap-2 text-sm text-white/80 sm:flex-row sm:gap-6">
-          {LINKS.map((label) => (
-            <span key={label} className="cursor-default">
-              {label}
-            </span>
+          {LINKS.map((link) => (
+            <Link key={link.label} to={link.to} className="hover:text-white">
+              {link.label}
+            </Link>
           ))}
         </nav>
 

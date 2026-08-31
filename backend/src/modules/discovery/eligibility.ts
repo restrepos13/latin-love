@@ -45,6 +45,11 @@ export function buildRomanticEligibilityWhere(
   return {
     AND: [
       { OR: [{ isNpc: false }, { npcProfile: { active: true } }] },
+      // "Privacidad y viajes": quien se ocultó no le aparece a nadie nuevo.
+      // Se escribe como NOT ... false (en vez de `discoverable: true`) para no
+      // cambiar de paso el trato de los usuarios sin fila Profile, que hoy
+      // dependen del OR de más abajo y no de este AND.
+      { NOT: { profile: { is: { discoverable: false } } } },
       // emailVerified vive en User, no en Profile — por eso el filtro de
       // "Filtros avanzados" > "Mostrar solo perfiles verificados" se aplica
       // acá y no dentro del bloque profile.is de abajo.
@@ -76,16 +81,36 @@ export interface FeaturedPartitionCandidate {
   profile?: { lat: number | null; lng: number | null } | null;
 }
 
+// Ubicación desde la que se mide "cerca": la del modo viaje si está activo,
+// si no la real. Función pura y exportada para que discovery.router.ts use
+// exactamente el mismo criterio que el filtro de distancia de acá — si cada
+// uno resolviera la ubicación por su lado, se podrían mostrar distancias
+// calculadas desde una ciudad distinta a la que filtró los candidatos.
+// Los dos campos se exigen juntos: media coordenada no ubica nada.
+export function effectiveCoords(
+  profile: TravelAwareLocation
+): { lat: number | null; lng: number | null } {
+  if (profile.travelLat != null && profile.travelLng != null) {
+    return { lat: profile.travelLat, lng: profile.travelLng };
+  }
+  return { lat: profile.lat, lng: profile.lng };
+}
+
+// travelLat/travelLng van como Partial para no romper a los llamadores (y los
+// tests) que arman un perfil mínimo sin esos campos: ausentes significa lo
+// mismo que null, o sea "sin modo viaje".
+export type TravelAwareLocation = Pick<Profile, "lat" | "lng"> &
+  Partial<Pick<Profile, "travelLat" | "travelLng">>;
+
 // El filtro de distancia (saltado para el destacado) + partición isFeatured
 // de /next, tal cual. El bot destacado tampoco se filtra por distancia — es
 // una conversación, no un plan presencial, y el punto es que le llegue a
 // todo el mundo.
 export function partitionFeaturedAndFilterDistance<T extends FeaturedPartitionCandidate>(
   candidates: T[],
-  myProfile: Pick<Profile, "lat" | "lng" | "maxDistanceKm">
+  myProfile: Pick<Profile, "lat" | "lng" | "maxDistanceKm"> & Partial<Pick<Profile, "travelLat" | "travelLng">>
 ): { featured: T[]; rest: T[] } {
-  const myLat = myProfile.lat;
-  const myLng = myProfile.lng;
+  const { lat: myLat, lng: myLng } = effectiveCoords(myProfile);
   const hasOwnLocation = myLat != null && myLng != null;
 
   function isFeatured(candidate: T): boolean {

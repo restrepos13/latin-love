@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Profile } from "@prisma/client";
-import { buildRomanticEligibilityWhere, partitionFeaturedAndFilterDistance } from "./eligibility";
+import { buildRomanticEligibilityWhere, effectiveCoords, partitionFeaturedAndFilterDistance } from "./eligibility";
 
 function makeProfile(overrides: Partial<Profile> = {}): Profile {
   return {
@@ -42,15 +42,24 @@ describe("buildRomanticEligibilityWhere", () => {
   it("does not add an emailVerified clause when verifiedOnly is false", () => {
     const where = buildRomanticEligibilityWhere(makeProfile(), { verifiedOnly: false });
     const clauses = andClauses(where);
-    expect(clauses).toHaveLength(2);
+    expect(clauses).toHaveLength(3);
     expect(clauses.some((clause) => "emailVerified" in clause)).toBe(false);
   });
 
   it("adds an emailVerified:true clause when verifiedOnly is true", () => {
     const where = buildRomanticEligibilityWhere(makeProfile(), { verifiedOnly: true });
     const clauses = andClauses(where);
-    expect(clauses).toHaveLength(3);
+    expect(clauses).toHaveLength(4);
     expect(clauses).toContainEqual({ emailVerified: true });
+  });
+
+  // "Privacidad y viajes": el filtro va siempre, sin depender de ninguna
+  // opción — ocultarse es una promesa que no debe poder quedar apagada.
+  it("always excludes profiles that opted out of being discoverable", () => {
+    for (const verifiedOnly of [false, true]) {
+      const clauses = andClauses(buildRomanticEligibilityWhere(makeProfile(), { verifiedOnly }));
+      expect(clauses).toContainEqual({ NOT: { profile: { is: { discoverable: false } } } });
+    }
   });
 
   it("always keeps the isNpc/active NPC-visibility clause first", () => {
@@ -102,7 +111,46 @@ function candidate(overrides: Partial<TestCandidate> & { id: string }): TestCand
   };
 }
 
+describe("effectiveCoords", () => {
+  it("uses the real location when travel mode is off", () => {
+    expect(effectiveCoords(makeProfile({ lat: 4.6, lng: -74.1 }))).toEqual({ lat: 4.6, lng: -74.1 });
+  });
+
+  it("uses the travel location when both travel coordinates are set", () => {
+    const profile = makeProfile({ lat: 4.6, lng: -74.1, travelLat: 19.4, travelLng: -99.1 });
+    expect(effectiveCoords(profile)).toEqual({ lat: 19.4, lng: -99.1 });
+  });
+
+  // Media coordenada no ubica nada: si solo una quedó guardada (un borrado a
+  // medias, por ejemplo), se cae a la ubicación real en vez de mezclar una
+  // latitud de viaje con una longitud de casa, que apuntaría a un punto donde
+  // el usuario nunca estuvo.
+  it("falls back to the real location when only one travel coordinate is set", () => {
+    const onlyLat = makeProfile({ lat: 4.6, lng: -74.1, travelLat: 19.4, travelLng: null });
+    const onlyLng = makeProfile({ lat: 4.6, lng: -74.1, travelLat: null, travelLng: -99.1 });
+    expect(effectiveCoords(onlyLat)).toEqual({ lat: 4.6, lng: -74.1 });
+    expect(effectiveCoords(onlyLng)).toEqual({ lat: 4.6, lng: -74.1 });
+  });
+});
+
 describe("partitionFeaturedAndFilterDistance", () => {
+  it("measures distance from the travel location when travel mode is on", () => {
+    // Sin modo viaje este candidato queda fuera del radio de 50 km; con el
+    // viaje puesto en su misma ciudad, entra.
+    const myProfile = makeProfile({
+      lat: 4.6,
+      lng: -74.1,
+      maxDistanceKm: 50,
+      travelLat: 19.4,
+      travelLng: -99.1,
+    });
+    const inMexicoCity = candidate({ id: "cdmx", profile: { lat: 19.41, lng: -99.11 } });
+
+    const { rest } = partitionFeaturedAndFilterDistance([inMexicoCity], myProfile);
+
+    expect(rest.map((c) => c.id)).toEqual(["cdmx"]);
+  });
+
   it("always keeps the featured bot, even far away", () => {
     const myProfile = makeProfile({ lat: 4.6, lng: -74.1, maxDistanceKm: 50 });
     const bot = candidate({

@@ -75,6 +75,18 @@ export function AdvancedFeaturesPage() {
       navigate('/afinidad-cupido')
       return
     }
+    if (feature.key === 'idiomas-traduccion') {
+      navigate('/idiomas')
+      return
+    }
+    if (feature.key === 'privacidad-viajes') {
+      navigate('/privacidad')
+      return
+    }
+    if (feature.key === 'seguridad-verificacion') {
+      navigate('/seguridad')
+      return
+    }
     pushToast({ title: 'Muy pronto', body: `${feature.title} todavía se está preparando.` })
   }
 

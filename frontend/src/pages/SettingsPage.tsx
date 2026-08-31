@@ -13,6 +13,7 @@ function maskPhone(phone: string): string {
 export function SettingsPage() {
   const user = useAuthStore((state) => state.user)
   const fetchMe = useAuthStore((state) => state.fetchMe)
+  const logout = useAuthStore((state) => state.logout)
 
   const [isEditingPhone, setIsEditingPhone] = useState(false)
   const [phoneInput, setPhoneInput] = useState('')
@@ -22,6 +23,31 @@ export function SettingsPage() {
   const [isSendingCode, setIsSendingCode] = useState(false)
   const [isVerifyingCode, setIsVerifyingCode] = useState(false)
   const [devPhoneCode, setDevPhoneCode] = useState<string | null>(null)
+
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [isDeletingNow, setIsDeletingNow] = useState(false)
+  const [deletePassword, setDeletePassword] = useState('')
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+
+  async function deleteAccount() {
+    setDeleteError(null)
+    setIsDeletingNow(true)
+    try {
+      // axios manda body en DELETE solo vía `data`.
+      await api.delete('/profile/me', { data: { password: deletePassword } })
+      // La cuenta ya no existe: se limpia la sesión local y se sale del sitio
+      // por completo (window.location, no navigate) para no dejar ningún estado
+      // en memoria apuntando a un usuario borrado.
+      // logout() llama a /auth/logout, que puede fallar porque el usuario ya no
+      // existe — da igual, la sesión local se limpia y salimos igual.
+      await logout().catch(() => undefined)
+      window.location.href = '/'
+    } catch (err) {
+      const message = isAxiosError(err) ? err.response?.data?.message : undefined
+      setDeleteError(message ?? 'No se pudo eliminar la cuenta. Intenta de nuevo.')
+      setIsDeletingNow(false)
+    }
+  }
 
   function startEditingPhone() {
     setIsEditingPhone(true)
@@ -269,6 +295,61 @@ export function SettingsPage() {
               </div>
             )}
           </dl>
+        </section>
+
+        {/* Borrado autoservicio (RGPD / Habeas Data). Antes no existía: para
+            irse había que escribirle al equipo y esperar. */}
+        <section className="mt-4 rounded-xl border border-red-200 bg-white p-5 shadow-sm">
+          <h2 className="text-sm font-bold text-red-700">Eliminar mi cuenta</h2>
+          <p className="mt-1 text-xs text-gray-500">
+            Se borran tu perfil, fotos, matches y conversaciones. Es inmediato y no se puede
+            deshacer.
+          </p>
+
+          {!isDeleting ? (
+            <button
+              type="button"
+              onClick={() => {
+                setIsDeleting(true)
+                setDeleteError(null)
+                setDeletePassword('')
+              }}
+              className="mt-3 rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
+            >
+              Eliminar mi cuenta
+            </button>
+          ) : (
+            <div className="mt-3 flex flex-col gap-2">
+              <label htmlFor="delete-password" className="text-xs font-medium text-gray-700">
+                Confirma tu contraseña para continuar
+              </label>
+              <input
+                id="delete-password"
+                type="password"
+                value={deletePassword}
+                onChange={(event) => setDeletePassword(event.target.value)}
+                className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-red-500 focus:outline-none"
+              />
+              {deleteError && <p className="text-sm text-red-600">{deleteError}</p>}
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void deleteAccount()}
+                  disabled={!deletePassword || isDeletingNow}
+                  className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                >
+                  {isDeletingNow ? 'Eliminando...' : 'Sí, eliminar definitivamente'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsDeleting(false)}
+                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          )}
         </section>
       </main>
     </AppShell>

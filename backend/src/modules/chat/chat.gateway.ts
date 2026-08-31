@@ -59,8 +59,19 @@ async function translateMessageIfNeeded<T extends { id: string; senderId: string
   try {
     const [senderProfile, recipientProfile] = await Promise.all([
       prisma.profile.findUnique({ where: { userId: message.senderId }, select: { primaryLanguage: true } }),
-      prisma.profile.findUnique({ where: { userId: recipientId }, select: { primaryLanguage: true } }),
+      prisma.profile.findUnique({
+        where: { userId: recipientId },
+        select: { primaryLanguage: true, autoTranslate: true },
+      }),
     ]);
+
+    // El destinatario apagó la traducción desde "Idiomas y traducción": recibe
+    // el mensaje tal cual lo escribió la otra persona. Se chequea antes de
+    // shouldTranslate para no gastar una llamada a Bedrock que igual se
+    // descartaría.
+    if (recipientProfile && !recipientProfile.autoTranslate) {
+      return { ...message, translatedBody: null, translatedLang: null };
+    }
 
     const decision = shouldTranslate(senderProfile?.primaryLanguage ?? null, recipientProfile?.primaryLanguage ?? null);
     if (!decision.translate) {

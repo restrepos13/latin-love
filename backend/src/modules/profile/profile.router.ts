@@ -1,5 +1,8 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
+import bcrypt from "bcrypt";
+import { z } from "zod";
+import { REFRESH_COOKIE_NAME } from "../../lib/jwt";
 import type { Profile } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
@@ -8,7 +11,14 @@ import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { bedrockEnabled } from "../../config/env";
 import { extractInterestsFromBio } from "../../lib/bedrock";
-import { cupidoAffinityInputSchema, extractInterestsSchema, upsertProfileSchema } from "./profile.schemas";
+import {
+  cupidoAffinityInputSchema,
+  extractInterestsSchema,
+  privacySettingsSchema,
+  translationSettingsSchema,
+  travelSettingsSchema,
+  upsertProfileSchema,
+} from "./profile.schemas";
 import { deletePhotoFile, resolvePhotoUrl, resolvePhotos, toPublicPhotoUrl, uploadPhoto } from "./storage";
 
 const router = Router();
@@ -95,6 +105,93 @@ router.put(
   })
 );
 
+// Todos estos exigen un perfil ya creado (update, no upsert): se llega a estas
+// pantallas desde Funciones Avanzadas, que vive detrás del onboarding, así que
+// no hay caso real de configurarlas antes de tener perfil — y un upsert acá
+// crearía una fila incompleta sin nombre ni fecha de nacimiento.
+async function requireOwnProfile(userId: string): Promise<void> {
+  const exists = await prisma.profile.findUnique({ where: { userId }, select: { userId: true } });
+  if (!exists) throw new HttpError(400, "Completa tu perfil primero");
+}
+
+router.patch(
+  "/me/translation",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const data = translationSettingsSchema.parse(req.body);
+    const userId = req.userId as string;
+    await requireOwnProfile(userId);
+
+    const profile = await prisma.profile.update({
+      where: { userId },
+      data,
+      select: {
+        autoTranslate: true,
+        showOriginalAlways: true,
+        primaryLanguage: true,
+        otherLanguages: true,
+      },
+    });
+
+    res.json(profile);
+  })
+);
+
+router.patch(
+  "/me/privacy",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const { discoverable } = privacySettingsSchema.parse(req.body);
+    const userId = req.userId as string;
+    await requireOwnProfile(userId);
+
+    const profile = await prisma.profile.update({
+      where: { userId },
+      data: { discoverable },
+      select: { discoverable: true },
+    });
+
+    res.json(profile);
+  })
+);
+
+router.put(
+  "/me/travel",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const { city, country, lat, lng } = travelSettingsSchema.parse(req.body);
+    const userId = req.userId as string;
+    await requireOwnProfile(userId);
+
+    const profile = await prisma.profile.update({
+      where: { userId },
+      data: { travelCity: city, travelCountry: country, travelLat: lat, travelLng: lng },
+      select: { travelCity: true, travelCountry: true, travelLat: true, travelLng: true },
+    });
+
+    res.json(profile);
+  })
+);
+
+// Volver a la ubicación real. Los cuatro campos se limpian juntos: dejar
+// travelCity sin travelLat mostraría "estás viendo Bogotá" mientras las
+// distancias se siguen calculando desde la ubicación real.
+router.delete(
+  "/me/travel",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const userId = req.userId as string;
+    await requireOwnProfile(userId);
+
+    await prisma.profile.update({
+      where: { userId },
+      data: { travelCity: null, travelCountry: null, travelLat: null, travelLng: null },
+    });
+
+    res.status(204).send();
+  })
+);
+
 router.post(
   "/extract-interests",
   requireAuth,
@@ -176,6 +273,51 @@ router.post(
     }
 
     res.status(201).json({ ...photo, url: await toPublicPhotoUrl(photo.url) });
+  })
+);
+
+// Borrado de cuenta autoservicio (RGPD art. 17 / Habeas Data). Antes el único
+// `user.delete` vivía en el panel de staff, así que un usuario no tenía forma de
+// irse: tenía que escribir y esperar. Pide la contraseña actual porque un
+// borrado es irreversible y una sesión robada no debería poder ejecutarlo.
+router.delete(
+  "/me",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const { password } = z.object({ password: z.string().min(1) }).parse(req.body);
+    const userId = req.userId as string;
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { passwordHash: true },
+    });
+    if (!user) throw new HttpError(404, "Cuenta no encontrada");
+
+    // Una cuenta creada por Google no tiene contraseña; se rechaza con un
+    // mensaje claro en vez de dejar pasar el borrado sin verificar nada.
+    if (!user.passwordHash) {
+      throw new HttpError(
+        400,
+        "Tu cuenta se creó con Google. Escríbenos para eliminarla.",
+        "NO_PASSWORD_SET"
+      );
+    }
+
+    const passwordMatches = await bcrypt.compare(password, user.passwordHash);
+    if (!passwordMatches) throw new HttpError(401, "Contraseña incorrecta");
+
+    // Las fotos se borran del almacenamiento antes que la fila: después del
+    // delete, el cascade se lleva los registros y ya no habría forma de saber
+    // qué archivos quedaron huérfanos ocupando espacio.
+    const photos = await prisma.photo.findMany({ where: { userId }, select: { url: true } });
+    await Promise.all(photos.map((photo) => deletePhotoFile(photo.url)));
+
+    // El resto (perfil, fotos, swipes, matches, mensajes, bloqueos, reportes,
+    // notificaciones…) se va por los onDelete: Cascade ya declarados en el schema.
+    await prisma.user.delete({ where: { id: userId } });
+
+    res.clearCookie(REFRESH_COOKIE_NAME);
+    res.status(204).send();
   })
 );
 

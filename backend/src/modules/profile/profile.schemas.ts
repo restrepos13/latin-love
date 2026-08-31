@@ -39,6 +39,34 @@ export const upsertProfileSchema = z.object({
 
 export type UpsertProfileInput = z.infer<typeof upsertProfileSchema>;
 
+// Endpoints dedicados de "Idiomas y traducción" y "Privacidad y viajes".
+// Separados de upsertProfileSchema a propósito: ese schema tiene defaults en
+// casi todos sus campos y PUT /profile/me los esparce enteros, así que meter
+// estos ajustes ahí haría que guardar el perfil desde otra pantalla los
+// reseteara sin que el usuario lo pidiera.
+// primaryLanguage es nullable, no solo optional: `undefined` en un update de
+// Prisma significa "no toques este campo", así que sin el null explícito la
+// opción "Sin especificar" del selector no podría borrar un idioma ya puesto.
+export const translationSettingsSchema = z.object({
+  autoTranslate: z.boolean(),
+  showOriginalAlways: z.boolean().optional(),
+  primaryLanguage: languageCodeSchema.nullable().optional(),
+  otherLanguages: z.array(languageCodeSchema).max(10).optional(),
+});
+
+export const privacySettingsSchema = z.object({
+  discoverable: z.boolean(),
+});
+
+// Modo viaje. lat/lng vienen del catálogo de ciudades (GET /locations/cities),
+// no de texto libre, para que la distancia calculada sea real.
+export const travelSettingsSchema = z.object({
+  city: z.string().trim().min(1).max(100),
+  country: z.string().trim().min(1).max(100),
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+});
+
 export const extractInterestsSchema = z.object({
   bio: z.string().min(1).max(2000),
 });

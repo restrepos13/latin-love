@@ -17,6 +17,7 @@ import {
   verifyRefreshToken,
 } from "../../lib/jwt";
 import { cookieSecure, env, googleOAuthEnabled } from "../../config/env";
+import { getBooleanSetting } from "../../lib/settings";
 import {
   loginSchema,
   registerSchema,
@@ -111,6 +112,18 @@ router.post(
   registerLimiter,
   asyncHandler(async (req, res) => {
     const { email, password } = registerSchema.parse(req.body);
+
+    // Interruptor del panel: permite cortar el registro durante un incidente
+    // (por ejemplo si el correo de verificación está fallando y cada alta nueva
+    // se queda encerrada) sin desplegar nada. Quien ya tiene cuenta sigue
+    // entrando con normalidad.
+    if (!(await getBooleanSetting("signups_enabled"))) {
+      throw new HttpError(
+        503,
+        "El registro está cerrado temporalmente. Vuelve a intentarlo en un rato.",
+        "SIGNUPS_DISABLED"
+      );
+    }
 
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) throw new HttpError(409, "Email already registered");
@@ -445,6 +458,9 @@ router.get(
       email: user.email,
       role: user.role,
       phone: user.phone,
+      // Lo consume "Seguridad y verificación" para mostrar el estado real en
+      // vez de deducirlo de que la sesión exista.
+      emailVerified: user.emailVerified,
       termsAcceptedAt: user.termsAcceptedAt,
       createdAt: user.createdAt,
     });

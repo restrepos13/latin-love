@@ -30,4 +30,48 @@ router.post(
   })
 );
 
+// Lista para "Seguridad y verificación". Sin esto, bloquear era irreversible
+// desde la interfaz: no había ninguna pantalla donde ver a quién bloqueaste ni
+// forma de deshacerlo.
+router.get(
+  "/",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const userId = req.userId as string;
+
+    const blocks = await prisma.block.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: 200,
+      include: { blockedUser: { select: { profile: { select: { name: true } } } } },
+    });
+
+    res.json(
+      blocks.map((block) => ({
+        blockedUserId: block.blockedUserId,
+        // Puede no haber perfil (cuenta a medio crear) — se muestra igual para
+        // que el bloqueo siga siendo reversible desde la interfaz.
+        name: block.blockedUser.profile?.name ?? "Usuario",
+        createdAt: block.createdAt,
+      }))
+    );
+  })
+);
+
+// Desbloquear. Es idempotente a propósito (deleteMany, no delete): reintentar
+// desde una pantalla con datos viejos no debe dar un 500 por "no existe".
+router.delete(
+  "/:blockedUserId",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const userId = req.userId as string;
+
+    await prisma.block.deleteMany({
+      where: { userId, blockedUserId: req.params.blockedUserId },
+    });
+
+    res.status(204).send();
+  })
+);
+
 export default router;
