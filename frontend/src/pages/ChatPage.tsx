@@ -5,7 +5,7 @@ import { AppShell } from '../components/AppShell'
 import { ChatWindow } from '../components/ChatWindow'
 import { ReportModal } from '../components/ReportModal'
 import { api } from '../lib/api'
-import type { Match } from '../types'
+import type { Match, Profile } from '../types'
 
 export function ChatPage() {
   const { matchId } = useParams<{ matchId: string }>()
@@ -14,6 +14,10 @@ export function ChatPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isReportOpen, setIsReportOpen] = useState(false)
+  // Preferencia de "Idioma y traducción". Si la petición falla se queda en
+  // false, que es el comportamiento de siempre (original detrás del enlace) —
+  // nunca debe impedir abrir el chat.
+  const [showOriginalAlways, setShowOriginalAlways] = useState(false)
 
   async function handleBlock() {
     if (!match) return
@@ -29,11 +33,23 @@ export function ChatPage() {
       .finally(() => setIsLoading(false))
   }, [matchId])
 
+  useEffect(() => {
+    api
+      .get<Profile | null>('/profile/me')
+      .then((res) => setShowOriginalAlways(res.data?.showOriginalAlways ?? false))
+      .catch(() => setShowOriginalAlways(false))
+  }, [])
+
   if (!matchId) return null
 
   return (
     <AppShell>
-      <div className="mx-auto flex h-screen w-full max-w-lg flex-1 flex-col overflow-hidden bg-white shadow-sm">
+      {/* En móvil `h-screen` (100vh) desbordaba: AppShell ya reserva 4rem
+          arriba y 5rem abajo para sus barras fijas, así que el chat se salía
+          justo esa cantidad y el campo de escribir quedaba debajo de la barra
+          inferior. `dvh` además contempla la barra de direcciones de iOS, que
+          `vh` ignora y por eso deja contenido tapado al hacer scroll. */}
+      <div className="mx-auto flex h-[calc(100dvh-9rem)] w-full max-w-lg flex-1 flex-col overflow-hidden bg-white shadow-sm lg:h-screen">
         <div className="flex items-center gap-3 border-b border-gray-200 px-4 py-3">
           <Link to="/matches" className="text-gray-400">
             ←
@@ -91,7 +107,13 @@ export function ChatPage() {
           )}
         </div>
 
-        {match && <ChatWindow matchId={matchId} otherUserId={match.otherUser.id} />}
+        {match && (
+          <ChatWindow
+            matchId={matchId}
+            otherUserId={match.otherUser.id}
+            showOriginalAlways={showOriginalAlways}
+          />
+        )}
       </div>
 
       <AnimatePresence>

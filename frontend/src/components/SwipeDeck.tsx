@@ -15,6 +15,7 @@ export function SwipeDeck() {
   const candidates = useDiscoveryStore((state) => state.candidates)
   const isLoading = useDiscoveryStore((state) => state.isLoading)
   const hasFetchedOnce = useDiscoveryStore((state) => state.hasFetchedOnce)
+  const loadError = useDiscoveryStore((state) => state.loadError)
   const fetchNext = useDiscoveryStore((state) => state.fetchNext)
   const swipe = useDiscoveryStore((state) => state.swipe)
   const accessToken = useAuthStore((state) => state.accessToken)
@@ -71,8 +72,25 @@ export function SwipeDeck() {
     <div className="flex flex-col items-center gap-6">
       <div className="relative h-[65vh] max-h-[600px] w-full max-w-sm">
         {candidates.length === 0 ? (
-          <div className="flex h-full w-full items-center justify-center rounded-2xl bg-gray-50 text-center text-gray-500">
-            {isLoading ? 'Buscando personas...' : 'No hay más perfiles por ahora'}
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-2xl bg-gray-50 px-6 text-center text-gray-500">
+            {isLoading ? (
+              'Buscando personas...'
+            ) : loadError ? (
+              // Un fallo de red decía "No hay más perfiles por ahora", así que
+              // parecía que la app estaba vacía y no había forma de reintentar.
+              <>
+                <p className="text-gray-700">No pudimos cargar los perfiles.</p>
+                <button
+                  type="button"
+                  onClick={() => void fetchNext()}
+                  className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+                >
+                  Reintentar
+                </button>
+              </>
+            ) : (
+              'No hay más perfiles por ahora'
+            )}
           </div>
         ) : (
           <AnimatePresence>

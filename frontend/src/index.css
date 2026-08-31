@@ -7,6 +7,20 @@ body {
   color-scheme: light;
 }
 
+/* Safari en iOS hace zoom automático al enfocar un campo cuyo texto mida menos
+   de 16px, y no vuelve solo: el usuario queda con la página ampliada y
+   desplazada. Buena parte de los formularios usa `text-sm` (14px), así que en
+   pantallas de móvil se fuerza 16px en los campos. Solo por debajo de `lg`,
+   donde está el problema — en escritorio la tipografía del diseño se respeta
+   tal cual. */
+@media (max-width: 1023px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
 /* Slider de doble mango (AgeRangeSlider, usado en AdvancedFiltersModal) — dos
    <input type="range"> superpuestos con el track transparente; solo el
    "thumb" de cada uno queda clickeable y visible, así cada extremo se puede

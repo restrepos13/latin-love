@@ -33,6 +33,12 @@ const NAV_ITEMS: NavItem[] = [
 // diseño, pero inertes (sin navegar) hasta que lleguen esas capturas.
 const INERT_ROUTES = new Set<string>()
 
+// En móvil la barra lateral de 256px no cabe (dejaba ~134px para toda la app),
+// así que se esconde y estas cuatro rutas pasan a una barra inferior, que es
+// donde el pulgar llega sin estirarse. El resto del menú vive detrás de "Más":
+// son pantallas de consulta, no el uso diario.
+const MOBILE_PRIMARY = new Set(['/discover', '/explore', '/likes', '/matches'])
+
 interface OwnProfileSummary {
   name: string
   locationLabel: string
@@ -47,6 +53,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pushToast = useToastStore((state) => state.push)
   const [me, setMe] = useState<OwnProfileSummary | null>(null)
   const [unreadCount, setUnreadCount] = useState(0)
+  // Hoja inferior de móvil con el resto del menú. Solo existe por debajo de lg.
+  const [isMoreOpen, setIsMoreOpen] = useState(false)
 
   useEffect(() => {
     api
@@ -98,9 +106,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     navigate('/login')
   }
 
+  const primaryItems = NAV_ITEMS.filter((item) => MOBILE_PRIMARY.has(item.to))
+  const secondaryItems = NAV_ITEMS.filter((item) => !MOBILE_PRIMARY.has(item.to))
+
   return (
     <div className="flex min-h-screen bg-gray-50">
-      <aside className="flex w-64 shrink-0 flex-col bg-brand-50 px-4 py-6">
+      <aside className="hidden w-64 shrink-0 flex-col bg-brand-50 px-4 py-6 lg:flex">
         <NavLink to="/discover" className="px-2">
           <BrandMark />
         </NavLink>
@@ -174,7 +185,111 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="min-w-0 flex-1">{children}</div>
+      {/* Barra superior de móvil: la marca y el acceso a la cuenta, que en
+          escritorio viven en la barra lateral escondida. */}
+      <header className="fixed inset-x-0 top-0 z-30 flex items-center justify-between border-b border-brand-100 bg-brand-50/95 px-4 py-3 backdrop-blur lg:hidden">
+        <NavLink to="/discover" aria-label="Inicio">
+          <BrandMark />
+        </NavLink>
+        {me && (
+          <div className="h-9 w-9 overflow-hidden rounded-full">
+            {me.photoUrl ? (
+              <img src={me.photoUrl} alt={me.name} className="h-full w-full object-cover" />
+            ) : (
+              <PhotoPlaceholder tone="brand" className="h-full w-full" />
+            )}
+          </div>
+        )}
+      </header>
+
+      {/* pt-16 deja sitio a la barra superior fija y pb-20 a la inferior, para
+          que ningún contenido quede tapado. El padding extra de safe-area evita
+          que la barra inferior choque con el indicador de gestos del iPhone. */}
+      <div className="min-w-0 flex-1 pt-16 pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pt-0 lg:pb-0">
+        {children}
+      </div>
+
+      {isMoreOpen && (
+        <>
+          <button
+            type="button"
+            aria-label="Cerrar menú"
+            onClick={() => setIsMoreOpen(false)}
+            className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+          />
+          <div className="fixed inset-x-0 bottom-0 z-50 max-h-[75vh] overflow-y-auto rounded-t-2xl bg-white pb-[env(safe-area-inset-bottom)] shadow-xl lg:hidden">
+            <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-gray-300" />
+            <nav className="flex flex-col p-3">
+              {secondaryItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setIsMoreOpen(false)}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium ${
+                      isActive ? 'bg-brand-600 text-white' : 'text-gray-700'
+                    }`
+                  }
+                >
+                  <span aria-hidden>{item.icon}</span>
+                  {item.label}
+                  {item.to === '/notifications' && unreadCount > 0 && (
+                    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 text-xs font-semibold text-white">
+                      {unreadCount > 99 ? '99+' : unreadCount}
+                    </span>
+                  )}
+                </NavLink>
+              ))}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-base font-medium text-gray-500"
+              >
+                <span aria-hidden>⏻</span>
+                Cerrar Sesión
+              </button>
+            </nav>
+          </div>
+        </>
+      )}
+
+      <nav className="fixed inset-x-0 bottom-0 z-30 flex items-stretch border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+        {primaryItems.map((item) => (
+          <NavLink
+            key={item.to}
+            to={item.to}
+            className={({ isActive }) =>
+              `flex flex-1 flex-col items-center justify-center gap-0.5 py-2.5 text-[0.68rem] font-medium ${
+                isActive ? 'text-brand-600' : 'text-gray-500'
+              }`
+            }
+          >
+            <span aria-hidden className="text-lg leading-none">
+              {item.icon}
+            </span>
+            {item.label}
+          </NavLink>
+        ))}
+        <button
+          type="button"
+          onClick={() => setIsMoreOpen((open) => !open)}
+          aria-expanded={isMoreOpen}
+          className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 py-2.5 text-[0.68rem] font-medium ${
+            isMoreOpen ? 'text-brand-600' : 'text-gray-500'
+          }`}
+        >
+          <span aria-hidden className="text-lg leading-none">
+            ☰
+          </span>
+          Más
+          {/* Notificaciones vive dentro de "Más", así que el contador se
+              muestra acá o no se vería nunca en móvil. */}
+          {unreadCount > 0 && (
+            <span className="absolute top-1.5 right-[22%] h-2 w-2 rounded-full bg-brand-600" />
+          )}
+        </button>
+      </nav>
+
       <ToastStack />
     </div>
   )

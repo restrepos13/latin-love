@@ -7,6 +7,13 @@ interface DiscoveryState {
   isLoading: boolean
   hasFetchedOnce: boolean
   exhausted: boolean
+  /**
+   * Fallo real de la petición, distinto de "no quedan perfiles". Sin esto, un
+   * 500 o una caída de red se veían exactamente igual que quedarse sin
+   * candidatos: el usuario leía "No hay más perfiles por ahora" y no tenía
+   * forma de reintentar salvo recargar la página.
+   */
+  loadError: boolean
   fetchNext: () => Promise<void>
   swipe: (candidate: Candidate, action: SwipeAction) => Promise<SwipeResult>
   reset: () => void
@@ -17,9 +24,10 @@ export const useDiscoveryStore = create<DiscoveryState>((set, get) => ({
   isLoading: false,
   hasFetchedOnce: false,
   exhausted: false,
+  loadError: false,
   fetchNext: async () => {
     if (get().isLoading || get().exhausted) return
-    set({ isLoading: true })
+    set({ isLoading: true, loadError: false })
     try {
       const { data } = await api.get<Candidate[]>('/discovery/next')
       set((state) => {
@@ -31,6 +39,11 @@ export const useDiscoveryStore = create<DiscoveryState>((set, get) => ({
           exhausted: fresh.length === 0,
         }
       })
+    } catch {
+      // Sin este catch la promesa quedaba rechazada sin manejar y el estado
+      // fingía normalidad. `exhausted` se deja en false a propósito para que
+      // reintentar sea posible.
+      set({ loadError: true })
     } finally {
       set({ isLoading: false })
     }
@@ -54,5 +67,5 @@ export const useDiscoveryStore = create<DiscoveryState>((set, get) => ({
   // Se usa al aplicar nuevos filtros avanzados — los candidatos ya cargados
   // pudieron quedar de una foto vieja de las preferencias, así que se
   // descartan en vez de seguir agregando encima.
-  reset: () => set({ candidates: [], hasFetchedOnce: false, exhausted: false }),
+  reset: () => set({ candidates: [], hasFetchedOnce: false, exhausted: false, loadError: false }),
 }))

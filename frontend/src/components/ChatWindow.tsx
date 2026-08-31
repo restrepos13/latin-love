@@ -7,12 +7,19 @@ import type { ChatMessage } from '../types'
 interface ChatWindowProps {
   matchId: string
   otherUserId: string
+  /**
+   * Preferencia "Mostrar siempre el mensaje original" (Idioma y traducción).
+   * Cambia solo el estado inicial de cada burbuja: el enlace de alternar
+   * sigue funcionando, así que quien la tenga activa puede igual esconder el
+   * original en un mensaje puntual sin cambiar el ajuste.
+   */
+  showOriginalAlways?: boolean
 }
 
 let typingTimeout: ReturnType<typeof setTimeout> | undefined
 const EMPTY_MESSAGES: ChatMessage[] = []
 
-export function ChatWindow({ matchId, otherUserId }: ChatWindowProps) {
+export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false }: ChatWindowProps) {
   const accessToken = useAuthStore((state) => state.accessToken)
   const messages = useChatStore((state) => state.messagesByMatch[matchId] ?? EMPTY_MESSAGES)
   const isOtherTyping = useChatStore((state) => state.typingByMatch[matchId] ?? false)
@@ -23,6 +30,7 @@ export function ChatWindow({ matchId, otherUserId }: ChatWindowProps) {
   const [draft, setDraft] = useState('')
   const [sendError, setSendError] = useState<string | null>(null)
   const [showingOriginal, setShowingOriginal] = useState<Set<string>>(new Set())
+  const [historyError, setHistoryError] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
 
   function toggleOriginal(messageId: string) {
@@ -35,7 +43,11 @@ export function ChatWindow({ matchId, otherUserId }: ChatWindowProps) {
   }
 
   useEffect(() => {
-    fetchMessages(matchId)
+    // Sin el catch, un fallo al cargar el historial quedaba como promesa
+    // rechazada sin manejar y el chat se veía vacío, como si la conversación
+    // no tuviera mensajes.
+    setHistoryError(false)
+    fetchMessages(matchId).catch(() => setHistoryError(true))
   }, [matchId, fetchMessages])
 
   useEffect(() => {
@@ -120,7 +132,15 @@ export function ChatWindow({ matchId, otherUserId }: ChatWindowProps) {
                     {message.readAt ? '✓✓' : '✓'}
                   </span>
                 )}
-                {!isMine && message.translatedBody && (
+                {/* Con la preferencia activa el original va debajo, visible a la
+                    vez que la traducción — por eso ahí no hace falta el enlace
+                    de alternar: no habría nada que revelar. */}
+                {!isMine && message.translatedBody && showOriginalAlways && (
+                  <p className="mt-1 border-t border-gray-200 pt-1 text-xs text-gray-500 italic">
+                    {message.body}
+                  </p>
+                )}
+                {!isMine && message.translatedBody && !showOriginalAlways && (
                   <button
                     type="button"
                     onClick={() => toggleOriginal(message.id)}
@@ -133,6 +153,21 @@ export function ChatWindow({ matchId, otherUserId }: ChatWindowProps) {
             </div>
           )
         })}
+        {historyError && (
+          <div className="rounded-lg bg-amber-50 px-3 py-2 text-center text-xs text-amber-800">
+            No pudimos cargar los mensajes anteriores.{' '}
+            <button
+              type="button"
+              onClick={() => {
+                setHistoryError(false)
+                fetchMessages(matchId).catch(() => setHistoryError(true))
+              }}
+              className="font-semibold underline"
+            >
+              Reintentar
+            </button>
+          </div>
+        )}
         {isOtherTyping && <p className="text-xs text-gray-400">Escribiendo...</p>}
         <div ref={bottomRef} />
       </div>
