@@ -1,4 +1,4 @@
-import { sonnetEnabled, solEnabled } from "../config/env";
+import { bedrockEnabled } from "../config/env";
 import { getStringSetting } from "./settings";
 import {
   generateNpcChatReply,
@@ -92,11 +92,19 @@ async function modelIdForTier(tier: Tier): Promise<string> {
 // Un nivel cuyo ID quedó vacío en el panel cuenta como apagado: es justamente
 // la forma de desactivarlo sin desplegar.
 async function tierEnabled(tier: Tier): Promise<boolean> {
-  const modelId = await modelIdForTier(tier);
-  if (!modelId) return false;
-  if (tier === "sonnet") return sonnetEnabled;
-  if (tier === "sol") return solEnabled;
-  return true; // haiku: si Bedrock no está configurado, generateNpcChatReply devuelve null igual
+  // La puerta es tener un ID configurado para ese nivel, y nada más.
+  //
+  // Antes se consultaban además sonnetEnabled/solEnabled, que se calculan al
+  // ARRANCAR desde las variables de entorno. Eso volvía inútil el ajuste del
+  // panel: en un servidor donde BEDROCK_SONNET_MODEL_ID no está definida,
+  // escribir el ID desde la interfaz guardaba el valor y el nivel seguía
+  // apagado igual — un no-op silencioso, justo lo que la configuración en
+  // caliente existe para evitar.
+  //
+  // bedrockEnabled sí es correcto acá: sin credenciales de AWS no hay ningún
+  // nivel posible, y eso no se puede cambiar desde el panel.
+  if (!bedrockEnabled) return false;
+  return Boolean(await modelIdForTier(tier));
 }
 
 // Los tres niveles son Bedrock — mismo cliente/credenciales de AWS. Haiku y

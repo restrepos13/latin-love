@@ -90,13 +90,11 @@ export const bedrockEnabled = Boolean(
   env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY && env.AWS_REGION && env.BEDROCK_MODEL_ID
 );
 
-// Reusa el mismo cliente/credenciales de Bedrock que Haiku (bedrockEnabled) —
-// solo se agrega el requisito de tener el inference profile de Sonnet.
-export const sonnetEnabled = Boolean(bedrockEnabled && env.BEDROCK_SONNET_MODEL_ID);
-
-// Mismo cliente/credenciales de Bedrock que Haiku/Sonnet — el nivel premium
-// también vive en Bedrock, no en una API separada.
-export const solEnabled = Boolean(bedrockEnabled && env.BEDROCK_SOL_MODEL_ID);
+// Los niveles Sonnet y "sol" ya NO se controlan desde acá: su interruptor es
+// tener un ID de modelo configurado, que se lee en caliente desde el panel
+// (ver tierEnabled en lib/npcReply.ts). Calcularlo al arrancar desde el entorno
+// hacía que el ajuste del panel fuera un no-op en cualquier servidor donde la
+// variable no estuviera definida.
 
 // No depende de bedrockEnabled — usa las mismas credenciales AWS, pero un
 // cliente scoped a otra región (BEDROCK_IMAGE_REGION), así que puede estar
