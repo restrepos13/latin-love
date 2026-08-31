@@ -2,6 +2,7 @@ import { InvokeModelCommand } from "@aws-sdk/client-bedrock-runtime";
 import { env } from "../config/env";
 import { client, recordAiUsage } from "./bedrock";
 import { LANGUAGES } from "./languages";
+import { getBooleanSetting, isAiBudgetExceeded } from "./settings";
 
 // Decisión de si dos personas necesitan traducción entre sí, a partir de su
 // Profile.primaryLanguage — null se trata como "es" (mercado principal de la
@@ -68,6 +69,14 @@ async function attemptTranslation(text: string, targetLanguageCode: string): Pro
 // quien reciba el mensaje ve el original tal cual — trade-off aceptado
 // antes que bloquear o retrasar más el envío.
 export async function translateText(text: string, targetLanguageCode: string): Promise<string | null> {
+  // Interruptor global del panel y tope de gasto. Se comprueban acá, en el
+  // único punto por el que pasan todas las traducciones, para que apagarlo
+  // valga tanto para el chat entre personas como para el personaje IA sin
+  // tener que acordarse de tocar los dos sitios. Devolver null es "no hubo
+  // traducción", que ambos llamadores ya saben manejar.
+  if (!(await getBooleanSetting("translation_enabled"))) return null;
+  if (await isAiBudgetExceeded()) return null;
+
   const first = await attemptTranslation(text, targetLanguageCode);
   if (first) return first;
   return attemptTranslation(text, targetLanguageCode);

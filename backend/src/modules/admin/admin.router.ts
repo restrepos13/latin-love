@@ -29,6 +29,8 @@ import {
 } from "./npc.schemas";
 import { eventInputSchema } from "../events/events.schemas";
 import { uploadPhoto, resolvePhotoUrl, toPublicPhotoUrl, deletePhotoFile } from "../profile/storage";
+import { getAllSettings, writeSetting } from "../../lib/settings";
+import { SETTINGS, SETTINGS_BY_KEY, normalizeSettingValue } from "../../lib/settingsCatalog";
 
 const router = Router();
 
@@ -129,6 +131,8 @@ function toNpcDetail(npcUser: NpcUserFull) {
     replyDelayMaxMs: npcUser.npcProfile?.replyDelayMaxMs ?? 6000,
     active: npcUser.npcProfile?.active ?? true,
     matchBehavior: npcUser.npcProfile?.matchBehavior ?? "DECORATIVE_REJECT",
+    contactPhone: npcUser.npcProfile?.contactPhone ?? "",
+    phoneTrustThreshold: npcUser.npcProfile?.phoneTrustThreshold ?? 50,
     updatedAt: npcUser.npcProfile?.updatedAt ?? null,
   };
 }
@@ -196,7 +200,7 @@ router.post(
     if (!target) throw new HttpError(404, "User not found");
     if (target.id === req.userId) throw new HttpError(400, "No puedes suspender tu propia cuenta");
     if ((target.role === "ADMIN" || target.role === "DEV") && req.userRole !== "DEV") {
-      throw new HttpError(403, "Solo un DEV puede suspender una cuenta de staff");
+      throw new HttpError(403, "No puedes realizar esta acción sobre esta cuenta");
     }
 
     const user = await prisma.user.update({
@@ -220,6 +224,154 @@ router.post(
       data: { suspendedAt: null },
     });
     res.json({ id: user.id, email: user.email, suspendedAt: user.suspendedAt });
+  })
+);
+
+// ---------------------------------------------------------------------------
+// Configuración en caliente. Cambiar un modelo de IA, un tope de gasto o un
+// interruptor deja de exigir SSH + editar .env + reiniciar el proceso.
+// ---------------------------------------------------------------------------
+
+router.get(
+  "/settings",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (_req, res) => {
+    const values = await getAllSettings();
+    // Se devuelve el catálogo junto a los valores para que el panel sepa qué
+    // control dibujar y qué explicación mostrar sin duplicar esa tabla en el
+    // frontend, donde se desincronizaría a la primera.
+    res.json({ definitions: SETTINGS, values });
+  })
+);
+
+router.put(
+  "/settings",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const { updates } = z
+      .object({ updates: z.record(z.string(), z.unknown()) })
+      .parse(req.body);
+
+    const actor = await prisma.user.findUnique({
+      where: { id: req.userId as string },
+      select: { email: true },
+    });
+
+    // Se valida TODO antes de escribir nada: guardar la mitad de un cambio
+    // dejaría el sistema en un estado que nadie pidió.
+    const normalized: { key: string; value: string }[] = [];
+    for (const [key, raw] of Object.entries(updates)) {
+      const definition = SETTINGS_BY_KEY.get(key);
+      if (!definition) throw new HttpError(400, `Ajuste desconocido: ${key}`);
+
+      const value = normalizeSettingValue(definition, raw);
+      if (value === null) throw new HttpError(400, `Valor inválido para "${definition.label}"`);
+      normalized.push({ key, value });
+    }
+
+    for (const { key, value } of normalized) {
+      await writeSetting(key, value, actor?.email ?? null);
+    }
+
+    res.json({ definitions: SETTINGS, values: await getAllSettings() });
+  })
+);
+
+// ---------------------------------------------------------------------------
+// Gestión de cuentas
+//
+// Antes solo se podía actuar sobre alguien que apareciera en un reporte, así
+// que un usuario con un problema (por ejemplo, sin poder verificar su correo
+// porque el proveedor de email estaba caído) no tenía solución posible desde el
+// panel: había que entrar a la base de datos a mano.
+// ---------------------------------------------------------------------------
+
+const userSearchSchema = z.object({
+  q: z.string().trim().min(2).max(120),
+});
+
+router.get(
+  "/users",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const { q } = userSearchSchema.parse(req.query);
+
+    const users = await prisma.user.findMany({
+      where: {
+        // Se busca por correo y por nombre de perfil: el equipo de soporte
+        // recibe tanto "no me llega el correo a x@y.com" como "la cuenta de
+        // Mariana no puede entrar".
+        OR: [
+          { email: { contains: q, mode: "insensitive" } },
+          { profile: { name: { contains: q, mode: "insensitive" } } },
+        ],
+      },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        emailVerified: true,
+        phone: true,
+        suspendedAt: true,
+        createdAt: true,
+        isNpc: true,
+        profile: { select: { name: true, country: true, city: true } },
+      },
+    });
+
+    res.json(users);
+  })
+);
+
+// Marca el correo como verificado sin que el usuario reciba nada. Es la salida
+// de emergencia para el caso real que dejó cuentas encerradas: el login exige
+// emailVerified, y si el envío de correo falla no hay ningún otro camino.
+router.post(
+  "/users/:id/verify-email",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const target = await prisma.user.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, emailVerified: true },
+    });
+    if (!target) throw new HttpError(404, "User not found");
+    if (target.emailVerified) {
+      res.json({ id: target.id, emailVerified: true });
+      return;
+    }
+
+    const user = await prisma.user.update({
+      where: { id: target.id },
+      data: { emailVerified: true, emailVerificationCode: null, emailVerificationExpiresAt: null },
+      select: { id: true, emailVerified: true },
+    });
+    res.json(user);
+  })
+);
+
+// Cierra la sesión en todos los dispositivos subiendo tokenVersion, que es lo
+// que /auth/refresh compara. Útil ante una cuenta comprometida: suspender
+// impide entrar de nuevo, pero no invalida la sesión que ya está abierta.
+router.post(
+  "/users/:id/force-logout",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const target = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    if (!target) throw new HttpError(404, "User not found");
+
+    const user = await prisma.user.update({
+      where: { id: target.id },
+      data: { tokenVersion: { increment: 1 } },
+      select: { id: true, tokenVersion: true },
+    });
+    res.json(user);
   })
 );
 
@@ -440,6 +592,17 @@ router.post(
   asyncHandler(async (req, res) => {
     const input = npcProfileSchema.parse(req.body);
 
+    // Un bot decorativo sin intenciones queda invisible en Explorar: esa ruta
+    // exige `intentions.has(intention)` y solo el destacado se salta el filtro
+    // (discovery.router.ts). El panel de decorativos nunca manda el campo, así
+    // que se rellena acá y no en el formulario — el objetivo de estos bots es
+    // justamente poblar las pestañas, y depender de que el cliente se acuerde
+    // hacía que se crearan mudos sin que nadie lo notara.
+    const intentions =
+      input.matchBehavior === "DECORATIVE_REJECT" && input.intentions.length === 0
+        ? (["RELATIONSHIP", "CASUAL", "INTERCULTURAL", "NEW_EXPERIENCES"] as const)
+        : input.intentions;
+
     const npcUser = await prisma.user.create({
       data: {
         email: generateNpcEmail(input.name),
@@ -455,7 +618,7 @@ router.post(
             city: input.city,
             preferredGenders: [],
             customTags: input.customTags,
-            intentions: input.intentions,
+            intentions: [...intentions],
             primaryLanguage: input.primaryLanguage,
             otherLanguages: input.otherLanguages,
             interests: { connect: input.interestIds.map((id) => ({ id })) },
@@ -489,6 +652,10 @@ router.post(
             replyDelayMaxMs: input.replyDelayMaxMs,
             active: input.active,
             matchBehavior: input.matchBehavior,
+            // Cadena vacía se guarda como null: "sin número" es ausencia, no
+            // un número vacío que canSharePhone tendría que interpretar.
+            contactPhone: input.contactPhone || null,
+            phoneTrustThreshold: input.phoneTrustThreshold,
           },
         },
       },
@@ -555,6 +722,8 @@ router.put(
           replyDelayMaxMs: input.replyDelayMaxMs,
           active: input.active,
           matchBehavior: input.matchBehavior,
+          contactPhone: input.contactPhone || null,
+          phoneTrustThreshold: input.phoneTrustThreshold,
         },
       }),
     ]);

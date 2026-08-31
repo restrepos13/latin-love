@@ -25,6 +25,7 @@ import unsubscribeRouter from "./modules/campaigns/unsubscribe.router";
 import eventsRouter from "./modules/events/events.router";
 import communityRouter from "./modules/community/community.router";
 import cupidoIaRouter from "./modules/cupidoIa/cupidoIa.router";
+import { maintenanceMode } from "./middleware/maintenanceMode";
 
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -54,6 +55,11 @@ export function createApp() {
   app.get("/health", (_req, res) => res.json({ status: "ok" }));
 
   app.use("/uploads", express.static(uploadsDir));
+
+  // Va después de /health y de los estáticos, y antes de todo lo de producto:
+  // durante el mantenimiento el monitoreo debe seguir viendo la app viva y las
+  // fotos ya subidas deben seguir sirviéndose.
+  app.use(maintenanceMode);
 
   app.use("/auth", authRouter);
   app.use("/profile", profileRouter);

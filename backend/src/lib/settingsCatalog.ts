@@ -1,0 +1,139 @@
+import { env } from "../config/env";
+
+/**
+ * Catálogo de todo lo que se puede cambiar en caliente desde el panel.
+ *
+ * Es deliberadamente un catálogo cerrado y no un almacén libre de clave/valor:
+ * así el panel puede dibujar el control correcto para cada ajuste, validar
+ * antes de guardar, y —lo más importante— nadie puede crear una clave con una
+ * errata que después nadie encuentra. Una clave que no está acá se ignora.
+ *
+ * El valor por defecto sale de la variable de entorno correspondiente, así que
+ * con la tabla vacía el sistema se comporta igual que antes de que existiera.
+ */
+
+export type SettingType = "boolean" | "string" | "number";
+
+export interface SettingDefinition {
+  key: string;
+  type: SettingType;
+  group: "Funciones" | "Inteligencia artificial" | "Operación";
+  label: string;
+  description: string;
+  /** Valor usado cuando no hay fila en la tabla. */
+  defaultValue: string;
+  /** Solo para type "number". */
+  min?: number;
+  max?: number;
+}
+
+export const SETTINGS: SettingDefinition[] = [
+  // ---- Interruptores de emergencia -------------------------------------
+  {
+    key: "signups_enabled",
+    type: "boolean",
+    group: "Funciones",
+    label: "Registro de usuarios nuevos",
+    description:
+      "Al apagarlo, nadie puede crear una cuenta. Quien ya tiene cuenta entra y usa la app con normalidad.",
+    defaultValue: "true",
+  },
+  {
+    key: "ai_replies_enabled",
+    type: "boolean",
+    group: "Funciones",
+    label: "Respuestas del personaje IA",
+    description:
+      "Apágalo si el gasto se dispara o el modelo responde mal. El personaje deja de contestar; el resto del chat entre personas sigue igual.",
+    defaultValue: "true",
+  },
+  {
+    key: "translation_enabled",
+    type: "boolean",
+    group: "Funciones",
+    label: "Traducción automática de mensajes",
+    description:
+      "Apágalo para dejar de traducir en toda la app. Cada quien recibirá los mensajes tal cual se escribieron.",
+    defaultValue: "true",
+  },
+  {
+    key: "maintenance_mode",
+    type: "boolean",
+    group: "Operación",
+    label: "Modo mantenimiento",
+    description:
+      "Bloquea la app para los usuarios con un aviso, dejando el panel interno accesible. Úsalo mientras arreglas algo grave.",
+    defaultValue: "false",
+  },
+  {
+    key: "maintenance_message",
+    type: "string",
+    group: "Operación",
+    label: "Mensaje de mantenimiento",
+    description: "Lo que verán los usuarios mientras el modo mantenimiento esté activo.",
+    defaultValue: "Estamos haciendo una mejora rápida. Volvemos en unos minutos.",
+  },
+
+  // ---- Inteligencia artificial -----------------------------------------
+  {
+    key: "bedrock_model_id",
+    type: "string",
+    group: "Inteligencia artificial",
+    label: "Modelo base (Haiku)",
+    description:
+      "ID del inference profile en Bedrock. Suele llevar prefijo de región, por ejemplo us.anthropic.…",
+    defaultValue: env.BEDROCK_MODEL_ID ?? "",
+  },
+  {
+    key: "bedrock_sonnet_model_id",
+    type: "string",
+    group: "Inteligencia artificial",
+    label: "Modelo intermedio (Sonnet)",
+    description: "Se usa en conversaciones más complejas. Vacío lo desactiva.",
+    defaultValue: env.BEDROCK_SONNET_MODEL_ID ?? "",
+  },
+  {
+    key: "bedrock_sol_model_id",
+    type: "string",
+    group: "Inteligencia artificial",
+    label: "Modelo premium",
+    description: "El nivel más caro de la cascada. Vacío lo desactiva.",
+    defaultValue: env.BEDROCK_SOL_MODEL_ID ?? "",
+  },
+  {
+    key: "ai_daily_budget_usd",
+    type: "number",
+    group: "Inteligencia artificial",
+    label: "Tope de gasto diario (USD)",
+    description:
+      "Al superarlo, las funciones de IA dejan de responder hasta el día siguiente. 0 desactiva el tope.",
+    defaultValue: "0",
+    min: 0,
+    max: 10000,
+  },
+];
+
+export const SETTINGS_BY_KEY = new Map(SETTINGS.map((setting) => [setting.key, setting]));
+
+// Valida y normaliza lo que llega del panel antes de guardarlo. Devuelve null
+// si el valor no sirve para el tipo declarado — el endpoint responde 400 en vez
+// de guardar basura que después rompa una llamada a Bedrock en producción.
+export function normalizeSettingValue(definition: SettingDefinition, raw: unknown): string | null {
+  if (definition.type === "boolean") {
+    if (raw === true || raw === "true") return "true";
+    if (raw === false || raw === "false") return "false";
+    return null;
+  }
+
+  if (definition.type === "number") {
+    const parsed = typeof raw === "number" ? raw : Number(raw);
+    if (!Number.isFinite(parsed)) return null;
+    if (definition.min !== undefined && parsed < definition.min) return null;
+    if (definition.max !== undefined && parsed > definition.max) return null;
+    return String(parsed);
+  }
+
+  if (typeof raw !== "string") return null;
+  // Se permite vacío a propósito: es como se desactiva un modelo opcional.
+  return raw.trim().slice(0, 500);
+}
