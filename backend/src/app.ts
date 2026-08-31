@@ -54,7 +54,19 @@ export function createApp() {
 
   app.get("/health", (_req, res) => res.json({ status: "ok" }));
 
-  app.use("/uploads", express.static(uploadsDir));
+  // Las fotos de perfil son imágenes públicas que tiene que poder incrustar una
+  // página de otro origen. helmet() pone Cross-Origin-Resource-Policy:
+  // same-origin en TODA respuesta, y el navegador bloquea un <img> cross-origin
+  // con esa cabecera — en producción no se nota porque frontend y backend
+  // comparten dominio, pero en local (Vite en :5173/:5174 contra el backend en
+  // :4000) ninguna foto carga, y volvería a romperse el día que el frontend
+  // viva en otro dominio. Se relaja SOLO en /uploads: son archivos públicos sin
+  // autenticación y con nombre UUID, no hay nada que CORP proteja ahí.
+  app.use(
+    "/uploads",
+    helmet.crossOriginResourcePolicy({ policy: "cross-origin" }),
+    express.static(uploadsDir)
+  );
 
   // Va después de /health y de los estáticos, y antes de todo lo de producto:
   // durante el mantenimiento el monitoreo debe seguir viendo la app viva y las
