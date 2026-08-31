@@ -1,5 +1,5 @@
 import { Server as SocketIOServer } from "socket.io";
-import type { Match, Prisma } from "@prisma/client";
+import type { Match, NpcReplyKind, Prisma } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { userRoom } from "../../realtime/socket";
 import { generateNpcReply, splitIntoMessageFragments, type NpcReplyTurn } from "../../lib/npcReply";
@@ -96,16 +96,43 @@ export function applyChronotypeAdjustment(
     Math.max(MAX_DELAY_FLOOR_MS, Math.round(max * factor)),
   ];
 }
+// Aperturas del personaje tras un match, cuando nadie ha escrito todavía.
+//
+// Deliberadamente son plantillas y no una generación con IA. Un saludo de
+// apertura son cinco palabras en las que la voz del personaje apenas se nota,
+// mientras que generarlo añadiría una llamada por match y un modo de fallo
+// real: que se cuele texto meta del estilo "acabas de hacer match, escribe tu
+// primer mensaje". Así abre la gente de verdad en una app de citas.
+const OPENERS = [
+  "holaa, como estas?",
+  "hola! que tal tu dia?",
+  "heyy, como vas?",
+  "hola, un gusto :)",
+  "holaa! como va todo?",
+  "hey! que mas?",
+  "hola, como amaneciste?",
+];
 
+/**
+ * Encola la respuesta del personaje. NO la genera: eso lo hace
+ * deliverNpcReply, disparado por npcReplyScheduler cuando llega la hora.
+ *
+ * La cola resuelve dos problemas a la vez. Antes esto era un setTimeout en
+ * memoria, así que cada despliegue perdía en silencio toda respuesta pendiente
+ * —con los presets de "Ocupada, 2-15 min" eso deja conversaciones donde la
+ * persona escribió y el personaje nunca contestó—. Y como la fila es única por
+ * conversación, tres mensajes seguidos de la persona ya no encolan tres
+ * generaciones que se pisan y triplican el costo: actualizan la misma fila y
+ * corren la hora, así que el personaje responde una sola vez a todo junto, que
+ * además es como responde alguien de verdad.
+ */
 export async function scheduleNpcReplyIfApplicable(
-  io: SocketIOServer,
   match: Match,
-  otherUserId: string
+  otherUserId: string,
+  kind: NpcReplyKind = "REPLY"
 ): Promise<void> {
-  // Interruptores del panel, antes de cualquier consulta: apagar las respuestas
-  // de IA o superar el tope de gasto diario debe cortar acá, sin llegar a
-  // Bedrock. El usuario simplemente no recibe respuesta, que es el mismo
-  // comportamiento que si el personaje estuviera inactivo.
+  // Interruptores del panel, antes de cualquier consulta pesada: apagar las
+  // respuestas de IA o superar el tope de gasto corta acá, sin llegar a Bedrock.
   if (!(await getBooleanSetting("ai_replies_enabled"))) return;
   if (await isAiBudgetExceeded()) {
     console.warn("scheduleNpcReplyIfApplicable: tope de gasto diario de IA alcanzado");
@@ -115,50 +142,13 @@ export async function scheduleNpcReplyIfApplicable(
   const npcProfile = await prisma.npcProfile.findUnique({ where: { userId: otherUserId } });
   if (!npcProfile || !npcProfile.active) return;
 
-  // Solo el bot destacado conversa. Antes acá solo se miraba `active`, así que
-  // un bot decorativo —cuyo systemPrompt es el placeholder "Perfil decorativo —
-  // no participa en conversaciones"— respondía con Bedrock si alguien lograba
-  // abrirle un chat (ver la guarda gemela en likes.router.ts /message-request).
-  // Gastaba dinero real y decía incoherencias.
+  // Solo el bot maestro conversa. Un bot decorativo —cuyo systemPrompt es el
+  // placeholder "Perfil decorativo — no participa en conversaciones"— respondía
+  // con Bedrock si alguien lograba abrirle un chat (ver la guarda gemela en
+  // likes.router.ts /message-request): gastaba dinero y decía incoherencias.
   if (npcProfile.matchBehavior !== "FEATURED_MATCH") return;
 
-  // Se resuelve acá arriba porque el estado de la relación lo necesita, y ese
-  // estado hace falta antes de armar el prompt.
   const recipientId = match.userAId === otherUserId ? match.userBId : match.userAId;
-
-  // Estado de ESTA relación (por persona, no del personaje). Lo viejo vive
-  // comprimido en el resumen y solo la ventana reciente viaja textual, así que
-  // subir esta ventana ya no significa "recordar más": significa recordar mejor
-  // lo inmediato. Lo anterior ya no se pierde.
-  const relationship = await getOrCreateRelationship(otherUserId, recipientId);
-
-  const recentMessages = await prisma.message.findMany({
-    where: { matchId: match.id },
-    orderBy: { createdAt: "desc" },
-    take: RECENT_WINDOW,
-  });
-
-  // El bot solo "lee" español: para un mensaje del bot se usa su propio
-  // `body` (ya es español); para uno del humano se usa `translatedBody` si
-  // existe (la versión en español que ya calculó chat.gateway.ts al
-  // enviarlo) o `body` tal cual si el humano ya tiene primaryLanguage "es" y
-  // nunca hizo falta traducir. Esto es transparente para el router y el
-  // generador de respuesta — nunca ven que existe traducción de por medio.
-  // Caso límite aceptado: si hacía falta traducir pero los dos intentos de
-  // translateText fallaron (ver translation.ts), `translatedBody` también
-  // queda null — acá no hay forma de distinguir eso de "nunca hizo falta" sin
-  // reintentar la traducción bajo demanda (agregaría latencia real a cada
-  // respuesta solo para reconstruir historial viejo), así que se cae al
-  // `body` original sin traducir en ese caso raro, en vez de bloquear la
-  // respuesta del bot.
-  const history: NpcReplyTurn[] = recentMessages
-    .reverse()
-    .map((message) => ({
-      role: message.senderId === otherUserId ? "npc" : "user",
-      content: message.senderId === otherUserId ? message.body : (message.translatedBody ?? message.body),
-    }));
-
-  const phoneAllowed = canSharePhone(relationship, npcProfile);
 
   const chronotype = readChronotype(npcProfile.lifestyle);
   const [adjustedMinMs, adjustedMaxMs] = applyChronotypeAdjustment(
@@ -167,17 +157,98 @@ export async function scheduleNpcReplyIfApplicable(
     chronotype,
     new Date().getHours()
   );
-  const delayMs = randomDelayMs(adjustedMinMs, adjustedMaxMs);
+  const dueAt = new Date(Date.now() + randomDelayMs(adjustedMinMs, adjustedMaxMs));
 
-  // El usuario real de esta conversación (no el NPC) — es quien se atribuye
-  // en AiUsageLog.userId para que el panel de gasto de IA muestre "cuánto
-  // cuesta responderle a este usuario", no siempre el mismo id de bot.
-  // (recipientId ya se resolvió arriba, junto al estado de la relación.)
+  await prisma.npcReplyQueue.upsert({
+    where: { matchId: match.id },
+    create: { matchId: match.id, npcUserId: otherUserId, realUserId: recipientId, kind, dueAt },
+    // Corre la hora: si la persona sigue escribiendo, el personaje espera a que
+    // termine en vez de contestar a cada mensaje por separado. `attempts` vuelve
+    // a cero porque esto es una respuesta nueva, no el reintento de una fallida.
+    update: { dueAt, kind, status: "PENDING", claimedAt: null, attempts: 0 },
+  });
+}
 
-  // Idiomas de ambos participantes, resueltos una sola vez (no cambian
-  // fragmento a fragmento) — el bot casi siempre tiene primaryLanguage "es",
-  // pero se lee del perfil real en vez de asumirlo, por si alguna vez no
-  // está configurado así.
+/**
+ * Genera y envía la respuesta del personaje. La llama el scheduler cuando la
+ * fila de la cola vence — nunca el camino de la petición.
+ *
+ * Lanza si algo falla, para que el scheduler pueda devolver la fila a PENDING y
+ * reintentarla.
+ */
+export async function deliverNpcReply(
+  io: SocketIOServer,
+  input: { matchId: string; npcUserId: string; realUserId: string; kind: NpcReplyKind }
+): Promise<void> {
+  const { matchId, npcUserId: otherUserId, realUserId: recipientId, kind } = input;
+
+  const match = await prisma.match.findUnique({ where: { id: matchId } });
+  if (!match || match.unmatchedAt) return;
+
+  const npcProfile = await prisma.npcProfile.findUnique({ where: { userId: otherUserId } });
+  if (!npcProfile || !npcProfile.active || npcProfile.matchBehavior !== "FEATURED_MATCH") return;
+
+  // Se revalidan acá: entre encolar y entregar pudieron pasar minutos, y en ese
+  // rato alguien pudo apagar la IA o cruzarse el tope de gasto.
+  if (!(await getBooleanSetting("ai_replies_enabled"))) return;
+  if (await isAiBudgetExceeded()) return;
+
+  const relationship = await getOrCreateRelationship(otherUserId, recipientId);
+  const phoneAllowed = canSharePhone(relationship, npcProfile);
+
+  const emitTyping = () =>
+    io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("typing", {
+      matchId: match.id,
+      userId: otherUserId,
+    });
+
+  let replyBody: string;
+
+  if (kind === "OPENER") {
+    // Sin historial no hay nada que generar: es un saludo. Ver OPENERS.
+    replyBody = OPENERS[Math.floor(Math.random() * OPENERS.length)];
+  } else {
+    const recentMessages = await prisma.message.findMany({
+      where: { matchId: match.id },
+      orderBy: { createdAt: "desc" },
+      take: RECENT_WINDOW,
+    });
+
+    // Nada que responder — puede pasar si los mensajes se borraron entre encolar
+    // y entregar.
+    if (recentMessages.length === 0) return;
+
+    // El personaje solo "lee" español: de un mensaje suyo se usa su propio
+    // `body` (ya está en español); de uno de la persona se usa `translatedBody`
+    // si existe, o el `body` tal cual cuando nunca hizo falta traducir. Esto es
+    // transparente para el router y el generador, que nunca ven la traducción.
+    const history: NpcReplyTurn[] = recentMessages.reverse().map((message) => ({
+      role: message.senderId === otherUserId ? "npc" : "user",
+      content:
+        message.senderId === otherUserId ? message.body : (message.translatedBody ?? message.body),
+    }));
+
+    replyBody = await withTypingKeepAlive(
+      emitTyping,
+      generateNpcReply({
+        // La personalidad fija (las 12 categorías) más el estado de ESTA
+        // relación. Si puede dar el número se decide en código; al modelo solo
+        // se le dice si está permitido.
+        systemPrompt:
+          npcProfile.systemPrompt +
+          buildRelationshipPromptBlock(relationship, {
+            canSharePhone: phoneAllowed,
+            phone: npcProfile.contactPhone,
+          }),
+        history,
+        matchId: match.id,
+        userId: recipientId,
+        allowedPhone: phoneAllowed ? npcProfile.contactPhone : null,
+      })
+    );
+  }
+
+  // Idiomas de ambos, resueltos una vez: no cambian entre fragmentos.
   const [npcLangProfile, recipientLangProfile] = await Promise.all([
     prisma.profile.findUnique({ where: { userId: otherUserId }, select: { primaryLanguage: true } }),
     prisma.profile.findUnique({
@@ -185,110 +256,65 @@ export async function scheduleNpcReplyIfApplicable(
       select: { primaryLanguage: true, autoTranslate: true },
     }),
   ]);
-  // Mismo interruptor que en el chat entre personas (ver chat.gateway.ts): si
-  // el usuario apagó la traducción, recibe el español original del bot.
   const translationDecision =
     recipientLangProfile && !recipientLangProfile.autoTranslate
       ? { translate: false as const, targetLang: "es" }
       : shouldTranslate(npcLangProfile?.primaryLanguage ?? null, recipientLangProfile?.primaryLanguage ?? null);
 
-  setTimeout(() => {
-    void (async () => {
-      try {
-        const emitTyping = () =>
-          io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("typing", {
-            matchId: match.id,
-            userId: otherUserId,
-          });
+  // Una persona real no manda un párrafo largo de una — lo parte en varios
+  // mensajes. El primero sale ya (la espera de Bedrock ya hizo de "escribiendo");
+  // del segundo en adelante se reemite el indicador y se espera un tiempo
+  // proporcional a ESE fragmento.
+  const fragments = splitIntoMessageFragments(replyBody);
+  for (let i = 0; i < fragments.length; i += 1) {
+    if (i > 0) {
+      await withTypingKeepAlive(emitTyping, sleep(typingDelayForFragment(fragments[i])));
+    }
 
-        const replyBody = await withTypingKeepAlive(
-          emitTyping,
-          generateNpcReply({
-            // La personalidad fija del personaje (las 12 categorías) más el
-            // estado de esta relación concreta. La decisión de si puede dar el
-            // número se toma acá, en código, y al modelo solo se le dice si
-            // está permitido: dejársela decidir a él haría el comportamiento
-            // imposible de auditar y fácil de forzar insistiendo.
-            systemPrompt:
-              npcProfile.systemPrompt +
-              buildRelationshipPromptBlock(relationship, {
-                canSharePhone: phoneAllowed,
-                phone: npcProfile.contactPhone,
-              }),
-            history,
-            matchId: match.id,
-            userId: recipientId,
-            // Solo se levanta el filtro cuando la confianza ya alcanza el
-            // umbral: si no, el número sigue siendo contenido prohibido.
-            allowedPhone: phoneAllowed ? npcProfile.contactPhone : null,
-          })
-        );
+    let message = await prisma.message.create({
+      data: { matchId: match.id, senderId: otherUserId, body: fragments[i] },
+    });
 
-        // Una persona real no manda un párrafo largo de una — lo divide en
-        // varios mensajes seguidos. El primero se manda ya (la espera de
-        // Bedrock ya cumplió el rol de "está escribiendo"); del segundo en
-        // adelante se reemite "typing" y se espera un tiempo proporcional a
-        // ese fragmento, no al mensaje completo.
-        const fragments = splitIntoMessageFragments(replyBody);
-        for (let i = 0; i < fragments.length; i += 1) {
-          if (i > 0) {
-            await withTypingKeepAlive(emitTyping, sleep(typingDelayForFragment(fragments[i])));
-          }
-
-          let message = await prisma.message.create({
-            data: { matchId: match.id, senderId: otherUserId, body: fragments[i] },
-          });
-
-          if (translationDecision.translate) {
-            const translated = await translateText(fragments[i], translationDecision.targetLang);
-            if (translated) {
-              message = await prisma.message.update({
-                where: { id: message.id },
-                data: { translatedBody: translated, translatedLang: translationDecision.targetLang },
-              });
-            }
-          }
-
-          io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("message:new", message);
-        }
-
-        // Una sola notificación por todo el intercambio, con el texto
-        // completo — una por fragmento sería spam de notificaciones para
-        // lo que en realidad es una sola respuesta. (recipientId se calculó
-        // arriba, antes del setTimeout, para reusarlo también en el registro
-        // de gasto de generateNpcReply.)
-        const npcName = await prisma.profile.findUnique({ where: { userId: otherUserId }, select: { name: true } });
-        void createNotification({
-          userId: recipientId,
-          type: "MESSAGE",
-          title: npcName?.name ?? "Nuevo mensaje",
-          body: replyBody,
-          linkPath: `/matches/${match.id}`,
+    if (translationDecision.translate) {
+      const translated = await translateText(fragments[i], translationDecision.targetLang);
+      if (translated) {
+        message = await prisma.message.update({
+          where: { id: message.id },
+          data: { translatedBody: translated, translatedLang: translationDecision.targetLang },
         });
-
-        // Si el personaje acabó de entregar su número, se deja marcado. Es el
-        // punto de no retorno de la relación y el disparador de la secuencia de
-        // traspaso a la otra plataforma. Se comprueba sobre el texto realmente
-        // enviado, no sobre la intención: solo cuenta si el número salió.
-        if (phoneAllowed && !relationship.phoneSharedAt && npcProfile.contactPhone) {
-          const digitsOnly = (value: string) => value.replace(/\D/g, "");
-          if (digitsOnly(replyBody).includes(digitsOnly(npcProfile.contactPhone))) {
-            await prisma.npcRelationship.update({
-              where: { id: relationship.id },
-              data: { phoneSharedAt: new Date() },
-            });
-          }
-        }
-
-        // Refresco del estado en segundo plano: nunca en el camino de la
-        // respuesta, para no añadirle latencia. Si no toca todavía, sale solo.
-        void refreshRelationshipIfDue(otherUserId, recipientId, match.id);
-      } catch (err) {
-        // Corre dentro de un setTimeout, fuera de cualquier request — sin este
-        // catch, un fallo acá (ej. un error de Bedrock) es una promesa
-        // rechazada sin manejar y tumba todo el proceso, no solo esta respuesta.
-        console.error("scheduleNpcReplyIfApplicable timer callback failed", err);
       }
-    })();
-  }, delayMs);
+    }
+
+    io.to(userRoom(match.userAId)).to(userRoom(match.userBId)).emit("message:new", message);
+  }
+
+  // Una sola notificación por intercambio, con el texto completo — una por
+  // fragmento sería spam para lo que en realidad es una sola respuesta.
+  const npcName = await prisma.profile.findUnique({
+    where: { userId: otherUserId },
+    select: { name: true },
+  });
+  void createNotification({
+    userId: recipientId,
+    type: "MESSAGE",
+    title: npcName?.name ?? "Nuevo mensaje",
+    body: replyBody,
+    linkPath: `/matches/${match.id}`,
+  });
+
+  // Si acabó de entregar su número, se deja marcado: es el punto de no retorno
+  // y el disparador del traspaso. Se comprueba sobre el texto realmente
+  // enviado, no sobre la intención.
+  if (phoneAllowed && !relationship.phoneSharedAt && npcProfile.contactPhone) {
+    const digitsOnly = (value: string) => value.replace(/\D/g, "");
+    if (digitsOnly(replyBody).includes(digitsOnly(npcProfile.contactPhone))) {
+      await prisma.npcRelationship.update({
+        where: { id: relationship.id },
+        data: { phoneSharedAt: new Date() },
+      });
+    }
+  }
+
+  // Refresco del estado en segundo plano. Si no toca todavía, sale solo.
+  void refreshRelationshipIfDue(otherUserId, recipientId, match.id);
 }

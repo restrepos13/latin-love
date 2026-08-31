@@ -1,5 +1,7 @@
 import { prisma } from "./prisma";
 import { notifyMatchActivated } from "../modules/discovery/matchEvents";
+import { scheduleNpcReplyIfApplicable } from "../modules/npc/npc.service";
+import { reportError } from "./reportError";
 
 // Mismo patrón que campaignSender.ts (Postgres, sin cola/Redis) — timer único
 // por proceso, setTimeout recursivo (nunca setInterval): el siguiente tick
@@ -72,6 +74,13 @@ async function resolveRow(row: ClaimedRow): Promise<void> {
 
     if (!wasAlreadyActive) {
       await notifyMatchActivated(match);
+
+      // El personaje abre la conversación en vez de esperar sentado. Antes toda
+      // la iniciativa era del usuario —el único disparador era su mensaje—, que
+      // es justo lo que se siente cuando del otro lado no hay nadie. El saludo
+      // se encola con el mismo retardo que cualquier respuesta, así que no llega
+      // en el mismo segundo del match.
+      await scheduleNpcReplyIfApplicable(match, row.npcUserId, "OPENER");
     }
   }
 
@@ -91,7 +100,7 @@ async function runTick(): Promise<void> {
     } catch (err) {
       // Que falle una fila no debe abortar el resto del batch — vuelve a
       // PENDING para reintentar en el próximo tick en vez de perderse.
-      console.error("npcSwipeScheduler resolveRow failed", err);
+      reportError(err, { source: "npcSwipeScheduler.resolveRow", userId: row.realUserId });
       await prisma.npcSwipeQueue
         .update({ where: { id: row.id }, data: { status: "PENDING", claimedAt: null } })
         .catch(() => {});
@@ -104,7 +113,7 @@ async function scheduleNext(): Promise<void> {
   try {
     await runTick();
   } catch (err) {
-    console.error("npcSwipeScheduler tick failed", err);
+    reportError(err, { source: "npcSwipeScheduler.tick" });
   }
   if (!shuttingDown) {
     timer = setTimeout(() => void scheduleNext(), TICK_MS);

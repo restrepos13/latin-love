@@ -45,13 +45,40 @@ export async function findBannedWord(text: string): Promise<string | null> {
 
 export type ContentViolation = "phone_number" | "banned_word";
 
+// Nombres de apps de mensajería. Están sembrados como palabras prohibidas para
+// impedir que dos personas se salgan de la plataforma, y ahí deben seguir. Pero
+// cuando el personaje YA tiene permiso para entregar su número, decir "este es
+// mi wsp" es exactamente el momento que toda la máquina de confianza existe
+// para producir — y sin esta lista esa respuesta se descartaba y salía una
+// frase enlatada.
+const MESSAGING_APP_TERMS = new Set([
+  "whatsapp",
+  "whats app",
+  "wasap",
+  "watsap",
+  "wsp",
+  "telegram",
+  "signal",
+]);
+
 export async function detectViolation(
   text: string,
   options?: { allowedPhone?: string | null }
 ): Promise<ContentViolation | null> {
   // Sin `options`, el comportamiento es idéntico al de siempre: el camino de
   // los mensajes entre personas reales no cambia en nada.
+  const phoneAllowed = Boolean(options?.allowedPhone);
+
   if (containsPhoneNumber(text, options?.allowedPhone)) return "phone_number";
-  if (await findBannedWord(text)) return "banned_word";
+
+  const bannedWord = await findBannedWord(text);
+  if (bannedWord) {
+    // La excepción es estrecha: solo se perdona nombrar la app, y solo en la
+    // misma respuesta en la que el personaje puede dar su número. Cualquier
+    // otra palabra prohibida se sigue bloqueando igual.
+    if (phoneAllowed && MESSAGING_APP_TERMS.has(bannedWord.toLowerCase())) return null;
+    return "banned_word";
+  }
+
   return null;
 }

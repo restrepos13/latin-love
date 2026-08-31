@@ -208,7 +208,7 @@ export function registerChatHandlers(io: SocketIOServer, socket: Socket) {
         void activatePendingMatchIfMutual(io, match, userId);
       }
 
-      void scheduleNpcReplyIfApplicable(io, match, recipientId);
+      void scheduleNpcReplyIfApplicable(match, recipientId);
     }
   );
 

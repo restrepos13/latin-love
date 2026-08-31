@@ -6,15 +6,17 @@ import { prisma } from "./lib/prisma";
 import { registerProcessErrorHandlers } from "./lib/processErrorHandlers";
 import { startCampaignSender, stopCampaignSender } from "./lib/campaignSender";
 import { startNpcSwipeScheduler, stopNpcSwipeScheduler } from "./lib/npcSwipeScheduler";
+import { startNpcReplyScheduler, stopNpcReplyScheduler } from "./lib/npcReplyScheduler";
 import { startEngagementNudges, stopEngagementNudges } from "./lib/engagementNudges";
 
 registerProcessErrorHandlers();
 
 const app = createApp();
 const server = http.createServer(app);
-initSocket(server);
+const io = initSocket(server);
 startCampaignSender();
 startNpcSwipeScheduler();
+startNpcReplyScheduler(io);
 startEngagementNudges();
 
 server.listen(env.PORT, () => {
@@ -25,6 +27,7 @@ function shutdown(signal: string) {
   console.log(`${signal} received, shutting down gracefully...`);
   stopCampaignSender();
   stopNpcSwipeScheduler();
+  stopNpcReplyScheduler();
   stopEngagementNudges();
 
   const forceExitTimer = setTimeout(() => {

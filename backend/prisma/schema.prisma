@@ -155,6 +155,9 @@ model User {
   npcRelationshipsAsNpc  NpcRelationship[] @relation("NpcRelationshipNpc")
   npcRelationshipsAsUser NpcRelationship[] @relation("NpcRelationshipUser")
 
+  npcReplyQueueAsNpc  NpcReplyQueue[] @relation("NpcReplyQueueNpc")
+  npcReplyQueueAsReal NpcReplyQueue[] @relation("NpcReplyQueueReal")
+
   recommendationsSent RecommendationSent[] @relation("RecommendationSentFrom")
 
   communityQuestions CommunityQuestion[]
@@ -280,6 +283,8 @@ model Match {
   userB User @relation("MatchUserB", fields: [userBId], references: [id], onDelete: Cascade)
 
   messages Message[]
+
+  npcReplyQueue NpcReplyQueue?
 
   @@unique([userAId, userBId])
   // Mismo caso que Swipe.toUserId — el unique de arriba no sirve para buscar
@@ -687,6 +692,46 @@ model Event {
 enum NpcSwipeQueueAction {
   LIKE
   PASS
+}
+
+enum NpcReplyKind {
+  // Respuesta a un mensaje de la persona.
+  REPLY
+  // Primer mensaje del personaje tras el match, sin que nadie haya escrito.
+  OPENER
+}
+
+// Cola de respuestas del personaje. Reemplaza el setTimeout en memoria, que
+// perdía en silencio toda respuesta pendiente en cada despliegue: con los
+// presets de latencia del editor ("Ocupada, 2-15 min") eso dejaba
+// conversaciones donde la persona escribió y el personaje nunca contestó.
+//
+// La restricción única por matchId hace DOS cosas a la vez. Además de dar
+// durabilidad, es el debounce: tres mensajes seguidos de la persona no encolan
+// tres generaciones que se pisan y triplican el costo — actualizan la misma
+// fila y corren la hora, así que el personaje responde una sola vez a todo
+// junto, que además es como responde una persona de verdad.
+model NpcReplyQueue {
+  id         String              @id @default(cuid())
+  matchId    String              @unique
+  npcUserId  String
+  realUserId String
+  kind       NpcReplyKind        @default(REPLY)
+  // Timestamptz por el mismo motivo que NpcSwipeQueue: el scheduler compara
+  // contra now() en SQL crudo y la sesión de Postgres está en America/Bogota.
+  dueAt      DateTime            @db.Timestamptz
+  status     NpcSwipeQueueStatus @default(PENDING)
+  claimedAt  DateTime?           @db.Timestamptz
+  // Un fallo devuelve la fila a PENDING; tras varios intentos se descarta para
+  // no reintentar eternamente algo que siempre falla.
+  attempts   Int                 @default(0)
+  createdAt  DateTime            @default(now())
+
+  match    Match @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  npcUser  User  @relation("NpcReplyQueueNpc", fields: [npcUserId], references: [id], onDelete: Cascade)
+  realUser User  @relation("NpcReplyQueueReal", fields: [realUserId], references: [id], onDelete: Cascade)
+
+  @@index([status, dueAt])
 }
 
 enum NpcSwipeQueueStatus {
