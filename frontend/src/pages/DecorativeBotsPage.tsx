@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Navbar } from '../components/Navbar'
+import { AdminShell } from '../components/admin/AdminShell'
 import { api } from '../lib/api'
 import { COUNTRIES } from '../lib/countries'
 import type { NpcSummary } from '../types'
@@ -89,8 +89,8 @@ export function DecorativeBotsPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
-      <Navbar />
+    <AdminShell>
+
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
         <Link to="/admin" className="text-xs font-semibold text-gray-400 hover:text-gray-600">
           ← Volver al dashboard
@@ -214,6 +214,6 @@ export function DecorativeBotsPage() {
           ))}
         </div>
       </main>
-    </div>
+    </AdminShell>
   )
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Navbar } from '../components/Navbar'
+import { AdminShell } from '../components/admin/AdminShell'
 import { api } from '../lib/api'
 import type { BugStatus, ErrorLogEntry, ErrorLogSummary } from '../types'
 
@@ -92,8 +92,8 @@ export function BugsPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
-      <Navbar />
+    <AdminShell>
+
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
         <Link to="/admin" className="text-xs font-semibold text-gray-400 hover:text-gray-600">
           ← Volver al dashboard
@@ -187,6 +187,6 @@ export function BugsPage() {
           ))}
         </ul>
       </main>
-    </div>
+    </AdminShell>
   )
 }

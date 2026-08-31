@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { isAxiosError } from 'axios'
-import { Navbar } from '../components/Navbar'
+import { AdminShell } from '../components/admin/AdminShell'
 import { api } from '../lib/api'
 import type { AuditChatTurn } from '../types'
 
@@ -47,8 +47,8 @@ export function AuditChatPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
-      <Navbar />
+    <AdminShell>
+
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-6">
         <Link to="/admin" className="text-xs font-semibold text-gray-400 hover:text-gray-600">
           ← Volver al dashboard
@@ -113,6 +113,6 @@ export function AuditChatPage() {
           </button>
         </form>
       </main>
-    </div>
+    </AdminShell>
   )
 }

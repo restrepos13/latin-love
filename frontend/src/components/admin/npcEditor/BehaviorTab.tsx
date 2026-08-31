@@ -118,6 +118,44 @@ export function BehaviorTab({ draft, update }: TabProps) {
           </p>
         </div>
       </Section>
+
+      <Section
+        title="Número de contacto"
+        hint="El personaje lo entrega cuando ya confía en la persona. La confianza se calcula por separado con cada una, así que darlo a alguien no se lo abre al resto."
+      >
+        <Field label="Número que entrega">
+          <input
+            value={draft.contactPhone}
+            onChange={(event) => update('contactPhone', event.target.value)}
+            placeholder="+57 300 123 4567"
+            className={`${inputClass} mt-1`}
+          />
+          <p className="mt-1 text-xs text-gray-400">
+            Déjalo vacío si este personaje no debe dar ninguno. Es el único número que podrá
+            escribir: cualquier otro se le sigue bloqueando como a todo el mundo.
+          </p>
+        </Field>
+
+        <Field label={`Confianza mínima para darlo: ${draft.phoneTrustThreshold}%`}>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={5}
+            value={draft.phoneTrustThreshold}
+            onChange={(event) => update('phoneTrustThreshold', Number(event.target.value))}
+            className="mt-2 w-full"
+          />
+          <div className="flex justify-between text-xs text-gray-400">
+            <span>Lo da pronto</span>
+            <span>Hay que ganárselo</span>
+          </div>
+          <p className="mt-1 text-xs text-gray-400">
+            La confianza sube con conversación sostenida y reciprocidad, y baja con insistencia o
+            presión. Si aún no llega al umbral y se lo piden, esquiva el tema con naturalidad.
+          </p>
+        </Field>
+      </Section>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Navbar } from '../components/Navbar'
+import { AdminShell } from '../components/admin/AdminShell'
 import { api } from '../lib/api'
 import { useAuthStore } from '../stores/authStore'
 import type { EventInput, EventItem } from '../types'
@@ -93,8 +93,8 @@ export function EventsPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-gray-50">
-      <Navbar />
+    <AdminShell>
+
       <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
         <Link to="/admin" className="text-xs font-semibold text-gray-400 hover:text-gray-600">
           ← Volver al dashboard
@@ -111,10 +111,12 @@ export function EventsPage() {
             </button>
           )}
         </div>
+        {/* La versión anterior decía "requiere acceso DEV", revelando que hay
+            otro nivel de permisos por encima. La descripción es ahora la misma
+            para todos y solo habla del producto: quien no puede editar
+            simplemente no ve el botón. */}
         <p className="mt-1 text-sm text-gray-500">
-          {isDev
-            ? 'Se muestra el más próximo activo en la tarjeta "Próximo para ti" de Explorar.'
-            : 'Vista de solo lectura — crear, editar y borrar eventos requiere acceso DEV.'}
+          El evento activo más próximo se muestra en la tarjeta "Próximo para ti" de Explorar.
         </p>
 
         {showForm && (
@@ -248,6 +250,6 @@ export function EventsPage() {
           ))}
         </div>
       </main>
-    </div>
+    </AdminShell>
   )
 }
