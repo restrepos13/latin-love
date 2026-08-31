@@ -63,11 +63,16 @@ export function BrandMark({ className = '', variant = 'default' }: BrandMarkProp
   return (
     <span
       aria-label="Latin-love.com"
-      className={`inline-flex items-baseline font-brand text-lg font-extrabold tracking-tight ${
+      // whitespace-nowrap: el logo se partía en dos líneas en pantallas
+      // estrechas ("l" caía sola debajo) y se solapaba con los botones de la
+      // cabecera. Los tres trozos —texto, glifo, texto— son items flex
+      // independientes y podían repartirse entre líneas; una marca nunca debe
+      // romperse, así que se fuerza a una sola línea.
+      className={`inline-flex items-baseline whitespace-nowrap font-brand text-lg font-extrabold tracking-tight ${
         variant === 'light' ? 'text-white' : 'text-gray-900'
       } ${className}`}
     >
-      <span aria-hidden="true" className="inline-flex items-baseline">
+      <span aria-hidden="true" className="inline-flex flex-nowrap items-baseline">
         Latin-l
         <HeartArrowGlyph gradientId={gradientId} light={variant === 'light'} />
         ve.com

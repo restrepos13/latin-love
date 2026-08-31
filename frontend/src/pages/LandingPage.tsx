@@ -65,18 +65,21 @@ const PROFILE_TAGS = ['Música', 'Fotografía', 'Arte', 'Diseño']
 export function LandingPage() {
   return (
     <div className="min-h-screen overflow-x-hidden bg-white">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6 sm:px-8">
-        <BrandMark className="text-xl" />
-        <div className="flex items-center gap-3">
+      {/* A 360px no caben el logo y dos botones sólidos: el de iniciar sesión
+          tapaba la marca. En móvil pasa a ser enlace de texto —menos peso
+          visual y ~40px menos— y recupera su forma de botón desde sm. */}
+      <header className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-5 sm:gap-3 sm:px-8 sm:py-6">
+        <BrandMark className="shrink-0 text-sm sm:text-xl" />
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <Link
             to="/login"
-            className="rounded-full bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-600"
+            className="rounded-full px-1 py-2 text-xs font-semibold whitespace-nowrap text-brand-700 transition hover:text-brand-800 sm:bg-brand-500 sm:px-5 sm:py-2.5 sm:text-sm sm:text-white sm:shadow-sm sm:hover:bg-brand-600 sm:hover:text-white"
           >
             Inicia sesión
           </Link>
           <Link
             to="/register"
-            className="rounded-full bg-brand-900 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-800"
+            className="rounded-full bg-brand-900 px-3 py-2 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition hover:bg-brand-800 sm:px-5 sm:py-2.5 sm:text-sm"
           >
             Regístrate
           </Link>
@@ -146,7 +149,7 @@ export function LandingPage() {
               ver public/img/landing/README.md */}
           <div className="absolute inset-x-4 bottom-0 top-6 flex items-end justify-center">
             <SiteImage
-              src="hero-pareja.png"
+              src="hero-pareja.webp"
               alt=""
               tone="brand"
               fit="contain"
