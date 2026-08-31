@@ -7,6 +7,7 @@ import { registerProcessErrorHandlers } from "./lib/processErrorHandlers";
 import { startCampaignSender, stopCampaignSender } from "./lib/campaignSender";
 import { startNpcSwipeScheduler, stopNpcSwipeScheduler } from "./lib/npcSwipeScheduler";
 import { startNpcReplyScheduler, stopNpcReplyScheduler } from "./lib/npcReplyScheduler";
+import { startNpcHandoffScheduler, stopNpcHandoffScheduler } from "./lib/npcHandoffScheduler";
 import { startEngagementNudges, stopEngagementNudges } from "./lib/engagementNudges";
 
 registerProcessErrorHandlers();
@@ -17,6 +18,7 @@ const io = initSocket(server);
 startCampaignSender();
 startNpcSwipeScheduler();
 startNpcReplyScheduler(io);
+startNpcHandoffScheduler();
 startEngagementNudges();
 
 server.listen(env.PORT, () => {
@@ -28,6 +30,7 @@ function shutdown(signal: string) {
   stopCampaignSender();
   stopNpcSwipeScheduler();
   stopNpcReplyScheduler();
+  stopNpcHandoffScheduler();
   stopEngagementNudges();
 
   const forceExitTimer = setTimeout(() => {

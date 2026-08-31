@@ -158,6 +158,9 @@ model User {
   npcReplyQueueAsNpc  NpcReplyQueue[] @relation("NpcReplyQueueNpc")
   npcReplyQueueAsReal NpcReplyQueue[] @relation("NpcReplyQueueReal")
 
+  npcHandoffsAsNpc  NpcHandoff[] @relation("NpcHandoffNpc")
+  npcHandoffsAsReal NpcHandoff[] @relation("NpcHandoffReal")
+
   recommendationsSent RecommendationSent[] @relation("RecommendationSentFrom")
 
   communityQuestions CommunityQuestion[]
@@ -285,6 +288,7 @@ model Match {
   messages Message[]
 
   npcReplyQueue NpcReplyQueue?
+  npcHandoffs   NpcHandoff[]
 
   @@unique([userAId, userBId])
   // Mismo caso que Swipe.toUserId — el unique de arriba no sirve para buscar
@@ -475,8 +479,47 @@ model NpcRelationship {
   npcUser  User @relation("NpcRelationshipNpc", fields: [npcUserId], references: [id], onDelete: Cascade)
   realUser User @relation("NpcRelationshipUser", fields: [realUserId], references: [id], onDelete: Cascade)
 
+  handoff NpcHandoff?
+
   @@unique([npcUserId, realUserId])
   @@index([realUserId])
+}
+
+enum NpcHandoffStatus {
+  PENDING
+  SENDING
+  SENT
+  FAILED
+}
+
+// Un registro por relación (npc, persona real) que llegó a compartir el
+// número — se crea una sola vez, cuando NpcRelationship.phoneSharedAt se pone
+// por primera vez (ver npcHandoff.ts). No se borra al enviarse, a diferencia
+// de NpcReplyQueue: acá el registro ES el historial que se ve en el panel de
+// admin, no solo una cola de trabajo transitoria.
+model NpcHandoff {
+  id             String           @id @default(cuid())
+  relationshipId String           @unique
+  matchId        String
+  npcUserId      String
+  realUserId     String
+  status         NpcHandoffStatus @default(PENDING)
+  // Foto del contexto al momento de compartir el número — se arma una sola
+  // vez al encolar, así lo que se ve en el panel es exactamente lo que se
+  // manda (o se mandó), sin importar que la relación siga cambiando después.
+  payload        Json
+  attempts       Int              @default(0)
+  claimedAt      DateTime?        @db.Timestamptz
+  sentAt         DateTime?
+  error          String?
+  createdAt      DateTime         @default(now())
+
+  relationship NpcRelationship @relation(fields: [relationshipId], references: [id], onDelete: Cascade)
+  match        Match           @relation(fields: [matchId], references: [id], onDelete: Cascade)
+  npcUser      User            @relation("NpcHandoffNpc", fields: [npcUserId], references: [id], onDelete: Cascade)
+  realUser     User            @relation("NpcHandoffReal", fields: [realUserId], references: [id], onDelete: Cascade)
+
+  @@index([status])
 }
 
 // Solo para búsqueda/autocompletado de ciudad en el onboarding — no tiene

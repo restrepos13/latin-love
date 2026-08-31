@@ -13,6 +13,7 @@ import {
   getOrCreateRelationship,
   refreshRelationshipIfDue,
 } from "../../lib/npcRelationship";
+import { enqueueHandoffIfNeeded } from "../../lib/npcHandoff";
 
 function randomDelayMs(min: number, max: number): number {
   return Math.floor(min + Math.random() * (max - min));
@@ -312,6 +313,10 @@ export async function deliverNpcReply(
         where: { id: relationship.id },
         data: { phoneSharedAt: new Date() },
       });
+      // El mensaje ya se le mandó al usuario arriba — esto nunca debe
+      // demorar ni romper esa entrega, por eso enqueueHandoffIfNeeded
+      // atrapa sus propios errores y no hace falta un catch acá también.
+      await enqueueHandoffIfNeeded(relationship, npcProfile, match);
     }
   }
 

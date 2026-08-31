@@ -1,6 +1,7 @@
 import { InterestPicker } from '../../InterestPicker'
 import { INTENTION_OPTIONS } from '../../../lib/intentions'
 import { LANGUAGES } from '../../../lib/languages'
+import { COUNTRIES } from '../../../lib/countries'
 import { Field, Section, inputClass, type TabProps } from './shared'
 
 export function IdentityTab({ draft, update }: TabProps) {
@@ -61,11 +62,23 @@ export function IdentityTab({ draft, update }: TabProps) {
             </select>
           </Field>
           <Field label="País">
-            <input
+            {/* Antes era texto libre, validado contra una lista interna de
+                nombres exactos que nunca se mostraba — cualquier país escrito
+                a mano (mayúsculas distintas, sin tilde, en inglés) fallaba con
+                "País no reconocido" sin pista de qué se esperaba. El <select>
+                hace que el valor siempre coincida, igual que Idioma principal. */}
+            <select
               value={draft.country}
               onChange={(event) => update('country', event.target.value)}
               className={inputClass}
-            />
+            >
+              <option value="">Sin especificar</option>
+              {COUNTRIES.map((country) => (
+                <option key={country.code} value={country.name}>
+                  {country.name}
+                </option>
+              ))}
+            </select>
           </Field>
           <Field label="Ciudad">
             <input

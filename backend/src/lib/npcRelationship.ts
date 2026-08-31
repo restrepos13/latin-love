@@ -181,6 +181,29 @@ export async function refreshRelationshipIfDue(
   realUserId: string,
   matchId: string
 ): Promise<void> {
+  return summarizeRelationship(npcUserId, realUserId, matchId, { force: false });
+}
+
+/**
+ * Igual que refreshRelationshipIfDue, pero sin esperar a REFRESH_EVERY
+ * mensajes — la usa el traspaso (ver npcHandoff.ts) porque el momento en que
+ * se comparte el número es justo el que más necesita un resumen al día, no
+ * uno desactualizado hasta por REFRESH_EVERY-1 mensajes.
+ */
+export async function forceSummarizeRelationship(
+  npcUserId: string,
+  realUserId: string,
+  matchId: string
+): Promise<void> {
+  return summarizeRelationship(npcUserId, realUserId, matchId, { force: true });
+}
+
+async function summarizeRelationship(
+  npcUserId: string,
+  realUserId: string,
+  matchId: string,
+  options: { force: boolean }
+): Promise<void> {
   if (!client) return;
 
   try {
@@ -194,7 +217,8 @@ export async function refreshRelationshipIfDue(
       orderBy: { createdAt: "asc" },
     });
 
-    if (newMessages.length < REFRESH_EVERY) return;
+    if (newMessages.length === 0) return;
+    if (!options.force && newMessages.length < REFRESH_EVERY) return;
 
     const transcript = newMessages
       .map((message) => {

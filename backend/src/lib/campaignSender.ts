@@ -5,6 +5,7 @@ import { sendWhatsappTemplate } from "./twilio";
 import { signUnsubscribeToken } from "./unsubscribeToken";
 import { campaignEmail } from "./emailTemplates";
 import { env } from "../config/env";
+import { isRetryable } from "./httpRetry";
 
 // Envío escalonado construido sobre Postgres (sin cola/Redis — ver el plan de
 // la sesión que agregó esto). Un solo timer por proceso, agendado con
@@ -59,18 +60,6 @@ async function reclaimStuck(): Promise<void> {
     where: { status: "SENDING", claimedAt: { lt: new Date(Date.now() - STUCK_THRESHOLD_MS) } },
     data: { status: "PENDING", claimedAt: null },
   });
-}
-
-// Un 429/5xx del proveedor es temporal — se reintenta en un tick siguiente en
-// vez de marcarse FAILED. Cualquier otra cosa (email inválido, plantilla de
-// WhatsApp rechazada) es terminal. Ante un error de forma desconocida, es más
-// seguro reintentar que perder el envío en silencio.
-function isRetryable(err: unknown): boolean {
-  if (err && typeof err === "object") {
-    const status = (err as { statusCode?: unknown }).statusCode ?? (err as { status?: unknown }).status;
-    if (typeof status === "number") return status === 429 || status >= 500;
-  }
-  return true;
 }
 
 interface ClaimedRecipient {

@@ -116,7 +116,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <BrandMark />
         </NavLink>
 
-        <nav className="mt-10 flex flex-col gap-1">
+        <nav className="mt-14 flex flex-col gap-1">
           {NAV_ITEMS.map((item) =>
             INERT_ROUTES.has(item.to) ? (
               <span

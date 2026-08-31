@@ -48,6 +48,7 @@ const NAV_GROUPS: AdminNavGroup[] = [
       { to: '/admin/npcs', icon: '💗', label: 'Personaje destacado' },
       { to: '/admin/decorative-bots', icon: '🎭', label: 'Perfiles de ambiente', restricted: true },
       { to: '/admin/image-gen', icon: '🖼️', label: 'Generar imágenes', restricted: true },
+      { to: '/admin/handoffs', icon: '📤', label: 'Traspasos', restricted: true },
     ],
   },
   {

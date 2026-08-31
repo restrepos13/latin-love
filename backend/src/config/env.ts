@@ -65,6 +65,15 @@ const envSchema = z.object({
   // del remitente de WhatsApp de arriba, que solo sirve para WhatsApp
   // Business y no puede mandar SMS.
   TWILIO_SMS_FROM: z.string().optional(),
+  // A dónde se manda el contexto de la conversación cuando el bot maestro
+  // comparte su número (ver npcHandoffScheduler.ts). Es hot-reloadable desde
+  // el panel (setting "handoff_endpoint_url", ver settingsCatalog.ts) — esto
+  // solo le da un valor por defecto inicial, igual que BEDROCK_MODEL_ID.
+  HANDOFF_ENDPOINT_URL: z.string().optional(),
+  // Credencial del endpoint externo, si la pide — es un secreto, así que va
+  // por variable de entorno y no por el panel de Settings (que nunca guarda
+  // secretos, ver settingsCatalog.ts).
+  HANDOFF_API_KEY: z.string().optional(),
 });
 
 export const env = envSchema.parse(process.env);

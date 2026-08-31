@@ -296,6 +296,40 @@ export interface ErrorLogEntry extends ErrorLogSummary {
   stack: string | null
 }
 
+export type HandoffStatus = 'PENDING' | 'SENDING' | 'SENT' | 'FAILED'
+
+export interface HandoffSummary {
+  id: string
+  status: HandoffStatus
+  attempts: number
+  error: string | null
+  sentAt: string | null
+  createdAt: string
+  matchId: string
+  npcName: string | null
+  realUserName: string | null
+}
+
+export interface HandoffPayload {
+  npc: { name: string | null; archetype: string | null }
+  realUser: { id: string; name: string | null; city: string | null; country: string | null; primaryLanguage: string | null }
+  contactPhoneShared: string | null
+  trust: number
+  interest: number
+  comfort: number
+  summary: string | null
+  keyFacts: string[]
+  promises: string[]
+  sharedAt: string
+}
+
+export interface HandoffDetail extends HandoffSummary {
+  relationshipId: string
+  npcUserId: string
+  realUserId: string
+  payload: HandoffPayload
+}
+
 export interface NpcSummary {
   id: string
   email: string

@@ -73,6 +73,15 @@ export const SETTINGS: SettingDefinition[] = [
     description: "Lo que verán los usuarios mientras el modo mantenimiento esté activo.",
     defaultValue: "Estamos haciendo una mejora rápida. Volvemos en unos minutos.",
   },
+  {
+    key: "handoff_endpoint_url",
+    type: "string",
+    group: "Funciones",
+    label: "URL de traspaso de conversaciones",
+    description:
+      "A dónde se manda el contexto de la conversación cuando el bot maestro comparte su número. Vacío = no se manda nada, los traspasos quedan en espera hasta que se configure.",
+    defaultValue: env.HANDOFF_ENDPOINT_URL ?? "",
+  },
 
   // ---- Inteligencia artificial -----------------------------------------
   {

@@ -25,6 +25,7 @@ import { NpcEditorPage } from './pages/NpcEditorPage'
 import { AuditChatPage } from './pages/AuditChatPage'
 import { ImageGenPage } from './pages/ImageGenPage'
 import { AiUsagePage } from './pages/AiUsagePage'
+import { HandoffsPage } from './pages/HandoffsPage'
 import { BugsPage } from './pages/BugsPage'
 import { CampaignsPage } from './pages/CampaignsPage'
 import { EventsPage } from './pages/EventsPage'
@@ -345,6 +346,16 @@ export default function App() {
             <ProtectedRoute>
               <RequireRole roles={['DEV']}>
                 <AiUsagePage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/handoffs"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['DEV']}>
+                <HandoffsPage />
               </RequireRole>
             </ProtectedRoute>
           }

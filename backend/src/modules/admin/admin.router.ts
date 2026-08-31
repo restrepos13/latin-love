@@ -451,6 +451,88 @@ router.delete(
   })
 );
 
+const handoffsQuerySchema = z.object({
+  status: z.enum(["PENDING", "SENDING", "SENT", "FAILED", "ALL"]).default("ALL"),
+});
+
+router.get(
+  "/handoffs",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const { status } = handoffsQuerySchema.parse(req.query);
+    const where: Prisma.NpcHandoffWhereInput = status === "ALL" ? {} : { status };
+
+    // El payload puede pesar (resumen + hechos clave) — se manda solo en el
+    // detalle (ver GET /handoffs/:id), no en la lista.
+    const handoffs = await prisma.npcHandoff.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: 100,
+      select: {
+        id: true,
+        status: true,
+        attempts: true,
+        error: true,
+        sentAt: true,
+        createdAt: true,
+        matchId: true,
+        npcUser: { select: { profile: { select: { name: true } } } },
+        realUser: { select: { profile: { select: { name: true } } } },
+      },
+    });
+    res.json(
+      handoffs.map((h) => ({
+        id: h.id,
+        status: h.status,
+        attempts: h.attempts,
+        error: h.error,
+        sentAt: h.sentAt,
+        createdAt: h.createdAt,
+        matchId: h.matchId,
+        npcName: h.npcUser.profile?.name ?? null,
+        realUserName: h.realUser.profile?.name ?? null,
+      }))
+    );
+  })
+);
+
+router.get(
+  "/handoffs/:id",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const handoff = await prisma.npcHandoff.findUnique({
+      where: { id: req.params.id },
+      include: {
+        npcUser: { select: { profile: { select: { name: true } } } },
+        realUser: { select: { profile: { select: { name: true } } } },
+      },
+    });
+    if (!handoff) throw new HttpError(404, "Handoff not found");
+
+    const { npcUser, realUser, ...rest } = handoff;
+    res.json({ ...rest, npcName: npcUser.profile?.name ?? null, realUserName: realUser.profile?.name ?? null });
+  })
+);
+
+router.post(
+  "/handoffs/:id/retry",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const existing = await prisma.npcHandoff.findUnique({ where: { id: req.params.id }, select: { status: true } });
+    if (!existing) throw new HttpError(404, "Handoff not found");
+    if (existing.status !== "FAILED") throw new HttpError(400, "Solo se puede reintentar un traspaso fallido");
+
+    const handoff = await prisma.npcHandoff.update({
+      where: { id: req.params.id },
+      data: { status: "PENDING", attempts: 0, error: null, claimedAt: null },
+    });
+    res.json(handoff);
+  })
+);
+
 // Techo de seguridad, no paginación real — el roster de NPCs lo crea el
 // equipo a mano (no crece con el tráfico de usuarios), así que esto es solo
 // para no devolver una lista sin límite si algún día crece mucho más de lo
@@ -614,8 +696,8 @@ router.post(
             birthdate: input.birthdate,
             gender: input.gender,
             bio: input.bio,
-            country: input.country,
-            city: input.city,
+            country: input.country || null,
+            city: input.city || null,
             preferredGenders: [],
             customTags: input.customTags,
             intentions: [...intentions],
@@ -684,8 +766,8 @@ router.put(
           birthdate: input.birthdate,
           gender: input.gender,
           bio: input.bio,
-          country: input.country,
-          city: input.city,
+          country: input.country || null,
+          city: input.city || null,
           customTags: input.customTags,
           intentions: input.intentions,
           primaryLanguage: input.primaryLanguage,

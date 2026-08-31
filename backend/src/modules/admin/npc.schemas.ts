@@ -95,8 +95,12 @@ export const npcProfileSchema = z.object({
   birthdate: z.coerce.date().refine(isAtLeastMinAge, { message: "El personaje debe tener al menos 18 años" }),
   gender: z.enum(["MALE", "FEMALE", "OTHER"]),
   bio: z.string().trim().max(500).optional(),
-  country: z.string().refine(isValidCountryName, { message: "País no reconocido" }).optional(),
-  city: z.string().trim().min(1).max(100).optional(),
+  // Vacío = "sin especificar", igual que el resto de campos .optional() de
+  // este formulario — antes cualquier valor (incluido "") tenía que pasar
+  // isValidCountryName, así que dejar el campo en blanco fallaba igual que
+  // escribir un país inválido, con el mismo mensaje confuso.
+  country: z.string().refine((value) => value === "" || isValidCountryName(value), { message: "País no reconocido" }).optional(),
+  city: z.string().trim().max(100).optional(),
   interestIds: z.array(z.string()).max(15).default([]),
   customTags: z.array(z.string().trim().min(1).max(30)).max(10).default([]),
   intentions: z
