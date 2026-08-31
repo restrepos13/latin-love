@@ -1,27 +1,118 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { AppShell } from '../components/AppShell'
 import { InterestPicker } from '../components/InterestPicker'
+import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
+import { ChevronLeftIcon, ChevronRightIcon } from '../components/icons'
 import { api } from '../lib/api'
 import { LANGUAGES } from '../lib/languages'
-import type { Gender, Intention, Photo, Profile, ProfileUpdateInput } from '../types'
+import { formatLocationLabel } from '../lib/location'
+import { INTENTION_OPTIONS } from '../lib/intentions'
+import type { Gender, Intention, Interest, Photo, Profile, ProfileUpdateInput } from '../types'
 
 const GENDER_OPTIONS: Gender[] = ['MALE', 'FEMALE', 'OTHER']
+// Puramente visual: cuántas casillas muestra la cuadrícula de fotos antes de
+// que todas estén llenas. No es un tope real — si alguien ya tiene más
+// (ej. datos de prueba), se muestran todas igual, solo no se ofrecen "+" de más.
+const PHOTO_GRID_SIZE = 6
 
-const INTENTION_OPTIONS: { value: Intention; label: string }[] = [
-  { value: 'RELATIONSHIP', label: 'Una relación' },
-  { value: 'CASUAL', label: 'Conocer a alguien especial' },
-  { value: 'INTERCULTURAL', label: 'Una conexión intercultural' },
-  { value: 'NEW_EXPERIENCES', label: 'Nuevas experiencias' },
-]
+function calculateAge(birthdate: string): number | null {
+  if (!birthdate) return null
+  const birth = new Date(birthdate)
+  if (Number.isNaN(birth.getTime())) return null
+  const today = new Date()
+  let age = today.getFullYear() - birth.getFullYear()
+  const hadBirthdayThisYear =
+    today.getMonth() > birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() >= birth.getDate())
+  if (!hadBirthdayThisYear) age--
+  return age
+}
+
+interface CompletenessResult {
+  percent: number
+  missingPhotos: number
+  nextStep: string | null
+}
+
+// Cada campo real completado pesa igual salvo las fotos, que dominan la
+// métrica (son lo primero que ve cualquiera) — hasta PHOTO_GRID_SIZE, cada
+// una de más ya no suma. `nextStep` siempre apunta a lo que más rápido sube
+// el número, no solo lo primero que esté vacío.
+function computeCompleteness(profile: {
+  bio: string
+  photos: Photo[]
+  interestIds: string[]
+  customTags: string[]
+  primaryLanguage: string | null
+  intentions: Intention[]
+  city: string | null
+}): CompletenessResult {
+  const PHOTO_WEIGHT = 40
+  const FIELD_WEIGHT = 12 // 5 campos * 12 = 60, + 40 de fotos = 100
+
+  const photoScore = Math.min(profile.photos.length, PHOTO_GRID_SIZE) / PHOTO_GRID_SIZE
+  const fieldsFilled = [
+    profile.bio.trim().length > 0,
+    profile.interestIds.length > 0 || profile.customTags.length > 0,
+    Boolean(profile.primaryLanguage),
+    profile.intentions.length > 0,
+    Boolean(profile.city),
+  ]
+  const fieldScore = fieldsFilled.filter(Boolean).length * FIELD_WEIGHT
+
+  const percent = Math.round(photoScore * PHOTO_WEIGHT + fieldScore)
+  const missingPhotos = Math.max(0, PHOTO_GRID_SIZE - profile.photos.length)
+
+  let nextStep: string | null = null
+  if (missingPhotos > 0) {
+    nextStep = `Agrega ${missingPhotos === 1 ? 'una foto más' : `${missingPhotos} fotos más`} para llegar al 100%.`
+  } else if (!fieldsFilled[0]) {
+    nextStep = 'Escribe algo sobre ti para llegar al 100%.'
+  } else if (!fieldsFilled[1]) {
+    nextStep = 'Agrega tus gustos para llegar al 100%.'
+  } else if (!fieldsFilled[2]) {
+    nextStep = 'Cuéntanos tu idioma principal para llegar al 100%.'
+  } else if (!fieldsFilled[3]) {
+    nextStep = 'Cuéntanos qué buscas para llegar al 100%.'
+  } else if (!fieldsFilled[4]) {
+    nextStep = 'Agrega tu ciudad para llegar al 100%.'
+  }
+
+  return { percent: Math.min(100, percent), missingPhotos, nextStep }
+}
+
+function PlusIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function EditIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M13.5 3.5l3 3L6 17H3v-3z"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
 
 export function ProfilePage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  const [mode, setMode] = useState<'view' | 'edit'>('view')
   const [isLoading, setIsLoading] = useState(true)
   const [name, setName] = useState('')
   const [birthdate, setBirthdate] = useState('')
   const [gender, setGender] = useState<Gender>('OTHER')
   const [bio, setBio] = useState('')
+  const [country, setCountry] = useState<string | null>(null)
+  const [city, setCity] = useState<string | null>(null)
   const [preferredGenders, setPreferredGenders] = useState<Gender[]>([])
   const [minAge, setMinAge] = useState(18)
   const [maxAge, setMaxAge] = useState(45)
@@ -34,6 +125,8 @@ export function ProfilePage() {
   const [requireVerifiedMatches, setRequireVerifiedMatches] = useState(false)
   const [location, setLocation] = useState<{ lat: number; lng: number } | null>(null)
   const [photos, setPhotos] = useState<Photo[]>([])
+  const [interestCatalog, setInterestCatalog] = useState<Interest[]>([])
+  const [heroIndex, setHeroIndex] = useState(0)
   const [isUploading, setIsUploading] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -48,6 +141,8 @@ export function ProfilePage() {
         setBirthdate(profile.birthdate?.slice(0, 10) ?? '')
         setGender(profile.gender)
         setBio(profile.bio ?? '')
+        setCountry(profile.country)
+        setCity(profile.city)
         setPreferredGenders(profile.preferredGenders)
         setMinAge(profile.minAge)
         setMaxAge(profile.maxAge)
@@ -66,6 +161,22 @@ export function ProfilePage() {
       .catch(() => setError('No se pudo cargar tu perfil.'))
       .finally(() => setIsLoading(false))
   }, [])
+
+  useEffect(() => {
+    api.get<Interest[]>('/interests').then((res) => setInterestCatalog(res.data))
+  }, [])
+
+  const age = useMemo(() => calculateAge(birthdate), [birthdate])
+  const locationLabel = useMemo(() => formatLocationLabel(country, city), [country, city])
+  const completeness = useMemo(
+    () => computeCompleteness({ bio, photos, interestIds, customTags, primaryLanguage: primaryLanguage || null, intentions, city }),
+    [bio, photos, interestIds, customTags, primaryLanguage, intentions, city],
+  )
+  const selectedInterests = useMemo(
+    () => interestCatalog.filter((interest) => interestIds.includes(interest.id)),
+    [interestCatalog, interestIds],
+  )
+  const heroPhoto = photos[Math.min(heroIndex, Math.max(photos.length - 1, 0))]
 
   function togglePreferredGender(value: Gender) {
     setPreferredGenders((current) =>
@@ -118,6 +229,7 @@ export function ProfilePage() {
 
   async function handleDeletePhoto(photoId: string) {
     setPhotos((current) => current.filter((p) => p.id !== photoId))
+    setHeroIndex(0)
     try {
       await api.delete(`/profile/photos/${photoId}`)
     } catch {
@@ -155,6 +267,7 @@ export function ProfilePage() {
       }
       await api.put('/profile/me', payload)
       setSaved(true)
+      setMode('view')
     } catch {
       setError('No se pudo guardar tu perfil.')
     } finally {
@@ -170,227 +283,422 @@ export function ProfilePage() {
     )
   }
 
+  if (mode === 'edit') {
+    return (
+      <AppShell>
+        <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setMode('view')}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 text-gray-600 hover:bg-gray-50"
+              aria-label="Volver"
+            >
+              <ChevronLeftIcon />
+            </button>
+            <h1 className="text-2xl font-extrabold text-brand-600">Editar perfil</h1>
+          </div>
+
+          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Fotos</label>
+              <div className="mt-2 flex flex-wrap gap-3">
+                {photos.map((photo) => (
+                  <div key={photo.id} className="relative h-24 w-24 overflow-hidden rounded-lg">
+                    <img src={photo.url} alt="" className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => handleDeletePhoto(photo.id)}
+                      className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-xs text-white"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={isUploading}
+                  className="flex h-24 w-24 items-center justify-center rounded-lg border-2 border-dashed border-gray-300 text-sm text-gray-400 hover:border-brand-400"
+                >
+                  {isUploading ? '...' : '+ Foto'}
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePhotoSelected}
+                  className="hidden"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Nombre</label>
+              <input
+                required
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Fecha de nacimiento</label>
+              <input
+                required
+                type="date"
+                value={birthdate}
+                onChange={(event) => setBirthdate(event.target.value)}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Género</label>
+              <select
+                value={gender}
+                onChange={(event) => setGender(event.target.value as Gender)}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
+              >
+                {GENDER_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Bio</label>
+              <textarea
+                value={bio}
+                onChange={(event) => setBio(event.target.value)}
+                rows={3}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Tus gustos</label>
+              <div className="mt-1">
+                <InterestPicker
+                  interestIds={interestIds}
+                  customTags={customTags}
+                  onChange={(nextInterestIds, nextCustomTags) => {
+                    setInterestIds(nextInterestIds)
+                    setCustomTags(nextCustomTags)
+                  }}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Me interesan</label>
+              <div className="mt-1 flex gap-3">
+                {GENDER_OPTIONS.map((option) => (
+                  <label key={option} className="flex items-center gap-1 text-sm text-gray-600">
+                    <input
+                      type="checkbox"
+                      checked={preferredGenders.includes(option)}
+                      onChange={() => togglePreferredGender(option)}
+                    />
+                    {option}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Qué buscas</label>
+              <div className="mt-1 flex flex-wrap gap-3">
+                {INTENTION_OPTIONS.map((option) => (
+                  <label key={option.value} className="flex items-center gap-1 text-sm text-gray-600">
+                    <input
+                      type="checkbox"
+                      checked={intentions.includes(option.value)}
+                      onChange={() => toggleIntention(option.value)}
+                    />
+                    <span aria-hidden>{option.icon}</span>
+                    {option.title}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Idioma principal</label>
+              <select
+                value={primaryLanguage}
+                onChange={(event) => {
+                  const code = event.target.value
+                  setPrimaryLanguage(code)
+                  setOtherLanguages((current) => current.filter((item) => item !== code))
+                }}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
+              >
+                <option value="">Sin especificar</option>
+                {LANGUAGES.map((language) => (
+                  <option key={language.code} value={language.code}>
+                    {language.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Otros idiomas</label>
+              <div className="mt-1 flex flex-wrap gap-3">
+                {LANGUAGES.filter((language) => language.code !== primaryLanguage).map((language) => (
+                  <label key={language.code} className="flex items-center gap-1 text-sm text-gray-600">
+                    <input
+                      type="checkbox"
+                      checked={otherLanguages.includes(language.code)}
+                      onChange={() => toggleOtherLanguage(language.code)}
+                    />
+                    {language.name}
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Edad mín.</label>
+                <input
+                  type="number"
+                  min={18}
+                  value={minAge}
+                  onChange={(event) => setMinAge(Number(event.target.value))}
+                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Edad máx.</label>
+                <input
+                  type="number"
+                  min={18}
+                  value={maxAge}
+                  onChange={(event) => setMaxAge(Number(event.target.value))}
+                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Distancia (km)</label>
+                <input
+                  type="number"
+                  min={1}
+                  value={maxDistanceKm}
+                  onChange={(event) => setMaxDistanceKm(Number(event.target.value))}
+                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <button
+                type="button"
+                onClick={handleUseCurrentLocation}
+                className="text-sm font-semibold text-brand-600"
+              >
+                {location ? 'Ubicación lista ✓' : 'Actualizar mi ubicación'}
+              </button>
+            </div>
+
+            {error && <p className="text-sm text-red-500">{error}</p>}
+
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="rounded-lg bg-brand-500 px-4 py-3 font-semibold text-white hover:bg-brand-600 disabled:opacity-60"
+            >
+              {isSaving ? 'Guardando...' : 'Guardar cambios'}
+            </button>
+          </form>
+        </main>
+      </AppShell>
+    )
+  }
+
   return (
     <AppShell>
-      <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6">
-        <h1 className="text-2xl font-extrabold text-brand-600">Tu perfil</h1>
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">
+        <h1 className="text-2xl font-extrabold text-gray-900">Perfil</h1>
 
-        <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Fotos</label>
-            <div className="mt-2 flex flex-wrap gap-3">
-              {photos.map((photo) => (
-                <div key={photo.id} className="relative h-24 w-24 overflow-hidden rounded-lg">
-                  <img src={photo.url} alt="" className="h-full w-full object-cover" />
-                  <button
-                    type="button"
-                    onClick={() => handleDeletePhoto(photo.id)}
-                    className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-xs text-white"
-                  >
-                    ✕
-                  </button>
-                </div>
-              ))}
+        {saved && <p className="mt-3 text-sm text-green-600">Perfil guardado.</p>}
+        {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
+
+        {/* Hero: foto + nombre/edad/ubicación/progreso superpuestos con degradado, como
+            en las tarjetas de Descubrir — mismo patrón visual en toda la app. */}
+        <div className="relative mt-6 aspect-[4/3] w-full overflow-hidden rounded-2xl bg-gray-100 sm:aspect-[16/10]">
+          {heroPhoto ? (
+            <img src={heroPhoto.url} alt={name} className="h-full w-full object-cover" />
+          ) : (
+            <PhotoPlaceholder tone="brand" className="h-full w-full" />
+          )}
+
+          {photos.length > 1 && (
+            <>
+              <div className="absolute top-3 right-3 left-3 flex gap-1">
+                {photos.map((photo, index) => (
+                  <span
+                    key={photo.id}
+                    className={`h-1 flex-1 rounded-full ${index === heroIndex ? 'bg-white' : 'bg-white/40'}`}
+                  />
+                ))}
+              </div>
               <button
+                type="button"
+                onClick={() => setHeroIndex((current) => (current === 0 ? photos.length - 1 : current - 1))}
+                className="absolute top-1/2 left-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50"
+                aria-label="Foto anterior"
+              >
+                <ChevronLeftIcon />
+              </button>
+              <button
+                type="button"
+                onClick={() => setHeroIndex((current) => (current === photos.length - 1 ? 0 : current + 1))}
+                className="absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50"
+                aria-label="Foto siguiente"
+              >
+                <ChevronRightIcon />
+              </button>
+            </>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setMode('edit')}
+            className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-gray-900 shadow-md hover:bg-gray-50"
+          >
+            <EditIcon />
+            Editar Perfil
+          </button>
+
+          <div className="absolute right-0 bottom-0 left-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 pt-10 text-white">
+            <h2 className="text-xl font-bold">
+              {name}
+              {age !== null ? ` – ${age} años` : ''}
+            </h2>
+            {locationLabel && <p className="text-sm text-white/85">{locationLabel}</p>}
+
+            <div className="mt-3 flex items-center gap-2">
+              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/25">
+                <div
+                  className="h-full rounded-full bg-white transition-[width]"
+                  style={{ width: `${completeness.percent}%` }}
+                />
+              </div>
+              <span className="shrink-0 text-xs font-semibold text-white/90">{completeness.percent}% completo</span>
+            </div>
+            {completeness.nextStep && <p className="mt-1 text-xs text-white/80">{completeness.nextStep}</p>}
+          </div>
+        </div>
+
+        <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
+          <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">
+            Fotos · {photos.length} de {Math.max(PHOTO_GRID_SIZE, photos.length)}
+          </p>
+          <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
+            {photos.map((photo) => (
+              <div key={photo.id} className="group relative aspect-square overflow-hidden rounded-lg">
+                <img src={photo.url} alt="" className="h-full w-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => handleDeletePhoto(photo.id)}
+                  className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100"
+                  aria-label="Eliminar foto"
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+            {Array.from({ length: Math.max(0, PHOTO_GRID_SIZE - photos.length) }).map((_, index) => (
+              <button
+                key={index}
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isUploading}
-                className="flex h-24 w-24 items-center justify-center rounded-lg border-2 border-dashed border-gray-300 text-sm text-gray-400 hover:border-brand-400"
+                className="flex aspect-square items-center justify-center rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-60"
+                aria-label="Agregar foto"
               >
-                {isUploading ? '...' : '+ Foto'}
+                {isUploading ? '...' : <PlusIcon />}
               </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handlePhotoSelected}
-                className="hidden"
-              />
-            </div>
+            ))}
+            <input ref={fileInputRef} type="file" accept="image/*" onChange={handlePhotoSelected} className="hidden" />
           </div>
+        </section>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Nombre</label>
-            <input
-              required
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
-            />
-          </div>
+        {bio && (
+          <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
+            <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">Sobre mí</p>
+            <p className="mt-2 whitespace-pre-line text-sm text-gray-700">{bio}</p>
+          </section>
+        )}
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Fecha de nacimiento</label>
-            <input
-              required
-              type="date"
-              value={birthdate}
-              onChange={(event) => setBirthdate(event.target.value)}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Género</label>
-            <select
-              value={gender}
-              onChange={(event) => setGender(event.target.value as Gender)}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
-            >
-              {GENDER_OPTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
+        {(selectedInterests.length > 0 || customTags.length > 0) && (
+          <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
+            <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">Mis intereses</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {selectedInterests.map((interest) => (
+                <span
+                  key={interest.id}
+                  className="rounded-full border border-gray-300 px-3 py-1 text-sm font-medium text-gray-800"
+                >
+                  {interest.label}
+                </span>
               ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Bio</label>
-            <textarea
-              value={bio}
-              onChange={(event) => setBio(event.target.value)}
-              rows={3}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Tus gustos</label>
-            <div className="mt-1">
-              <InterestPicker
-                interestIds={interestIds}
-                customTags={customTags}
-                onChange={(nextInterestIds, nextCustomTags) => {
-                  setInterestIds(nextInterestIds)
-                  setCustomTags(nextCustomTags)
-                }}
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Me interesan</label>
-            <div className="mt-1 flex gap-3">
-              {GENDER_OPTIONS.map((option) => (
-                <label key={option} className="flex items-center gap-1 text-sm text-gray-600">
-                  <input
-                    type="checkbox"
-                    checked={preferredGenders.includes(option)}
-                    onChange={() => togglePreferredGender(option)}
-                  />
-                  {option}
-                </label>
+              {customTags.map((tag) => (
+                <span
+                  key={tag}
+                  className="rounded-full border border-gray-300 px-3 py-1 text-sm font-medium text-gray-800"
+                >
+                  {tag}
+                </span>
               ))}
             </div>
-          </div>
+          </section>
+        )}
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Qué buscas</label>
-            <div className="mt-1 flex flex-wrap gap-3">
-              {INTENTION_OPTIONS.map((option) => (
-                <label key={option.value} className="flex items-center gap-1 text-sm text-gray-600">
-                  <input
-                    type="checkbox"
-                    checked={intentions.includes(option.value)}
-                    onChange={() => toggleIntention(option.value)}
-                  />
-                  {option.label}
-                </label>
-              ))}
+        {(primaryLanguage || otherLanguages.length > 0) && (
+          <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
+            <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">Idiomas</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {[primaryLanguage, ...otherLanguages].filter(Boolean).map((code) => {
+                const language = LANGUAGES.find((l) => l.code === code)
+                return (
+                  <span
+                    key={code}
+                    className="flex items-center gap-1 rounded-full border border-gray-300 px-3 py-1 text-sm font-medium text-gray-800"
+                  >
+                    <span aria-hidden>{language?.flag ?? '🌐'}</span>
+                    {language?.spanishName ?? code}
+                  </span>
+                )
+              })}
             </div>
-          </div>
+          </section>
+        )}
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Idioma principal</label>
-            <select
-              value={primaryLanguage}
-              onChange={(event) => {
-                const code = event.target.value
-                setPrimaryLanguage(code)
-                setOtherLanguages((current) => current.filter((item) => item !== code))
-              }}
-              className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
-            >
-              <option value="">Sin especificar</option>
-              {LANGUAGES.map((language) => (
-                <option key={language.code} value={language.code}>
-                  {language.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700">Otros idiomas</label>
-            <div className="mt-1 flex flex-wrap gap-3">
-              {LANGUAGES.filter((language) => language.code !== primaryLanguage).map((language) => (
-                <label key={language.code} className="flex items-center gap-1 text-sm text-gray-600">
-                  <input
-                    type="checkbox"
-                    checked={otherLanguages.includes(language.code)}
-                    onChange={() => toggleOtherLanguage(language.code)}
-                  />
-                  {language.name}
-                </label>
-              ))}
+        {intentions.length > 0 && (
+          <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
+            <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">Qué busca</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {intentions.map((value) => {
+                const option = INTENTION_OPTIONS.find((o) => o.value === value)
+                return (
+                  <span
+                    key={value}
+                    className="flex items-center gap-1 rounded-full border border-gray-300 px-3 py-1 text-sm font-medium text-gray-800"
+                  >
+                    <span aria-hidden>{option?.icon}</span>
+                    {option?.title ?? value}
+                  </span>
+                )
+              })}
             </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Edad mín.</label>
-              <input
-                type="number"
-                min={18}
-                value={minAge}
-                onChange={(event) => setMinAge(Number(event.target.value))}
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Edad máx.</label>
-              <input
-                type="number"
-                min={18}
-                value={maxAge}
-                onChange={(event) => setMaxAge(Number(event.target.value))}
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700">Distancia (km)</label>
-              <input
-                type="number"
-                min={1}
-                value={maxDistanceKm}
-                onChange={(event) => setMaxDistanceKm(Number(event.target.value))}
-                className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div>
-            <button
-              type="button"
-              onClick={handleUseCurrentLocation}
-              className="text-sm font-semibold text-brand-600"
-            >
-              {location ? 'Ubicación lista ✓' : 'Actualizar mi ubicación'}
-            </button>
-          </div>
-
-          {error && <p className="text-sm text-red-500">{error}</p>}
-          {saved && <p className="text-sm text-green-600">Perfil guardado.</p>}
-
-          <button
-            type="submit"
-            disabled={isSaving}
-            className="rounded-lg bg-brand-500 px-4 py-3 font-semibold text-white hover:bg-brand-600 disabled:opacity-60"
-          >
-            {isSaving ? 'Guardando...' : 'Guardar cambios'}
-          </button>
-        </form>
+          </section>
+        )}
       </main>
     </AppShell>
   )

@@ -1,0 +1,49 @@
+import { Link } from 'react-router-dom'
+import { PhotoPlaceholder } from './PhotoPlaceholder'
+import type { Candidate } from '../types'
+
+const MAX_AVATARS = 6
+
+function PlusIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+// Fila de avatares sobre el mazo — un vistazo rápido a quién viene después
+// sin tener que pasar tarjeta por tarjeta. La primera burbuja no es "tu
+// historia" (no existe esa función): es un atajo directo a tu perfil.
+export function DiscoverAvatarRow({ candidates }: { candidates: Candidate[] }) {
+  return (
+    <div className="flex gap-4 overflow-x-auto pb-1">
+      <Link to="/profile" className="flex w-16 shrink-0 flex-col items-center gap-1.5">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-dashed border-gray-300 text-gray-400 hover:border-brand-400 hover:text-brand-500">
+          <PlusIcon />
+        </span>
+        <span className="truncate text-xs text-gray-500">Tu perfil</span>
+      </Link>
+
+      {candidates.slice(0, MAX_AVATARS).map((candidate) => {
+        const photo = candidate.photos.find((p) => p.isPrimary) ?? candidate.photos[0]
+        return (
+          <Link
+            key={candidate.id}
+            to={`/discover/${candidate.id}`}
+            className="flex w-16 shrink-0 flex-col items-center gap-1.5"
+          >
+            <span className="h-14 w-14 overflow-hidden rounded-full ring-2 ring-brand-100">
+              {photo ? (
+                <img src={photo.url} alt={candidate.name} className="h-full w-full object-cover" />
+              ) : (
+                <PhotoPlaceholder tone="rose" className="h-full w-full" />
+              )}
+            </span>
+            <span className="truncate text-xs text-gray-600">{candidate.name}</span>
+          </Link>
+        )
+      })}
+    </div>
+  )
+}

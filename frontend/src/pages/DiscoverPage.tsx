@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { AppShell } from '../components/AppShell'
 import { SwipeDeck } from '../components/SwipeDeck'
+import { DiscoverAvatarRow } from '../components/DiscoverAvatarRow'
 import { WhyYouSeeThisCard } from '../components/WhyYouSeeThisCard'
 import { NextInQueueCard } from '../components/NextInQueueCard'
 import { TranslationTeaserCard } from '../components/TranslationTeaserCard'
@@ -37,8 +38,14 @@ export function DiscoverPage() {
             </button>
           </div>
 
-          <p className="mt-6 text-lg font-bold text-gray-900">✨ Recomendaciones para ti</p>
-          <p className="text-gray-500">Personas seleccionadas según tus intereses y preferencias.</p>
+          <p className="mt-6 text-lg font-bold text-gray-900">✨ ¿Quién podría gustarte hoy?</p>
+          <p className="text-gray-500">Cupido encontró nuevas personas para ti.</p>
+
+          {candidates.length > 0 && (
+            <div className="mt-4">
+              <DiscoverAvatarRow candidates={candidates} />
+            </div>
+          )}
 
           <div className="mt-6">
             <SwipeDeck />

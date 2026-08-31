@@ -16,7 +16,6 @@ import { ExplorePage } from './pages/ExplorePage'
 import { ProfileDetailPage } from './pages/ProfileDetailPage'
 import { LikesPage } from './pages/LikesPage'
 import { MatchesPage } from './pages/MatchesPage'
-import { ChatPage } from './pages/ChatPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { NotificationsPage } from './pages/NotificationsPage'
 import { CommunityPage } from './pages/CommunityPage'
@@ -135,7 +134,7 @@ export default function App() {
           element={
             <ProtectedRoute>
               <RequireUserRole>
-                <ChatPage />
+                <MatchesPage />
               </RequireUserRole>
             </ProtectedRoute>
           }

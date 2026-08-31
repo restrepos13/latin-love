@@ -1,12 +1,105 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { useAuthStore } from '../stores/authStore'
 import { resolvePostAuthPath } from '../lib/postAuthRedirect'
-import { BrandMark } from '../components/BrandMark'
+import { SiteImage } from '../components/SiteImage'
 import { OtpInputs } from '../components/OtpInputs'
 
-type Step = 'email' | 'reset'
+type Step = 'email' | 'reset' | 'success'
+
+function BackArrowIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path d="M12 4l-6 6 6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function EyeIcon({ open }: { open: boolean }) {
+  if (!open) {
+    return (
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <path
+          d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <circle cx="10" cy="10" r="2.3" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+    )
+  }
+  return (
+    <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+      <path
+        d="M2.5 2.5l15 15M8.4 8.5a2.3 2.3 0 003.1 3.1M6.2 6.3C4 7.6 2 10 2 10s3 5.5 8 5.5c1.5 0 2.8-.5 3.9-1.2M11 4.7c2.9.3 5.8 2.6 7 5.3 0 0-.7 1.6-2.2 3"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function ChecklistItem({ met, label }: { met: boolean; label: string }) {
+  return (
+    <li className={`flex items-center gap-2 text-xs ${met ? 'text-emerald-600' : 'text-gray-400'}`}>
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="shrink-0">
+        {met ? (
+          <path
+            d="M4 10.5l3.5 3.5L16 6"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ) : (
+          <circle cx="10" cy="10" r="3" fill="currentColor" />
+        )}
+      </svg>
+      {label}
+    </li>
+  )
+}
+
+// El panel derecho es decorativo — reusa la misma pareja recortada e idioma
+// visual de burbujas de chat que ya existen en la landing (hero + Traducción
+// en tiempo real), en vez de la foto de pirámides/Bogotá del diseño original:
+// ese archivo específico no está entre las imágenes que se entregaron. Si
+// llega, este panel es el único lugar donde reemplazarla.
+function DecorativePanel() {
+  return (
+    <div className="relative hidden overflow-hidden bg-gradient-to-br from-brand-700 via-brand-800 to-brand-950 lg:block">
+      <div
+        className="absolute -right-16 -top-16 h-72 w-72 rounded-full bg-white/10 blur-2xl"
+        aria-hidden="true"
+      />
+      <div
+        className="absolute -bottom-24 -left-10 h-64 w-64 rounded-full bg-brand-400/20 blur-2xl"
+        aria-hidden="true"
+      />
+
+      <div className="absolute inset-x-6 bottom-0 top-10 flex items-end justify-center">
+        <SiteImage src="hero-pareja.webp" alt="" tone="brand" fit="contain" objectPosition="bottom" className="h-full w-full" />
+      </div>
+
+      <div className="absolute left-8 top-12 w-52 rounded-2xl bg-white p-3 shadow-2xl">
+        <p className="text-sm text-gray-800">Hola, ¿cómo estuvo tu día? 😊</p>
+        <p className="mt-1 text-right text-[10px] text-gray-400">10:30 PM</p>
+      </div>
+      <div className="absolute right-6 top-40 w-52 rounded-2xl bg-white p-3 shadow-2xl">
+        <p className="text-sm text-gray-800">¡Hola! Muy bien, ¿y el tuyo? ❤️</p>
+        <p className="mt-1 text-right text-[10px] text-gray-400">10:32 PM</p>
+      </div>
+      <div className="absolute bottom-16 left-10 w-56 rounded-2xl bg-white p-3 shadow-2xl">
+        <p className="text-sm text-gray-800">Increíble, contándote todo cuando nos veamos ✨</p>
+        <p className="mt-1 text-right text-[10px] text-gray-400">10:35 PM</p>
+      </div>
+    </div>
+  )
+}
 
 export function ForgotPasswordPage() {
   const navigate = useNavigate()
@@ -17,9 +110,24 @@ export function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
   const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', ''])
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [devResetCode, setDevResetCode] = useState<string | null>(null)
+
+  const requirements = useMemo(
+    () => ({
+      length: password.length >= 8,
+      uppercase: /[A-Z]/.test(password),
+      number: /[0-9]/.test(password),
+    }),
+    [password],
+  )
+  const passwordsMatch = password.length > 0 && password === confirmPassword
+  const canSubmitReset =
+    requirements.length && requirements.uppercase && requirements.number && passwordsMatch && !otpDigits.some((d) => !d)
 
   async function handleRequestSubmit(event: FormEvent) {
     event.preventDefault()
@@ -40,10 +148,14 @@ export function ForgotPasswordPage() {
   async function handleResetSubmit(event: FormEvent) {
     event.preventDefault()
     setError(null)
+    if (!passwordsMatch) {
+      setError('Las contraseñas no coinciden.')
+      return
+    }
     setIsSubmitting(true)
     try {
       await resetPassword(email, otpDigits.join(''), password)
-      navigate(await resolvePostAuthPath())
+      setStep('success')
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
       setError(message ?? 'Código inválido o vencido. Intenta de nuevo.')
@@ -52,94 +164,194 @@ export function ForgotPasswordPage() {
     }
   }
 
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-brand-50 px-4">
-      <div className="w-full max-w-sm">
-        <div className="flex justify-center">
-          <Link to="/">
-            <BrandMark className="text-4xl" />
-          </Link>
-        </div>
+  async function handleContinue() {
+    navigate(await resolvePostAuthPath())
+  }
 
-        <div className="mt-8 rounded-2xl border border-brand-100 bg-white p-8 shadow-xl shadow-brand-200/40">
-          {step === 'email' ? (
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-brand-50 px-4 py-8">
+      <div className="grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-2xl bg-white shadow-xl shadow-brand-200/40 lg:min-h-[620px] lg:grid-cols-2">
+        <div className="relative flex flex-col justify-center px-8 py-12 sm:px-12">
+          {step !== 'success' && (
+            <button
+              type="button"
+              onClick={() => (step === 'reset' ? setStep('email') : navigate('/login'))}
+              className="absolute left-6 top-6 flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 text-gray-600 hover:bg-gray-50"
+              aria-label="Volver"
+            >
+              <BackArrowIcon />
+            </button>
+          )}
+
+          {step === 'email' && (
             <>
-              <p className="text-center text-gray-500">¿Olvidaste tu contraseña?</p>
-              <p className="mt-1 text-center text-sm text-gray-400">
+              <h1 className="text-2xl font-bold text-gray-900">¿Olvidaste tu contraseña?</h1>
+              <p className="mt-2 text-sm text-gray-500">
                 Escribe tu correo y te enviamos un código para restablecerla.
               </p>
 
-              <form onSubmit={handleRequestSubmit} className="mt-6 flex flex-col gap-4">
-                <input
-                  type="email"
-                  required
-                  placeholder="Correo electrónico"
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
-                />
+              <form onSubmit={handleRequestSubmit} className="mt-8 flex flex-col gap-4">
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-gray-700">Correo electrónico</label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="tu@correo.com"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
+                    className="w-full rounded-lg border border-gray-300 px-4 py-2.5 focus:border-brand-500 focus:outline-none"
+                  />
+                </div>
                 {error && <p className="text-sm text-red-500">{error}</p>}
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="rounded-lg bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                  className="mt-2 rounded-lg bg-brand-700 px-4 py-3 font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
                 >
                   {isSubmitting ? 'Enviando...' : 'Enviar código'}
                 </button>
               </form>
             </>
-          ) : (
+          )}
+
+          {step === 'reset' && (
             <>
-              <p className="text-center text-gray-500">Revisa tu correo</p>
-              <p className="mt-1 text-center text-sm text-gray-400">
-                Ingresa el código de 6 dígitos y elige tu nueva contraseña.
+              <h1 className="text-2xl font-bold text-gray-900">Crea una nueva contraseña</h1>
+              <p className="mt-2 text-sm text-gray-500">
+                Elige una contraseña que puedas recordar y que nadie más adivine.
               </p>
 
-              <form onSubmit={handleResetSubmit} className="mt-6 flex flex-col gap-4">
-                <OtpInputs digits={otpDigits} onChange={setOtpDigits} />
-                <input
-                  type="password"
-                  required
-                  minLength={8}
-                  placeholder="Nueva contraseña"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
-                />
+              <form onSubmit={handleResetSubmit} className="mt-8 flex flex-col gap-5">
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                    Código de 6 dígitos
+                  </label>
+                  <OtpInputs digits={otpDigits} onChange={setOtpDigits} />
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-gray-700">Nueva contraseña</label>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      minLength={8}
+                      placeholder="Ingresa tu nueva contraseña"
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                      className="w-full rounded-lg border border-gray-300 px-4 py-2.5 pr-11 focus:border-brand-500 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    >
+                      <EyeIcon open={showPassword} />
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-gray-700">Confirmar contraseña</label>
+                  <div className="relative">
+                    <input
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      required
+                      minLength={8}
+                      placeholder="Repite tu nueva contraseña"
+                      value={confirmPassword}
+                      onChange={(event) => setConfirmPassword(event.target.value)}
+                      className="w-full rounded-lg border border-gray-300 px-4 py-2.5 pr-11 focus:border-brand-500 focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    >
+                      <EyeIcon open={showConfirmPassword} />
+                    </button>
+                  </div>
+                  {confirmPassword.length > 0 && !passwordsMatch && (
+                    <p className="mt-1 text-xs text-red-500">Las contraseñas no coinciden.</p>
+                  )}
+                </div>
+
+                <div>
+                  <p className="mb-1.5 text-xs font-medium text-gray-500">Tu contraseña debe tener:</p>
+                  <ul className="flex flex-col gap-1">
+                    <ChecklistItem met={requirements.length} label="Al menos 8 caracteres" />
+                    <ChecklistItem met={requirements.uppercase} label="Una letra mayúscula" />
+                    <ChecklistItem met={requirements.number} label="Un número" />
+                  </ul>
+                </div>
+
                 {error && <p className="text-sm text-red-500">{error}</p>}
+
                 <button
                   type="submit"
-                  disabled={isSubmitting || otpDigits.some((digit) => !digit)}
-                  className="rounded-lg bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                  disabled={isSubmitting || !canSubmitReset}
+                  className="rounded-lg bg-brand-700 px-4 py-3 font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
                 >
-                  {isSubmitting ? 'Guardando...' : 'Restablecer contraseña'}
+                  {isSubmitting ? 'Guardando...' : 'Crear nueva contraseña'}
                 </button>
-              </form>
 
-              {devResetCode && (
-                <div className="mx-auto mt-4 max-w-sm rounded-lg border border-dashed border-gray-300 p-3 text-left">
-                  <p className="text-xs text-gray-400">
-                    (Solo desarrollo) No hay proveedor de correo configurado — tu código es{' '}
-                    <strong>{devResetCode}</strong>.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setOtpDigits(devResetCode.split(''))}
-                    className="mt-2 inline-block rounded-lg bg-gray-800 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-900"
-                  >
-                    Autocompletar (dev)
-                  </button>
-                </div>
-              )}
+                {devResetCode && (
+                  <div className="rounded-lg border border-dashed border-gray-300 p-3 text-left">
+                    <p className="text-xs text-gray-400">
+                      (Solo desarrollo) No hay proveedor de correo configurado — tu código es{' '}
+                      <strong>{devResetCode}</strong>.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setOtpDigits(devResetCode.split(''))}
+                      className="mt-2 rounded-lg bg-gray-800 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-900"
+                    >
+                      Autocompletar (dev)
+                    </button>
+                  </div>
+                )}
+              </form>
             </>
           )}
 
-          <p className="mt-6 text-center text-sm text-gray-500">
-            <Link to="/login" className="font-semibold text-brand-600">
-              Volver a iniciar sesión
-            </Link>
-          </p>
+          {step === 'success' && (
+            <div className="flex flex-col items-center text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg shadow-brand-600/30">
+                <svg width="28" height="28" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path
+                    d="M4 10.5l3.5 3.5L16 6"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+              <h1 className="mt-5 text-2xl font-bold text-gray-900">¡Contraseña actualizada! 🎉</h1>
+              <p className="mt-2 text-sm text-gray-500">Tu cuenta está lista para continuar.</p>
+
+              <button
+                type="button"
+                onClick={handleContinue}
+                className="mt-8 w-full rounded-lg bg-brand-700 px-4 py-3 font-semibold text-white hover:bg-brand-800"
+              >
+                Iniciar Sesión
+              </button>
+            </div>
+          )}
+
+          {step !== 'success' && (
+            <p className="mt-6 text-center text-sm text-gray-500">
+              <Link to="/login" className="font-semibold text-brand-600">
+                Volver a iniciar sesión
+              </Link>
+            </p>
+          )}
         </div>
+
+        <DecorativePanel />
       </div>
     </div>
   )

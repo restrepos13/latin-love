@@ -1,15 +1,164 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { AnimatePresence } from 'framer-motion'
 import { AppShell } from '../components/AppShell'
+import { ChatWindow } from '../components/ChatWindow'
+import { ReportModal } from '../components/ReportModal'
+import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { api } from '../lib/api'
 import { getSocket } from '../lib/socket'
 import { useAuthStore } from '../stores/authStore'
 import { formatSmartTime } from '../lib/time'
-import type { Match } from '../types'
+import { formatLocationLabel } from '../lib/location'
+import { LANGUAGES } from '../lib/languages'
+import type { Match, Profile } from '../types'
+
+function languageBadge(code: string | null) {
+  if (!code) return null
+  const language = LANGUAGES.find((l) => l.code === code)
+  return language ? `${language.flag} ${language.spanishName}` : null
+}
+
+// Encabezado + ventana de la conversación activa. En escritorio vive en la
+// columna derecha junto a la lista; en móvil ocupa toda la pantalla (la lista
+// se esconde con CSS, no se desmonta, así el socket de abajo no se reconecta
+// al volver atrás).
+function ConversationPane({
+  match,
+  showOriginalAlways,
+  onBlocked,
+}: {
+  match: Match
+  showOriginalAlways: boolean
+  onBlocked: () => void
+}) {
+  const navigate = useNavigate()
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isReportOpen, setIsReportOpen] = useState(false)
+
+  async function handleBlock() {
+    if (!window.confirm(`¿Bloquear a ${match.otherUser.name}? No podrán volver a verse.`)) return
+    await api.post('/blocks', { blockedUserId: match.otherUser.id })
+    onBlocked()
+  }
+
+  const locationLabel = formatLocationLabel(match.otherUser.country, match.otherUser.city)
+  const otherLanguageBadge = languageBadge(match.otherUser.primaryLanguage)
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex items-center gap-3 border-b border-gray-200 px-4 py-3">
+        <button
+          type="button"
+          onClick={() => navigate('/matches')}
+          className="text-gray-400 lg:hidden"
+          aria-label="Volver a mensajes"
+        >
+          ←
+        </button>
+
+        <div className="relative shrink-0">
+          {match.otherUser.photoUrl ? (
+            <img
+              src={match.otherUser.photoUrl}
+              alt={match.otherUser.name}
+              className="h-10 w-10 rounded-full object-cover"
+            />
+          ) : (
+            <PhotoPlaceholder tone="rose" className="h-10 w-10 rounded-full" />
+          )}
+          {match.otherUser.isOnline && (
+            <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-400" />
+          )}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <p className="truncate font-semibold text-gray-900">{match.otherUser.name}</p>
+            {match.status === 'PENDING' && (
+              <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+                Pendiente
+              </span>
+            )}
+          </div>
+          {locationLabel && <p className="truncate text-xs text-gray-500">{locationLabel}</p>}
+        </div>
+
+        {otherLanguageBadge && (
+          <span className="hidden shrink-0 items-center gap-1 rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-600 sm:flex">
+            {otherLanguageBadge}
+          </span>
+        )}
+
+        <div className="relative shrink-0">
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen((open) => !open)}
+            className="px-2 text-gray-400 hover:text-gray-600"
+            aria-label="Más opciones"
+          >
+            ⋮
+          </button>
+          {isMenuOpen && (
+            <div className="absolute right-0 z-10 mt-1 w-40 rounded-lg border border-gray-200 bg-white py-1 shadow-lg">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false)
+                  setIsReportOpen(true)
+                }}
+                className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
+              >
+                Reportar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false)
+                  handleBlock()
+                }}
+                className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-50"
+              >
+                Bloquear
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="min-h-0 flex-1">
+        <ChatWindow matchId={match.id} otherUserId={match.otherUser.id} showOriginalAlways={showOriginalAlways} />
+      </div>
+
+      <AnimatePresence>
+        {isReportOpen && (
+          <ReportModal
+            targetUserId={match.otherUser.id}
+            targetName={match.otherUser.name}
+            onClose={() => setIsReportOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+function EmptyConversationState() {
+  return (
+    <div className="hidden h-full flex-col items-center justify-center gap-2 text-center text-gray-400 lg:flex">
+      <span className="text-4xl">💬</span>
+      <p className="font-medium text-gray-500">Selecciona una conversación</p>
+      <p className="max-w-xs text-sm">Elige un match de la lista para ver los mensajes aquí.</p>
+    </div>
+  )
+}
 
 export function MatchesPage() {
+  const { matchId } = useParams<{ matchId?: string }>()
   const [matches, setMatches] = useState<Match[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [showOriginalAlways, setShowOriginalAlways] = useState(false)
+  const [autoTranslateEnabled, setAutoTranslateEnabled] = useState(true)
   const accessToken = useAuthStore((state) => state.accessToken)
 
   useEffect(() => {
@@ -17,6 +166,19 @@ export function MatchesPage() {
       .get<Match[]>('/matches')
       .then((res) => setMatches(res.data))
       .finally(() => setIsLoading(false))
+  }, [])
+
+  useEffect(() => {
+    api
+      .get<Profile>('/profile/me')
+      .then((res) => {
+        setShowOriginalAlways(res.data?.showOriginalAlways ?? false)
+        setAutoTranslateEnabled(res.data?.autoTranslate ?? true)
+      })
+      .catch(() => {
+        setShowOriginalAlways(false)
+        setAutoTranslateEnabled(true)
+      })
   }, [])
 
   useEffect(() => {
@@ -37,69 +199,111 @@ export function MatchesPage() {
     }
   }, [accessToken])
 
+  const activeMatch = matches.find((m) => m.id === matchId) ?? null
+
   return (
     <AppShell>
-      <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6">
-        <h1 className="text-2xl font-extrabold text-gray-900">Mensajes</h1>
+      <main className="mx-auto flex h-[calc(100dvh-9rem)] w-full max-w-6xl flex-1 flex-col p-0 sm:p-6 lg:h-screen">
+        <h1 className="hidden px-4 pb-4 text-2xl font-extrabold text-gray-900 sm:px-0 lg:block">Mensajes</h1>
 
-        {isLoading && <p className="mt-4 text-gray-500">Cargando...</p>}
+        <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-none border-gray-200 bg-white sm:rounded-xl sm:border sm:shadow-sm lg:grid-cols-[340px_1fr]">
+          {/* Lista: en móvil ocupa toda la pantalla cuando no hay chat abierto, y se
+              esconde (no se desmonta) cuando sí lo hay — así basta con navegar de
+              vuelta a /matches para verla de nuevo, sin recargar */}
+          <div
+            className={`min-h-0 flex-col overflow-y-auto border-gray-200 lg:flex lg:border-r ${matchId ? 'hidden lg:flex' : 'flex'}`}
+          >
+            {isLoading && <p className="p-4 text-gray-500">Cargando...</p>}
 
-        {!isLoading && matches.length === 0 && (
-          <p className="mt-4 text-gray-500">Todavía no tienes matches. ¡Sigue explorando!</p>
-        )}
+            {!isLoading && matches.length === 0 && (
+              <p className="p-4 text-gray-500">Todavía no tienes matches. ¡Sigue explorando!</p>
+            )}
 
-        <ul className="mt-4 divide-y divide-gray-200 rounded-xl bg-white shadow-sm">
-          {matches.map((match) => (
-            <li key={match.id}>
-              <Link
-                to={`/matches/${match.id}`}
-                className="flex items-center gap-3 px-4 py-3 hover:bg-brand-50"
-              >
-                <div className="relative shrink-0">
-                  {match.otherUser.photoUrl ? (
-                    <img
-                      src={match.otherUser.photoUrl}
-                      alt={match.otherUser.name}
-                      className="h-12 w-12 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-200 text-gray-400">
-                      ?
+            <ul className="divide-y divide-gray-100">
+              {matches.map((match) => (
+                <li key={match.id}>
+                  <Link
+                    to={`/matches/${match.id}`}
+                    className={`flex items-center gap-3 px-4 py-3 hover:bg-brand-50 ${
+                      match.id === matchId ? 'bg-brand-50' : ''
+                    }`}
+                  >
+                    <div className="relative shrink-0">
+                      {match.otherUser.photoUrl ? (
+                        <img
+                          src={match.otherUser.photoUrl}
+                          alt={match.otherUser.name}
+                          className="h-12 w-12 rounded-full object-cover"
+                        />
+                      ) : (
+                        <PhotoPlaceholder tone="rose" className="h-12 w-12 rounded-full" />
+                      )}
+                      {match.otherUser.isOnline && (
+                        <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-400" />
+                      )}
                     </div>
-                  )}
-                  {match.otherUser.isOnline && (
-                    <span className="absolute right-0 bottom-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-400" />
-                  )}
-                </div>
 
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="font-semibold text-gray-800">{match.otherUser.name}</p>
-                    {match.status === 'PENDING' && (
-                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
-                        Pendiente
-                      </span>
-                    )}
-                  </div>
-                  {match.lastMessage && (
-                    <p className="truncate text-sm text-gray-500">{match.lastMessage.body}</p>
-                  )}
-                </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2">
+                        <p className="truncate font-semibold text-gray-800">{match.otherUser.name}</p>
+                        {match.status === 'PENDING' && (
+                          <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
+                            Pendiente
+                          </span>
+                        )}
+                      </div>
+                      {match.lastMessage && (
+                        <p className="truncate text-sm text-gray-500">{match.lastMessage.body}</p>
+                      )}
+                    </div>
 
-                <div className="flex shrink-0 flex-col items-end gap-1">
-                  {match.lastMessage && (
-                    <span className="text-xs text-gray-400">{formatSmartTime(match.lastMessage.createdAt)}</span>
-                  )}
-                  {match.unreadCount > 0 && (
-                    <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 text-xs font-semibold text-white">
-                      {match.unreadCount}
-                    </span>
-                  )}
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      {match.lastMessage && (
+                        <span className="text-xs text-gray-400">{formatSmartTime(match.lastMessage.createdAt)}</span>
+                      )}
+                      {match.unreadCount > 0 && (
+                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 text-xs font-semibold text-white">
+                          {match.unreadCount}
+                        </span>
+                      )}
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Conversación: en móvil solo se monta si hay match seleccionado
+              (evita cargar ChatWindow/el socket de una conversación que no se ve);
+              en escritorio siempre se monta, mostrando el estado vacío si no hay
+              nada elegido todavía. */}
+          <div className={`min-h-0 flex-col lg:flex ${matchId ? 'flex' : 'hidden'}`}>
+            {activeMatch ? (
+              <ConversationPane
+                key={activeMatch.id}
+                match={activeMatch}
+                showOriginalAlways={showOriginalAlways}
+                onBlocked={() => {
+                  setMatches((current) => current.filter((m) => m.id !== activeMatch.id))
+                }}
+              />
+            ) : matchId ? (
+              !isLoading && <p className="p-4 text-gray-500">Esta conversación ya no está disponible.</p>
+            ) : (
+              <EmptyConversationState />
+            )}
+          </div>
+        </div>
+
+        {!autoTranslateEnabled && (
+          <p className="px-4 pt-3 text-center text-xs text-gray-400 sm:px-0">
+            La traducción automática está desactivada.{' '}
+            <Link to="/idiomas" className="font-semibold text-brand-600">
+              Actívala en Idiomas y traducción
+            </Link>{' '}
+            para leer los mensajes en tu idioma.
+          </p>
+        )}
       </main>
     </AppShell>
   )

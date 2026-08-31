@@ -150,6 +150,9 @@ export interface MatchedUser {
   name: string
   photoUrl: string | null
   isOnline: boolean
+  country: string | null
+  city: string | null
+  primaryLanguage: string | null
 }
 
 export interface LastMessagePreview {

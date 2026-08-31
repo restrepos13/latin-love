@@ -64,6 +64,9 @@ router.get(
             name: other.profile?.name ?? null,
             photoUrl: rawPhotoUrl ? await toPublicPhotoUrl(rawPhotoUrl) : null,
             isOnline: isUserOnline(other.id),
+            country: other.profile?.country ?? null,
+            city: other.profile?.city ?? null,
+            primaryLanguage: other.profile?.primaryLanguage ?? null,
           },
           lastMessage: match.messages[0] ?? null,
         };
@@ -111,6 +114,9 @@ router.get(
         name: other.profile?.name ?? null,
         photoUrl: rawPhotoUrl ? await toPublicPhotoUrl(rawPhotoUrl) : null,
         isOnline: isUserOnline(other.id),
+        country: other.profile?.country ?? null,
+        city: other.profile?.city ?? null,
+        primaryLanguage: other.profile?.primaryLanguage ?? null,
       },
     });
   })
