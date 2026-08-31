@@ -120,6 +120,14 @@ export function LandingPage() {
         </div>
 
         <div className="relative mx-auto aspect-square w-full max-w-md">
+          {/* Halo rosa del diseño: un degradado radial que se desvanece hacia
+              los bordes, con el círculo punteado encima. Va detrás del recorte
+              de las personas, no dentro de su imagen — así el archivo que se
+              entrega es solo el recorte y el fondo lo pone el código. */}
+          <div
+            className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_center,theme(colors.brand.200)_0%,theme(colors.brand.100)_45%,transparent_72%)]"
+            aria-hidden="true"
+          />
           <div
             className="absolute inset-0 rounded-full border-2 border-dashed border-brand-200"
             aria-hidden="true"
@@ -132,20 +140,18 @@ export function LandingPage() {
             <FlagBadge emoji="🇪🇬" label="Egipto" />
           </div>
 
-          {/* Fotos del hero. Si los archivos no están, SiteImage cae al
-              degradado de siempre — ver public/img/landing/README.md */}
-          <div className="absolute inset-x-10 bottom-16 top-16 flex items-end gap-3 sm:inset-x-14">
+          {/* Recorte de las dos personas (PNG con fondo transparente). Se
+              apoya en el borde inferior, como en el diseño. Mientras el archivo
+              no esté, SiteImage cae al degradado de siempre —
+              ver public/img/landing/README.md */}
+          <div className="absolute inset-x-4 bottom-0 top-6 flex items-end justify-center">
             <SiteImage
-              src="hero-1.jpg"
+              src="hero-pareja.png"
               alt=""
               tone="brand"
-              className="h-[78%] w-1/2 overflow-hidden rounded-3xl shadow-xl"
-            />
-            <SiteImage
-              src="hero-2.jpg"
-              alt=""
-              tone="slate"
-              className="h-full w-1/2 overflow-hidden rounded-3xl shadow-xl"
+              fit="contain"
+              objectPosition="bottom"
+              className="h-full w-full"
             />
           </div>
 

@@ -10,15 +10,21 @@ estas imágenes viajan en el bundle del sitio y pesan en la primera carga.
 
 ---
 
-## Hero de la portada — 2 archivos
+## Hero de la portada — 1 archivo
 
-Son las dos tarjetas verticales del encabezado. La de la derecha se ve entera;
-la izquierda queda un poco más baja.
+**PNG con fondo transparente**, no JPG. Es el recorte de las dos personas de
+espaldas con el celular, tal como en el diseño.
 
-| Archivo | Proporción | Tamaño sugerido |
+Importante: **solo las personas**. El círculo rosa, las banderas y la tarjeta de
+Andrea los dibuja el código encima; si vienen incrustados en la imagen saldrían
+duplicados.
+
+| Archivo | Formato | Tamaño sugerido |
 |---|---|---|
-| `hero-1.jpg` | vertical ~2:3 | 800 × 1200 |
-| `hero-2.jpg` | vertical ~2:3 | 800 × 1200 |
+| `hero-pareja.png` | **PNG transparente** | ~1400 × 1400, las figuras apoyadas abajo |
+
+Se muestra con `object-contain`, así que no se recorta: se ve entera y se ancla
+al borde inferior.
 
 ## "Descubre un mundo" — 4 archivos
 
@@ -70,7 +76,7 @@ Las dos franjas verticales del panel lateral. Solo se ven en pantallas grandes
 
 ---
 
-**Total: 13 archivos.**
+**Total: 12 archivos.**
 
 Nota: estas son imágenes de marketing y viajan con el sitio; no tienen nada que
 ver con S3, que es para las fotos que suben los usuarios.

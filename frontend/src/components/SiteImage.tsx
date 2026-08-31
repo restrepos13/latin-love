@@ -24,6 +24,7 @@ export function SiteImage({
   tone = 'brand',
   className = '',
   objectPosition,
+  fit = 'cover',
 }: {
   /** Nombre del archivo dentro de public/img/landing/, ej. "hero-1.jpg". */
   src: string
@@ -33,6 +34,14 @@ export function SiteImage({
   className?: string
   /** Para encuadres donde la cara no debe quedar centrada. */
   objectPosition?: string
+  /**
+   * `cover` recorta para llenar (fotos dentro de una caja); `contain` muestra
+   * la imagen entera (recortes con fondo transparente, que no se deben cortar).
+   * Va como prop y no como clase suelta porque entre `object-cover` y
+   * `object-contain` gana el orden del CSS generado, no el del atributo: pasar
+   * las dos deja el resultado a merced de cómo Tailwind ordene las utilidades.
+   */
+  fit?: 'cover' | 'contain'
 }) {
   const [failed, setFailed] = useState(false)
 
@@ -45,7 +54,7 @@ export function SiteImage({
       aria-hidden={alt === '' ? true : undefined}
       onError={() => setFailed(true)}
       loading="lazy"
-      className={`object-cover ${className}`}
+      className={`${fit === 'contain' ? 'object-contain' : 'object-cover'} ${className}`}
       style={objectPosition ? { objectPosition } : undefined}
     />
   )
