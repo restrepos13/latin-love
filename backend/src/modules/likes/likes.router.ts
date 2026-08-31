@@ -203,6 +203,20 @@ router.post(
       throw new HttpError(400, "Debes darle like a esta persona antes de escribirle");
     }
 
+    // Esta ruta era la puerta por la que un bot decorativo terminaba en un chat
+    // real: el único requisito era haberle dado like, y a un bot decorativo se
+    // le puede dar like sin problema (swipes.router.ts registra el like y encola
+    // su rechazo para más tarde). Sin este chequeo se creaba un Match PENDING
+    // con un perfil que nunca debió pasar de ser decorado.
+    //
+    // Un mensaje previo al match con el bot DESTACADO tampoco tiene sentido: él
+    // decide por su cuenta cuándo hacer match (npcSwipeScheduler.ts), así que se
+    // bloquean todos los NPC por igual, no solo los decorativos.
+    const target = await prisma.user.findUnique({ where: { id: toUserId }, select: { isNpc: true } });
+    if (target?.isNpc) {
+      throw new HttpError(400, "No puedes enviarle un mensaje a este perfil todavía");
+    }
+
     const [userAId, userBId] = [userId, toUserId].sort();
     const existing = await prisma.match.findUnique({ where: { userAId_userBId: { userAId, userBId } } });
     if (existing?.status === "ACTIVE") {

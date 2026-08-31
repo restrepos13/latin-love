@@ -401,16 +401,14 @@ export function RegisterPage() {
               >
                 Continuar con Email
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setPendingMethod('phone')
-                  setStep('age')
-                }}
-                className="rounded-lg bg-brand-900 px-4 py-3 font-semibold text-white hover:bg-brand-800"
-              >
-                Continuar con Teléfono
-              </button>
+              {/* "Continuar con Teléfono" está oculto hasta que exista el flujo
+                  de verdad. Estaba en el embudo principal con el mismo peso
+                  visual que Email y Google, y al pulsarlo decía "Enviamos un
+                  código de 6 dígitos" sin llamar a ningún endpoint, para
+                  terminar en "estará disponible pronto" — el registro es el
+                  peor sitio posible para un callejón sin salida. El resto del
+                  flujo (pendingMethod === 'phone') sigue en el archivo, así que
+                  reactivarlo es volver a mostrar este botón. */}
             </div>
           )}
 

@@ -7,6 +7,7 @@ import { requireAuth } from "../../middleware/requireAuth";
 import { HttpError } from "../../middleware/errorHandler";
 import { generateOtpCode, otpCodeMatches } from "../../lib/otp";
 import { sendSms } from "../../lib/twilio";
+import { devCodesExposed } from "../../config/env";
 
 const router = Router();
 
@@ -54,7 +55,20 @@ router.post(
     });
 
     const result = await sendSms(phone, `Tu código de verificación de Latin-love.com es ${code}. Vence en 15 minutos.`);
-    res.status(200).json({ devCode: result.sent ? undefined : code });
+
+    // Sin esta guarda, con Twilio apagado cualquier usuario autenticado leía el
+    // código en la respuesta y "verificaba" un número que no es suyo — lo que
+    // además envenena la audiencia de WhatsApp con teléfonos sin consentimiento.
+    // Ver config/env.ts: exposición opt-in explícita, nunca deducida.
+    if (!result.sent && !devCodesExposed) {
+      throw new HttpError(
+        503,
+        "No se pudo enviar el SMS en este momento. Intenta más tarde.",
+        "SMS_NOT_CONFIGURED"
+      );
+    }
+
+    res.status(200).json({ devCode: result.sent || !devCodesExposed ? undefined : code });
   })
 );
 

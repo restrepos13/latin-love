@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { z } from "zod";
+import { shouldExposeDevCodes } from "../lib/devCodes";
 
 const envSchema = z.object({
   NODE_ENV: z.string().default("development"),
@@ -37,6 +38,17 @@ const envSchema = z.object({
   RESEND_API_KEY: z.string().optional(),
   MAIL_FROM: z.string().default("Latin-love.com <no-reply@latinlove.local>"),
   COOKIE_SECURE: z.enum(["true", "false"]).optional(),
+  // Devuelve los códigos de un solo uso (verificación de correo, reset de
+  // contraseña, OTP de teléfono) dentro de la respuesta HTTP, para poder
+  // desarrollar sin proveedor de correo ni de SMS.
+  //
+  // Es OPT-IN EXPLÍCITO y nunca se deduce de NODE_ENV. Antes se deducía, y en
+  // producción NODE_ENV no estaba definido: el default "development" del schema
+  // dejó la fuga abierta y cualquiera podía tomar una cuenta ajena en dos
+  // peticiones sabiendo solo el correo. Un fallo de seguridad no puede depender
+  // de que una variable esté presente — tiene que fallar cerrado. Ahora, si
+  // esto no dice exactamente "true", no se expone nada.
+  EXPOSE_DEV_CODES: z.string().optional(),
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
   VAPID_SUBJECT: z.string().default("mailto:soporte@latin-love.com"),
@@ -58,6 +70,10 @@ const envSchema = z.object({
 export const env = envSchema.parse(process.env);
 
 export const cookieSecure = env.COOKIE_SECURE ? env.COOKIE_SECURE === "true" : env.NODE_ENV === "production";
+
+// La regla vive en lib/devCodes.ts como función pura para poder cubrirla con
+// tests — incluido el caso exacto que se filtró en producción.
+export const devCodesExposed = shouldExposeDevCodes(env.EXPOSE_DEV_CODES, env.NODE_ENV);
 
 export const googleOAuthEnabled = Boolean(
   env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.GOOGLE_CALLBACK_URL

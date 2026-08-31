@@ -1,16 +1,36 @@
 import { Resend } from "resend";
-import { env, resendEnabled } from "../config/env";
+import { env, resendEnabled, devCodesExposed } from "../config/env";
 import { verificationCodeEmail, passwordResetCodeEmail } from "./emailTemplates";
 
 const resend = resendEnabled ? new Resend(env.RESEND_API_KEY) : undefined;
 
-// Además de "¿está Resend configurado?", exige que NO estemos en producción —
-// a propósito, en dos capas independientes. Si alguna vez se despliega a
-// producción sin RESEND_API_KEY por error, esta segunda capa es lo único que
-// evita que /auth/request-password-reset devuelva el código de reset directo
-// en la respuesta a cualquiera sin sesión: eso es toma de cuenta completa en
-// dos peticiones, no un detalle menor.
-const devCodeExposureAllowed = !resendEnabled && env.NODE_ENV !== "production";
+// Ver config/env.ts: la exposición del código es opt-in explícito
+// (EXPOSE_DEV_CODES="true") y ya no se deduce de NODE_ENV, que en producción
+// estaba sin definir y dejaba la fuga abierta.
+const devCodeExposureAllowed = !resendEnabled && devCodesExposed;
+
+// El SDK de Resend NO lanza excepción cuando la API rechaza el envío: devuelve
+// `{ data, error }` y hay que mirarlo. Ignorarlo hacía que un dominio sin
+// verificar, una clave vencida o un rate limit se reportaran como envío
+// exitoso — y como el login exige emailVerified, eso encierra fuera de la
+// cuenta a todos los usuarios nuevos sin ninguna señal en los logs.
+async function sendOrThrow(payload: {
+  to: string;
+  subject: string;
+  html: string;
+}): Promise<void> {
+  const { error } = await resend!.emails.send({
+    from: env.MAIL_FROM,
+    to: payload.to,
+    subject: payload.subject,
+    html: payload.html,
+  });
+
+  if (error) {
+    console.error("resend.emails.send failed", { subject: payload.subject, error });
+    throw new Error(`Resend rechazó el envío: ${error.message ?? "error desconocido"}`);
+  }
+}
 
 export interface SendCodeEmailResult {
   sent: boolean;
@@ -23,8 +43,7 @@ export async function sendVerificationEmail(email: string, code: string): Promis
     return { sent: false, devCode: devCodeExposureAllowed ? code : undefined };
   }
 
-  await resend.emails.send({
-    from: env.MAIL_FROM,
+  await sendOrThrow({
     to: email,
     subject: "Tu código de verificación de Latin-love.com",
     html: verificationCodeEmail(code),
@@ -38,8 +57,7 @@ export async function sendPasswordResetEmail(email: string, code: string): Promi
     return { sent: false, devCode: devCodeExposureAllowed ? code : undefined };
   }
 
-  await resend.emails.send({
-    from: env.MAIL_FROM,
+  await sendOrThrow({
     to: email,
     subject: "Restablece tu contraseña de Latin-love.com",
     html: passwordResetCodeEmail(code),
