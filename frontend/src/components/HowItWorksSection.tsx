@@ -195,9 +195,19 @@ export function HowItWorksSection() {
               compact
               className="absolute inset-0 rotate-6"
             />
-            <div className="absolute left-1/2 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-brand-500 text-lg text-white shadow-lg shadow-brand-500/40">
-              ♥
-            </div>
+            {/* Corazón grande del diseño, no un círculo con un carácter ♥
+                dentro: como forma sólida se lee a este tamaño y no depende de
+                cómo cada sistema dibuje ese glifo tipográfico. */}
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              className="absolute left-1/2 top-1/2 h-20 w-20 -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_6px_16px_rgba(190,18,60,0.45)]"
+            >
+              <path
+                d="M12 21s-8.5-5.6-8.5-11.2C3.5 6.4 6.1 4 9.1 4c1.9 0 2.9 1.6 2.9 1.6S13 4 14.9 4c3 0 5.6 2.4 5.6 5.8C20.5 15.4 12 21 12 21Z"
+                fill="#c81e5a"
+              />
+            </svg>
           </div>
           <SwipeActionButtons size="sm" className="mt-4" />
         </div>
