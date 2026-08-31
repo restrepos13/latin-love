@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { PhotoPlaceholder } from './PhotoPlaceholder'
+import { SiteImage } from './SiteImage'
 import { SwipeActionButtons } from './SwipeActionButtons'
 
 type Tone = 'brand' | 'rose' | 'slate'
@@ -10,6 +10,7 @@ function SwipeCard({
   tags,
   bio,
   tone,
+  photo,
   compact = false,
   className = '',
 }: {
@@ -18,12 +19,21 @@ function SwipeCard({
   tags?: string[]
   bio?: string
   tone: Tone
+  photo: string
   compact?: boolean
   className?: string
 }) {
   return (
     <div className={`relative overflow-hidden rounded-2xl shadow-xl ${className}`}>
-      <PhotoPlaceholder tone={tone} className="absolute inset-0" />
+      {/* La franja con el nombre tapa el tercio inferior, así que el encuadre
+          se ancla arriba para que la cara no quede cubierta. */}
+      <SiteImage
+        src={photo}
+        alt=""
+        tone={tone}
+        className="absolute inset-0 h-full w-full"
+        objectPosition="center 30%"
+      />
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3">
         <p className={`font-bold text-white ${compact ? 'text-xs' : 'text-sm'}`}>{name}</p>
         {location && <p className="text-[11px] text-white/80">📍 {location}</p>}
@@ -122,6 +132,7 @@ export function HowItWorksSection() {
       illustration: (
         <SwipeCard
           name="Mohamed Ibrahim"
+          photo="perfil-mohamed.jpg"
           location="El Cairo, Egipto"
           tags={['Música', 'Fotografía', 'Arte']}
           bio="Hola, tengo 28 años y trabajo como piloto en una aerolínea. Me gustaría conocer a chicas latinas ya que viajo a latinoamérica siempre…"
@@ -138,12 +149,14 @@ export function HowItWorksSection() {
           <div className="relative h-48 w-36">
             <SwipeCard
               name="Diana To..."
+              photo="perfil-diana.jpg"
               tone="rose"
               compact
               className="absolute inset-0 -rotate-6"
             />
             <SwipeCard
               name="Andrea Mendoza"
+              photo="perfil-andrea.jpg"
               location="San José, Costa Rica"
               tags={['Música', 'Fotografía']}
               tone="brand"
@@ -161,9 +174,16 @@ export function HowItWorksSection() {
       illustration: (
         <div className="flex flex-col items-center">
           <div className="relative h-48 w-36">
-            <SwipeCard name="Mohamed" tone="slate" compact className="absolute inset-0 -rotate-6" />
+            <SwipeCard
+              name="Mohamed"
+              photo="perfil-mohamed.jpg"
+              tone="slate"
+              compact
+              className="absolute inset-0 -rotate-6"
+            />
             <SwipeCard
               name="Andrea Mendoza"
+              photo="perfil-andrea.jpg"
               tone="brand"
               compact
               className="absolute inset-0 rotate-6"

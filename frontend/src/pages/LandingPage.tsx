@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
+import { SiteImage } from '../components/SiteImage'
 import { SwipeActionButtons } from '../components/SwipeActionButtons'
 import { HowItWorksSection } from '../components/HowItWorksSection'
 import { TranslationFeatureSection } from '../components/TranslationFeatureSection'
@@ -132,10 +132,21 @@ export function LandingPage() {
             <FlagBadge emoji="🇪🇬" label="Egipto" />
           </div>
 
-          {/* Placeholder photos — swap for real <img> tags when available */}
+          {/* Fotos del hero. Si los archivos no están, SiteImage cae al
+              degradado de siempre — ver public/img/landing/README.md */}
           <div className="absolute inset-x-10 bottom-16 top-16 flex items-end gap-3 sm:inset-x-14">
-            <PhotoPlaceholder tone="brand" className="h-[78%] w-1/2 overflow-hidden rounded-3xl shadow-xl" />
-            <PhotoPlaceholder tone="slate" className="h-full w-1/2 overflow-hidden rounded-3xl shadow-xl" />
+            <SiteImage
+              src="hero-1.jpg"
+              alt=""
+              tone="brand"
+              className="h-[78%] w-1/2 overflow-hidden rounded-3xl shadow-xl"
+            />
+            <SiteImage
+              src="hero-2.jpg"
+              alt=""
+              tone="slate"
+              className="h-full w-1/2 overflow-hidden rounded-3xl shadow-xl"
+            />
           </div>
 
           <div className="absolute bottom-6 left-1/2 w-56 -translate-x-1/2 rounded-2xl bg-white p-3 shadow-2xl ring-1 ring-black/5">

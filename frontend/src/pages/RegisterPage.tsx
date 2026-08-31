@@ -5,7 +5,7 @@ import { AnimatePresence } from 'framer-motion'
 import { useAuthStore } from '../stores/authStore'
 import { API_URL } from '../lib/api'
 import { resolvePostAuthPath } from '../lib/postAuthRedirect'
-import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
+import { SiteImage } from '../components/SiteImage'
 import { BrandMark } from '../components/BrandMark'
 import { BackButton } from '../components/BackButton'
 import { OtpInputs } from '../components/OtpInputs'
@@ -51,7 +51,9 @@ const BUBBLES: ChatBubble[] = [
 function FloatingBubble({ side, text, time, read }: ChatBubble) {
   return (
     <div className={`flex items-end gap-2 ${side === 'right' ? 'flex-row-reverse' : ''}`}>
-      <PhotoPlaceholder
+      <SiteImage
+        src={side === 'left' ? 'avatar-el.jpg' : 'avatar-ella.jpg'}
+        alt=""
         tone={side === 'left' ? 'slate' : 'brand'}
         className="h-8 w-8 shrink-0 rounded-full shadow ring-2 ring-white"
       />
@@ -423,8 +425,8 @@ export function RegisterPage() {
 
       <div className="relative hidden overflow-hidden lg:block">
         <div className="absolute inset-0 flex">
-          <PhotoPlaceholder tone="night" className="h-full w-1/2" />
-          <PhotoPlaceholder tone="sunset" className="h-full w-1/2" />
+          <SiteImage src="registro-1.jpg" alt="" tone="night" className="h-full w-1/2" />
+          <SiteImage src="registro-2.jpg" alt="" tone="sunset" className="h-full w-1/2" />
         </div>
 
         <div className="absolute inset-0 flex flex-col justify-center gap-4 p-10">

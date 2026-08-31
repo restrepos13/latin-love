@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { PhotoPlaceholder } from './PhotoPlaceholder'
+import { SiteImage } from './SiteImage'
 
 function CheckBadge() {
   return (
@@ -43,7 +43,9 @@ const CONVERSATION: Bubble[] = [
 
 function ChatBubbleRow({ side, text, time, rtl }: Bubble) {
   const avatar = (
-    <PhotoPlaceholder
+    <SiteImage
+      src={side === 'left' ? 'avatar-ella.jpg' : 'avatar-el.jpg'}
+      alt=""
       tone={side === 'left' ? 'rose' : 'slate'}
       className="h-11 w-11 shrink-0 rounded-full shadow-md ring-2 ring-white"
     />

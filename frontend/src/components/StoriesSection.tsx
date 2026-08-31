@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { PhotoPlaceholder } from './PhotoPlaceholder'
+import { SiteImage } from './SiteImage'
 
 const PHOTOS = ['sand', 'rose', 'slate', 'sunset'] as const
 
@@ -25,10 +25,12 @@ export function StoriesSection() {
 
       <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {PHOTOS.map((tone, index) => (
-          <PhotoPlaceholder
+          <SiteImage
             key={index}
+            src={`stories-${index + 1}.jpg`}
+            alt=""
             tone={tone}
-            className="aspect-[3/4] overflow-hidden rounded-2xl shadow-md"
+            className="aspect-[3/4] w-full overflow-hidden rounded-2xl shadow-md"
           />
         ))}
       </div>
