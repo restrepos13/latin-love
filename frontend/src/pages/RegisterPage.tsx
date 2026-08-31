@@ -52,7 +52,7 @@ function FloatingBubble({ side, text, time, read }: ChatBubble) {
   return (
     <div className={`flex items-end gap-2 ${side === 'right' ? 'flex-row-reverse' : ''}`}>
       <SiteImage
-        src={side === 'left' ? 'avatar-el.jpg' : 'avatar-ella.jpg'}
+        src={side === 'left' ? 'avatar-el.webp' : 'avatar-ella.webp'}
         alt=""
         tone={side === 'left' ? 'slate' : 'brand'}
         className="h-8 w-8 shrink-0 rounded-full shadow ring-2 ring-white"
@@ -425,8 +425,8 @@ export function RegisterPage() {
 
       <div className="relative hidden overflow-hidden lg:block">
         <div className="absolute inset-0 flex">
-          <SiteImage src="registro-1.jpg" alt="" tone="night" className="h-full w-1/2" />
-          <SiteImage src="registro-2.jpg" alt="" tone="sunset" className="h-full w-1/2" />
+          <SiteImage src="registro-1.webp" alt="" tone="night" className="h-full w-1/2" />
+          <SiteImage src="registro-2.webp" alt="" tone="sunset" className="h-full w-1/2" />
         </div>
 
         <div className="absolute inset-0 flex flex-col justify-center gap-4 p-10">

@@ -27,7 +27,7 @@ export function StoriesSection() {
         {PHOTOS.map((tone, index) => (
           <SiteImage
             key={index}
-            src={`stories-${index + 1}.jpg`}
+            src={`stories-${index + 1}.webp`}
             alt=""
             tone={tone}
             className="aspect-[3/4] w-full overflow-hidden rounded-2xl shadow-md"

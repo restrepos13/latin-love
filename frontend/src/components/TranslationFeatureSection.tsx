@@ -44,7 +44,7 @@ const CONVERSATION: Bubble[] = [
 function ChatBubbleRow({ side, text, time, rtl }: Bubble) {
   const avatar = (
     <SiteImage
-      src={side === 'left' ? 'avatar-ella.jpg' : 'avatar-el.jpg'}
+      src={side === 'left' ? 'avatar-ella.webp' : 'avatar-el.webp'}
       alt=""
       tone={side === 'left' ? 'rose' : 'slate'}
       className="h-11 w-11 shrink-0 rounded-full shadow-md ring-2 ring-white"

@@ -33,9 +33,13 @@ el contenedor la fuerza, así que una foto con otra forma se recorta.
 
 | Archivo | Proporción | Tamaño sugerido |
 |---|---|---|
-| `stories-1.jpg` … `stories-4.jpg` | **3:4 exacto** | 600 × 800 |
+| `stories-1.webp` … `stories-4.webp` | **3:4 exacto** | 600 × 800 |
 
-## "Cómo funciona" — 3 archivos
+## "Cómo funciona" — 1 archivo (faltan)
+
+Ya están puestas `perfil-mohamed.webp` y `perfil-andrea.webp`, recortadas del
+propio hero, así que la misma cara aparece en la portada y en las tarjetas.
+Solo falta Diana.
 
 Son tarjetas de perfil simuladas que ilustran el flujo de la app. **La misma
 persona aparece en varios pasos**, por eso son 3 archivos y no 5.
@@ -44,13 +48,13 @@ Ojo con el encuadre: una franja oscura con el nombre y la ciudad cubre el
 **tercio inferior**, así que la cara debe quedar en la parte de arriba. El
 código ya ancla el recorte al 30% de altura.
 
-| Archivo | Quién es | Proporción |
+| Archivo | Quién es | Estado |
 |---|---|---|
-| `perfil-mohamed.jpg` | Hombre, 28, El Cairo | vertical ~3:4 |
-| `perfil-andrea.jpg` | Mujer, San José de Costa Rica | vertical ~3:4 |
-| `perfil-diana.jpg` | Mujer latina | vertical ~3:4 |
+| `perfil-mohamed.webp` | Hombre, 28, El Cairo | ✅ puesta |
+| `perfil-andrea.webp` | Mujer, San José de Costa Rica | ✅ puesta |
+| `perfil-diana.webp` | Mujer latina | ⬜ falta |
 
-## Avatares del chat — 2 archivos
+## Avatares del chat — ✅ puestos
 
 Redondos y pequeños (32–44 px en pantalla), usados en las conversaciones de
 ejemplo de la portada y del registro. Deben ser **primeros planos**: a ese
@@ -59,10 +63,10 @@ tamaño un plano abierto no se distingue.
 Coherencia: `avatar-el.jpg` debería ser la misma persona que
 `perfil-mohamed.jpg`, y `avatar-ella.jpg` la misma que `perfil-andrea.jpg`.
 
-| Archivo | Proporción | Tamaño sugerido |
-|---|---|---|
-| `avatar-el.jpg` | **cuadrado** | 300 × 300 |
-| `avatar-ella.jpg` | **cuadrado** | 300 × 300 |
+| Archivo | Estado |
+|---|---|
+| `avatar-el.webp` | ✅ recortado del hero |
+| `avatar-ella.webp` | ✅ recortado del hero |
 
 ## Registro — 2 archivos
 
@@ -71,12 +75,17 @@ Las dos franjas verticales del panel lateral. Solo se ven en pantallas grandes
 
 | Archivo | Proporción | Tamaño sugerido |
 |---|---|---|
-| `registro-1.jpg` | muy vertical ~1:2 | 700 × 1400 |
-| `registro-2.jpg` | muy vertical ~1:2 | 700 × 1400 |
+| `registro-1.webp` | muy vertical ~1:2 | 700 × 1400 |
+| `registro-2.webp` | muy vertical ~1:2 | 700 × 1400 |
 
 ---
 
-**Total: 12 archivos.**
+**Faltan 7 archivos:** las 4 de la cuadrícula, `perfil-diana`, y las 2 del
+registro.
+
+Pásamelos en el formato que sea (JPG, PNG, lo que tengas) y yo los convierto a
+WEBP y los dejo con el nombre correcto — el WEBP con transparencia pesó un 89%
+menos que el PNG original del hero, y eso se nota en la primera carga.
 
 Nota: estas son imágenes de marketing y viajan con el sitio; no tienen nada que
 ver con S3, que es para las fotos que suben los usuarios.

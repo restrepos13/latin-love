@@ -23,8 +23,15 @@ function SwipeCard({
   compact?: boolean
   className?: string
 }) {
+  // Sin `relative` en la base a propósito: los pasos 2 y 3 pasan
+  // `absolute inset-0`, y al chocar las dos utilidades de posición ganaba
+  // `relative` por el orden del CSS generado, no por el del atributo. La
+  // tarjeta dejaba de llenar su contenedor y colapsaba a 8px de alto — dos de
+  // los cinco pasos se veían vacíos. Cada llamador declara su posición; la
+  // franja del nombre funciona igual, porque `absolute` también crea bloque
+  // contenedor.
   return (
-    <div className={`relative overflow-hidden rounded-2xl shadow-xl ${className}`}>
+    <div className={`overflow-hidden rounded-2xl shadow-xl ${className}`}>
       {/* La franja con el nombre tapa el tercio inferior, así que el encuadre
           se ancla arriba para que la cara no quede cubierta. */}
       <SiteImage
@@ -132,12 +139,12 @@ export function HowItWorksSection() {
       illustration: (
         <SwipeCard
           name="Mohamed Ibrahim"
-          photo="perfil-mohamed.jpg"
+          photo="perfil-mohamed.webp"
           location="El Cairo, Egipto"
           tags={['Música', 'Fotografía', 'Arte']}
           bio="Hola, tengo 28 años y trabajo como piloto en una aerolínea. Me gustaría conocer a chicas latinas ya que viajo a latinoamérica siempre…"
           tone="slate"
-          className="h-56 w-40"
+          className="relative h-56 w-40"
         />
       ),
     },
@@ -149,14 +156,14 @@ export function HowItWorksSection() {
           <div className="relative h-48 w-36">
             <SwipeCard
               name="Diana To..."
-              photo="perfil-diana.jpg"
+              photo="perfil-diana.webp"
               tone="rose"
               compact
               className="absolute inset-0 -rotate-6"
             />
             <SwipeCard
               name="Andrea Mendoza"
-              photo="perfil-andrea.jpg"
+              photo="perfil-andrea.webp"
               location="San José, Costa Rica"
               tags={['Música', 'Fotografía']}
               tone="brand"
@@ -176,14 +183,14 @@ export function HowItWorksSection() {
           <div className="relative h-48 w-36">
             <SwipeCard
               name="Mohamed"
-              photo="perfil-mohamed.jpg"
+              photo="perfil-mohamed.webp"
               tone="slate"
               compact
               className="absolute inset-0 -rotate-6"
             />
             <SwipeCard
               name="Andrea Mendoza"
-              photo="perfil-andrea.jpg"
+              photo="perfil-andrea.webp"
               tone="brand"
               compact
               className="absolute inset-0 rotate-6"
