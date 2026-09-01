@@ -533,6 +533,89 @@ router.post(
   })
 );
 
+const supportThreadsQuerySchema = z.object({
+  status: z.enum(["OPEN", "RESOLVED", "ALL"]).default("OPEN"),
+});
+
+router.get(
+  "/support/threads",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const { status } = supportThreadsQuerySchema.parse(req.query);
+    const where: Prisma.SupportThreadWhereInput = status === "ALL" ? {} : { status };
+
+    const threads = await prisma.supportThread.findMany({
+      where,
+      orderBy: { updatedAt: "desc" },
+      take: 200,
+      include: {
+        user: { select: { email: true, profile: { select: { name: true } } } },
+        messages: { orderBy: { createdAt: "desc" }, take: 1 },
+      },
+    });
+
+    res.json(
+      threads.map((t) => ({
+        id: t.id,
+        status: t.status,
+        updatedAt: t.updatedAt,
+        userName: t.user.profile?.name ?? t.user.email,
+        lastMessage: t.messages[0] ?? null,
+      }))
+    );
+  })
+);
+
+router.get(
+  "/support/threads/:id",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const thread = await prisma.supportThread.findUnique({
+      where: { id: req.params.id },
+      include: {
+        user: { select: { email: true, profile: { select: { name: true } } } },
+        messages: { orderBy: { createdAt: "asc" } },
+      },
+    });
+    if (!thread) throw new HttpError(404, "Thread not found");
+    const { user, ...rest } = thread;
+    res.json({ ...rest, userName: user.profile?.name ?? user.email, userEmail: user.email });
+  })
+);
+
+router.post(
+  "/support/threads/:id/reply",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const { body } = z.object({ body: z.string().trim().min(1).max(2000) }).parse(req.body);
+    const thread = await prisma.supportThread.findUnique({ where: { id: req.params.id } });
+    if (!thread) throw new HttpError(404, "Thread not found");
+
+    const message = await prisma.supportMessage.create({
+      data: { threadId: thread.id, fromUser: false, body },
+    });
+    await prisma.supportThread.update({ where: { id: thread.id }, data: { updatedAt: new Date() } });
+
+    res.status(201).json(message);
+  })
+);
+
+router.post(
+  "/support/threads/:id/status",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const { status } = z.object({ status: z.enum(["OPEN", "RESOLVED"]) }).parse(req.body);
+    const existing = await prisma.supportThread.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    if (!existing) throw new HttpError(404, "Thread not found");
+    const thread = await prisma.supportThread.update({ where: { id: existing.id }, data: { status } });
+    res.json(thread);
+  })
+);
+
 // Techo de seguridad, no paginación real — el roster de NPCs lo crea el
 // equipo a mano (no crece con el tráfico de usuarios), así que esto es solo
 // para no devolver una lista sin límite si algún día crece mucho más de lo
@@ -546,7 +629,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const npcUsers = await prisma.user.findMany({
       where: { isNpc: true },
-      include: { profile: true, npcProfile: true },
+      include: { profile: true, npcProfile: true, photos: { where: { isPrimary: true }, take: 1 } },
       orderBy: { createdAt: "asc" },
       take: NPC_LIST_CAP,
     });
@@ -565,22 +648,33 @@ router.get(
 
     const isDev = req.userRole === "DEV";
 
-    const npcs = npcUsers.map((npcUser) => ({
-      id: npcUser.id,
-      email: npcUser.email,
-      name: npcUser.profile?.name ?? null,
-      createdAt: npcUser.createdAt,
-      messageCount: messageCountBySender.get(npcUser.id) ?? 0,
-      lastActiveAt: lastActiveBySender.get(npcUser.id) ?? null,
-      archetype: npcUser.npcProfile?.archetype ?? null,
-      active: npcUser.npcProfile?.active ?? true,
-      matchBehavior: npcUser.npcProfile?.matchBehavior ?? "DECORATIVE_REJECT",
-      ...(isDev && {
-        systemPrompt: npcUser.npcProfile?.systemPrompt,
-        replyDelayMinMs: npcUser.npcProfile?.replyDelayMinMs,
-        replyDelayMaxMs: npcUser.npcProfile?.replyDelayMaxMs,
-      }),
-    }));
+    const npcs = await Promise.all(
+      npcUsers.map(async (npcUser) => {
+        const rawPhotoUrl = npcUser.photos[0]?.url ?? null;
+        return {
+          id: npcUser.id,
+          email: npcUser.email,
+          name: npcUser.profile?.name ?? null,
+          createdAt: npcUser.createdAt,
+          messageCount: messageCountBySender.get(npcUser.id) ?? 0,
+          lastActiveAt: lastActiveBySender.get(npcUser.id) ?? null,
+          archetype: npcUser.npcProfile?.archetype ?? null,
+          active: npcUser.npcProfile?.active ?? true,
+          matchBehavior: npcUser.npcProfile?.matchBehavior ?? "DECORATIVE_REJECT",
+          // Para la vista de galería de bots decorativos (frontend/src/pages/DecorativeBotsPage.tsx) —
+          // inofensivo para el resto de listas que ya ignoran estos campos.
+          photoUrl: rawPhotoUrl ? await toPublicPhotoUrl(rawPhotoUrl) : null,
+          birthdate: npcUser.profile?.birthdate ?? null,
+          country: npcUser.profile?.country ?? null,
+          city: npcUser.profile?.city ?? null,
+          ...(isDev && {
+            systemPrompt: npcUser.npcProfile?.systemPrompt,
+            replyDelayMinMs: npcUser.npcProfile?.replyDelayMinMs,
+            replyDelayMaxMs: npcUser.npcProfile?.replyDelayMaxMs,
+          }),
+        };
+      })
+    );
 
     res.json(npcs);
   })
@@ -689,6 +783,12 @@ router.post(
       data: {
         email: generateNpcEmail(input.name),
         emailVerified: true,
+        // Un personaje (destacado o decorativo) nunca pasa por el flujo real
+        // de selfie/documento — no tendría sentido pedírselo a un bot, y
+        // dejarlo pendiente lo mostraría como "sin verificar" frente a
+        // usuarios reales, que es justo lo contrario del efecto buscado.
+        selfieVerifiedAt: new Date(),
+        idVerifiedAt: new Date(),
         isNpc: true,
         profile: {
           create: {

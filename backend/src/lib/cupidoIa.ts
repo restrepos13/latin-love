@@ -62,6 +62,14 @@ function formatSharedSignals(signals: SharedSignals): string {
   return parts.length ? parts.join("\n") : "(sin señales compartidas detectadas todavía)";
 }
 
+// "Dame otra opción" reusa el mismo endpoint con los tips ya vistos — sin
+// esto, pedir otra opción con un prompt casi idéntico solía devolver casi lo
+// mismo dicho distinto, que no es lo que alguien espera de "otra opción".
+function formatExclusion(previousTips: string[]): string {
+  if (previousTips.length === 0) return "";
+  return `\n\nYa le mostraste estos tips antes — dale un set DISTINTO, no los repitas ni los reparafrasees:\n${previousTips.map((tip) => `- ${tip}`).join("\n")}`;
+}
+
 // Llamada compartida por las 3 funciones que devuelven {headline, description,
 // tips: [3]} — cada una solo arma su propio system prompt + user prompt.
 async function callCupidoIaJson(feature: string, systemPrompt: string, userPrompt: string): Promise<CupidoIaResult | null> {
@@ -137,17 +145,21 @@ Reglas:
 export async function analyzeFlechazo(
   myProfile: ProfileForPrompt,
   matchProfile: ProfileForPrompt,
-  sharedSignals: SharedSignals
+  sharedSignals: SharedSignals,
+  previousTips: string[] = []
 ): Promise<CupidoIaResult | null> {
   const userPrompt = `Mi perfil:\n${buildProfileSummary(myProfile)}\n\nPerfil del match:\n${buildProfileSummary(
     matchProfile
-  )}\n\nSeñales compartidas:\n${formatSharedSignals(sharedSignals)}`;
+  )}\n\nSeñales compartidas:\n${formatSharedSignals(sharedSignals)}${formatExclusion(previousTips)}`;
   return callCupidoIaJson("cupido_ia_flechazo", ANALYZE_FLECHAZO_SYSTEM_PROMPT, userPrompt);
 }
 
 // "Mejora mi perfil" — solo el perfil propio, no hay a quién compararlo.
-export async function improveProfile(myProfile: ProfileForPrompt): Promise<CupidoIaResult | null> {
-  const userPrompt = `Mi perfil:\n${buildProfileSummary(myProfile)}`;
+export async function improveProfile(
+  myProfile: ProfileForPrompt,
+  previousTips: string[] = []
+): Promise<CupidoIaResult | null> {
+  const userPrompt = `Mi perfil:\n${buildProfileSummary(myProfile)}${formatExclusion(previousTips)}`;
   return callCupidoIaJson("cupido_ia_profile_tips", IMPROVE_PROFILE_SYSTEM_PROMPT, userPrompt);
 }
 
@@ -156,11 +168,12 @@ export async function improveProfile(myProfile: ProfileForPrompt): Promise<Cupid
 export async function suggestOpeners(
   myProfile: ProfileForPrompt,
   matchProfile: ProfileForPrompt,
-  sharedSignals: SharedSignals
+  sharedSignals: SharedSignals,
+  previousTips: string[] = []
 ): Promise<CupidoIaResult | null> {
   const userPrompt = `Mi perfil:\n${buildProfileSummary(myProfile)}\n\nPerfil del match:\n${buildProfileSummary(
     matchProfile
-  )}\n\nSeñales compartidas:\n${formatSharedSignals(sharedSignals)}`;
+  )}\n\nSeñales compartidas:\n${formatSharedSignals(sharedSignals)}${formatExclusion(previousTips)}`;
   return callCupidoIaJson("cupido_ia_openers", SUGGEST_OPENERS_SYSTEM_PROMPT, userPrompt);
 }
 

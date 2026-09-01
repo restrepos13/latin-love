@@ -14,12 +14,18 @@ interface ChatWindowProps {
    * original en un mensaje puntual sin cambiar el ajuste.
    */
   showOriginalAlways?: boolean
+  /**
+   * Deja el cuadro de escribir ya lleno con un texto (ej. un tip de Cupido
+   * IA) sin mandarlo — la persona lo revisa, lo edita si quiere, y decide si
+   * lo envía. Nunca se manda nada en su nombre sin que lo vea primero.
+   */
+  initialDraft?: string
 }
 
 let typingTimeout: ReturnType<typeof setTimeout> | undefined
 const EMPTY_MESSAGES: ChatMessage[] = []
 
-export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false }: ChatWindowProps) {
+export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, initialDraft = '' }: ChatWindowProps) {
   const accessToken = useAuthStore((state) => state.accessToken)
   const messages = useChatStore((state) => state.messagesByMatch[matchId] ?? EMPTY_MESSAGES)
   const isOtherTyping = useChatStore((state) => state.typingByMatch[matchId] ?? false)
@@ -27,7 +33,7 @@ export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false }:
   const addMessage = useChatStore((state) => state.addMessage)
   const setTyping = useChatStore((state) => state.setTyping)
   const markRead = useChatStore((state) => state.markRead)
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(initialDraft)
   const [sendError, setSendError] = useState<string | null>(null)
   const [showingOriginal, setShowingOriginal] = useState<Set<string>>(new Set())
   const [historyError, setHistoryError] = useState(false)

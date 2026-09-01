@@ -7,6 +7,7 @@ import { api } from '../lib/api'
 import { LANGUAGES } from '../lib/languages'
 import { formatLocationLabel } from '../lib/location'
 import { INTENTION_OPTIONS } from '../lib/intentions'
+import { calculateAge } from '../lib/age'
 import type { Gender, Intention, Interest, Photo, Profile, ProfileUpdateInput } from '../types'
 
 const GENDER_OPTIONS: Gender[] = ['MALE', 'FEMALE', 'OTHER']
@@ -14,18 +15,6 @@ const GENDER_OPTIONS: Gender[] = ['MALE', 'FEMALE', 'OTHER']
 // que todas estén llenas. No es un tope real — si alguien ya tiene más
 // (ej. datos de prueba), se muestran todas igual, solo no se ofrecen "+" de más.
 const PHOTO_GRID_SIZE = 6
-
-function calculateAge(birthdate: string): number | null {
-  if (!birthdate) return null
-  const birth = new Date(birthdate)
-  if (Number.isNaN(birth.getTime())) return null
-  const today = new Date()
-  let age = today.getFullYear() - birth.getFullYear()
-  const hadBirthdayThisYear =
-    today.getMonth() > birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() >= birth.getDate())
-  if (!hadBirthdayThisYear) age--
-  return age
-}
 
 interface CompletenessResult {
   percent: number

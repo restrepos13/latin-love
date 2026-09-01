@@ -1,8 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { isAxiosError } from 'axios'
 import { AdminShell } from '../components/admin/AdminShell'
+import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { api } from '../lib/api'
 import { COUNTRIES } from '../lib/countries'
+import { calculateAge } from '../lib/age'
+import { formatLocationLabel } from '../lib/location'
 import type { NpcSummary } from '../types'
 
 const MAX_PHOTOS = 3
@@ -37,6 +41,7 @@ export function DecorativeBotsPage() {
   const [photos, setPhotos] = useState<File[]>([])
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
 
   function load() {
     setIsLoading(true)
@@ -56,30 +61,52 @@ export function DecorativeBotsPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError(null)
+    setNotice(null)
     setIsSaving(true)
+
+    // Separado a propósito de la subida de fotos: una vez esta llamada
+    // responde bien, el bot YA EXISTE. Antes, si una foto fallaba después, el
+    // catch de todo el bloque decía "no se pudo crear el bot" —mentira, sí se
+    // había creado— y ni siquiera se refrescaba la lista para mostrarlo.
+    let createdId: string
     try {
-      const { data: npc } = await api.post('/admin/npcs', {
+      const { data: npc } = await api.post<{ id: string }>('/admin/npcs', {
         ...form,
         systemPrompt: PLACEHOLDER_SYSTEM_PROMPT,
         matchBehavior: 'DECORATIVE_REJECT',
       })
+      createdId = npc.id
+    } catch (err) {
+      const message = isAxiosError(err) ? err.response?.data?.message : undefined
+      const issues = isAxiosError(err) ? err.response?.data?.issues : undefined
+      const firstIssue = Array.isArray(issues) ? issues[0]?.message : undefined
+      setError(firstIssue ?? message ?? 'No se pudo crear el bot. Revisa los campos.')
+      setIsSaving(false)
+      return
+    }
 
-      for (const photo of photos) {
+    let photoFailures = 0
+    for (const photo of photos) {
+      try {
         const formData = new FormData()
         formData.append('photo', photo)
-        await api.post(`/admin/npcs/${npc.id}/photos`, formData, {
+        await api.post(`/admin/npcs/${createdId}/photos`, formData, {
           headers: { 'Content-Type': 'multipart/form-data' },
         })
+      } catch {
+        photoFailures++
       }
-
-      setForm(EMPTY_FORM)
-      setPhotos([])
-      load()
-    } catch {
-      setError('No se pudo crear el bot. Revisa los campos (el país debe ser uno reconocido).')
-    } finally {
-      setIsSaving(false)
     }
+
+    setForm(EMPTY_FORM)
+    setPhotos([])
+    load() // el bot ya existe, se ve en la lista aunque una foto haya fallado
+    if (photoFailures > 0) {
+      setNotice(
+        `El bot se creó, pero ${photoFailures === 1 ? 'una foto no se pudo subir' : `${photoFailures} fotos no se pudieron subir`}. Bórralo y créalo de nuevo si quieres reintentar con esas fotos.`
+      )
+    }
+    setIsSaving(false)
   }
 
   async function handleDelete(id: string) {
@@ -196,22 +223,63 @@ export function DecorativeBotsPage() {
           </button>
         </form>
 
-        <div className="mt-6 space-y-3">
+        {notice && (
+          <div className="mt-4 flex items-start justify-between gap-3 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            <p>⚠️ {notice}</p>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              className="shrink-0 text-amber-700 hover:text-amber-900"
+              aria-label="Descartar"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
+        <div className="mt-6">
           <h2 className="font-semibold text-gray-800">Pool actual ({bots.length})</h2>
-          {isLoading && <p className="text-gray-500">Cargando...</p>}
-          {!isLoading && bots.length === 0 && <p className="text-gray-500">No hay bots decorativos todavía.</p>}
-          {bots.map((bot) => (
-            <div key={bot.id} className="flex items-center justify-between rounded-xl bg-white p-4 shadow-sm">
-              <p className="font-semibold text-gray-900">{bot.name}</p>
-              <button
-                type="button"
-                onClick={() => handleDelete(bot.id)}
-                className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
-              >
-                Borrar
-              </button>
-            </div>
-          ))}
+          {isLoading && <p className="mt-3 text-gray-500">Cargando...</p>}
+          {!isLoading && bots.length === 0 && <p className="mt-3 text-gray-500">No hay bots decorativos todavía.</p>}
+
+          <div className="mt-3 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+            {bots.map((bot) => {
+              const age = bot.birthdate ? calculateAge(bot.birthdate) : null
+              const locationLabel = formatLocationLabel(bot.country, bot.city)
+              return (
+                <div key={bot.id} className="group relative overflow-hidden rounded-xl bg-white shadow-sm">
+                  <div className="relative aspect-[3/4] w-full">
+                    {bot.photoUrl ? (
+                      <img src={bot.photoUrl} alt={bot.name ?? ''} className="h-full w-full object-cover" />
+                    ) : (
+                      <>
+                        <PhotoPlaceholder tone="slate" className="h-full w-full" />
+                        <span className="absolute inset-x-0 bottom-12 text-center text-xs font-semibold text-white/90">
+                          Sin foto
+                        </span>
+                      </>
+                    )}
+                    <div className="absolute right-0 bottom-0 left-0 bg-gradient-to-t from-black/80 to-transparent p-3 text-white">
+                      <p className="truncate text-sm font-bold">
+                        {bot.name}
+                        {age !== null && `, ${age}`}
+                      </p>
+                      {locationLabel && <p className="truncate text-xs text-white/80">{locationLabel}</p>}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(bot.id)}
+                      className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-red-600"
+                      aria-label="Borrar bot"
+                      title="Borrar bot"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
         </div>
       </main>
     </AdminShell>

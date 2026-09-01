@@ -10,6 +10,8 @@ import { uploadsDir } from "./modules/profile/storage";
 import authRouter from "./modules/auth/auth.router";
 import profileRouter from "./modules/profile/profile.router";
 import phoneRouter from "./modules/profile/phone.router";
+import verificationRouter from "./modules/profile/verification.router";
+import supportRouter from "./modules/support/support.router";
 import discoveryRouter from "./modules/discovery/discovery.router";
 import swipesRouter from "./modules/discovery/swipes.router";
 import matchesRouter from "./modules/chat/chat.router";
@@ -25,6 +27,7 @@ import unsubscribeRouter from "./modules/campaigns/unsubscribe.router";
 import eventsRouter from "./modules/events/events.router";
 import communityRouter from "./modules/community/community.router";
 import cupidoIaRouter from "./modules/cupidoIa/cupidoIa.router";
+import settingsRouter from "./modules/settings/settings.router";
 import { maintenanceMode } from "./middleware/maintenanceMode";
 
 const generalLimiter = rateLimit({
@@ -76,6 +79,8 @@ export function createApp() {
   app.use("/auth", authRouter);
   app.use("/profile", profileRouter);
   app.use("/profile/phone", phoneRouter);
+  app.use("/profile/verification", verificationRouter);
+  app.use("/support", supportRouter);
   app.use("/discovery", discoveryRouter);
   app.use("/swipes", swipesRouter);
   app.use("/matches", matchesRouter);
@@ -91,6 +96,7 @@ export function createApp() {
   app.use("/events", eventsRouter);
   app.use("/community", communityRouter);
   app.use("/cupido-ia", cupidoIaRouter);
+  app.use("/settings", settingsRouter);
   // Sin auth a propósito — quien hace clic en el link de un correo no tiene
   // una sesión iniciada en el navegador que lo abre.
   app.use(unsubscribeRouter);

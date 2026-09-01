@@ -42,10 +42,60 @@ export function TermsPage() {
         {TERMS_SECTIONS.map((section) => (
           <section key={section.heading}>
             <h2 className="text-base font-bold text-gray-800">{section.heading}</h2>
-            <p className="mt-1 leading-relaxed text-gray-600">{section.body}</p>
+            {section.body && <p className="mt-1 leading-relaxed text-gray-600">{section.body}</p>}
+            {section.items && (
+              <ul className="mt-1 list-disc space-y-1 pl-5 leading-relaxed text-gray-600">
+                {section.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
+            {section.note && <p className="mt-1 leading-relaxed text-gray-600">{section.note}</p>}
           </section>
         ))}
       </div>
+    </LegalShell>
+  )
+}
+
+// A diferencia de Privacidad, esto no necesita esperar a un abogado: es una
+// descripción técnica exacta de lo que hace la app hoy, no una interpretación
+// legal. Latin-love.com no usa cookies de analítica, publicidad ni
+// rastreo de terceros — solo una cookie estrictamente necesaria para
+// mantener la sesión (ver backend/src/lib/jwt.ts).
+export function CookiePolicyPage() {
+  return (
+    <LegalShell title="Política de Cookies">
+      <p className="mt-4 leading-relaxed text-gray-600">
+        Latin-love.com usa una sola cookie, estrictamente necesaria para que la aplicación
+        funcione. No usamos cookies de analítica, publicidad ni rastreo de terceros.
+      </p>
+
+      <div className="mt-6 overflow-x-auto rounded-xl border border-gray-200 bg-white">
+        <table className="w-full text-left text-sm">
+          <thead className="border-b border-gray-200 text-xs tracking-wide text-gray-400 uppercase">
+            <tr>
+              <th className="px-4 py-3">Cookie</th>
+              <th className="px-4 py-3">Para qué sirve</th>
+              <th className="px-4 py-3">Duración</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-gray-100 text-gray-700">
+            <tr>
+              <td className="px-4 py-3 font-mono text-xs">refreshToken</td>
+              <td className="px-4 py-3">Mantiene tu sesión iniciada sin que tengas que volver a escribir tu contraseña.</td>
+              <td className="px-4 py-3">7 días (1 día para cuentas del equipo interno)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p className="mt-6 leading-relaxed text-gray-600">
+        Esta cookie es de solo lectura para el servidor (no la puede leer ningún script en tu
+        navegador) y viaja únicamente entre tu navegador y nuestro propio servidor — nunca se
+        comparte con terceros. Al ser estrictamente necesaria para el funcionamiento del
+        servicio, no se puede desactivar sin cerrar tu sesión.
+      </p>
     </LegalShell>
   )
 }

@@ -461,6 +461,8 @@ router.get(
       // Lo consume "Seguridad y verificación" para mostrar el estado real en
       // vez de deducirlo de que la sesión exista.
       emailVerified: user.emailVerified,
+      selfieVerifiedAt: user.selfieVerifiedAt,
+      idVerifiedAt: user.idVerifiedAt,
       termsAcceptedAt: user.termsAcceptedAt,
       createdAt: user.createdAt,
     });

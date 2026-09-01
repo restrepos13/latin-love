@@ -26,13 +26,14 @@ import { AuditChatPage } from './pages/AuditChatPage'
 import { ImageGenPage } from './pages/ImageGenPage'
 import { AiUsagePage } from './pages/AiUsagePage'
 import { HandoffsPage } from './pages/HandoffsPage'
+import { SupportPage } from './pages/SupportPage'
 import { BugsPage } from './pages/BugsPage'
 import { CampaignsPage } from './pages/CampaignsPage'
 import { EventsPage } from './pages/EventsPage'
-import { UserEventsPage } from './pages/UserEventsPage'
+import { EventsComingSoonPage } from './pages/EventsComingSoonPage'
 import { AdvancedFeaturesPage } from './pages/AdvancedFeaturesPage'
 import { LanguagesPage } from './pages/LanguagesPage'
-import { PrivacyPage, TermsPage } from './pages/LegalPage'
+import { CookiePolicyPage, PrivacyPage, TermsPage } from './pages/LegalPage'
 import { ReportsPage } from './pages/admin/ReportsPage'
 import { NpcsPage } from './pages/admin/NpcsPage'
 import { BannedWordsPage } from './pages/admin/BannedWordsPage'
@@ -43,6 +44,7 @@ import { SecurityPage } from './pages/SecurityPage'
 import { CupidoIaPage } from './pages/CupidoIaPage'
 import { AfinidadCupidoPage } from './pages/AfinidadCupidoPage'
 import { DecorativeBotsPage } from './pages/DecorativeBotsPage'
+import { CookieConsentBanner } from './components/CookieConsentBanner'
 import { useAuthStore } from './stores/authStore'
 
 export default function App() {
@@ -66,6 +68,7 @@ export default function App() {
         {/* Públicas a propósito: tienen que poder consultarse sin cuenta. */}
         <Route path="/terms" element={<TermsPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/cookies" element={<CookiePolicyPage />} />
         <Route path="/staff-login" element={<StaffLoginPage />} />
         <Route path="/oauth-callback" element={<OAuthCallbackPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
@@ -175,7 +178,7 @@ export default function App() {
           element={
             <ProtectedRoute>
               <RequireUserRole>
-                <UserEventsPage />
+                <EventsComingSoonPage />
               </RequireUserRole>
             </ProtectedRoute>
           }
@@ -361,6 +364,16 @@ export default function App() {
           }
         />
         <Route
+          path="/admin/support"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['DEV']}>
+                <SupportPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/admin/image-gen"
           element={
             <ProtectedRoute>
@@ -415,6 +428,7 @@ export default function App() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <CookieConsentBanner />
     </BrowserRouter>
   )
 }

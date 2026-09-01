@@ -57,6 +57,15 @@ export const SETTINGS: SettingDefinition[] = [
     defaultValue: "true",
   },
   {
+    key: "phone_verification_enabled",
+    type: "boolean",
+    group: "Funciones",
+    label: "Verificación de número de teléfono",
+    description:
+      "Actívalo cuando Twilio esté configurado (TWILIO_ACCOUNT_SID/AUTH_TOKEN/SMS_FROM). Mientras esté apagado, la sección de teléfono en Configuración muestra \"Próximamente\" en vez de un botón que fallaría al intentar mandar el SMS.",
+    defaultValue: "false",
+  },
+  {
     key: "maintenance_mode",
     type: "boolean",
     group: "Operación",

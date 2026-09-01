@@ -10,6 +10,8 @@ export interface User {
   role: Role
   phone?: string | null
   emailVerified?: boolean
+  selfieVerifiedAt?: string | null
+  idVerifiedAt?: string | null
   termsAcceptedAt?: string | null
   createdAt?: string
 }
@@ -330,6 +332,35 @@ export interface HandoffDetail extends HandoffSummary {
   payload: HandoffPayload
 }
 
+export type SupportThreadStatus = 'OPEN' | 'RESOLVED'
+
+export interface SupportMessage {
+  id: string
+  fromUser: boolean
+  body: string
+  createdAt: string
+}
+
+export interface SupportThread {
+  id: string | null
+  status: SupportThreadStatus
+  messages: SupportMessage[]
+}
+
+export interface SupportThreadSummary {
+  id: string
+  status: SupportThreadStatus
+  updatedAt: string
+  userName: string
+  lastMessage: SupportMessage | null
+}
+
+export interface SupportThreadDetail extends SupportThreadSummary {
+  userEmail: string
+  createdAt: string
+  messages: SupportMessage[]
+}
+
 export interface NpcSummary {
   id: string
   email: string
@@ -340,6 +371,10 @@ export interface NpcSummary {
   archetype: string | null
   active: boolean
   matchBehavior: NpcMatchBehavior
+  photoUrl: string | null
+  birthdate: string | null
+  country: string | null
+  city: string | null
   systemPrompt?: string
   replyDelayMinMs?: number
   replyDelayMaxMs?: number

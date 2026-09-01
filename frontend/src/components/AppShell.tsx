@@ -29,9 +29,10 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/settings', icon: '⚙️', label: 'Configuración' },
 ]
 
-// Rutas del sidebar que todavía no tienen pantalla propia — se muestran tal como en el
-// diseño, pero inertes (sin navegar) hasta que lleguen esas capturas.
-const INERT_ROUTES = new Set<string>()
+// Rutas del sidebar marcadas como "Próximamente" a propósito (la pantalla ya
+// existe o existió, pero se decidió no mostrarla todavía) — no navegan, solo
+// avisan con el mismo toast que el resto de funciones en preparación.
+const INERT_ROUTES = new Set<string>(['/events'])
 
 // En móvil la barra lateral de 256px no cabe (dejaba ~134px para toda la app),
 // así que se esconde y estas cuatro rutas pasan a una barra inferior, que es
@@ -119,13 +120,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav className="mt-14 flex flex-col gap-1">
           {NAV_ITEMS.map((item) =>
             INERT_ROUTES.has(item.to) ? (
-              <span
+              <button
                 key={item.to}
-                className="flex cursor-default items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-gray-400"
+                type="button"
+                onClick={() =>
+                  pushToast({ title: 'Próximamente', body: `${item.label} todavía se está preparando.` })
+                }
+                className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-gray-400 hover:bg-white/40"
               >
                 <span aria-hidden>{item.icon}</span>
                 {item.label}
-              </span>
+              </button>
             ) : (
               <NavLink
                 key={item.to}
@@ -220,26 +225,41 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="fixed inset-x-0 bottom-0 z-50 max-h-[75vh] overflow-y-auto rounded-t-2xl bg-white pb-[env(safe-area-inset-bottom)] shadow-xl lg:hidden">
             <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-gray-300" />
             <nav className="flex flex-col p-3">
-              {secondaryItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  onClick={() => setIsMoreOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium ${
-                      isActive ? 'bg-brand-600 text-white' : 'text-gray-700'
-                    }`
-                  }
-                >
-                  <span aria-hidden>{item.icon}</span>
-                  {item.label}
-                  {item.to === '/notifications' && unreadCount > 0 && (
-                    <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 text-xs font-semibold text-white">
-                      {unreadCount > 99 ? '99+' : unreadCount}
-                    </span>
-                  )}
-                </NavLink>
-              ))}
+              {secondaryItems.map((item) =>
+                INERT_ROUTES.has(item.to) ? (
+                  <button
+                    key={item.to}
+                    type="button"
+                    onClick={() => {
+                      setIsMoreOpen(false)
+                      pushToast({ title: 'Próximamente', body: `${item.label} todavía se está preparando.` })
+                    }}
+                    className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-base font-medium text-gray-400"
+                  >
+                    <span aria-hidden>{item.icon}</span>
+                    {item.label}
+                  </button>
+                ) : (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setIsMoreOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium ${
+                        isActive ? 'bg-brand-600 text-white' : 'text-gray-700'
+                      }`
+                    }
+                  >
+                    <span aria-hidden>{item.icon}</span>
+                    {item.label}
+                    {item.to === '/notifications' && unreadCount > 0 && (
+                      <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 text-xs font-semibold text-white">
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                      </span>
+                    )}
+                  </NavLink>
+                ),
+              )}
               <button
                 type="button"
                 onClick={handleLogout}

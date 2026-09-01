@@ -8,6 +8,7 @@ import { HttpError } from "../../middleware/errorHandler";
 import { generateOtpCode, otpCodeMatches } from "../../lib/otp";
 import { sendSms } from "../../lib/twilio";
 import { devCodesExposed } from "../../config/env";
+import { getBooleanSetting } from "../../lib/settings";
 
 const router = Router();
 
@@ -37,6 +38,14 @@ router.post(
   requireAuth,
   phoneLimiter,
   asyncHandler(async (req, res) => {
+    // Apagado por defecto hasta que Twilio esté configurado — sin esto, el
+    // botón (si alguien lo alcanza a pesar de que el frontend lo esconda)
+    // termina en el 503 "SMS_NOT_CONFIGURED" de más abajo, que es honesto pero
+    // innecesario: mejor decir de una vez que la función no está disponible.
+    if (!(await getBooleanSetting("phone_verification_enabled"))) {
+      throw new HttpError(403, "La verificación de teléfono no está disponible por ahora.");
+    }
+
     const { phone } = requestOtpSchema.parse(req.body);
     const userId = req.userId as string;
 

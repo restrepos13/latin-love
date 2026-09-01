@@ -31,6 +31,7 @@ const NAV_GROUPS: AdminNavGroup[] = [
     items: [
       { to: '/admin', icon: '📊', label: 'Resumen' },
       { to: '/admin/reports', icon: '🚩', label: 'Reportes' },
+      { to: '/admin/support', icon: '🆘', label: 'Modo de asistencia', restricted: true },
       { to: '/admin/users', icon: '🧑', label: 'Cuentas' },
       { to: '/admin/banned-words', icon: '🚫', label: 'Palabras prohibidas', restricted: true },
     ],

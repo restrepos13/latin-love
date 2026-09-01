@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { AppShell } from '../components/AppShell'
 import { ChatWindow } from '../components/ChatWindow'
@@ -27,10 +27,12 @@ function ConversationPane({
   match,
   showOriginalAlways,
   onBlocked,
+  initialDraft,
 }: {
   match: Match
   showOriginalAlways: boolean
   onBlocked: () => void
+  initialDraft?: string
 }) {
   const navigate = useNavigate()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -127,7 +129,12 @@ function ConversationPane({
       </div>
 
       <div className="min-h-0 flex-1">
-        <ChatWindow matchId={match.id} otherUserId={match.otherUser.id} showOriginalAlways={showOriginalAlways} />
+        <ChatWindow
+          matchId={match.id}
+          otherUserId={match.otherUser.id}
+          showOriginalAlways={showOriginalAlways}
+          initialDraft={initialDraft}
+        />
       </div>
 
       <AnimatePresence>
@@ -155,6 +162,11 @@ function EmptyConversationState() {
 
 export function MatchesPage() {
   const { matchId } = useParams<{ matchId?: string }>()
+  // Un tip de Cupido IA puede llegar acá con un mensaje ya escrito (ver
+  // CupidoIaPage.tsx) — viaja por state de navegación, no por la URL, para
+  // no dejarlo pegado en el historial del navegador si la persona recarga.
+  const location = useLocation()
+  const initialDraft = (location.state as { draftMessage?: string } | null)?.draftMessage
   const [matches, setMatches] = useState<Match[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [showOriginalAlways, setShowOriginalAlways] = useState(false)
@@ -283,6 +295,7 @@ export function MatchesPage() {
                 key={activeMatch.id}
                 match={activeMatch}
                 showOriginalAlways={showOriginalAlways}
+                initialDraft={initialDraft}
                 onBlocked={() => {
                   setMatches((current) => current.filter((m) => m.id !== activeMatch.id))
                 }}

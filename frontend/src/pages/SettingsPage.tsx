@@ -23,6 +23,9 @@ export function SettingsPage() {
   const [isSendingCode, setIsSendingCode] = useState(false)
   const [isVerifyingCode, setIsVerifyingCode] = useState(false)
   const [devPhoneCode, setDevPhoneCode] = useState<string | null>(null)
+  // Apagado por defecto hasta que Twilio esté configurado (ver
+  // settingsCatalog.ts) — así nadie ve un botón que solo puede fallar.
+  const [phoneVerificationEnabled, setPhoneVerificationEnabled] = useState(false)
 
   const [isDeleting, setIsDeleting] = useState(false)
   const [isDeletingNow, setIsDeletingNow] = useState(false)
@@ -106,6 +109,13 @@ export function SettingsPage() {
 
   useEffect(() => {
     refreshSubscriptionStatus()
+  }, [])
+
+  useEffect(() => {
+    api
+      .get<{ phoneVerificationEnabled: boolean }>('/settings/public')
+      .then((res) => setPhoneVerificationEnabled(res.data.phoneVerificationEnabled))
+      .catch(() => setPhoneVerificationEnabled(false))
   }, [])
 
   async function handleEnablePush() {
@@ -205,7 +215,13 @@ export function SettingsPage() {
             Úsalo para recibir avisos importantes por WhatsApp además de por correo.
           </p>
 
-          {!isEditingPhone && (
+          {!phoneVerificationEnabled && (
+            <p className="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-500">
+              Próximamente. Todavía no podemos enviar el código de verificación por SMS.
+            </p>
+          )}
+
+          {phoneVerificationEnabled && !isEditingPhone && (
             <div className="mt-3 flex items-center justify-between">
               <span className="text-sm text-gray-800">
                 {user?.phone ? maskPhone(user.phone) : 'Todavía no has agregado un número'}
@@ -220,7 +236,7 @@ export function SettingsPage() {
             </div>
           )}
 
-          {isEditingPhone && phoneStep === 'input' && (
+          {phoneVerificationEnabled && isEditingPhone && phoneStep === 'input' && (
             <div className="mt-3 flex flex-col gap-2">
               <input
                 type="tel"
@@ -249,7 +265,7 @@ export function SettingsPage() {
             </div>
           )}
 
-          {isEditingPhone && phoneStep === 'code' && (
+          {phoneVerificationEnabled && isEditingPhone && phoneStep === 'code' && (
             <div className="mt-3 flex flex-col items-start gap-3">
               <p className="text-sm text-gray-500">Enviamos un código de 6 dígitos a {phoneInput}.</p>
               <OtpInputs digits={otpDigits} onChange={setOtpDigits} />

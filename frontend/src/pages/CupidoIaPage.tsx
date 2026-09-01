@@ -2,8 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { AppShell } from '../components/AppShell'
 import { api } from '../lib/api'
-import { getSocket } from '../lib/socket'
-import { useAuthStore } from '../stores/authStore'
 import type { CupidoAdvice, ExpandTipResult, Match } from '../types'
 
 type CupidoMode = 'flechazo' | 'profile' | 'openers'
@@ -21,12 +19,9 @@ const MODE_OPTIONS: ModeOption[] = [
 ]
 
 const UNAVAILABLE_MESSAGE = 'Cupido IA no está disponible en este momento. Intenta más tarde.'
-const SEND_FAILED_MESSAGE = 'No se pudo enviar el mensaje.'
-const CONTENT_FILTER_MESSAGE = 'No se permite compartir números de teléfono ni otras apps de mensajería.'
 
 export function CupidoIaPage() {
   const navigate = useNavigate()
-  const accessToken = useAuthStore((state) => state.accessToken)
 
   const [matches, setMatches] = useState<Match[]>([])
   const [isLoadingMatches, setIsLoadingMatches] = useState(true)
@@ -35,6 +30,7 @@ export function CupidoIaPage() {
   const [activeMode, setActiveMode] = useState<CupidoMode | null>(null)
   const [advice, setAdvice] = useState<CupidoAdvice | null>(null)
   const [isLoadingAdvice, setIsLoadingAdvice] = useState(false)
+  const [isRegenerating, setIsRegenerating] = useState(false)
   const [loadError, setLoadError] = useState<'needs_match' | 'unavailable' | null>(null)
 
   const [expandedByIndex, setExpandedByIndex] = useState<Record<number, string>>({})
@@ -53,29 +49,40 @@ export function CupidoIaPage() {
       .finally(() => setIsLoadingMatches(false))
   }, [])
 
-  async function handleModeClick(mode: CupidoMode) {
-    setActiveMode(mode)
-    setAdvice(null)
-    setLoadError(null)
-    setExpandedByIndex({})
-    setTipErrorByIndex({})
-
+  // Compartida por el clic inicial en un modo y por "Dame otra opción" — la
+  // única diferencia es si se manda la lista de tips ya vistos, para que la
+  // IA no repita casi lo mismo con otras palabras.
+  async function fetchAdvice(mode: CupidoMode, previousTips: string[] = []) {
     const option = MODE_OPTIONS.find((item) => item.key === mode)
     if (option?.needsMatch && !selectedMatchId) {
       setLoadError('needs_match')
       return
     }
 
-    setIsLoadingAdvice(true)
+    const setBusy = previousTips.length > 0 ? setIsRegenerating : setIsLoadingAdvice
+    setBusy(true)
     try {
+      const params = previousTips.length > 0 ? { previousTip: previousTips } : undefined
       const url = mode === 'profile' ? '/cupido-ia/profile-tips' : `/cupido-ia/${mode}/${selectedMatchId}`
-      const { data } = await api.get<CupidoAdvice>(url)
+      const { data } = await api.get<CupidoAdvice>(url, { params })
       setAdvice(data)
+      setLoadError(null)
+      setExpandedByIndex({})
+      setTipErrorByIndex({})
     } catch {
       setLoadError('unavailable')
     } finally {
-      setIsLoadingAdvice(false)
+      setBusy(false)
     }
+  }
+
+  function handleModeClick(mode: CupidoMode) {
+    setActiveMode(mode)
+    setAdvice(null)
+    setLoadError(null)
+    setExpandedByIndex({})
+    setTipErrorByIndex({})
+    void fetchAdvice(mode)
   }
 
   async function handleExpandTip(index: number, tipText: string) {
@@ -95,44 +102,19 @@ export function CupidoIaPage() {
     }
   }
 
-  function handleSendTip(index: number, tipText: string) {
+  // Nunca manda nada por sí sola — lleva a la conversación real con el
+  // mensaje ya escrito en el cuadro de texto, listo para que la persona lo
+  // revise, lo edite y decida ella misma si lo envía.
+  function handleUseMessage(tipText: string) {
     if (!selectedMatchId) return
-    const socket = getSocket(accessToken)
-    if (!socket) {
-      setTipErrorByIndex((current) => ({ ...current, [index]: SEND_FAILED_MESSAGE }))
-      return
-    }
-
-    setBusyIndex(index)
-    setTipErrorByIndex((current) => {
-      const next = { ...current }
-      delete next[index]
-      return next
-    })
-
-    // Cupido IA no se suscribe a message:new, así que la única confirmación posible
-    // de que el mensaje llegó es navegar al hilo real de chat en un ack exitoso.
-    socket.emit(
-      'message:send',
-      { matchId: selectedMatchId, body: tipText },
-      (response: { ok: boolean; reason?: string }) => {
-        setBusyIndex(null)
-        if (response?.ok) {
-          navigate(`/matches/${selectedMatchId}`)
-        } else if (response?.reason === 'phone_number' || response?.reason === 'banned_word') {
-          setTipErrorByIndex((current) => ({ ...current, [index]: CONTENT_FILTER_MESSAGE }))
-        } else {
-          setTipErrorByIndex((current) => ({ ...current, [index]: SEND_FAILED_MESSAGE }))
-        }
-      },
-    )
+    navigate(`/matches/${selectedMatchId}`, { state: { draftMessage: tipText } })
   }
 
   function handleAskTip(index: number, tipText: string) {
     if (activeMode === 'profile') {
       handleExpandTip(index, tipText)
     } else {
-      handleSendTip(index, tipText)
+      handleUseMessage(tipText)
     }
   }
 
@@ -240,7 +222,11 @@ export function CupidoIaPage() {
                           onClick={() => handleAskTip(index, tip)}
                           className="shrink-0 rounded-full bg-brand-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
                         >
-                          {busyIndex === index ? 'Enviando...' : 'Haz tu pregunta'}
+                          {activeMode === 'profile'
+                            ? busyIndex === index
+                              ? 'Ampliando...'
+                              : 'Ampliar consejo'
+                            : 'Usar este mensaje'}
                         </button>
                       </div>
                       {tipErrorByIndex[index] && (
@@ -254,6 +240,15 @@ export function CupidoIaPage() {
                     </li>
                   ))}
                 </ol>
+
+                <button
+                  type="button"
+                  onClick={() => void fetchAdvice(activeMode, advice.tips)}
+                  disabled={isRegenerating}
+                  className="mt-4 text-sm font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50"
+                >
+                  {isRegenerating ? 'Pensando en algo distinto...' : '↻ Dame otra opción'}
+                </button>
               </div>
             )}
           </div>

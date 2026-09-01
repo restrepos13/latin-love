@@ -12,6 +12,7 @@ interface TermsModalProps {
 // de cerrar a propósito, es un paso requerido del registro, no un aviso opcional.
 export function TermsModal({ onAccept }: TermsModalProps) {
   const [hasScrolledToEnd, setHasScrolledToEnd] = useState(false)
+  const [isChecked, setIsChecked] = useState(false)
   const [isAccepting, setIsAccepting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -67,7 +68,15 @@ export function TermsModal({ onAccept }: TermsModalProps) {
           {TERMS_SECTIONS.map((section) => (
             <div key={section.heading} className="mb-4 last:mb-0">
               <h3 className="text-sm font-bold text-gray-800">{section.heading}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-gray-600">{section.body}</p>
+              {section.body && <p className="mt-1 text-sm leading-relaxed text-gray-600">{section.body}</p>}
+              {section.items && (
+                <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm leading-relaxed text-gray-600">
+                  {section.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
+              {section.note && <p className="mt-1 text-sm leading-relaxed text-gray-600">{section.note}</p>}
             </div>
           ))}
         </div>
@@ -76,14 +85,28 @@ export function TermsModal({ onAccept }: TermsModalProps) {
           {!hasScrolledToEnd && (
             <p className="mb-2 text-center text-xs text-gray-400">Desplázate hasta el final para continuar</p>
           )}
+          <label
+            className={`mb-3 flex items-start gap-2 text-sm text-gray-700 ${
+              hasScrolledToEnd ? 'cursor-pointer' : 'cursor-not-allowed opacity-50'
+            }`}
+          >
+            <input
+              type="checkbox"
+              checked={isChecked}
+              disabled={!hasScrolledToEnd}
+              onChange={(event) => setIsChecked(event.target.checked)}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600"
+            />
+            He leído y acepto los Términos y Condiciones.
+          </label>
           {error && <p className="mb-2 text-center text-sm text-red-500">{error}</p>}
           <button
             type="button"
             onClick={handleAccept}
-            disabled={!hasScrolledToEnd || isAccepting}
+            disabled={!hasScrolledToEnd || !isChecked || isAccepting}
             className="w-full rounded-lg bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isAccepting ? 'Guardando...' : 'He leído y acepto los Términos y Condiciones'}
+            {isAccepting ? 'Guardando...' : 'Continuar'}
           </button>
         </div>
       </motion.div>

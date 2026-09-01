@@ -39,13 +39,10 @@ function FacebookIcon() {
   )
 }
 
-// Antes eran tres <span> inertes: se veían como enlaces legales pero no
-// llevaban a ninguna parte. Cookies apunta a Privacidad hasta que exista su
-// propio texto — mejor un destino real y honesto que un enlace muerto.
 const LINKS: { label: string; to: string }[] = [
   { label: 'Términos y condiciones', to: '/terms' },
   { label: 'Política de privacidad', to: '/privacy' },
-  { label: 'Política de cookies', to: '/privacy' },
+  { label: 'Política de cookies', to: '/cookies' },
 ]
 
 export function Footer() {
