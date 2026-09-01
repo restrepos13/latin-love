@@ -152,8 +152,13 @@ export const npcProfileSchema = z.object({
   definingEvents: z.array(definingEventSchema).max(15).default([]),
 
   systemPrompt: z.string().trim().min(1).max(4000),
-  replyDelayMinMs: z.coerce.number().int().min(0).max(600_000).default(2000),
-  replyDelayMaxMs: z.coerce.number().int().min(0).max(600_000).default(6000),
+  // Sin tope real — el único límite que queda es el rango de un Int de
+  // Postgres (columna replyDelayMinMs/MaxMs en schema.prisma), no una
+  // decisión de producto. Nadie va a poner de verdad un retraso de 24 días,
+  // pero así no revienta la base de datos si alguien escribe un número
+  // absurdo por error.
+  replyDelayMinMs: z.coerce.number().int().min(0).max(2_147_483_647).default(2000),
+  replyDelayMaxMs: z.coerce.number().int().min(0).max(2_147_483_647).default(6000),
   active: z.coerce.boolean().default(true),
   // FEATURED_MATCH: el único personaje real, hace match y chatea de verdad.
   // DECORATIVE_REJECT: solo bio+fotos, siempre rechaza después de una espera.
