@@ -294,8 +294,19 @@ export function NpcEditorPage() {
         setSuggestSuccess(`Sugerencias aplicadas en: ${labels.join(', ')}.`)
       }
     } catch (err) {
+      // Mismo tratamiento que handleSubmit más abajo — sin esto, cualquier
+      // fallo de validación (ej. un campo que ya se había llenado a mano con
+      // un valor fuera de rango) solo mostraba "Validation failed" genérico,
+      // sin decir cuál campo ni en qué pestaña, dejando el botón inservible
+      // sin pista de cómo arreglarlo.
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      setError(message ?? 'No se pudo generar sugerencias.')
+      const issues = isAxiosError(err) ? err.response?.data?.issues : undefined
+      const firstIssue = Array.isArray(issues) ? issues[0] : undefined
+      setError(firstIssue?.message ?? message ?? 'No se pudo generar sugerencias.')
+
+      if (Array.isArray(issues) && firstIssue?.path?.[0] && FIELD_TO_TAB[firstIssue.path[0]]) {
+        setActiveTab(FIELD_TO_TAB[firstIssue.path[0]])
+      }
     } finally {
       setIsSuggesting(false)
     }
