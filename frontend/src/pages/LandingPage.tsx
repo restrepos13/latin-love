@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { SiteImage } from '../components/SiteImage'
 import { SwipeActionButtons } from '../components/SwipeActionButtons'
 import { HowItWorksSection } from '../components/HowItWorksSection'
+import { AffinityFeatureSection } from '../components/AffinityFeatureSection'
 import { TranslationFeatureSection } from '../components/TranslationFeatureSection'
 import { StoriesSection } from '../components/StoriesSection'
 import { TrustSection } from '../components/TrustSection'
@@ -178,6 +179,7 @@ export function LandingPage() {
       </main>
 
       <HowItWorksSection />
+      <AffinityFeatureSection />
       <TranslationFeatureSection />
       <StoriesSection />
       <TrustSection />

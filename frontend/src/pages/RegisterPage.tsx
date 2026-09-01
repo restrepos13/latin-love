@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useAuthStore } from '../stores/authStore'
 import { API_URL } from '../lib/api'
 import { resolvePostAuthPath } from '../lib/postAuthRedirect'
@@ -34,40 +34,34 @@ function GoogleIcon() {
   )
 }
 
-interface ChatBubble {
-  side: 'left' | 'right'
-  text: string
-  time: string
-  read?: boolean
-}
+const REGISTER_CAROUSEL_IMAGES = ['registro-1.webp', 'registro-2.webp', 'registro-3.webp', 'registro-4.webp']
+const CAROUSEL_INTERVAL_MS = 5000
 
-const BUBBLES: ChatBubble[] = [
-  { side: 'left', text: 'Hola, ¿cómo estuvo tu día?', time: '10:30 PM' },
-  { side: 'right', text: '¡Hola! Muy bien 😊 ¿Y el tuyo?', time: '10:32 PM', read: true },
-  { side: 'left', text: 'Increíble, acá viendo las pirámides ✨ Son impresionantes', time: '10:35 PM' },
-  { side: 'right', text: '¡Qué lindo! Yo aquí disfrutando de mi ciudad 🌸', time: '10:37 PM', read: true },
-]
+// Panel de fotos del registro: rota sola entre 4 imágenes con un fundido, sin
+// controles — es puramente decorativo (aria-hidden), así que no necesita
+// flechas ni puntos de navegación.
+function RegisterImageCarousel({ images }: { images: string[] }) {
+  const [index, setIndex] = useState(0)
 
-function FloatingBubble({ side, text, time, read }: ChatBubble) {
+  useEffect(() => {
+    const id = setInterval(() => setIndex((current) => (current + 1) % images.length), CAROUSEL_INTERVAL_MS)
+    return () => clearInterval(id)
+  }, [images.length])
+
   return (
-    <div className={`flex items-end gap-2 ${side === 'right' ? 'flex-row-reverse' : ''}`}>
-      <SiteImage
-        src={side === 'left' ? 'avatar-el.webp' : 'avatar-ella.webp'}
-        alt=""
-        tone={side === 'left' ? 'slate' : 'brand'}
-        className="h-8 w-8 shrink-0 rounded-full shadow ring-2 ring-white"
-      />
-      <div
-        className={`max-w-[220px] rounded-2xl px-3 py-2 text-sm shadow-lg ${
-          side === 'right' ? 'bg-brand-50 text-gray-900' : 'bg-white text-gray-900'
-        }`}
-      >
-        <p>{text}</p>
-        <p className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-gray-400">
-          {time}
-          {read && <span className="text-brand-500">✓✓</span>}
-        </p>
-      </div>
+    <div className="absolute inset-0" aria-hidden="true">
+      <AnimatePresence>
+        <motion.div
+          key={index}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.9, ease: 'easeInOut' }}
+          className="absolute inset-0"
+        >
+          <SiteImage src={images[index]} alt="" tone="night" className="h-full w-full" />
+        </motion.div>
+      </AnimatePresence>
     </div>
   )
 }
@@ -424,24 +418,7 @@ export function RegisterPage() {
       </div>
 
       <div className="relative hidden overflow-hidden lg:block">
-        <div className="absolute inset-0 flex">
-          <SiteImage src="registro-1.webp" alt="" tone="night" className="h-full w-1/2" />
-          <SiteImage src="registro-2.webp" alt="" tone="sunset" className="h-full w-1/2" />
-        </div>
-
-        <div className="absolute inset-0 flex flex-col justify-center gap-4 p-10">
-          {BUBBLES.slice(0, 2).map((bubble, index) => (
-            <FloatingBubble key={index} {...bubble} />
-          ))}
-          <div className="flex justify-center">
-            <span className="flex h-9 w-9 items-center justify-center text-2xl text-brand-500 drop-shadow">
-              ♥
-            </span>
-          </div>
-          {BUBBLES.slice(2).map((bubble, index) => (
-            <FloatingBubble key={index} {...bubble} />
-          ))}
-        </div>
+        <RegisterImageCarousel images={REGISTER_CAROUSEL_IMAGES} />
       </div>
 
       <AnimatePresence>{showTerms && <TermsModal onAccept={handleAcceptTerms} />}</AnimatePresence>

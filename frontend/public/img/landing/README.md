@@ -26,14 +26,14 @@ duplicados.
 Se muestra con `object-contain`, así que no se recorta: se ve entera y se ancla
 al borde inferior.
 
-## "Descubre un mundo" — 4 archivos
+## "Descubre un mundo" — ✅ puestas
 
 La cuadrícula de cuatro fotos bajo el titular. La proporción **3:4 es exacta**:
 el contenedor la fuerza, así que una foto con otra forma se recorta.
 
-| Archivo | Proporción | Tamaño sugerido |
+| Archivo | Proporción | Estado |
 |---|---|---|
-| `stories-1.webp` … `stories-4.webp` | **3:4 exacto** | 600 × 800 |
+| `stories-1.webp` … `stories-4.webp` | **3:4 exacto** | ✅ puestas |
 
 ## "Cómo funciona" — 1 archivo (faltan)
 
@@ -56,9 +56,9 @@ código ya ancla el recorte al 30% de altura.
 
 ## Avatares del chat — ✅ puestos
 
-Redondos y pequeños (32–44 px en pantalla), usados en las conversaciones de
-ejemplo de la portada y del registro. Deben ser **primeros planos**: a ese
-tamaño un plano abierto no se distingue.
+Redondos y pequeños (32–44 px en pantalla), usados en la conversación de
+ejemplo de la portada. Deben ser **primeros planos**: a ese tamaño un plano
+abierto no se distingue.
 
 Coherencia: `avatar-el.jpg` debería ser la misma persona que
 `perfil-mohamed.jpg`, y `avatar-ella.jpg` la misma que `perfil-andrea.jpg`.
@@ -68,20 +68,21 @@ Coherencia: `avatar-el.jpg` debería ser la misma persona que
 | `avatar-el.webp` | ✅ recortado del hero |
 | `avatar-ella.webp` | ✅ recortado del hero |
 
-## Registro — 2 archivos
+## Registro — ✅ puestas
 
-Las dos franjas verticales del panel lateral. Solo se ven en pantallas grandes
-(a partir de 1024 px de ancho); en móvil no aparecen.
+El panel del lado derecho de la pantalla de registro es un carrusel que rota
+sola entre las 4 imágenes cada 5 segundos, con fundido. Solo se ve en
+pantallas grandes (a partir de 1024 px de ancho); en móvil no aparece. Dos de
+las cuatro ya traen las burbujas de chat incrustadas en la propia foto (por
+eso ya no hay burbujas puestas por código encima, como antes).
 
-| Archivo | Proporción | Tamaño sugerido |
-|---|---|---|
-| `registro-1.webp` | muy vertical ~1:2 | 700 × 1400 |
-| `registro-2.webp` | muy vertical ~1:2 | 700 × 1400 |
+| Archivo | Estado |
+|---|---|
+| `registro-1.webp` … `registro-4.webp` | ✅ puestas |
 
 ---
 
-**Faltan 7 archivos:** las 4 de la cuadrícula, `perfil-diana`, y las 2 del
-registro.
+**Falta 1 archivo:** `perfil-diana`.
 
 Pásamelos en el formato que sea (JPG, PNG, lo que tengas) y yo los convierto a
 WEBP y los dejo con el nombre correcto — el WEBP con transparencia pesó un 89%

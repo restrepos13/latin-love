@@ -1,66 +1,6 @@
 import type { ReactNode } from 'react'
-import { SiteImage } from './SiteImage'
+import { ProfilePreviewCard } from './ProfilePreviewCard'
 import { SwipeActionButtons } from './SwipeActionButtons'
-
-type Tone = 'brand' | 'rose' | 'slate'
-
-function SwipeCard({
-  name,
-  location,
-  tags,
-  bio,
-  tone,
-  photo,
-  compact = false,
-  className = '',
-}: {
-  name: string
-  location?: string
-  tags?: string[]
-  bio?: string
-  tone: Tone
-  photo: string
-  compact?: boolean
-  className?: string
-}) {
-  // Sin `relative` en la base a propósito: los pasos 2 y 3 pasan
-  // `absolute inset-0`, y al chocar las dos utilidades de posición ganaba
-  // `relative` por el orden del CSS generado, no por el del atributo. La
-  // tarjeta dejaba de llenar su contenedor y colapsaba a 8px de alto — dos de
-  // los cinco pasos se veían vacíos. Cada llamador declara su posición; la
-  // franja del nombre funciona igual, porque `absolute` también crea bloque
-  // contenedor.
-  return (
-    <div className={`overflow-hidden rounded-2xl shadow-xl ${className}`}>
-      {/* La franja con el nombre tapa el tercio inferior, así que el encuadre
-          se ancla arriba para que la cara no quede cubierta. */}
-      <SiteImage
-        src={photo}
-        alt=""
-        tone={tone}
-        className="absolute inset-0 h-full w-full"
-        objectPosition="center 30%"
-      />
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-3">
-        <p className={`font-bold text-white ${compact ? 'text-xs' : 'text-sm'}`}>{name}</p>
-        {location && <p className="text-[11px] text-white/80">📍 {location}</p>}
-        {tags && (
-          <div className="mt-1 flex flex-wrap gap-1">
-            {tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm"
-              >
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
-        {bio && <p className="mt-2 line-clamp-3 text-[11px] leading-snug text-white/90">{bio}</p>}
-      </div>
-    </div>
-  )
-}
 
 function ChatMockup({ showTranslation = false }: { showTranslation?: boolean }) {
   return (
@@ -137,7 +77,7 @@ export function HowItWorksSection() {
       title: '1. Crea tu perfil',
       description: 'Cuéntanos quién eres, qué te gusta y qué estás buscando.',
       illustration: (
-        <SwipeCard
+        <ProfilePreviewCard
           name="Mohamed Ibrahim"
           photo="perfil-mohamed.webp"
           location="El Cairo, Egipto"
@@ -154,14 +94,14 @@ export function HowItWorksSection() {
       illustration: (
         <div className="flex flex-col items-center">
           <div className="relative h-48 w-36">
-            <SwipeCard
+            <ProfilePreviewCard
               name="Diana To..."
               photo="perfil-diana.webp"
               tone="rose"
               compact
               className="absolute inset-0 -rotate-6"
             />
-            <SwipeCard
+            <ProfilePreviewCard
               name="Andrea Mendoza"
               photo="perfil-andrea.webp"
               location="San José, Costa Rica"
@@ -181,14 +121,14 @@ export function HowItWorksSection() {
       illustration: (
         <div className="flex flex-col items-center">
           <div className="relative h-48 w-36">
-            <SwipeCard
+            <ProfilePreviewCard
               name="Mohamed"
               photo="perfil-mohamed.webp"
               tone="slate"
               compact
               className="absolute inset-0 -rotate-6"
             />
-            <SwipeCard
+            <ProfilePreviewCard
               name="Andrea Mendoza"
               photo="perfil-andrea.webp"
               tone="brand"

@@ -44,7 +44,15 @@ api.interceptors.response.use(
       return Promise.reject(error)
     }
 
-    if (originalRequest.url?.includes('/auth/refresh')) {
+    // /auth/refresh y /auth/(staff-)login devuelven 401 por razones propias
+    // (sin cookie de refresh, credenciales incorrectas) que no tienen nada
+    // que ver con un access token vencido — reintentarlas con un refresh
+    // solo reemplazaba ese error real por el del refresh fallido (p. ej.
+    // "Missing refresh token" en vez de "Correo o contraseña incorrectos").
+    const isPreAuthRequest = ['/auth/refresh', '/auth/login', '/auth/staff-login'].some((path) =>
+      originalRequest.url?.includes(path),
+    )
+    if (isPreAuthRequest) {
       useAuthStore.getState().setToken(null)
       return Promise.reject(error)
     }

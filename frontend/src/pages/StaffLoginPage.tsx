@@ -27,8 +27,17 @@ export function StaffLoginPage() {
       await fetchMe()
       navigate('/admin')
     } catch (err) {
+      // El backend manda estos mensajes en inglés para logs, no para
+      // mostrárselos a la persona — de ahí el mapeo explícito en vez de
+      // reenviar `message` tal cual.
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      setError(message ?? 'Credenciales incorrectas.')
+      if (message === 'Account suspended') {
+        setError('Esta cuenta está suspendida.')
+      } else if (typeof message === 'string' && message.startsWith('Too many failed attempts')) {
+        setError('Demasiados intentos fallidos. Intenta de nuevo en unos minutos.')
+      } else {
+        setError('Credenciales incorrectas.')
+      }
     } finally {
       setIsSubmitting(false)
     }
