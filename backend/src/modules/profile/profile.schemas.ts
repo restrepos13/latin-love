@@ -11,31 +11,41 @@ export function isAtLeastMinAge(birthdate: Date, now: Date = new Date()): boolea
   return birthdate <= minBirthdate;
 }
 
-export const upsertProfileSchema = z.object({
-  name: z.string().min(1),
-  birthdate: z.coerce.date().refine(isAtLeastMinAge, { message: "Debes tener al menos 18 años" }),
-  gender: z.enum(["MALE", "FEMALE", "OTHER"]),
-  bio: z.string().optional(),
-  country: z.string().refine(isValidCountryName, { message: "País no reconocido" }).optional(),
-  city: z.string().min(1).max(100).optional(),
-  lat: z.number().optional(),
-  lng: z.number().optional(),
-  preferredGenders: z.array(z.enum(["MALE", "FEMALE", "OTHER"])).default([]),
-  minAge: z.number().int().min(18).default(18),
-  maxAge: z.number().int().max(99).default(99),
-  maxDistanceKm: z.number().int().positive().default(50),
-  interestIds: z.array(z.string()).max(15).default([]),
-  customTags: z
-    .array(z.string().trim().min(1).max(30))
-    .max(10)
-    .default([]),
-  intentions: z
-    .array(z.enum(["RELATIONSHIP", "CASUAL", "INTERCULTURAL", "NEW_EXPERIENCES"]))
-    .default([]),
-  primaryLanguage: languageCodeSchema.optional(),
-  otherLanguages: z.array(languageCodeSchema).default([]),
-  requireVerifiedMatches: z.boolean().default(false),
-});
+export const upsertProfileSchema = z
+  .object({
+    name: z.string().min(1),
+    birthdate: z.coerce.date().refine(isAtLeastMinAge, { message: "Debes tener al menos 18 años" }),
+    gender: z.enum(["MALE", "FEMALE", "OTHER"]),
+    bio: z.string().optional(),
+    country: z.string().refine(isValidCountryName, { message: "País no reconocido" }).optional(),
+    city: z.string().min(1).max(100).optional(),
+    lat: z.number().optional(),
+    lng: z.number().optional(),
+    preferredGenders: z.array(z.enum(["MALE", "FEMALE", "OTHER"])).default([]),
+    minAge: z.number().int().min(18).default(18),
+    maxAge: z.number().int().max(99).default(99),
+    maxDistanceKm: z.number().int().positive().default(50),
+    interestIds: z.array(z.string()).max(15).default([]),
+    customTags: z
+      .array(z.string().trim().min(1).max(30))
+      .max(10)
+      .default([]),
+    intentions: z
+      .array(z.enum(["RELATIONSHIP", "CASUAL", "INTERCULTURAL", "NEW_EXPERIENCES"]))
+      .default([]),
+    primaryLanguage: languageCodeSchema.optional(),
+    otherLanguages: z.array(languageCodeSchema).default([]),
+    requireVerifiedMatches: z.boolean().default(false),
+  })
+  // Sin esto, minAge > maxAge arma un rango de fechas imposible en
+  // discovery/eligibility.ts (birthdate posterior a X y anterior a un X más
+  // viejo) y Descubrir se queda mostrando "No hay más perfiles" para
+  // siempre, sin que nada le diga a la persona que el problema es su propio
+  // filtro de edad.
+  .refine((data) => data.minAge <= data.maxAge, {
+    message: "La edad mínima no puede ser mayor que la máxima",
+    path: ["minAge"],
+  });
 
 export type UpsertProfileInput = z.infer<typeof upsertProfileSchema>;
 

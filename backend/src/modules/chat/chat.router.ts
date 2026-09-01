@@ -73,6 +73,16 @@ router.get(
       })
     );
 
+    // Por actividad, no por cuándo se hizo el match — una conversación con un
+    // mensaje de hace un minuto debe verse antes que un match de ayer sin
+    // mensajes. `orderBy: createdAt` arriba solo da el orden estable de
+    // partida para los matches sin mensajes todavía.
+    result.sort((a, b) => {
+      const aTime = new Date(a.lastMessage?.createdAt ?? a.createdAt).getTime();
+      const bTime = new Date(b.lastMessage?.createdAt ?? b.createdAt).getTime();
+      return bTime - aTime;
+    });
+
     res.json(result);
   })
 );

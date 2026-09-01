@@ -216,8 +216,13 @@ export function CampaignsPage() {
   }
 
   async function cancelCampaign(campaignId: string) {
-    await api.post(`/admin/campaigns/${campaignId}/cancel`)
-    load()
+    setError(null)
+    try {
+      await api.post(`/admin/campaigns/${campaignId}/cancel`)
+      load()
+    } catch {
+      setError('No se pudo cancelar la campaña.')
+    }
   }
 
   return (

@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -66,6 +66,32 @@ function RegisterImageCarousel({ images }: { images: string[] }) {
   )
 }
 
+// Mismo checklist visual que ForgotPasswordPage — antes solo aparecía ahí,
+// así que crear la cuenta con "12345678" no daba ninguna señal de que fuera
+// una contraseña débil, y restablecerla sí. El backend solo exige 8
+// caracteres en los dos casos (auth.schemas.ts): esto es una sugerencia
+// visual, no una validación nueva.
+function ChecklistItem({ met, label }: { met: boolean; label: string }) {
+  return (
+    <li className={`flex items-center gap-2 text-xs ${met ? 'text-emerald-600' : 'text-gray-400'}`}>
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true" className="shrink-0">
+        {met ? (
+          <path
+            d="M4 10.5l3.5 3.5L16 6"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ) : (
+          <circle cx="10" cy="10" r="3" fill="currentColor" />
+        )}
+      </svg>
+      {label}
+    </li>
+  )
+}
+
 function maskEmail(email: string): string {
   const [local, domain] = email.split('@')
   if (!domain) return email
@@ -88,6 +114,14 @@ export function RegisterPage() {
   const [smsNotice, setSmsNotice] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const passwordRequirements = useMemo(
+    () => ({
+      length: password.length >= 8,
+      uppercase: /[A-Z]/.test(password),
+      number: /[0-9]/.test(password),
+    }),
+    [password],
+  )
   const [phoneNumber, setPhoneNumber] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -365,6 +399,11 @@ export function RegisterPage() {
                 onChange={(event) => setPassword(event.target.value)}
                 className="rounded-lg border border-gray-300 px-4 py-3 focus:border-brand-500 focus:outline-none"
               />
+              <ul className="-mt-1 flex flex-col gap-1">
+                <ChecklistItem met={passwordRequirements.length} label="Al menos 8 caracteres" />
+                <ChecklistItem met={passwordRequirements.uppercase} label="Una letra mayúscula" />
+                <ChecklistItem met={passwordRequirements.number} label="Un número" />
+              </ul>
               {error && <p className="text-sm text-red-500">{error}</p>}
               <button
                 type="submit"

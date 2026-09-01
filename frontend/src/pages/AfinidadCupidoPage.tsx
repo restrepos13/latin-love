@@ -138,7 +138,17 @@ export function AfinidadCupidoPage() {
     setPhase('quiz')
   }
 
+  // Igual que LikesPage.handleAction: la tarjeta se quita de la vista antes
+  // de que responda el servidor — si la llamada falla, reaparece sola en el
+  // próximo refresh en vez de dejar un estado a medias que hay que revertir.
+  function removeCard(cardId: string) {
+    setRecommendations((current) =>
+      current ? { ...current, items: current.items.filter((item) => item.id !== cardId) } : current,
+    )
+  }
+
   async function handleLike(card: CupidoRecommendationCard) {
+    removeCard(card.id)
     try {
       const { data } = await api.post<SwipeResult>('/swipes', { toUserId: card.id, action: 'LIKE' })
       if (data.matched) {
@@ -151,8 +161,13 @@ export function AfinidadCupidoPage() {
     }
   }
 
-  function handleReject() {
-    pushToast({ title: 'Muy pronto', body: 'Rechazar desde aquí todavía se está preparando.' })
+  async function handleReject(card: CupidoRecommendationCard) {
+    removeCard(card.id)
+    try {
+      await api.post<SwipeResult>('/swipes', { toUserId: card.id, action: 'PASS' })
+    } catch {
+      pushToast({ title: 'No se pudo rechazar', body: 'Intenta de nuevo más tarde.' })
+    }
   }
 
   const question = QUESTIONS[currentIndex]
@@ -296,7 +311,7 @@ export function AfinidadCupidoPage() {
                         <div className="mt-4 flex justify-center gap-4">
                           <button
                             type="button"
-                            onClick={handleReject}
+                            onClick={() => handleReject(card)}
                             className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-xl text-gray-500 hover:bg-gray-200"
                             aria-label="Rechazar"
                           >

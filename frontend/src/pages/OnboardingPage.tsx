@@ -303,6 +303,15 @@ export function OnboardingPage() {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setError(null)
+
+    // Si esto llega a pasar, discovery/eligibility.ts arma un rango de
+    // fechas imposible y Descubrir se queda sin mostrar perfiles para
+    // siempre, sin ningún aviso de por qué — mejor cortarlo acá.
+    if (minAge > maxAge) {
+      setError('La edad mínima no puede ser mayor que la edad máxima.')
+      return
+    }
+
     setIsSubmitting(true)
     try {
       const payload: ProfileUpdateInput = {
@@ -630,10 +639,11 @@ export function OnboardingPage() {
                 <div className="mt-2 flex gap-2">
                   <PillButton label="Mujer" active={gender === 'FEMALE'} onClick={() => setGender('FEMALE')} />
                   <PillButton label="Hombre" active={gender === 'MALE'} onClick={() => setGender('MALE')} />
+                  <PillButton label="Otro" active={gender === 'OTHER'} onClick={() => setGender('OTHER')} />
                 </div>
 
                 <p className="mt-6 text-sm font-bold text-gray-900">Estoy interesado/a en</p>
-                <div className="mt-2 flex gap-2">
+                <div className="mt-2 flex flex-wrap gap-2">
                   <PillButton
                     label="Mujer"
                     active={preferredGenders.length === 1 && preferredGenders[0] === 'FEMALE'}
@@ -645,9 +655,14 @@ export function OnboardingPage() {
                     onClick={() => setPreferredGenders(['MALE'])}
                   />
                   <PillButton
+                    label="Otro"
+                    active={preferredGenders.length === 1 && preferredGenders[0] === 'OTHER'}
+                    onClick={() => setPreferredGenders(['OTHER'])}
+                  />
+                  <PillButton
                     label="Todos"
-                    active={preferredGenders.length === 2}
-                    onClick={() => setPreferredGenders(['MALE', 'FEMALE'])}
+                    active={preferredGenders.length === 3}
+                    onClick={() => setPreferredGenders(['MALE', 'FEMALE', 'OTHER'])}
                   />
                 </div>
 

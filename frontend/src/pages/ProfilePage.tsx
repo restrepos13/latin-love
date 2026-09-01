@@ -231,6 +231,14 @@ export function ProfilePage() {
     setError(null)
     setSaved(false)
 
+    // Si esto llega a pasar, discovery/eligibility.ts arma un rango de
+    // fechas imposible y Descubrir se queda sin mostrar perfiles para
+    // siempre, sin ningún aviso de por qué — mejor cortarlo acá.
+    if (minAge > maxAge) {
+      setError('La edad mínima no puede ser mayor que la edad máxima.')
+      return
+    }
+
     setIsSaving(true)
     try {
       const payload: ProfileUpdateInput = {

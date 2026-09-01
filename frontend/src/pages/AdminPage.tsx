@@ -18,8 +18,11 @@ export function AdminPage() {
   const [reports, setReports] = useState<Report[]>([])
   const [npcs, setNpcs] = useState<NpcSummary[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
 
-  useEffect(() => {
+  function load() {
+    setIsLoading(true)
+    setLoadError(false)
     Promise.all([
       api.get<ReportsResponse>('/admin/reports', { params: { page: 1 } }),
       api.get<NpcSummary[]>('/admin/npcs'),
@@ -28,9 +31,15 @@ export function AdminPage() {
         setReports(reportsRes.data.items)
         setNpcs(npcsRes.data)
       })
-      .catch(() => undefined)
+      // Antes esto se tragaba el error y dejaba reports/npcs en [], que se
+      // ve EXACTAMENTE igual que "todo revisado" / "ninguno activo" — un
+      // fallo de red quedaba disfrazado de buen estado, sin forma de que un
+      // admin distinguiera las dos cosas.
+      .catch(() => setLoadError(true))
       .finally(() => setIsLoading(false))
-  }, [])
+  }
+
+  useEffect(load, [])
 
   const pending = reports.filter((report) => report.status === 'PENDING')
   const featured = npcs.filter((npc) => npc.matchBehavior === 'FEATURED_MATCH')
@@ -45,24 +54,33 @@ export function AdminPage() {
           description="Estado general de la comunidad y lo que necesita atención hoy."
         />
 
+        {loadError && (
+          <p className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-red-50 px-4 py-2.5 text-sm text-red-700">
+            No se pudo cargar el resumen — esto no significa que no haya nada pendiente.
+            <button type="button" onClick={load} className="shrink-0 font-semibold underline">
+              Reintentar
+            </button>
+          </p>
+        )}
+
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Stat
             label="Reportes pendientes"
-            value={isLoading ? '—' : pending.length}
-            tone={pending.length > 0 ? 'alert' : 'good'}
-            hint={pending.length > 0 ? 'Requieren revisión' : 'Todo revisado'}
+            value={isLoading || loadError ? '—' : pending.length}
+            tone={loadError ? 'neutral' : pending.length > 0 ? 'alert' : 'good'}
+            hint={loadError ? 'No se pudo cargar' : pending.length > 0 ? 'Requieren revisión' : 'Todo revisado'}
           />
           <Stat
             label="Personaje destacado"
-            value={isLoading ? '—' : activeFeatured.length}
-            tone={activeFeatured.length === 0 ? 'alert' : 'neutral'}
-            hint={activeFeatured.length === 0 ? 'Ninguno activo' : 'Activo y conversando'}
+            value={isLoading || loadError ? '—' : activeFeatured.length}
+            tone={loadError ? 'neutral' : activeFeatured.length === 0 ? 'alert' : 'neutral'}
+            hint={loadError ? 'No se pudo cargar' : activeFeatured.length === 0 ? 'Ninguno activo' : 'Activo y conversando'}
           />
           <Stat
             label="Perfiles de ambiente"
-            value={isLoading ? '—' : decorative.length}
-            tone={decorative.length === 0 ? 'alert' : 'neutral'}
-            hint={decorative.length === 0 ? 'Descubrir se ve vacío' : 'En el pool'}
+            value={isLoading || loadError ? '—' : decorative.length}
+            tone={loadError ? 'neutral' : decorative.length === 0 ? 'alert' : 'neutral'}
+            hint={loadError ? 'No se pudo cargar' : decorative.length === 0 ? 'Descubrir se ve vacío' : 'En el pool'}
           />
         </div>
 
@@ -81,6 +99,8 @@ export function AdminPage() {
           >
             {isLoading ? (
               <p className="py-4 text-sm text-gray-500">Cargando...</p>
+            ) : loadError ? (
+              <p className="py-4 text-sm text-red-600">No se pudo cargar — usa "Reintentar" arriba.</p>
             ) : pending.length === 0 ? (
               <EmptyState
                 icon="✅"

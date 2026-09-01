@@ -39,12 +39,15 @@ export function HandoffsPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [detailsById, setDetailsById] = useState<Record<string, HandoffDetail>>({})
   const [retryingId, setRetryingId] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   function load() {
     setIsLoading(true)
+    setError(null)
     api
       .get<HandoffSummary[]>('/admin/handoffs', { params: { status: tab } })
       .then((res) => setHandoffs(res.data))
+      .catch(() => setError('No se pudieron cargar los traspasos.'))
       .finally(() => setIsLoading(false))
   }
 
@@ -60,13 +63,19 @@ export function HandoffsPage() {
     }
     setExpandedId(id)
     if (!(id in detailsById)) {
-      const { data } = await api.get<HandoffDetail>(`/admin/handoffs/${id}`)
-      setDetailsById((current) => ({ ...current, [id]: data }))
+      try {
+        const { data } = await api.get<HandoffDetail>(`/admin/handoffs/${id}`)
+        setDetailsById((current) => ({ ...current, [id]: data }))
+      } catch {
+        setError('No se pudo cargar el detalle de este traspaso.')
+        setExpandedId(null)
+      }
     }
   }
 
   async function retry(id: string) {
     setRetryingId(id)
+    setError(null)
     try {
       await api.post(`/admin/handoffs/${id}/retry`)
       setHandoffs((current) =>
@@ -74,6 +83,8 @@ export function HandoffsPage() {
           .map((h) => (h.id === id ? { ...h, status: 'PENDING' as const, attempts: 0, error: null } : h))
           .filter((h) => tab === 'ALL' || h.status === tab),
       )
+    } catch {
+      setError('No se pudo reintentar este traspaso.')
     } finally {
       setRetryingId(null)
     }
@@ -112,8 +123,9 @@ export function HandoffsPage() {
           ))}
         </div>
 
+        {error && <p className="mt-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
         {isLoading && <p className="mt-4 text-gray-500">Cargando...</p>}
-        {!isLoading && handoffs.length === 0 && <p className="mt-4 text-gray-500">Nada por acá todavía.</p>}
+        {!isLoading && !error && handoffs.length === 0 && <p className="mt-4 text-gray-500">Nada por acá todavía.</p>}
 
         <ul className="mt-3 divide-y divide-gray-200 rounded-xl bg-white shadow-sm">
           {handoffs.map((handoff) => {

@@ -35,9 +35,11 @@ export function EventsPage() {
 
   function load() {
     setIsLoading(true)
+    setError(null)
     api
       .get<EventItem[]>('/admin/events')
       .then((res) => setEvents(res.data))
+      .catch(() => setError('No se pudieron cargar los eventos.'))
       .finally(() => setIsLoading(false))
   }
 
@@ -88,8 +90,13 @@ export function EventsPage() {
 
   async function handleDelete(id: string) {
     if (!window.confirm('¿Borrar este evento?')) return
-    await api.delete(`/admin/events/${id}`)
-    setEvents((current) => current.filter((event) => event.id !== id))
+    setError(null)
+    try {
+      await api.delete(`/admin/events/${id}`)
+      setEvents((current) => current.filter((event) => event.id !== id))
+    } catch {
+      setError('No se pudo borrar el evento.')
+    }
   }
 
   return (
@@ -118,6 +125,8 @@ export function EventsPage() {
         <p className="mt-1 text-sm text-gray-500">
           El evento activo más próximo se muestra en la tarjeta "Próximo para ti" de Explorar.
         </p>
+
+        {error && !showForm && <p className="mt-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
 
         {showForm && (
           <form onSubmit={handleSubmit} className="mt-6 rounded-xl bg-white p-5 shadow-sm">

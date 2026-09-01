@@ -13,6 +13,7 @@ import { FearsTab } from '../components/admin/npcEditor/FearsTab'
 import { AppearanceRelationsTab } from '../components/admin/npcEditor/AppearanceRelationsTab'
 import { BehaviorTab } from '../components/admin/npcEditor/BehaviorTab'
 import { composeNpcSystemPrompt } from '../lib/composeNpcSystemPrompt'
+import { NpcPhotoManager } from '../components/admin/NpcPhotoManager'
 import type { NpcDetail, NpcDraft, NpcSuggestResponse } from '../types'
 
 const TAB_KEYS = [
@@ -344,6 +345,22 @@ export function NpcEditorPage() {
           </div>
         </div>
       </header>
+
+      {/* Antes esta pantalla no tenía ningún control de fotos — para el
+          personaje destacado (con el que de verdad conversan los usuarios
+          reales) no había forma de ponerle o cambiarle la foto desde acá.
+          Solo tiene sentido una vez el personaje ya existe: uno nuevo aún no
+          tiene id al que subirle nada. */}
+      {isEdit && id && (
+        <div className="mx-auto mt-4 w-full max-w-4xl px-4">
+          <div className="rounded-xl bg-white p-4 shadow-sm">
+            <p className="text-xs font-bold tracking-widest text-gray-400 uppercase">Fotos</p>
+            <div className="mt-2">
+              <NpcPhotoManager npcId={id} />
+            </div>
+          </div>
+        </div>
+      )}
 
       {suggestSuccess && (
         <div className="mx-auto mt-4 w-full max-w-4xl px-4">

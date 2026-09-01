@@ -299,7 +299,10 @@ router.get(
   asyncHandler(async (req, res) => {
     const { q } = userSearchSchema.parse(req.query);
 
-    const users = await prisma.user.findMany({
+    const PAGE_SIZE = 20;
+    // Pide uno de más para saber si hay más sin un segundo count() — el
+    // resultado 21 se descarta, solo importa si existió.
+    const rows = await prisma.user.findMany({
       where: {
         // Se busca por correo y por nombre de perfil: el equipo de soporte
         // recibe tanto "no me llega el correo a x@y.com" como "la cuenta de
@@ -310,7 +313,7 @@ router.get(
         ],
       },
       orderBy: { createdAt: "desc" },
-      take: 20,
+      take: PAGE_SIZE + 1,
       select: {
         id: true,
         email: true,
@@ -324,7 +327,8 @@ router.get(
       },
     });
 
-    res.json(users);
+    const hasMore = rows.length > PAGE_SIZE;
+    res.json({ users: rows.slice(0, PAGE_SIZE), hasMore });
   })
 );
 
@@ -372,6 +376,71 @@ router.post(
       select: { id: true, tokenVersion: true },
     });
     res.json(user);
+  })
+);
+
+// Solo DEV: expone lo que la IA cree sobre esta persona (confianza, interés,
+// resumen, promesas) y la conversación real con el personaje destacado —
+// mientras no haya traspaso (ver npcHandoff.ts), este es el ÚNICO lugar
+// donde el equipo puede revisar una relación en curso. Un usuario real puede
+// tener como máximo un puñado de estas (una por cada NPC con
+// matchBehavior FEATURED_MATCH que le haya escrito), normalmente una sola.
+router.get(
+  "/users/:id/npc-conversations",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const realUserId = req.params.id;
+    const relationships = await prisma.npcRelationship.findMany({
+      where: { realUserId },
+      orderBy: { updatedAt: "desc" },
+      include: { npcUser: { select: { id: true, profile: { select: { name: true } } } } },
+    });
+
+    const conversations = await Promise.all(
+      relationships.map(async (relationship) => {
+        const match = await prisma.match.findFirst({
+          where: {
+            OR: [
+              { userAId: relationship.npcUserId, userBId: realUserId },
+              { userAId: realUserId, userBId: relationship.npcUserId },
+            ],
+          },
+          select: { id: true },
+        });
+
+        const messages = match
+          ? await prisma.message.findMany({
+              where: { matchId: match.id },
+              orderBy: { createdAt: "asc" },
+              take: 300,
+              select: { id: true, senderId: true, body: true, translatedBody: true, createdAt: true },
+            })
+          : [];
+
+        return {
+          npcName: relationship.npcUser.profile?.name ?? "Personaje",
+          trust: relationship.trust,
+          interest: relationship.interest,
+          comfort: relationship.comfort,
+          summary: relationship.summary,
+          keyFacts: relationship.keyFacts,
+          promises: relationship.promises,
+          lastSummaryFailed: relationship.lastSummaryFailed,
+          phoneSharedAt: relationship.phoneSharedAt,
+          updatedAt: relationship.updatedAt,
+          messages: messages.map((m) => ({
+            id: m.id,
+            fromNpc: m.senderId === relationship.npcUserId,
+            body: m.body,
+            translatedBody: m.translatedBody,
+            createdAt: m.createdAt,
+          })),
+        };
+      })
+    );
+
+    res.json(conversations);
   })
 );
 
@@ -931,6 +1000,26 @@ router.delete(
     // declarado en el schema (onDelete: Cascade) — borrar el User alcanza.
     await prisma.user.delete({ where: { id: existing.id } });
     res.status(204).send();
+  })
+);
+
+// Lista completa (no solo la principal) — el editor del personaje
+// destacado y la galería de bots decorativos la piden bajo demanda al
+// abrir la gestión de fotos de un personaje puntual, para no traer todas
+// las fotos de todos los personajes en el listado general.
+router.get(
+  "/npcs/:id/photos",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const npcUser = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true, isNpc: true } });
+    if (!npcUser || !npcUser.isNpc) throw new HttpError(404, "Personaje no encontrado");
+
+    const photos = await prisma.photo.findMany({
+      where: { userId: npcUser.id },
+      orderBy: { order: "asc" },
+    });
+    res.json(await Promise.all(photos.map(async (photo) => ({ ...photo, url: await toPublicPhotoUrl(photo.url) }))));
   })
 );
 

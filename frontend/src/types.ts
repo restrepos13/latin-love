@@ -160,6 +160,8 @@ export interface MatchedUser {
 export interface LastMessagePreview {
   body: string
   createdAt: string
+  senderId: string
+  translatedBody?: string | null
 }
 
 export type MatchStatus = 'PENDING' | 'ACTIVE'

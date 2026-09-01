@@ -9,6 +9,25 @@ import { shouldTranslate, translateText } from "../../lib/translation";
 
 type SendAck = (response: { ok: true } | { ok: false; reason: string }) => void;
 
+const MAX_MESSAGE_LENGTH = 2000;
+// A diferencia del resto de la app (auth, reports, community, ...) que usa
+// express-rate-limit por ruta HTTP, message:send es un evento de socket sin
+// ese middleware — sin este límite propio, cada mensaje además dispara una
+// llamada a Bedrock para traducir cuando los idiomas difieren, así que
+// enviar en bucle era además un vector de gasto de IA sin freno.
+const SEND_RATE_LIMIT_WINDOW_MS = 10_000;
+const SEND_RATE_LIMIT_MAX = 15;
+const sendTimestampsByUser = new Map<string, number[]>();
+
+function isRateLimited(userId: string): boolean {
+  const now = Date.now();
+  const windowStart = now - SEND_RATE_LIMIT_WINDOW_MS;
+  const recent = (sendTimestampsByUser.get(userId) ?? []).filter((t) => t > windowStart);
+  recent.push(now);
+  sendTimestampsByUser.set(userId, recent);
+  return recent.length > SEND_RATE_LIMIT_MAX;
+}
+
 // Exportada para que los endpoints de Cupido IA (backend/src/modules/cupidoIa/cupidoIa.router.ts)
 // reusen el mismo chequeo de "match existente, no unmatched, soy participante" en vez de
 // re-escribirlo una cuarta vez (ya está duplicado 3 veces en el código existente).
@@ -172,6 +191,14 @@ export function registerChatHandlers(io: SocketIOServer, socket: Socket) {
         ack?.({ ok: false, reason: "invalid" });
         return;
       }
+      if (body.length > MAX_MESSAGE_LENGTH) {
+        ack?.({ ok: false, reason: "too_long" });
+        return;
+      }
+      if (isRateLimited(userId)) {
+        ack?.({ ok: false, reason: "rate_limited" });
+        return;
+      }
 
       const match = await findParticipantMatch(matchId, userId);
       if (!match) {
@@ -200,7 +227,10 @@ export function registerChatHandlers(io: SocketIOServer, socket: Socket) {
         userId: recipientId,
         type: "MESSAGE",
         title: senderProfile?.name ?? "Nuevo mensaje",
-        body,
+        // Traducido al idioma del destinatario cuando aplica — antes mandaba
+        // `body` crudo, así que el toast y el push siempre llegaban en el
+        // idioma de quien escribió, sin importar la preferencia de quien lee.
+        body: message.translatedBody ?? body,
         linkPath: `/matches/${match.id}`,
       });
 

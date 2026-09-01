@@ -49,12 +49,15 @@ export function BugsPage() {
   // El stack de cada error puede pesar varios KB — se pide solo al abrir el
   // detalle de uno puntual (GET /admin/errors/:id), no junto con la lista.
   const [stacksById, setStacksById] = useState<Record<string, string | null>>({})
+  const [error, setError] = useState<string | null>(null)
 
   function load() {
     setIsLoading(true)
+    setError(null)
     api
       .get<ErrorLogSummary[]>('/admin/errors', { params: { status: tab } })
       .then((res) => setErrors(res.data))
+      .catch(() => setError('No se pudieron cargar los errores.'))
       .finally(() => setIsLoading(false))
   }
 
@@ -70,25 +73,43 @@ export function BugsPage() {
     }
     setExpandedId(id)
     if (!(id in stacksById)) {
-      const { data } = await api.get<ErrorLogEntry>(`/admin/errors/${id}`)
-      setStacksById((current) => ({ ...current, [id]: data.stack }))
+      try {
+        const { data } = await api.get<ErrorLogEntry>(`/admin/errors/${id}`)
+        setStacksById((current) => ({ ...current, [id]: data.stack }))
+      } catch {
+        setError('No se pudo cargar el detalle de este error.')
+        setExpandedId(null)
+      }
     }
   }
 
   async function changeStatus(id: string, status: BugStatus) {
-    await api.patch(`/admin/errors/${id}/status`, { status })
-    // Si el nuevo estado ya no pertenece al tab activo, la fila desaparece de
-    // la vista actual en vez de quedar mostrando un estado viejo.
-    setErrors((current) =>
-      current
-        .map((error) => (error.id === id ? { ...error, status } : error))
-        .filter((error) => tab === 'ALL' || error.status === tab || (tab === 'OPEN' && error.status === 'INVESTIGATING'))
-    )
+    setError(null)
+    try {
+      await api.patch(`/admin/errors/${id}/status`, { status })
+      // Si el nuevo estado ya no pertenece al tab activo, la fila desaparece de
+      // la vista actual en vez de quedar mostrando un estado viejo.
+      setErrors((current) =>
+        current
+          .map((error) => (error.id === id ? { ...error, status } : error))
+          .filter((error) => tab === 'ALL' || error.status === tab || (tab === 'OPEN' && error.status === 'INVESTIGATING'))
+      )
+    } catch {
+      setError('No se pudo cambiar el estado.')
+    }
   }
 
   async function dismiss(id: string) {
-    await api.delete(`/admin/errors/${id}`)
-    setErrors((current) => current.filter((error) => error.id !== id))
+    // Borra el registro de forma permanente — a diferencia de "Ignorar" (que
+    // solo cambia el estado y se puede reabrir), esto no tiene vuelta atrás.
+    if (!window.confirm('¿Descartar este error para siempre? No se puede deshacer.')) return
+    setError(null)
+    try {
+      await api.delete(`/admin/errors/${id}`)
+      setErrors((current) => current.filter((error) => error.id !== id))
+    } catch {
+      setError('No se pudo descartar el error.')
+    }
   }
 
   return (
@@ -126,8 +147,11 @@ export function BugsPage() {
           ))}
         </div>
 
+        {error && (
+          <p className="mt-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>
+        )}
         {isLoading && <p className="mt-4 text-gray-500">Cargando...</p>}
-        {!isLoading && errors.length === 0 && <p className="mt-4 text-gray-500">Nada por acá. 🎉</p>}
+        {!isLoading && !error && errors.length === 0 && <p className="mt-4 text-gray-500">Nada por acá. 🎉</p>}
 
         <ul className="mt-3 divide-y divide-gray-200 rounded-xl bg-white shadow-sm">
           {errors.map((error) => (

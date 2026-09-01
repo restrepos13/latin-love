@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { AdminShell } from '../components/admin/AdminShell'
+import { NpcPhotoManager } from '../components/admin/NpcPhotoManager'
 import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { api } from '../lib/api'
 import { COUNTRIES } from '../lib/countries'
@@ -36,6 +37,7 @@ const EMPTY_FORM: FormState = {
 
 export function DecorativeBotsPage() {
   const [bots, setBots] = useState<NpcSummary[]>([])
+  const [managingPhotosId, setManagingPhotosId] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
   const [photos, setPhotos] = useState<File[]>([])
@@ -48,6 +50,7 @@ export function DecorativeBotsPage() {
     api
       .get<NpcSummary[]>('/admin/npcs')
       .then((res) => setBots(res.data.filter((npc) => npc.matchBehavior === 'DECORATIVE_REJECT')))
+      .catch(() => setError('No se pudieron cargar los bots decorativos.'))
       .finally(() => setIsLoading(false))
   }
 
@@ -111,8 +114,13 @@ export function DecorativeBotsPage() {
 
   async function handleDelete(id: string) {
     if (!window.confirm('¿Borrar este bot decorativo?')) return
-    await api.delete(`/admin/npcs/${id}`)
-    setBots((current) => current.filter((npc) => npc.id !== id))
+    setError(null)
+    try {
+      await api.delete(`/admin/npcs/${id}`)
+      setBots((current) => current.filter((npc) => npc.id !== id))
+    } catch {
+      setError('No se pudo borrar el bot.')
+    }
   }
 
   return (
@@ -275,11 +283,48 @@ export function DecorativeBotsPage() {
                     >
                       ✕
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setManagingPhotosId(managingPhotosId === bot.id ? null : bot.id)}
+                      className="absolute top-2 left-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/50 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100 hover:bg-black/70"
+                      aria-label="Gestionar fotos"
+                      title="Gestionar fotos"
+                    >
+                      🖼️
+                    </button>
                   </div>
                 </div>
               )
             })}
           </div>
+
+          {/* Antes solo se podía subir fotos al crear el bot, y borrar una
+              sola implicaba borrar el bot entero y volver a crearlo. */}
+          {managingPhotosId && (
+            <div className="mt-4 rounded-xl bg-white p-4 shadow-sm">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-semibold text-gray-800">
+                  Fotos de {bots.find((b) => b.id === managingPhotosId)?.name ?? 'este bot'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setManagingPhotosId(null)
+                    // La foto principal (la que se ve en la tarjeta) puede
+                    // haber cambiado al borrar o subir — se refresca la
+                    // lista al cerrar en vez de en cada acción individual.
+                    load()
+                  }}
+                  className="text-xs font-semibold text-gray-400 hover:text-gray-600"
+                >
+                  Cerrar
+                </button>
+              </div>
+              <div className="mt-3">
+                <NpcPhotoManager npcId={managingPhotosId} />
+              </div>
+            </div>
+          )}
         </div>
       </main>
     </AdminShell>

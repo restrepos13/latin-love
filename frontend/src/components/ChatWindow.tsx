@@ -24,20 +24,39 @@ interface ChatWindowProps {
 
 let typingTimeout: ReturnType<typeof setTimeout> | undefined
 const EMPTY_MESSAGES: ChatMessage[] = []
+// Si el ack de socket.io no llega en este tiempo (desconexión, servidor
+// caído), se avisa en vez de dejar el mensaje "enviando..." para siempre.
+const SEND_ACK_TIMEOUT_MS = 8000
 
 export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, initialDraft = '' }: ChatWindowProps) {
   const accessToken = useAuthStore((state) => state.accessToken)
   const messages = useChatStore((state) => state.messagesByMatch[matchId] ?? EMPTY_MESSAGES)
   const isOtherTyping = useChatStore((state) => state.typingByMatch[matchId] ?? false)
+  const olderCursor = useChatStore((state) => state.cursorByMatch[matchId])
   const fetchMessages = useChatStore((state) => state.fetchMessages)
+  const fetchOlderMessages = useChatStore((state) => state.fetchOlderMessages)
   const addMessage = useChatStore((state) => state.addMessage)
   const setTyping = useChatStore((state) => state.setTyping)
   const markRead = useChatStore((state) => state.markRead)
   const [draft, setDraft] = useState(initialDraft)
   const [sendError, setSendError] = useState<string | null>(null)
+  const [isSending, setIsSending] = useState(false)
   const [showingOriginal, setShowingOriginal] = useState<Set<string>>(new Set())
   const [historyError, setHistoryError] = useState(false)
+  const [isLoadingOlder, setIsLoadingOlder] = useState(false)
+  const [isConnected, setIsConnected] = useState(true)
   const bottomRef = useRef<HTMLDivElement>(null)
+  const scrollContainerRef = useRef<HTMLDivElement>(null)
+  // Distingue "llegó un mensaje nuevo abajo" (sí hace scroll) de "se cargó
+  // historial viejo arriba" (no debe saltar al fondo) — ambos cambian
+  // messages.length igual, así que sin esto el segundo caso se veía como el
+  // primero y arruinaba la posición que se acababa de restaurar.
+  const skipNextAutoScrollRef = useRef(false)
+  const wasDisconnectedRef = useRef(false)
+  const sendTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  // Antes se emitía 'typing' en cada tecla — el otro lado solo necesita
+  // saber "está escribiendo" cada tanto, no en cada pulsación.
+  const lastTypingEmitRef = useRef(0)
 
   function toggleOriginal(messageId: string) {
     setShowingOriginal((current) => {
@@ -56,6 +75,24 @@ export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, i
     fetchMessages(matchId).catch(() => setHistoryError(true))
   }, [matchId, fetchMessages])
 
+  async function handleLoadOlder() {
+    const container = scrollContainerRef.current
+    const prevScrollHeight = container?.scrollHeight ?? 0
+    setIsLoadingOlder(true)
+    skipNextAutoScrollRef.current = true
+    try {
+      await fetchOlderMessages(matchId)
+      // Un frame después, para medir el alto ya con los mensajes nuevos
+      // pintados — así el punto donde la persona estaba leyendo se queda en
+      // el mismo lugar de la pantalla en vez de saltar al fondo.
+      requestAnimationFrame(() => {
+        if (container) container.scrollTop = container.scrollHeight - prevScrollHeight
+      })
+    } finally {
+      setIsLoadingOlder(false)
+    }
+  }
+
   useEffect(() => {
     const socket = getSocket(accessToken)
     if (!socket) return
@@ -65,6 +102,10 @@ export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, i
       addMessage(message)
       if (message.senderId === otherUserId) {
         socket?.emit('read', { matchId })
+        // El mensaje ya llegó — no tiene sentido seguir mostrando
+        // "Escribiendo..." debajo de él hasta que el timeout de 3s expire
+        // por su cuenta.
+        setTyping(matchId, false)
       }
     }
 
@@ -80,35 +121,80 @@ export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, i
       markRead(matchId, payload.readerId)
     }
 
+    // El socket ya se reconecta solo (comportamiento por defecto de
+    // socket.io-client) — lo que faltaba era que el chat se enterara: sin
+    // esto, un mensaje que llega mientras el teléfono está sin señal solo
+    // aparecía si se salía y se volvía a entrar a la conversación, o con un
+    // F5 entero.
+    function handleConnect() {
+      setIsConnected(true)
+      if (wasDisconnectedRef.current) {
+        wasDisconnectedRef.current = false
+        fetchMessages(matchId).catch(() => setHistoryError(true))
+      }
+    }
+
+    function handleDisconnect() {
+      setIsConnected(false)
+      wasDisconnectedRef.current = true
+    }
+
+    setIsConnected(socket.connected)
+
     socket.on('message:new', handleMessage)
     socket.on('typing', handleTyping)
     socket.on('read', handleRead)
+    socket.on('connect', handleConnect)
+    socket.on('disconnect', handleDisconnect)
     socket.emit('read', { matchId })
 
     return () => {
       socket.off('message:new', handleMessage)
       socket.off('typing', handleTyping)
       socket.off('read', handleRead)
+      socket.off('connect', handleConnect)
+      socket.off('disconnect', handleDisconnect)
     }
-  }, [accessToken, matchId, otherUserId, addMessage, setTyping, markRead])
+  }, [accessToken, matchId, otherUserId, addMessage, setTyping, markRead, fetchMessages])
 
   useEffect(() => {
+    if (skipNextAutoScrollRef.current) {
+      skipNextAutoScrollRef.current = false
+      return
+    }
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages.length])
+
+  useEffect(() => {
+    return () => window.clearTimeout(sendTimeoutRef.current)
+  }, [])
 
   function handleSend(event: FormEvent) {
     event.preventDefault()
     const body = draft.trim()
     if (!body) return
     setSendError(null)
+    setIsSending(true)
+    window.clearTimeout(sendTimeoutRef.current)
+    sendTimeoutRef.current = setTimeout(() => {
+      setIsSending(false)
+      setSendError('No se pudo confirmar el envío — revisa tu conexión. El mensaje sigue en el cuadro de texto.')
+    }, SEND_ACK_TIMEOUT_MS)
+
     getSocket(accessToken)?.emit(
       'message:send',
       { matchId, body },
       (response: { ok: boolean; reason?: string }) => {
+        window.clearTimeout(sendTimeoutRef.current)
+        setIsSending(false)
         if (response?.ok) {
           setDraft('')
         } else if (response?.reason === 'phone_number' || response?.reason === 'banned_word') {
           setSendError('No se permite compartir números de teléfono ni otras apps de mensajería.')
+        } else if (response?.reason === 'too_long') {
+          setSendError('Ese mensaje es demasiado largo.')
+        } else if (response?.reason === 'rate_limited') {
+          setSendError('Estás enviando mensajes muy rápido — espera unos segundos.')
         } else {
           setSendError('No se pudo enviar el mensaje.')
         }
@@ -118,7 +204,24 @@ export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, i
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex-1 space-y-2 overflow-y-auto p-4">
+      {!isConnected && (
+        <p className="bg-amber-50 px-3 py-1.5 text-center text-xs font-medium text-amber-800">
+          Reconectando...
+        </p>
+      )}
+      <div ref={scrollContainerRef} className="flex-1 space-y-2 overflow-y-auto p-4">
+        {olderCursor && (
+          <div className="flex justify-center pb-2">
+            <button
+              type="button"
+              disabled={isLoadingOlder}
+              onClick={handleLoadOlder}
+              className="rounded-full border border-gray-200 px-3 py-1 text-xs font-semibold text-gray-500 hover:bg-gray-50 disabled:opacity-50"
+            >
+              {isLoadingOlder ? 'Cargando...' : 'Cargar mensajes anteriores'}
+            </button>
+          </div>
+        )}
         {messages.map((message) => {
           const isMine = message.senderId !== otherUserId
           // El propio mensaje siempre se ve tal cual se escribió — la
@@ -184,16 +287,22 @@ export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, i
           value={draft}
           onChange={(event) => {
             setDraft(event.target.value)
-            getSocket(accessToken)?.emit('typing', { matchId })
+            const now = Date.now()
+            if (now - lastTypingEmitRef.current > 2000) {
+              lastTypingEmitRef.current = now
+              getSocket(accessToken)?.emit('typing', { matchId })
+            }
           }}
           placeholder="Escribe un mensaje..."
+          maxLength={2000}
           className="flex-1 rounded-full border border-gray-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none"
         />
         <button
           type="submit"
-          className="rounded-full bg-brand-500 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-600"
+          disabled={isSending}
+          className="rounded-full bg-brand-500 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-60"
         >
-          Enviar
+          {isSending ? 'Enviando...' : 'Enviar'}
         </button>
       </form>
     </div>

@@ -11,12 +11,22 @@ import { useAuthStore } from '../stores/authStore'
 import { formatSmartTime } from '../lib/time'
 import { formatLocationLabel } from '../lib/location'
 import { LANGUAGES } from '../lib/languages'
-import type { Match, Profile } from '../types'
+import type { ChatMessage, Match, Profile } from '../types'
 
 function languageBadge(code: string | null) {
   if (!code) return null
   const language = LANGUAGES.find((l) => l.code === code)
   return language ? `${language.flag} ${language.spanishName}` : null
+}
+
+// El mensaje se traduce al idioma del DESTINATARIO original y queda guardado
+// así en el registro — si el que mira la lista es quien lo escribió,
+// `translatedBody` está en el idioma de la otra persona, no en el suyo.
+// Mismo criterio que ChatWindow.tsx para la burbuja abierta.
+function lastMessagePreview(match: Match): string | null {
+  if (!match.lastMessage) return null
+  const isMine = match.lastMessage.senderId !== match.otherUser.id
+  return isMine || !match.lastMessage.translatedBody ? match.lastMessage.body : match.lastMessage.translatedBody
 }
 
 // Encabezado + ventana de la conversación activa. En escritorio vive en la
@@ -205,11 +215,56 @@ export function MatchesPage() {
       )
     }
 
+    // Antes esta lista solo se armaba una vez al montar — un mensaje nuevo en
+    // cualquier conversación (la abierta o no) no le hacía nada: el contador
+    // de no leídos no bajaba ni subía, y el orden nunca reflejaba quién
+    // acababa de escribir. Con este listener, cada mensaje mueve su
+    // conversación arriba y ajusta el contador según si está abierta o no —
+    // ya no hace falta recargar la página para ver eso reflejado.
+    function handleNewMessage(message: ChatMessage) {
+      setMatches((current) => {
+        const index = current.findIndex((m) => m.id === message.matchId)
+        if (index === -1) return current
+
+        const match = current[index]
+        const isFromOther = message.senderId === match.otherUser.id
+        const isOpenNow = message.matchId === matchId
+
+        const updated: Match = {
+          ...match,
+          lastMessage: {
+            body: message.body,
+            createdAt: message.createdAt,
+            senderId: message.senderId,
+            translatedBody: message.translatedBody,
+          },
+          unreadCount: isOpenNow ? 0 : isFromOther ? match.unreadCount + 1 : match.unreadCount,
+        }
+
+        const next = current.slice()
+        next.splice(index, 1)
+        next.unshift(updated)
+        return next
+      })
+    }
+
     socket.on('presence:update', handlePresence)
+    socket.on('message:new', handleNewMessage)
     return () => {
       socket.off('presence:update', handlePresence)
+      socket.off('message:new', handleNewMessage)
     }
-  }, [accessToken])
+  }, [accessToken, matchId])
+
+  // Cubre el caso de abrir una conversación que YA tenía no leídos desde el
+  // fetch inicial (antes de que llegara ningún mensaje nuevo) — sin esto, el
+  // número seguía ahí hasta el próximo mensaje o un F5.
+  useEffect(() => {
+    if (!matchId) return
+    setMatches((current) =>
+      current.map((match) => (match.id === matchId && match.unreadCount > 0 ? { ...match, unreadCount: 0 } : match)),
+    )
+  }, [matchId])
 
   const activeMatch = matches.find((m) => m.id === matchId) ?? null
 
@@ -265,7 +320,7 @@ export function MatchesPage() {
                         )}
                       </div>
                       {match.lastMessage && (
-                        <p className="truncate text-sm text-gray-500">{match.lastMessage.body}</p>
+                        <p className="truncate text-sm text-gray-500">{lastMessagePreview(match)}</p>
                       )}
                     </div>
 

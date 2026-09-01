@@ -18,12 +18,15 @@ export function SupportPage() {
   const [detail, setDetail] = useState<SupportThreadDetail | null>(null)
   const [reply, setReply] = useState('')
   const [isSending, setIsSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   function load() {
     setIsLoading(true)
+    setError(null)
     api
       .get<SupportThreadSummary[]>('/admin/support/threads', { params: { status: tab } })
       .then((res) => setThreads(res.data))
+      .catch(() => setError('No se pudieron cargar las conversaciones.'))
       .finally(() => setIsLoading(false))
   }
 
@@ -31,17 +34,23 @@ export function SupportPage() {
 
   function openThread(id: string) {
     setSelectedId(id)
-    api.get<SupportThreadDetail>(`/admin/support/threads/${id}`).then((res) => setDetail(res.data))
+    api
+      .get<SupportThreadDetail>(`/admin/support/threads/${id}`)
+      .then((res) => setDetail(res.data))
+      .catch(() => setError('No se pudo abrir esta conversación.'))
   }
 
   async function sendReply() {
     if (!selectedId || !reply.trim()) return
     setIsSending(true)
+    setError(null)
     try {
       await api.post(`/admin/support/threads/${selectedId}/reply`, { body: reply.trim() })
       setReply('')
       openThread(selectedId)
       load()
+    } catch {
+      setError('No se pudo enviar la respuesta.')
     } finally {
       setIsSending(false)
     }
@@ -49,9 +58,14 @@ export function SupportPage() {
 
   async function setStatus(status: SupportThreadStatus) {
     if (!selectedId) return
-    await api.post(`/admin/support/threads/${selectedId}/status`, { status })
-    openThread(selectedId)
-    load()
+    setError(null)
+    try {
+      await api.post(`/admin/support/threads/${selectedId}/status`, { status })
+      openThread(selectedId)
+      load()
+    } catch {
+      setError('No se pudo actualizar el estado de la conversación.')
+    }
   }
 
   return (
@@ -88,6 +102,8 @@ export function SupportPage() {
             </button>
           ))}
         </div>
+
+        {error && <p className="mt-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
 
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[280px_1fr]">
           <div className="rounded-xl bg-white shadow-sm">

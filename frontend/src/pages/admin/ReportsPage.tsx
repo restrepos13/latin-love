@@ -13,9 +13,11 @@ export function ReportsPage() {
   const [hasMore, setHasMore] = useState(false)
   const [filter, setFilter] = useState<Filter>('PENDING')
   const [busyId, setBusyId] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   function load(nextPage = 1) {
     setIsLoading(true)
+    setError(null)
     api
       .get<ReportsResponse>('/admin/reports', { params: { page: nextPage } })
       .then((res) => {
@@ -23,6 +25,9 @@ export function ReportsPage() {
         setHasMore(res.data.hasMore)
         setPage(nextPage)
       })
+      // Sin esto, un fallo de red dejaba isLoading en false con reports sin
+      // tocar — en la primera carga eso se veía igual que "no hay reportes".
+      .catch(() => setError('No se pudieron cargar los reportes.'))
       .finally(() => setIsLoading(false))
   }
 
@@ -32,11 +37,14 @@ export function ReportsPage() {
 
   async function resolveReport(id: string) {
     setBusyId(id)
+    setError(null)
     try {
       await api.post(`/admin/reports/${id}/resolve`)
       setReports((current) =>
         current.map((report) => (report.id === id ? { ...report, status: 'REVIEWED' } : report)),
       )
+    } catch {
+      setError('No se pudo marcar el reporte como revisado.')
     } finally {
       setBusyId(null)
     }
@@ -49,6 +57,7 @@ export function ReportsPage() {
       return
     }
     setBusyId(userId)
+    setError(null)
     try {
       await api.post(`/admin/users/${userId}/${suspend ? 'suspend' : 'unsuspend'}`)
       setReports((current) =>
@@ -64,6 +73,8 @@ export function ReportsPage() {
             : report,
         ),
       )
+    } catch {
+      setError(`No se pudo ${suspend ? 'suspender' : 'reactivar'} la cuenta.`)
     } finally {
       setBusyId(null)
     }
@@ -103,13 +114,15 @@ export function ReportsPage() {
           }
         />
 
+        {error && <p className="mt-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
+
         <div className="mt-6">
           <Card>
             {isLoading && reports.length === 0 && (
               <p className="py-6 text-center text-sm text-gray-500">Cargando reportes...</p>
             )}
 
-            {!isLoading && visible.length === 0 && (
+            {!isLoading && !error && visible.length === 0 && (
               <EmptyState
                 icon={filter === 'PENDING' ? '✅' : '📭'}
                 title={filter === 'PENDING' ? 'No hay reportes pendientes' : 'No hay reportes'}

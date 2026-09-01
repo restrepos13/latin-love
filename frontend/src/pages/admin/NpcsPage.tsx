@@ -18,15 +18,21 @@ export function NpcsPage() {
 
   const [npcs, setNpcs] = useState<NpcSummary[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [metricsCache, setMetricsCache] = useState<Record<string, NpcMetrics>>({})
 
-  useEffect(() => {
+  function load() {
+    setIsLoading(true)
+    setLoadError(false)
     api
       .get<NpcSummary[]>('/admin/npcs')
       .then((res) => setNpcs(res.data))
+      .catch(() => setLoadError(true))
       .finally(() => setIsLoading(false))
-  }, [])
+  }
+
+  useEffect(load, [])
 
   const featured = npcs.filter((npc) => npc.matchBehavior === 'FEATURED_MATCH')
   const decorative = npcs.filter((npc) => npc.matchBehavior === 'DECORATIVE_REJECT')
@@ -48,6 +54,15 @@ export function NpcsPage() {
             ) : undefined
           }
         />
+
+        {loadError && (
+          <p className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-red-50 px-4 py-2.5 text-sm text-red-700">
+            No se pudieron cargar los personajes.
+            <button type="button" onClick={load} className="shrink-0 font-semibold underline">
+              Reintentar
+            </button>
+          </p>
+        )}
 
         <div className="mt-6 flex flex-col gap-4">
           {isLoading && <p className="text-sm text-gray-500">Cargando personajes...</p>}
