@@ -5,6 +5,21 @@ import { isValidLanguageCode } from "../../lib/languages";
 const MIN_AGE = 18;
 const LEVEL_0_5 = z.number().int().min(0).max(5);
 
+// Para los campos de lista de texto libre de la IA (lifeGoals, fears, ...):
+// filtra en vez de rechazar. Antes suggestionTargetSchema aceptaba estos
+// campos sin ningún tope de longitud por elemento, mientras que
+// npcProfileSchema (el que de verdad valida al guardar) sí los limita —
+// una sugerencia de la IA con un solo elemento largo pasaba el chequeo acá y
+// solo fallaba al hacer clic en "Crear personaje", con un mensaje que ni
+// decía cuál de los elementos era el problema. Filtrar el elemento largo acá
+// (en vez de fallar el array completo) es consistente con el resto de esta
+// función: un campo con un problema no debe tirar los demás a la basura.
+function boundedStringArray(maxItemLength: number) {
+  return z
+    .array(z.string().trim())
+    .transform((items) => items.filter((item) => item.length > 0 && item.length <= maxItemLength));
+}
+
 function isAtLeastMinAge(birthdate: Date, now: Date = new Date()): boolean {
   const minBirthdate = new Date(now.getFullYear() - MIN_AGE, now.getMonth(), now.getDate());
   return birthdate <= minBirthdate;
@@ -207,14 +222,14 @@ export const suggestionTargetSchema = z.object({
   dislikes: z.array(categoryDetailItemSchema).optional(),
   lifestyle: lifestyleSchema.optional(),
   appearance: appearanceSchema.optional(),
-  mutableTraits: z.array(z.string()).optional(),
-  immutableTraits: z.array(z.string()).optional(),
-  lifeGoals: z.array(z.string()).optional(),
-  fears: z.array(z.string()).optional(),
-  insecurities: z.array(z.string()).optional(),
-  appGoals: z.array(z.string()).optional(),
-  boundaryTopics: z.array(z.string()).optional(),
-  discomfortTriggers: z.array(z.string()).optional(),
+  mutableTraits: boundedStringArray(60).optional(),
+  immutableTraits: boundedStringArray(60).optional(),
+  lifeGoals: boundedStringArray(80).optional(),
+  fears: boundedStringArray(60).optional(),
+  insecurities: boundedStringArray(60).optional(),
+  appGoals: boundedStringArray(60).optional(),
+  boundaryTopics: boundedStringArray(60).optional(),
+  discomfortTriggers: boundedStringArray(60).optional(),
   knowledgeTopics: z.array(knowledgeTopicSchema).optional(),
   definingEvents: z.array(definingEventSchema).optional(),
   socialCircle: z.array(socialCircleEntrySchema).optional(),
