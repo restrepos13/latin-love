@@ -988,6 +988,25 @@ router.put(
   })
 );
 
+// Prender/apagar un personaje sin pasar por el editor completo — pensado
+// para el pool de bots decorativos (DecorativeBotsPage.tsx), donde antes la
+// única acción disponible era borrarlo del todo. Apagar deja el registro
+// (fotos, historial de swipes/matches si los tuvo) intacto; el bot
+// simplemente deja de aparecer en discovery hasta que se vuelva a activar.
+router.patch(
+  "/npcs/:id/active",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const { active } = z.object({ active: z.boolean() }).parse(req.body);
+    const existing = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true, isNpc: true } });
+    if (!existing || !existing.isNpc) throw new HttpError(404, "Personaje no encontrado");
+
+    const npcProfile = await prisma.npcProfile.update({ where: { userId: existing.id }, data: { active } });
+    res.json({ active: npcProfile.active });
+  })
+);
+
 router.delete(
   "/npcs/:id",
   requireAuth,

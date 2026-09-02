@@ -123,6 +123,20 @@ export function DecorativeBotsPage() {
     }
   }
 
+  // Actualización optimista: antes de esto la única forma de "quitar" un bot
+  // decorativo del pool era borrarlo del todo (fotos, historial, todo). Apagarlo
+  // deja el registro intacto y solo deja de aparecer en discovery mientras dure.
+  async function handleToggleActive(id: string, nextActive: boolean) {
+    setError(null)
+    setBots((current) => current.map((npc) => (npc.id === id ? { ...npc, active: nextActive } : npc)))
+    try {
+      await api.patch(`/admin/npcs/${id}/active`, { active: nextActive })
+    } catch {
+      setBots((current) => current.map((npc) => (npc.id === id ? { ...npc, active: !nextActive } : npc)))
+      setError('No se pudo cambiar el estado del bot.')
+    }
+  }
+
   return (
     <AdminShell>
 
@@ -256,7 +270,7 @@ export function DecorativeBotsPage() {
               const locationLabel = formatLocationLabel(bot.country, bot.city)
               return (
                 <div key={bot.id} className="group relative overflow-hidden rounded-xl bg-white shadow-sm">
-                  <div className="relative aspect-[3/4] w-full">
+                  <div className={`relative aspect-[3/4] w-full ${bot.active ? '' : 'opacity-50 grayscale'}`}>
                     {bot.photoUrl ? (
                       <img src={bot.photoUrl} alt={bot.name ?? ''} className="h-full w-full object-cover" />
                     ) : (
@@ -293,6 +307,18 @@ export function DecorativeBotsPage() {
                       🖼️
                     </button>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleActive(bot.id, !bot.active)}
+                    className={`w-full px-2 py-1.5 text-xs font-semibold transition-colors ${
+                      bot.active
+                        ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                        : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                    }`}
+                    title={bot.active ? 'Desactivar bot' : 'Activar bot'}
+                  >
+                    {bot.active ? '● Activo' : '○ Inactivo'}
+                  </button>
                 </div>
               )
             })}
