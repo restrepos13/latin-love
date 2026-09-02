@@ -18,6 +18,11 @@ const envSchema = z.object({
   AWS_SECRET_ACCESS_KEY: z.string().optional(),
   AWS_REGION: z.string().optional(),
   S3_BUCKET_NAME: z.string().optional(),
+  // El bucket de fotos puede vivir en una región de S3 distinta a AWS_REGION
+  // (la que usa Bedrock) — mismo patrón que BEDROCK_IMAGE_REGION más abajo.
+  // Si no se define, storage.ts cae a AWS_REGION (compatible con como
+  // funcionaba antes de que existiera esta variable).
+  S3_REGION: z.string().optional(),
   BEDROCK_MODEL_ID: z.string().optional(),
   // ID exacto del inference profile de Claude Sonnet en Bedrock (mismo formato
   // que BEDROCK_MODEL_ID, ej. con prefijo "us."). Reusa el mismo cliente/

@@ -3,7 +3,7 @@ import path from "path";
 import crypto from "crypto";
 import multer from "multer";
 import { NextFunction, Request, Response } from "express";
-import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { env, s3Enabled } from "../../config/env";
 import { HttpError } from "../../middleware/errorHandler";
@@ -26,7 +26,7 @@ const ALLOWED_PHOTO_MIME_TYPES = new Set(["image/jpeg", "image/png"]);
 
 const s3Client = s3Enabled
   ? new S3Client({
-      region: env.AWS_REGION,
+      region: env.S3_REGION ?? env.AWS_REGION,
       credentials: {
         accessKeyId: env.AWS_ACCESS_KEY_ID as string,
         secretAccessKey: env.AWS_SECRET_ACCESS_KEY as string,
@@ -103,7 +103,16 @@ export async function resolvePhotos<T extends { url: string }>(photos: T[]): Pro
 }
 
 export async function deletePhotoFile(url: string): Promise<void> {
-  if (s3Enabled) return;
+  if (url.startsWith(S3_KEY_PREFIX)) {
+    // Antes esta rama no existía: con S3 habilitado, borrar una foto desde
+    // la app solo quitaba la fila de Photo — el archivo se quedaba vivo en
+    // el bucket para siempre, acumulando costo sin que nada en la app lo
+    // reflejara.
+    if (!s3Enabled || !s3Client) return;
+    const key = url.slice(S3_KEY_PREFIX.length);
+    await s3Client.send(new DeleteObjectCommand({ Bucket: env.S3_BUCKET_NAME, Key: key }));
+    return;
+  }
   const filename = path.basename(url);
   const filePath = path.join(uploadsDir, filename);
   fs.rm(filePath, { force: true }, () => undefined);
