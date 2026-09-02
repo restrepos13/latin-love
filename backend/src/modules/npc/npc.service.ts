@@ -14,7 +14,7 @@ import {
   refreshRelationshipIfDue,
 } from "../../lib/npcRelationship";
 import { enqueueHandoffIfNeeded } from "../../lib/npcHandoff";
-import { getHourInCountry } from "../../lib/timezones";
+import { getHourInCountry, isWithinHourWindow } from "../../lib/timezones";
 
 function randomDelayMs(min: number, max: number): number {
   return Math.floor(min + Math.random() * (max - min));
@@ -62,12 +62,6 @@ function readChronotype(lifestyle: Prisma.JsonValue | null | undefined): Chronot
     if (value === "early_bird" || value === "night_owl") return value;
   }
   return "flexible";
-}
-
-function isWithinHourWindow(hour: number, startHour: number, endHour: number): boolean {
-  return startHour <= endHour
-    ? hour >= startHour && hour < endHour
-    : hour >= startHour || hour < endHour;
 }
 
 const NIGHT_OWL_ACTIVE_WINDOW: [number, number] = [22, 4]; // 10pm–4am

@@ -7,6 +7,7 @@ import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { createNotification } from "../notifications/notifications.service";
 import { buildMatchPayload, notifyMatchActivated } from "./matchEvents";
+import { getHourInCountry, isWithinHourWindow } from "../../lib/timezones";
 
 const swipeSchema = z.object({
   toUserId: z.string().min(1),
@@ -21,10 +22,33 @@ const swipeSchema = z.object({
 // coordina el orden explícitamente (sería frágil) — la separación de
 // rangos ya produce esa sensación la mayoría de las veces.
 const DECORATIVE_REJECT_DELAY_RANGE_MS: [number, number] = [5 * 60_000, 3 * 60 * 60_000];
-const FEATURED_MATCH_DELAY_RANGE_MS: [number, number] = [60 * 60_000, 24 * 60 * 60_000];
+const FEATURED_MATCH_DELAY_RANGE_MS: [number, number] = [60 * 60_000, 36 * 60 * 60_000];
 
 function randomDelayMs([min, max]: [number, number]): number {
   return Math.floor(min + Math.random() * (max - min));
+}
+
+// Sin importar qué tan nocturno sea el personaje (eso ya lo maneja el
+// chronotype de sus respuestas, ver npc.service.ts), aceptar un match a las
+// 3am no se ve real — nadie entra a decidir eso a esa hora. Si el delay
+// aleatorio cayó ahí, se empuja de a poco hasta salir de la franja, en vez
+// de volver a tirar el dado (así el delay elegido sigue siendo válido, solo
+// se corre lo mínimo necesario).
+const MATCH_ACCEPT_BLACKOUT_WINDOW: [number, number] = [1, 7]; // 1am–7am, hora del país del personaje
+const BLACKOUT_NUDGE_STEP_MS = 30 * 60_000;
+const MAX_BLACKOUT_NUDGES = 20; // cota de seguridad: la franja mide 6h, esto alcanza para 10h de margen
+
+export function pushPastAcceptBlackoutWindow(dueAt: Date, country: string | null | undefined): Date {
+  let candidate = dueAt;
+  for (
+    let nudges = 0;
+    nudges < MAX_BLACKOUT_NUDGES &&
+    isWithinHourWindow(getHourInCountry(country, candidate), ...MATCH_ACCEPT_BLACKOUT_WINDOW);
+    nudges++
+  ) {
+    candidate = new Date(candidate.getTime() + BLACKOUT_NUDGE_STEP_MS);
+  }
+  return candidate;
 }
 
 const router = Router();
@@ -50,7 +74,11 @@ router.post(
 
     const toUser = await prisma.user.findUnique({
       where: { id: toUserId },
-      select: { isNpc: true, npcProfile: { select: { matchBehavior: true } } },
+      select: {
+        isNpc: true,
+        npcProfile: { select: { matchBehavior: true } },
+        profile: { select: { country: true } },
+      },
     });
 
     if (toUser?.isNpc) {
@@ -71,16 +99,21 @@ router.post(
       // hubiera existido este bloque.
       if (toUser.npcProfile) {
         const isFeatured = toUser.npcProfile.matchBehavior === "FEATURED_MATCH";
+        const baseDueAt = new Date(
+          Date.now() +
+            randomDelayMs(isFeatured ? FEATURED_MATCH_DELAY_RANGE_MS : DECORATIVE_REJECT_DELAY_RANGE_MS)
+        );
+        // Solo el match destacado necesita verse "creíble" hora a hora — un
+        // rechazo decorativo no tiene ese mismo peso narrativo.
+        const dueAt = isFeatured ? pushPastAcceptBlackoutWindow(baseDueAt, toUser.profile?.country) : baseDueAt;
+
         await prisma.npcSwipeQueue.upsert({
           where: { npcUserId_realUserId: { npcUserId: toUserId, realUserId: fromUserId } },
           create: {
             npcUserId: toUserId,
             realUserId: fromUserId,
             action: isFeatured ? "LIKE" : "PASS",
-            dueAt: new Date(
-              Date.now() +
-                randomDelayMs(isFeatured ? FEATURED_MATCH_DELAY_RANGE_MS : DECORATIVE_REJECT_DELAY_RANGE_MS)
-            ),
+            dueAt,
           },
           update: {}, // ya estaba encolado (ej. re-like tras un pass) — no reiniciar la espera
         });

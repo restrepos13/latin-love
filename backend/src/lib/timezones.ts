@@ -226,3 +226,13 @@ export function getHourInCountry(countryName: string | null | undefined, now: Da
   // vez de "0" (quirk conocido de Intl con hourCycle h24) — normalizado acá.
   return Number(formatted) % 24;
 }
+
+/** true si `hour` cae dentro de [startHour, endHour), tolerando ventanas que
+ * cruzan medianoche (ej. 22-4: startHour > endHour). Compartida entre el
+ * ajuste de chronotype (npc.service.ts) y la franja horaria "no creíble"
+ * para aceptar un match (swipes.router.ts). */
+export function isWithinHourWindow(hour: number, startHour: number, endHour: number): boolean {
+  return startHour <= endHour
+    ? hour >= startHour && hour < endHour
+    : hour >= startHour || hour < endHour;
+}
