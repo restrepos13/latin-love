@@ -4,6 +4,11 @@ Este documento es para el equipo de Sara. Describe cómo Sara recibe el contexto
 estructurado de un usuario cuando el personaje IA de Latin Love le comparte su
 número de contacto y la conversación "pasa" a Sara.
 
+**Ninguno de los tres secretos** (`HANDOFF_API_KEY`, `SARA_SERVICE_API_KEY`,
+`HANDOFF_WEBHOOK_SIGNING_SECRET`) aparece en este documento, en el código, ni
+en ningún commit — se intercambian aparte, por un canal seguro, de acuerdo.
+Este documento describe únicamente el formato de los headers.
+
 ## Resumen del flujo
 
 ```
@@ -60,30 +65,45 @@ Sara necesita para continuar.
 }
 ```
 
-**Campos:**
+**Campos — lista final, con tipo y límite exacto de cada uno:**
 
-| Campo | Tipo | Notas |
+| Campo | Tipo | Límite real (validado en nuestro código) |
 |---|---|---|
 | `event_type` | string | Siempre `"conversation.handoff.created"` en v1. |
-| `version` | number | `1`. Un cambio incompatible del contrato sube este número, nunca reescribe v1. |
-| `handoff_id` | string | UUIDv4. ID único y estable de este traspaso puntual (no del usuario ni del personaje). **Es la clave de idempotencia** — ver abajo. |
-| `test` | `true` \| ausente | Solo presente (y siempre `true`) en un envío manual de prueba que dispara Latin Love a pedido — nunca en un traspaso real. Ausente = evento real. Ver "Pruebas antes de producción" más abajo. |
-| `created_at` | string | ISO 8601, cuándo Latin Love generó el traspaso. |
-| `npc.external_id` | string | **El ID interno permanente del personaje en Latin Love** — no un token generado aparte. Se asigna una sola vez al crear el personaje, nunca cambia, nunca se reutiliza aunque el personaje se borre. Es el mismo valor para ese personaje en todos los traspasos que genere, para siempre. Opaco (no asuman formato), pero sí es la identidad estable que pueden usar como la suya. |
-| `npc.name`, `npc.archetype` | string \| null | Descriptivos, para que Sara pueda presentarse como el mismo personaje. |
-| `user.external_id` | string | **El ID interno permanente del usuario real en Latin Love** — mismo criterio que `npc.external_id`: se asigna una sola vez al crear la cuenta, nunca cambia mientras la cuenta exista, nunca se reutiliza. Es el identificador que deben guardar como `playerId` u equivalente — el mismo usuario siempre va a traer este mismo valor, en este traspaso y en cualquier otro futuro. |
-| `user.name`, `user.city`, `user.country`, `user.primary_language` | string \| null | Lo que Latin Love tiene del perfil del usuario. Puede venir `null` si el usuario no lo llenó. |
-| `context.trust` / `interest` / `comfort` | number (0-100) | Qué tan avanzada estaba la relación con ese personaje al momento del traspaso. |
-| `context.summary` | string \| null | Resumen en español generado por IA de toda la conversación hasta el traspaso — no el transcript literal. |
-| `context.key_facts` | string[] | Hechos puntuales que el personaje aprendió del usuario. |
-| `context.promises` | string[] | Compromisos pendientes que el personaje hizo (ej. "prometió recomendarle un lugar"). |
-| `context.contact_phone_shared` | string \| null | El número que el personaje compartió — el evento que disparó este traspaso. |
+| `version` | integer | Siempre `1`. Un cambio incompatible sube este número, nunca reescribe v1. |
+| `handoff_id` | string | UUIDv4 — 36 caracteres, formato fijo (`xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`). |
+| `test` | `true` \| ausente | Solo presente (siempre `true`) en un envío manual de prueba — ausente en cualquier evento real. |
+| `created_at` | string | ISO 8601 (`YYYY-MM-DDTHH:mm:ss.sssZ`). |
+| `npc.external_id` | string | ID interno permanente (formato cuid, ~25 caracteres alfanuméricos). Fijo para siempre por personaje, nunca se reutiliza. |
+| `npc.name` | string \| null | Sin tope máximo forzado hoy (en la práctica, nombre real corto). |
+| `npc.archetype` | string \| null | Máximo 60 caracteres. |
+| `user.external_id` | string | Mismo formato que `npc.external_id` — el identificador estable para usar como `playerId`. |
+| `user.name` | string \| null | Sin tope máximo forzado hoy (en la práctica, nombre real corto). |
+| `user.city` | string \| null | Máximo 100 caracteres. |
+| `user.country` | string \| null | Uno de 194 nombres de país en español (lista ISO cerrada), máximo ~35 caracteres. |
+| `user.primary_language` | string \| null | Código de idioma de 2 letras (ej. `"es"`, `"en"`). |
+| `context.trust` | integer | 0 a 100 inclusive. |
+| `context.interest` | integer | 0 a 100 inclusive. |
+| `context.comfort` | integer | 0 a 100 inclusive. |
+| `context.summary` | string \| null | Máximo 1500 caracteres. |
+| `context.key_facts` | string[] | Máximo 20 elementos, cada uno máximo 200 caracteres. |
+| `context.promises` | string[] | Máximo 10 elementos, cada uno máximo 200 caracteres. |
+| `context.contact_phone_shared` | string \| null | Máximo 30 caracteres. |
+
+`npc.name` y `user.name` son los únicos dos campos sin un tope máximo forzado
+hoy en nuestra base — si necesitan una garantía dura ahí también, avísennos y
+lo agregamos (es un cambio de una línea, pero afecta el perfil real de
+cualquier usuario, así que preferimos agregarlo a pedido en vez de
+adivinar un número).
 
 **No se manda el transcript de mensajes.** Solo el contexto estructurado de
 arriba. Si necesitan un campo adicional dentro de `context`, dígannos cuál y
-lo agregamos explícitamente al contrato — no hay whitelist nuestra que
-consultar del lado de Latin Love, la definen ustedes según lo que su pipeline
-realmente necesite.
+lo agregamos explícitamente al contrato.
+
+**Sobre "characterCode"**: si se refieren a un identificador del personaje
+distinto del que ya mandamos, es el mismo campo — `npc.external_id` es
+nuestro identificador permanente del personaje, úsenlo como su
+`characterCode`. Si necesitan algo adicional ahí, avísennos qué.
 
 ## Vía 1: Webhook (push)
 
@@ -122,12 +142,21 @@ correlacionar el request sin tener que parsear el body primero.
 3. Devolver `5xx` (o no responder) si algo falla del lado de ustedes — Latin Love reintenta automáticamente.
 4. **Devolver `conversationCode` en el body de la respuesta 2xx** — ej. `{"conversationCode": "conv_abc123"}`. Latin Love lo lee y lo guarda asociado a este `handoff_id` para referencia/soporte. Si no lo mandan, no pasa nada (el traspaso igual se cuenta como exitoso), simplemente no queda nada guardado de ese lado.
 
-**Reintentos:** si su endpoint responde `5xx`, `429`, o no responde, Latin
-Love vuelve a intentar el mismo `handoff_id` — indefinidamente, cada ~10
-segundos, hasta que ustedes respondan `2xx` o alguien lo marque como fallido
-manualmente del lado nuestro. Un `4xx` distinto de `429` (payload rechazado,
-credencial inválida) se considera error suyo y **no se reintenta** — revisen
-el error y, si hace falta, usen la Vía 2 para volver a pedirlo.
+**Reintentos:** si su endpoint responde `5xx`, `429`, o `409` (ver abajo), o
+no responde, Latin Love vuelve a intentar el mismo `handoff_id` —
+indefinidamente, hasta que ustedes respondan `2xx` o alguien lo marque como
+fallido manualmente del lado nuestro. Un `4xx` distinto de esos (payload
+rechazado, credencial inválida) se considera error suyo y **no se
+reintenta** — revisen el error y, si hace falta, usen la Vía 2 para volver a
+pedirlo.
+
+**`409 handoff_in_progress` y `Retry-After`:** ya lo contemplamos. Si
+responden `409` (por dos reintentos simultáneos mientras todavía están
+creando la conversación), lo tratamos como reintentable, no como fallo — y si
+mandan el header `Retry-After` (en segundos, o como fecha HTTP), esperamos
+exactamente eso antes de volver a intentar ese `handoff_id`, en vez de
+reintentar cada ~10 segundos sin más. Sin `Retry-After`, cae al ritmo normal
+(~10s).
 
 **Timeout:** si su endpoint no responde en 10 segundos, Latin Love corta la
 conexión y lo trata como error reintentable (mismo comportamiento que un
@@ -139,9 +168,11 @@ Si perdieron un webhook, quieren reconciliar, o prefieren pedir el contexto
 en vez de esperarlo, pueden pedirlo directamente:
 
 ```http
-GET /integrations/sara/handoffs/{handoff_id}
+GET {LATINLOVE_API_BASE}/integrations/sara/handoffs/{handoff_id}
 Authorization: Bearer <SARA_SERVICE_API_KEY>
 ```
+
+`LATINLOVE_API_BASE` = `https://api.latin-love.com`.
 
 - Devuelve exactamente el mismo contrato v1 de arriba (misma función interna
   que arma el webhook — nunca van a recibir una forma distinta según la vía).

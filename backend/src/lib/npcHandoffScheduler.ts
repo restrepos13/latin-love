@@ -2,7 +2,22 @@ import { prisma } from "./prisma";
 import { getStringSetting } from "./settings";
 import { isRetryable } from "./httpRetry";
 import { reportError } from "./reportError";
-import { buildHandoffContract, deliverHandoffContract } from "./npcHandoff";
+import { buildHandoffContract, deliverHandoffContract, type HandoffDeliveryError } from "./npcHandoff";
+
+// Sara puede responder esto (con un header Retry-After) cuando dos
+// reintentos simultáneos llegan mientras todavía está terminando de crear la
+// conversación del handoff anterior — un "todavía no", no un fallo. No se
+// suma al isRetryable() compartido con campaignSender.ts a propósito: ese
+// helper es genérico entre proveedores externos distintos, y un 409 de un
+// proveedor de campañas puede significar algo terminal (ej. "ya se mandó").
+// Esto es específico de la semántica que Sara define para su propio webhook.
+const HANDOFF_IN_PROGRESS_STATUS = 409;
+
+export function isHandoffRetryable(err: unknown): boolean {
+  if (isRetryable(err)) return true;
+  const statusCode = (err as { statusCode?: unknown } | null)?.statusCode;
+  return statusCode === HANDOFF_IN_PROGRESS_STATUS;
+}
 
 /**
  * Manda los traspasos encolados (ver npcHandoff.ts) al sistema externo.
@@ -44,6 +59,7 @@ async function claimBatch(): Promise<ClaimedRow[]> {
     WHERE id IN (
       SELECT id FROM "NpcHandoff"
       WHERE status = 'PENDING'
+        AND ("nextAttemptAt" IS NULL OR "nextAttemptAt" <= now())
       ORDER BY "createdAt"
       LIMIT ${BATCH_SIZE}
       FOR UPDATE SKIP LOCKED
@@ -69,12 +85,24 @@ async function processRow(url: string, row: ClaimedRow): Promise<void> {
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    if (isRetryable(err)) {
-      // Sin tope de intentos: un 429/5xx persistente simplemente se
-      // reintenta cada tick — este es un traspaso único e importante, no
-      // vale la pena descartarlo por una falla temporal del otro lado.
+    if (isHandoffRetryable(err)) {
+      // Sin tope de intentos: un 429/5xx/409 persistente simplemente se
+      // reintenta — este es un traspaso único e importante, no vale la pena
+      // descartarlo por una falla temporal del otro lado. Si Sara mandó
+      // Retry-After, se respeta esa espera puntual en vez de solo confiar en
+      // el próximo tick (10s) — un Retry-After más largo que eso ahora sí se
+      // cumple de verdad.
+      const retryAfterMs = (err as HandoffDeliveryError | null)?.retryAfterMs;
       await prisma.npcHandoff
-        .update({ where: { id: row.id }, data: { status: "PENDING", claimedAt: null, attempts: row.attempts + 1 } })
+        .update({
+          where: { id: row.id },
+          data: {
+            status: "PENDING",
+            claimedAt: null,
+            attempts: row.attempts + 1,
+            nextAttemptAt: retryAfterMs ? new Date(Date.now() + retryAfterMs) : null,
+          },
+        })
         .catch(() => undefined);
     } else {
       reportError(err, { source: "npcHandoffScheduler.send", userId: row.realUserId });

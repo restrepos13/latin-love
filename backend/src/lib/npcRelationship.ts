@@ -277,11 +277,20 @@ async function summarizeRelationship(
       where: { id: relationship.id },
       data: {
         summary: parsed.summary.trim().slice(0, 1500),
+        // El tope por elemento (no solo por cantidad) es nuevo — lo pidió el
+        // equipo de Sara: quieren un contrato con límites duros y explícitos
+        // por campo, no "normalmente corto porque el modelo así lo genera".
         keyFacts: Array.isArray(parsed.keyFacts)
-          ? parsed.keyFacts.filter((fact): fact is string => typeof fact === "string").slice(0, 20)
+          ? parsed.keyFacts
+              .filter((fact): fact is string => typeof fact === "string")
+              .map((fact) => fact.slice(0, 200))
+              .slice(0, 20)
           : relationship.keyFacts,
         promises: Array.isArray(parsed.promises)
-          ? parsed.promises.filter((item): item is string => typeof item === "string").slice(0, 10)
+          ? parsed.promises
+              .filter((item): item is string => typeof item === "string")
+              .map((item) => item.slice(0, 200))
+              .slice(0, 10)
           : relationship.promises,
         trust: clampLevel(parsed.trust, relationship.trust),
         interest: clampLevel(parsed.interest, relationship.interest),

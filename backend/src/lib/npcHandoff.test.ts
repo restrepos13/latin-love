@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildHandoffContract } from "./npcHandoff";
+import { buildHandoffContract, parseRetryAfterMs } from "./npcHandoff";
 
 const BASE_ROW = {
   externalId: "550e8400-e29b-41d4-a716-446655440000",
@@ -108,5 +108,33 @@ describe("buildHandoffContract", () => {
     const contract = buildHandoffContract({ ...BASE_ROW, payload: {} });
     expect(contract.handoff_id).toBe(BASE_ROW.externalId);
     expect(contract.handoff_id).not.toMatch(/^c[a-z0-9]{20,}$/); // forma típica de un cuid
+  });
+});
+
+describe("parseRetryAfterMs", () => {
+  it("returns undefined when there is no header", () => {
+    expect(parseRetryAfterMs(null)).toBeUndefined();
+  });
+
+  it("parses a Retry-After given in seconds", () => {
+    expect(parseRetryAfterMs("120")).toBe(120_000);
+    expect(parseRetryAfterMs("0")).toBe(0);
+  });
+
+  it("parses a Retry-After given as an HTTP date", () => {
+    const future = new Date(Date.now() + 30_000).toUTCString();
+    const ms = parseRetryAfterMs(future);
+    expect(ms).toBeGreaterThan(25_000);
+    expect(ms).toBeLessThanOrEqual(30_000);
+  });
+
+  it("never returns a negative delay for a date already in the past", () => {
+    const past = new Date(Date.now() - 60_000).toUTCString();
+    expect(parseRetryAfterMs(past)).toBe(0);
+  });
+
+  it("ignores a malformed header instead of throwing", () => {
+    expect(() => parseRetryAfterMs("not-a-valid-value")).not.toThrow();
+    expect(parseRetryAfterMs("not-a-valid-value")).toBeUndefined();
   });
 });

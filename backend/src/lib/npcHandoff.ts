@@ -195,6 +195,24 @@ export interface DeliverHandoffResult {
   conversationCode: string | null;
 }
 
+export interface HandoffDeliveryError extends Error {
+  statusCode: number;
+  /** ms a esperar antes del próximo intento, si el header Retry-After lo especificó. */
+  retryAfterMs?: number;
+}
+
+// El header puede venir como segundos ("120") o como fecha HTTP absoluta
+// (RFC 7231) — se soportan las dos formas, cualquier otra cosa se ignora en
+// vez de romper la entrega por un header mal formado.
+export function parseRetryAfterMs(header: string | null): number | undefined {
+  if (!header) return undefined;
+  const asSeconds = Number(header);
+  if (Number.isFinite(asSeconds) && asSeconds >= 0) return asSeconds * 1000;
+  const asDate = Date.parse(header);
+  if (!Number.isNaN(asDate)) return Math.max(0, asDate - Date.now());
+  return undefined;
+}
+
 // Única función que de verdad le habla a Sara por HTTP — la usan tanto el
 // scheduler (entrega automática) como POST /admin/handoffs/:id/send-test
 // (prueba manual bajo demanda), para que las dos vías firmen y armen headers
@@ -230,8 +248,16 @@ export async function deliverHandoffContract(
   });
 
   if (!response.ok) {
-    const err = new Error(`Handoff endpoint respondió ${response.status}`) as Error & { statusCode: number };
+    const err = new Error(`Handoff endpoint respondió ${response.status}`) as HandoffDeliveryError;
     err.statusCode = response.status;
+    // Sara puede responder 409 "handoff_in_progress" con Retry-After cuando
+    // dos reintentos simultáneos llegan mientras todavía está creando la
+    // conversación — no es un fallo, es "todavía no, esperá esto". Se
+    // captura acá aunque solo el 409 lo necesite hoy: cualquier proveedor
+    // externo puede mandar el mismo header en un 429/503, y esto ya queda
+    // listo para respetarlo sin tener que volver a tocar esta función.
+    const retryAfterMs = parseRetryAfterMs(response.headers.get("retry-after"));
+    if (retryAfterMs !== undefined) err.retryAfterMs = retryAfterMs;
     throw err;
   }
 

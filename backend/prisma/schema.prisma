@@ -527,6 +527,13 @@ model NpcHandoff {
   payload        Json
   attempts       Int              @default(0)
   claimedAt      DateTime?        @db.Timestamptz
+  // Sara puede responder 409 "handoff_in_progress" (dos reintentos
+  // simultáneos mientras todavía está creando la conversación) con un header
+  // Retry-After — esto guarda desde cuándo la fila vuelve a ser candidata
+  // para el siguiente intento. Null = candidata de inmediato en el próximo
+  // tick, el comportamiento de siempre (Sara no mandó Retry-After, o nunca
+  // falló). No reemplaza `claimedAt` (que solo dura mientras SENDING).
+  nextAttemptAt  DateTime?        @db.Timestamptz
   sentAt         DateTime?
   error          String?
   createdAt      DateTime         @default(now())
