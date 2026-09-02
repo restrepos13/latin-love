@@ -2,7 +2,6 @@ import { useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { useAuthStore } from '../stores/authStore'
-import { API_URL } from '../lib/api'
 import { resolvePostAuthPath } from '../lib/postAuthRedirect'
 import { SiteImage } from '../components/SiteImage'
 import { BrandMark } from '../components/BrandMark'
@@ -85,6 +84,7 @@ export function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [needsVerification, setNeedsVerification] = useState(false)
   const [resendStatus, setResendStatus] = useState<string | null>(null)
+  const [googleNotice, setGoogleNotice] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   async function handleSubmit(event: FormEvent) {
@@ -124,7 +124,7 @@ export function LoginPage() {
   }
 
   function handleGoogleLogin() {
-    window.location.href = `${API_URL}/auth/google`
+    setGoogleNotice(true)
   }
 
   return (
@@ -152,6 +152,11 @@ export function LoginPage() {
               <GoogleIcon />
               Continuar con Google
             </button>
+            {googleNotice && (
+              <p className="text-center text-sm text-gray-500">
+                Iniciar sesión con Google estará disponible próximamente — por ahora usa tu correo.
+              </p>
+            )}
 
             <div className="my-1 flex items-center gap-3 text-xs text-gray-400">
               <div className="h-px flex-1 bg-gray-200" />

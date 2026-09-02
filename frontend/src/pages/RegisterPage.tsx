@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useAuthStore } from '../stores/authStore'
-import { API_URL } from '../lib/api'
 import { resolvePostAuthPath } from '../lib/postAuthRedirect'
 import { SiteImage } from '../components/SiteImage'
 import { BrandMark } from '../components/BrandMark'
@@ -112,6 +111,7 @@ export function RegisterPage() {
   const [otpError, setOtpError] = useState<string | null>(null)
   const [isVerifying, setIsVerifying] = useState(false)
   const [smsNotice, setSmsNotice] = useState(false)
+  const [googleNotice, setGoogleNotice] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const passwordRequirements = useMemo(
@@ -191,7 +191,7 @@ export function RegisterPage() {
   }
 
   function handleGoogle() {
-    window.location.href = `${API_URL}/auth/google`
+    setGoogleNotice(true)
   }
 
   function handleAgeConfirmed() {
@@ -238,7 +238,7 @@ export function RegisterPage() {
               {otpError && <p className="mt-4 text-sm text-red-500">{otpError}</p>}
               {smsNotice && (
                 <p className="mt-4 text-sm text-gray-500">
-                  La verificación por SMS estará disponible pronto — por ahora usa Email o Google
+                  La verificación por SMS estará disponible pronto — por ahora usa tu correo
                   para registrarte.
                 </p>
               )}
@@ -415,17 +415,24 @@ export function RegisterPage() {
             </form>
           ) : (
             <div className="mt-8 flex max-w-sm flex-col gap-3">
+              {/* A diferencia de Teléfono (ver comentario abajo), este aviso es
+                  a propósito: Google sí está configurado y funcionando, pero
+                  se pidió explícitamente mostrarlo como "Próximamente" por
+                  ahora. No pasa por el paso de edad — no tiene sentido
+                  preguntar 18+ para terminar en un aviso. */}
               <button
                 type="button"
-                onClick={() => {
-                  setPendingMethod(null)
-                  setStep('age')
-                }}
+                onClick={handleGoogle}
                 className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-3 font-semibold text-gray-800 hover:bg-gray-50"
               >
                 <GoogleIcon />
                 Continuar con Google
               </button>
+              {googleNotice && (
+                <p className="text-center text-sm text-gray-500">
+                  Continuar con Google estará disponible próximamente — por ahora usa tu correo.
+                </p>
+              )}
               <button
                 type="button"
                 onClick={() => {
