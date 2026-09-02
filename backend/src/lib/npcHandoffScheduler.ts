@@ -3,6 +3,7 @@ import { getStringSetting } from "./settings";
 import { env } from "../config/env";
 import { isRetryable } from "./httpRetry";
 import { reportError } from "./reportError";
+import { buildHandoffContract } from "./npcHandoff";
 
 /**
  * Manda los traspasos encolados (ver npcHandoff.ts) al sistema externo.
@@ -29,8 +30,11 @@ let shuttingDown = false;
 
 interface ClaimedRow {
   id: string;
+  npcUserId: string;
+  realUserId: string;
   payload: unknown;
   attempts: number;
+  createdAt: Date;
 }
 
 async function claimBatch(): Promise<ClaimedRow[]> {
@@ -44,7 +48,7 @@ async function claimBatch(): Promise<ClaimedRow[]> {
       LIMIT ${BATCH_SIZE}
       FOR UPDATE SKIP LOCKED
     )
-    RETURNING id, payload, attempts
+    RETURNING id, "npcUserId", "realUserId", payload, attempts, "createdAt"
   `;
 }
 
@@ -55,14 +59,29 @@ async function reclaimStuck(): Promise<void> {
   });
 }
 
-async function sendHandoff(url: string, payload: unknown): Promise<void> {
+// El mismo handoff_id va en el cuerpo (campo "handoff_id" del contrato) Y en
+// esta cabecera — Sara puede loguear/correlacionar el request con solo leer
+// headers, sin tener que parsear el body primero, y es lo que hace que sus
+// propios reintentos/duplicados sean idempotentes del otro lado.
+//
+// El tick procesa su lote EN SECUENCIA (ver tick() más abajo) y solo agenda
+// el siguiente tick cuando termina — sin este timeout, un extremo lento (no
+// hace falta que sea malicioso, basta con que esté sobrecargado o mantenga la
+// conexión abierta sin cerrar la respuesta) podía colgar un fetch()
+// indefinidamente y frenar TODA la cola de traspasos, no solo esa fila.
+const SEND_TIMEOUT_MS = 10_000;
+
+async function sendHandoff(url: string, contract: ReturnType<typeof buildHandoffContract>): Promise<void> {
   const response = await fetch(url, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      "X-Handoff-Id": contract.handoff_id,
+      "X-Correlation-Id": contract.handoff_id,
       ...(env.HANDOFF_API_KEY ? { Authorization: `Bearer ${env.HANDOFF_API_KEY}` } : {}),
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(contract),
+    signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
   });
 
   if (!response.ok) {
@@ -74,7 +93,8 @@ async function sendHandoff(url: string, payload: unknown): Promise<void> {
 
 async function processRow(url: string, row: ClaimedRow): Promise<void> {
   try {
-    await sendHandoff(url, row.payload);
+    const contract = buildHandoffContract(row);
+    await sendHandoff(url, contract);
     await prisma.npcHandoff.update({ where: { id: row.id }, data: { status: "SENT", sentAt: new Date() } });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -86,7 +106,7 @@ async function processRow(url: string, row: ClaimedRow): Promise<void> {
         .update({ where: { id: row.id }, data: { status: "PENDING", claimedAt: null, attempts: row.attempts + 1 } })
         .catch(() => undefined);
     } else {
-      reportError(err, { source: "npcHandoffScheduler.send" });
+      reportError(err, { source: "npcHandoffScheduler.send", userId: row.realUserId });
       await prisma.npcHandoff
         .update({ where: { id: row.id }, data: { status: "FAILED", error: message, attempts: row.attempts + 1 } })
         .catch(() => undefined);

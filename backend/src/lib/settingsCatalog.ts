@@ -12,7 +12,7 @@ import { env } from "../config/env";
  * con la tabla vacía el sistema se comporta igual que antes de que existiera.
  */
 
-export type SettingType = "boolean" | "string" | "number";
+export type SettingType = "boolean" | "string" | "number" | "url";
 
 export interface SettingDefinition {
   key: string;
@@ -84,7 +84,7 @@ export const SETTINGS: SettingDefinition[] = [
   },
   {
     key: "handoff_endpoint_url",
-    type: "string",
+    type: "url",
     group: "Funciones",
     label: "URL de traspaso de conversaciones",
     description:
@@ -152,6 +152,25 @@ export function normalizeSettingValue(definition: SettingDefinition, raw: unknow
   }
 
   if (typeof raw !== "string") return null;
+  const trimmed = raw.trim().slice(0, 500);
+
+  if (definition.type === "url" && trimmed !== "") {
+    // handoff_endpoint_url viaja con datos reales de la persona (nombre,
+    // ciudad, resumen de la relación, el número que el bot compartió) — nunca
+    // debe poder guardarse una URL en texto plano salvo para pruebas locales.
+    // Rechazar acá, al guardar, es más seguro que confiar en que quien lo
+    // configure recuerde ponerle https:// — el error se ve de inmediato en el
+    // panel en vez de descubrirse cuando alguien intercepte tráfico real.
+    let parsed: URL;
+    try {
+      parsed = new URL(trimmed);
+    } catch {
+      return null;
+    }
+    const isLocalhost = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+    if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && isLocalhost)) return null;
+  }
+
   // Se permite vacío a propósito: es como se desactiva un modelo opcional.
-  return raw.trim().slice(0, 500);
+  return trimmed;
 }

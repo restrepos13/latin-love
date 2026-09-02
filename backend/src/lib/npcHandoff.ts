@@ -1,4 +1,4 @@
-import type { Match, NpcProfile, NpcRelationship } from "@prisma/client";
+import type { Match, NpcHandoff, NpcProfile, NpcRelationship } from "@prisma/client";
 import { prisma } from "./prisma";
 import { forceSummarizeRelationship } from "./npcRelationship";
 import { reportError } from "./reportError";
@@ -74,4 +74,97 @@ export async function enqueueHandoffIfNeeded(
     // número ya se le mandó al usuario antes de llegar a este punto.
     reportError(err, { source: "npcHandoff.enqueue", userId: relationship.realUserId });
   }
+}
+
+// Forma del JSON armado arriba — Prisma tipa la columna `payload` como
+// `Prisma.JsonValue` (básicamente `unknown`), así que esto es lo único que
+// nos protege de un campo movido/renombrado por error entre las dos mitades
+// de este archivo.
+interface StoredHandoffPayload {
+  npc?: { name?: string | null; archetype?: string | null } | null;
+  realUser?: {
+    id?: string | null;
+    name?: string | null;
+    city?: string | null;
+    country?: string | null;
+    primaryLanguage?: string | null;
+  } | null;
+  contactPhoneShared?: string | null;
+  trust?: number;
+  interest?: number;
+  comfort?: number;
+  summary?: string | null;
+  keyFacts?: string[];
+  promises?: string[];
+}
+
+// Contrato externo v1 — lo que de verdad recibe Sara, ya sea por el webhook
+// (npcHandoffScheduler.ts) o por el endpoint de consulta
+// (modules/integrations/sara.router.ts). Las dos vías usan esta MISMA
+// función a propósito: si se armaran por separado, un día se desincronizan
+// sin que nada lo note hasta que Sara reciba dos formas distintas del mismo
+// evento según cómo lo haya obtenido.
+//
+// Nunca cambiar la forma de un campo ya publicado acá — un cambio
+// incompatible es "version: 2", no una edición silenciosa de v1.
+export interface ConversationHandoffV1 {
+  event_type: "conversation.handoff.created";
+  version: 1;
+  handoff_id: string;
+  created_at: string;
+  npc: { external_id: string; name: string | null; archetype: string | null };
+  user: {
+    external_id: string;
+    name: string | null;
+    city: string | null;
+    country: string | null;
+    primary_language: string | null;
+  };
+  context: {
+    trust: number;
+    interest: number;
+    comfort: number;
+    summary: string | null;
+    key_facts: string[];
+    promises: string[];
+    contact_phone_shared: string | null;
+  };
+}
+
+export function buildHandoffContract(
+  handoff: Pick<NpcHandoff, "id" | "npcUserId" | "realUserId" | "createdAt"> & { payload: unknown }
+): ConversationHandoffV1 {
+  // safeParse-por-campo no aplica acá (esto no viene de afuera, lo escribimos
+  // nosotros mismos arriba) — el chequeo real es defensivo: un valor JSON
+  // corrupto o de una forma vieja nunca debe tirar un 500 acá, solo entregar
+  // huecos en vez del dato real.
+  const payload = (handoff.payload ?? {}) as StoredHandoffPayload;
+
+  return {
+    event_type: "conversation.handoff.created",
+    version: 1,
+    handoff_id: handoff.id,
+    created_at: handoff.createdAt.toISOString(),
+    npc: {
+      external_id: handoff.npcUserId,
+      name: payload.npc?.name ?? null,
+      archetype: payload.npc?.archetype ?? null,
+    },
+    user: {
+      external_id: handoff.realUserId,
+      name: payload.realUser?.name ?? null,
+      city: payload.realUser?.city ?? null,
+      country: payload.realUser?.country ?? null,
+      primary_language: payload.realUser?.primaryLanguage ?? null,
+    },
+    context: {
+      trust: payload.trust ?? 0,
+      interest: payload.interest ?? 0,
+      comfort: payload.comfort ?? 0,
+      summary: payload.summary ?? null,
+      key_facts: Array.isArray(payload.keyFacts) ? payload.keyFacts : [],
+      promises: Array.isArray(payload.promises) ? payload.promises : [],
+      contact_phone_shared: payload.contactPhoneShared ?? null,
+    },
+  };
 }

@@ -1,0 +1,100 @@
+import { describe, expect, it } from "vitest";
+import { buildHandoffContract } from "./npcHandoff";
+
+const BASE_ROW = {
+  id: "ho_abc123",
+  npcUserId: "npc-user-id",
+  realUserId: "real-user-id",
+  createdAt: new Date("2026-09-02T14:00:00.000Z"),
+};
+
+describe("buildHandoffContract", () => {
+  it("builds the full v1 contract from a complete internal payload", () => {
+    const contract = buildHandoffContract({
+      ...BASE_ROW,
+      payload: {
+        npc: { name: "María José", archetype: "La Romántica Clásica" },
+        realUser: { id: "real-user-id", name: "Andrés", city: "Bogotá", country: "Colombia", primaryLanguage: "es" },
+        contactPhoneShared: "57 3108790168",
+        trust: 45,
+        interest: 85,
+        comfort: 82,
+        summary: "Conversación genuina, ritmo relajado.",
+        keyFacts: ["Es de Bogotá", "Trabaja en tecnología"],
+        promises: [],
+      },
+    });
+
+    expect(contract).toEqual({
+      event_type: "conversation.handoff.created",
+      version: 1,
+      handoff_id: "ho_abc123",
+      created_at: "2026-09-02T14:00:00.000Z",
+      npc: { external_id: "npc-user-id", name: "María José", archetype: "La Romántica Clásica" },
+      user: {
+        external_id: "real-user-id",
+        name: "Andrés",
+        city: "Bogotá",
+        country: "Colombia",
+        primary_language: "es",
+      },
+      context: {
+        trust: 45,
+        interest: 85,
+        comfort: 82,
+        summary: "Conversación genuina, ritmo relajado.",
+        key_facts: ["Es de Bogotá", "Trabaja en tecnología"],
+        promises: [],
+        contact_phone_shared: "57 3108790168",
+      },
+    });
+  });
+
+  // La columna es Json sin garantía de forma en la base — un valor viejo,
+  // corrupto o parcial nunca debe tirar un 500 en el webhook ni en el
+  // endpoint de pull, solo entregar huecos en vez del dato real.
+  it("degrades gracefully to safe defaults when the stored payload is malformed or empty", () => {
+    const contract = buildHandoffContract({ ...BASE_ROW, payload: {} });
+
+    expect(contract.npc).toEqual({ external_id: "npc-user-id", name: null, archetype: null });
+    expect(contract.user).toEqual({
+      external_id: "real-user-id",
+      name: null,
+      city: null,
+      country: null,
+      primary_language: null,
+    });
+    expect(contract.context).toEqual({
+      trust: 0,
+      interest: 0,
+      comfort: 0,
+      summary: null,
+      key_facts: [],
+      promises: [],
+      contact_phone_shared: null,
+    });
+  });
+
+  it("never throws on a null or non-object payload", () => {
+    expect(() => buildHandoffContract({ ...BASE_ROW, payload: null })).not.toThrow();
+    expect(() => buildHandoffContract({ ...BASE_ROW, payload: "not an object" })).not.toThrow();
+  });
+
+  it("always stamps event_type and version 1, regardless of payload contents", () => {
+    const contract = buildHandoffContract({ ...BASE_ROW, payload: { trust: 99 } });
+    expect(contract.event_type).toBe("conversation.handoff.created");
+    expect(contract.version).toBe(1);
+  });
+
+  it("uses the row's own npcUserId/realUserId as external_id, not anything from inside the stored payload", () => {
+    // El realUser.id guardado dentro del payload interno es un detalle
+    // histórico de cómo se armó — el contrato externo siempre debe anclarse
+    // en las columnas propias de la fila, no en lo que haya quedado adentro.
+    const contract = buildHandoffContract({
+      ...BASE_ROW,
+      payload: { realUser: { id: "some-other-stale-id" } },
+    });
+    expect(contract.user.external_id).toBe("real-user-id");
+    expect(contract.npc.external_id).toBe("npc-user-id");
+  });
+});

@@ -2,7 +2,11 @@ import "dotenv/config";
 import { z } from "zod";
 import { shouldExposeDevCodes } from "../lib/devCodes";
 
-const envSchema = z.object({
+// Exportado únicamente para poder probar sus reglas (mínimo de longitud,
+// distinción entre HANDOFF_API_KEY/SARA_SERVICE_API_KEY) con objetos de
+// prueba en env.test.ts, sin tocar el process.env real ni la caché de
+// módulos — env.ts se ejecuta una sola vez al arrancar el proceso.
+export const envSchema = z.object({
   NODE_ENV: z.string().default("development"),
   DATABASE_URL: z.string(),
   REDIS_URL: z.string().default("redis://localhost:6379"),
@@ -77,9 +81,38 @@ const envSchema = z.object({
   HANDOFF_ENDPOINT_URL: z.string().optional(),
   // Credencial del endpoint externo, si la pide — es un secreto, así que va
   // por variable de entorno y no por el panel de Settings (que nunca guarda
-  // secretos, ver settingsCatalog.ts).
-  HANDOFF_API_KEY: z.string().optional(),
-});
+  // secretos, ver settingsCatalog.ts). Mínimo 32 caracteres: sin un piso de
+  // longitud, un valor corto puesto "por ahora" (o un placeholder que nadie
+  // reemplazó) pasaría la validación igual y se volvería el único guardián
+  // real de un endpoint con datos sensibles — mejor que el arranque falle
+  // fuerte a que ese descuido quede en producción sin que nada lo note.
+  HANDOFF_API_KEY: z.string().min(32, "HANDOFF_API_KEY debe tener al menos 32 caracteres si se configura").optional(),
+  // Credencial que Sara debe presentar para llamar de vuelta a Latin Love
+  // (GET /integrations/sara/handoffs/:id, ver modules/integrations/sara.router.ts).
+  // A propósito un secreto DISTINTO de HANDOFF_API_KEY: ese es el que Latin
+  // Love manda HACIA Sara (prueba que la llamada saliente es nuestra); este es
+  // el que Sara manda HACIA ACÁ (prueba que la llamada entrante es de ellos).
+  // Compartir uno solo para las dos direcciones significaría que quien ya
+  // tiene el primero (Sara, legítimamente) también podría hacerse pasar por
+  // el segundo — cada dirección de confianza necesita su propia llave,
+  // rotable por separado. El .refine() de abajo hace esa regla real, no solo
+  // un comentario.
+  SARA_SERVICE_API_KEY: z
+    .string()
+    .min(32, "SARA_SERVICE_API_KEY debe tener al menos 32 caracteres si se configura")
+    .optional(),
+})
+  // Sin esto, provisionar las dos credenciales con el mismo valor por error
+  // (un solo secreto "para la integración de Sara", copiado dos veces) deja
+  // que quien recibe el webhook legítimamente (Sara) también pueda usar ese
+  // mismo valor para leer CUALQUIER traspaso vía el endpoint de pull — el
+  // arranque debe fallar antes de que eso llegue a producción, no confiar en
+  // que quien configure las variables se acuerde de la regla del comentario.
+  .refine((data) => !data.HANDOFF_API_KEY || !data.SARA_SERVICE_API_KEY || data.HANDOFF_API_KEY !== data.SARA_SERVICE_API_KEY, {
+    message:
+      "HANDOFF_API_KEY y SARA_SERVICE_API_KEY deben ser secretos distintos — uno prueba que Latin Love llama a Sara, el otro que Sara llama a Latin Love.",
+    path: ["SARA_SERVICE_API_KEY"],
+  });
 
 export const env = envSchema.parse(process.env);
 
@@ -96,6 +129,12 @@ export const googleOAuthEnabled = Boolean(
 export const s3Enabled = Boolean(
   env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY && env.AWS_REGION && env.S3_BUCKET_NAME
 );
+
+// Sin esta credencial configurada, GET /integrations/sara/handoffs/:id
+// rechaza TODO con 503 en vez de aceptar sin validar — un secreto ausente
+// nunca puede equivaler a "endpoint abierto" (mismo criterio que
+// devCodesExposed arriba).
+export const saraIntegrationEnabled = Boolean(env.SARA_SERVICE_API_KEY);
 
 // BEDROCK_MODEL_ID debe ser un inference profile (ej. "us.anthropic.claude-haiku-4-5-..."),
 // no el modelId "pelado" — la mayoría de regiones de Bedrock exigen cross-region inference

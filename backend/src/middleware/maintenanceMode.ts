@@ -3,7 +3,11 @@ import { getBooleanSetting, getStringSetting } from "../lib/settings";
 
 // Rutas que siguen vivas durante el mantenimiento. Sin esto, activar el modo
 // dejaría al propio equipo fuera del panel — es decir, sin forma de apagarlo.
-const ALWAYS_ALLOWED = ["/admin", "/auth", "/health"];
+// /integrations vive acá también: es tráfico service-to-service (Sara pidiendo
+// un handoff ya generado), no un usuario usando el producto — no tiene
+// sentido que el mantenimiento del producto bloquee una integración que no
+// toca ninguna de las partes en mantenimiento.
+const ALWAYS_ALLOWED = ["/admin", "/auth", "/health", "/integrations"];
 
 /**
  * Devuelve 503 a los usuarios mientras el modo mantenimiento esté activo,
