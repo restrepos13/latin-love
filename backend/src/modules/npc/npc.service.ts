@@ -14,6 +14,7 @@ import {
   refreshRelationshipIfDue,
 } from "../../lib/npcRelationship";
 import { enqueueHandoffIfNeeded } from "../../lib/npcHandoff";
+import { getHourInCountry } from "../../lib/timezones";
 
 function randomDelayMs(min: number, max: number): number {
   return Math.floor(min + Math.random() * (max - min));
@@ -151,12 +152,20 @@ export async function scheduleNpcReplyIfApplicable(
 
   const recipientId = match.userAId === otherUserId ? match.userBId : match.userAId;
 
+  // La hora que importa para el chronotype es la del país del personaje, no
+  // la del servidor (que corre en UTC) — un "night_owl" de Costa Rica debe
+  // responder rápido de madrugada EN Costa Rica, no cuando en Costa Rica es
+  // media tarde. Ver timezones.ts.
+  const npcCountryProfile = await prisma.profile.findUnique({
+    where: { userId: otherUserId },
+    select: { country: true },
+  });
   const chronotype = readChronotype(npcProfile.lifestyle);
   const [adjustedMinMs, adjustedMaxMs] = applyChronotypeAdjustment(
     npcProfile.replyDelayMinMs,
     npcProfile.replyDelayMaxMs,
     chronotype,
-    new Date().getHours()
+    getHourInCountry(npcCountryProfile?.country)
   );
   const dueAt = new Date(Date.now() + randomDelayMs(adjustedMinMs, adjustedMaxMs));
 
