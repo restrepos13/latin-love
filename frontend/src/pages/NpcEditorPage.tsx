@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams, Link } from 'react-router-dom'
+import { AnimatePresence } from 'framer-motion'
 import { isAxiosError } from 'axios'
 import { api } from '../lib/api'
 import { TabBar } from '../components/admin/TabBar'
 import { IdentityTab } from '../components/admin/npcEditor/IdentityTab'
+import { SuggestWithAiModal } from '../components/admin/npcEditor/SuggestWithAiModal'
 import { PersonalityTab } from '../components/admin/npcEditor/PersonalityTab'
 import { ConversationStyleTab } from '../components/admin/npcEditor/ConversationStyleTab'
 import { LikesLimitsTab } from '../components/admin/npcEditor/LikesLimitsTab'
@@ -175,6 +177,7 @@ export function NpcEditorPage() {
   const [isLoading, setIsLoading] = useState(isEdit)
   const [isSaving, setIsSaving] = useState(false)
   const [isSuggesting, setIsSuggesting] = useState(false)
+  const [showSuggestModal, setShowSuggestModal] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [suggestSuccess, setSuggestSuccess] = useState<string | null>(null)
   const [inconsistencies, setInconsistencies] = useState<string[]>([])
@@ -231,12 +234,13 @@ export function NpcEditorPage() {
     }
   }
 
-  async function handleSuggest() {
+  async function handleSuggest(freeformNotes: string) {
     setIsSuggesting(true)
     setError(null)
     setSuggestSuccess(null)
     try {
       const { data } = await api.post<NpcSuggestResponse>('/admin/npcs/suggest', {
+        ...(freeformNotes ? { freeformNotes } : {}),
         name: draft.name,
         gender: draft.gender,
         archetype: draft.archetype,
@@ -309,6 +313,7 @@ export function NpcEditorPage() {
       }
     } finally {
       setIsSuggesting(false)
+      setShowSuggestModal(false)
     }
   }
 
@@ -347,7 +352,7 @@ export function NpcEditorPage() {
             </label>
             <button
               type="button"
-              onClick={handleSuggest}
+              onClick={() => setShowSuggestModal(true)}
               disabled={isSuggesting}
               className="rounded-lg border border-brand-300 bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700 hover:bg-brand-100 disabled:opacity-60"
             >
@@ -445,6 +450,16 @@ export function NpcEditorPage() {
           </button>
         </div>
       </form>
+
+      <AnimatePresence>
+        {showSuggestModal && (
+          <SuggestWithAiModal
+            isSubmitting={isSuggesting}
+            onCancel={() => setShowSuggestModal(false)}
+            onSubmit={handleSuggest}
+          />
+        )}
+      </AnimatePresence>
     </div>
   )
 }

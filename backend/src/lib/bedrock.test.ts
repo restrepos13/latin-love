@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractInterestsFromBio, suggestNpcTraits, stripReasoningBlock } from "./bedrock";
+import { extractInterestsFromBio, suggestNpcTraits, stripReasoningBlock, buildNpcSuggestUserContent } from "./bedrock";
 
 describe("extractInterestsFromBio", () => {
   it("fails open with empty arrays when Bedrock isn't configured (no BEDROCK_MODEL_ID in test env)", async () => {
@@ -54,6 +54,41 @@ describe("suggestNpcTraits", () => {
       socialCircle: [],
     });
     expect(result).toEqual({ suggestions: {}, inconsistencies: [] });
+  });
+});
+
+describe("buildNpcSuggestUserContent", () => {
+  it("sends just the current date and the draft JSON when there are no freeform notes", () => {
+    const draft = { name: "Valeria", likes: [] };
+    const content = buildNpcSuggestUserContent(draft, undefined, "2026-09-02");
+    expect(content).toContain("2026-09-02");
+    expect(content).toContain(JSON.stringify(draft));
+  });
+
+  it("sends just the date and draft JSON when freeformNotes is an empty string", () => {
+    const draft = { name: "Valeria" };
+    const content = buildNpcSuggestUserContent(draft, "", "2026-09-02");
+    expect(content).toContain(JSON.stringify(draft));
+    expect(content).not.toContain("desarrollador sobre este personaje");
+  });
+
+  it("puts the freeform notes in their own labeled section ahead of the draft, not merged into the JSON", () => {
+    const draft = { name: "", country: "" };
+    const notes = "Se llama María José, tiene 28 años, es diseñadora gráfica en Costa Rica.";
+    const content = buildNpcSuggestUserContent(draft, notes, "2026-09-02");
+
+    expect(content).toContain(notes);
+    expect(content).toContain(JSON.stringify(draft));
+    // Las notas deben aparecer ANTES del JSON del borrador — el prompt le pide
+    // al modelo priorizarlas, y el orden en el mensaje refuerza esa prioridad.
+    expect(content.indexOf(notes)).toBeLessThan(content.indexOf(JSON.stringify(draft)));
+    // Nunca deben quedar embebidas dentro del propio JSON.
+    expect(content).not.toContain(JSON.stringify({ ...draft, freeformNotes: notes }));
+  });
+
+  it("always includes today's date so the model can compute birthdate from a stated age", () => {
+    const content = buildNpcSuggestUserContent({}, "tiene 28 años", "2026-09-02");
+    expect(content).toContain("Fecha actual: 2026-09-02");
   });
 });
 

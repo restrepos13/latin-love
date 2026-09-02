@@ -156,6 +156,8 @@ const NPC_SUGGEST_SYSTEM_PROMPT = `Eres una diseñadora narrativa y psicóloga d
 {"suggestions": {"name": string, "gender": "MALE"|"FEMALE"|"OTHER", "birthdate": "YYYY-MM-DD", "bio": string, "country": string, "city": string, "archetype": string, "personality": string, "backstory": string, "motivation": string, "secrets": string, "conversationStyle": {"replyLength": "short"|"medium"|"long", "questionFrequency": number, "emojiUsage": number, "formality": number, "sarcasm": number, "spontaneity": number, "energy": number, "regionalSlang": number, "abbreviations": number, "jokeFrequency": number, "topicInitiative": number}, "likes": [{"category": string, "detail": string}], "dislikes": [{"category": string, "detail": string}], "lifestyle": {"workSchedule": string, "sleepSchedule": string, "daysOff": string[], "chronotype": "early_bird"|"night_owl"|"flexible", "routines": string}, "appearance": {"hair": string, "height": string, "style": string, "tattoos": string, "piercings": string, "distinctiveFeatures": string, "accessories": string}, "mutableTraits": string[], "immutableTraits": string[], "lifeGoals": string[], "fears": string[], "insecurities": string[], "appGoals": string[], "boundaryTopics": string[], "discomfortTriggers": string[], "knowledgeTopics": [{"topic": string, "level": number}], "definingEvents": [{"title": string, "description": string}], "socialCircle": [{"type": string, "name": string, "description": string}]}, "inconsistencies": string[]}
 
 Reglas:
+- Te doy la fecha actual al inicio del mensaje ("Fecha actual: YYYY-MM-DD"). Si el texto o el borrador implican una edad exacta (ej. "tiene 28 años"), calcula "birthdate" para que sea consistente con esa edad usando esta fecha como referencia — no calcules la edad como si estuvieras en el año en que fuiste entrenado.
+- Si te doy un bloque de "Información real proporcionada por el desarrollador" antes del borrador: es la fuente de verdad más importante, por encima de tu propia inventiva. Léelo con cuidado y mapea cada dato explícito ahí (edad/fecha de nacimiento, ciudad, país, profesión, rasgos de personalidad, gustos, miedos, forma de hablar, anécdotas, etc.) al campo estructurado que le corresponda, usando esa información tal cual en vez de inventar algo distinto para ese mismo aspecto. Todo lo que ese texto NO mencione, complétalo tú de forma coherente con lo que sí dice — igual que harías con un campo vacío del borrador.
 - Si el borrador está prácticamente vacío (caso más común): DEBES incluir TODAS Y CADA UNA de las 22 claves listadas arriba en "suggestions" — name, gender, birthdate, bio, country, city, archetype, personality, backstory, motivation, secrets, conversationStyle, likes, dislikes, lifestyle, appearance, mutableTraits, immutableTraits, lifeGoals, fears, insecurities, appGoals, boundaryTopics, discomfortTriggers, knowledgeTopics, definingEvents, socialCircle. Ninguna es opcional en este caso — omitir una clave, aunque te parezca menor (por ejemplo "gender", "birthdate" o "lifestyle"), es un error. Inventa un personaje COMPLETO y coherente: edad adulta creíble (21-45 años, "birthdate" en formato YYYY-MM-DD), país/ciudad reales, biografía corta atractiva para un perfil de citas. Varía profesión, arquetipo, personalidad y estilo entre generaciones sucesivas — evita repetir siempre el mismo tipo de personaje.
 - Si el borrador ya tiene contenido real en algunos campos (edición, no creación desde cero): incluye SOLO las claves que el borrador tenga vacías (o, para conversationStyle/lifestyle/appearance, sin ninguna personalización real todavía) — no reescribas lo que ya está lleno.
 - "name": nombre común y formal de una persona real de su país (el que corresponda a "country"/"city"), NUNCA un apodo, diminutivo o nombre "de personaje" (evita cosas como "Lupita", "Cuquita", etc.) — el mismo tipo de nombre que usarías para presentarte formalmente, no un mote cariñoso.
@@ -232,9 +234,42 @@ function keepOnlyEmptyFields<T extends Record<string, unknown>>(
 // Bedrock no está configurado en vez de fallar en silencio, porque acá el dev sí
 // espera un resultado visible. Esta función igual falla abierto con sugerencias
 // vacías como defensa adicional si se llamara sin ese chequeo previo.
+// freeformNotes viaja aparte del JSON del borrador (no dentro de él) — mezclar
+// un párrafo de texto libre con un blob de campos estructurados en el mismo
+// valor JSON lo hace más difícil de leer para el modelo que dárselo como su
+// propia sección, claramente delimitada y con instrucciones de prioridad
+// explícitas (ver la regla nueva en NPC_SUGGEST_SYSTEM_PROMPT). Extraída como
+// función pura para poder probarla sin un cliente de Bedrock real — `todayIso`
+// entra como parámetro (no Date.now() adentro) por lo mismo.
+//
+// La fecha actual se manda siempre, no solo con freeformNotes: sin ella, el
+// modelo no tiene forma de calcular "birthdate" a partir de una edad exacta
+// (ej. "tiene 28 años" terminaba dando una fecha de hace 30 años) — no puede
+// asumir en qué año está.
+export function buildNpcSuggestUserContent(
+  structuredDraft: Record<string, unknown>,
+  freeformNotes: string | undefined,
+  todayIso: string
+): string {
+  const dateLine = `Fecha actual: ${todayIso}. Si el texto o el borrador implican una edad exacta, calcula "birthdate" para que sea consistente con esa edad tomando esta fecha como referencia.`;
+  if (!freeformNotes) return [dateLine, "", JSON.stringify(structuredDraft)].join("\n");
+  return [
+    dateLine,
+    "",
+    "Información real proporcionada por el desarrollador sobre este personaje (fuente de verdad, mapea esto con prioridad a los campos correspondientes):",
+    freeformNotes,
+    "",
+    "Borrador actual del personaje (formato de campos, puede estar vacío):",
+    JSON.stringify(structuredDraft),
+  ].join("\n");
+}
+
 export async function suggestNpcTraits(draft: NpcSuggestRequestInput): Promise<NpcSuggestResult> {
   const empty: NpcSuggestResult = { suggestions: {}, inconsistencies: [] };
   if (!client) return empty;
+
+  const { freeformNotes, ...structuredDraft } = draft;
+  const userContent = buildNpcSuggestUserContent(structuredDraft, freeformNotes, new Date().toISOString().slice(0, 10));
 
   const command = new InvokeModelCommand({
     modelId: env.BEDROCK_MODEL_ID,
@@ -249,7 +284,7 @@ export async function suggestNpcTraits(draft: NpcSuggestRequestInput): Promise<N
       // que solo cubre campos individuales inválidos, no un JSON truncado).
       max_tokens: 8192,
       system: NPC_SUGGEST_SYSTEM_PROMPT,
-      messages: [{ role: "user", content: JSON.stringify(draft) }],
+      messages: [{ role: "user", content: userContent }],
     }),
   });
 
@@ -286,7 +321,7 @@ export async function suggestNpcTraits(draft: NpcSuggestRequestInput): Promise<N
   const inconsistencies = z.array(z.string()).safeParse(raw.inconsistencies);
 
   return {
-    suggestions: keepOnlyEmptyFields(draft, suggestions),
+    suggestions: keepOnlyEmptyFields(structuredDraft, suggestions),
     inconsistencies: inconsistencies.success ? inconsistencies.data : [],
   };
 }

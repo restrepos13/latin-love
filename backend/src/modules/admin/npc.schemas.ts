@@ -181,6 +181,11 @@ export type NpcProfileInput = z.infer<typeof npcProfileSchema>;
 // nuevo de cero), así que nada de las validaciones estrictas de npcProfileSchema
 // (edad mínima, systemPrompt requerido, etc.) aplican acá.
 export const npcSuggestRequestSchema = z.object({
+  // Texto libre que el dev pega con información real del personaje (ej. lo
+  // que le contaron de la persona que lo inspira) — suggestNpcTraits lo trata
+  // como fuente de verdad y mapea cada dato ahí al campo que corresponda, en
+  // vez de solo generar contenido genérico a partir del borrador estructurado.
+  freeformNotes: z.string().trim().max(4000).optional(),
   name: z.string().trim().max(60).optional(),
   gender: z.enum(["MALE", "FEMALE", "OTHER"]).optional(),
   archetype: z.string().trim().max(60).optional(),
