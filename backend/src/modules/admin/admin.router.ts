@@ -540,6 +540,7 @@ router.get(
       take: 100,
       select: {
         id: true,
+        externalId: true,
         status: true,
         attempts: true,
         error: true,
@@ -553,6 +554,10 @@ router.get(
     res.json(
       handoffs.map((h) => ({
         id: h.id,
+        // El "handoff_id" que Sara realmente ve (ver buildHandoffContract) —
+        // se expone acá para poder ubicar en el panel un traspaso que Sara
+        // reporte por su ID, ya que no es el mismo valor que `id`.
+        externalId: h.externalId,
         status: h.status,
         attempts: h.attempts,
         error: h.error,

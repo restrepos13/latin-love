@@ -506,6 +506,16 @@ enum NpcHandoffStatus {
 // admin, no solo una cola de trabajo transitoria.
 model NpcHandoff {
   id             String           @id @default(cuid())
+  // Lo que de verdad viaja hacia afuera como "handoff_id" (ver
+  // buildHandoffContract en npcHandoff.ts) — nunca `id`. Un cuid trae
+  // timestamp + contador + huella del proceso codificados adentro; un UUIDv4
+  // es puro azar (~122 bits), así que conocer un externalId real no da
+  // ninguna pista sobre los externalId de filas vecinas creadas por el mismo
+  // proceso casi al mismo tiempo. `id` sigue siendo la clave primaria y lo
+  // que usa el panel de DEV internamente (GET /admin/handoffs) — separar los
+  // dos evita que una necesidad interna (una PK barata de indexar) y una
+  // externa (un token que no se pueda adivinar) compitan por el mismo campo.
+  externalId     String           @unique @default(uuid())
   relationshipId String           @unique
   matchId        String
   npcUserId      String

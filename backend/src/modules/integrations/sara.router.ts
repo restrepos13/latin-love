@@ -32,9 +32,11 @@ router.get(
   saraIntegrationLimiter,
   requireSaraServiceKey,
   asyncHandler(async (req, res) => {
+    // Por externalId (UUIDv4), NUNCA por la PK interna `id` — ver el
+    // comentario en schema.prisma. :id en esta ruta es siempre un externalId.
     const handoff = await prisma.npcHandoff.findUnique({
-      where: { id: req.params.id },
-      select: { id: true, npcUserId: true, realUserId: true, createdAt: true, payload: true },
+      where: { externalId: req.params.id },
+      select: { externalId: true, npcUserId: true, realUserId: true, createdAt: true, payload: true },
     });
     if (!handoff) {
       console.warn(`[sara-integration] pull a handoff inexistente (${req.params.id}) desde ${req.ip}`);
@@ -47,7 +49,7 @@ router.get(
     // completa (eso sería sobre-ingeniería para el volumen esperado de este
     // flujo, que es un traspaso rarísimo, no tráfico de producto), pero deja
     // rastro real en los logs de pm2.
-    console.log(`[sara-integration] pull de ${handoff.id} entregado a ${req.ip}`);
+    console.log(`[sara-integration] pull de ${handoff.externalId} entregado a ${req.ip}`);
     res.json(buildHandoffContract(handoff));
   })
 );

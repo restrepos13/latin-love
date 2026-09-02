@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildHandoffContract } from "./npcHandoff";
 
 const BASE_ROW = {
-  id: "ho_abc123",
+  externalId: "550e8400-e29b-41d4-a716-446655440000",
   npcUserId: "npc-user-id",
   realUserId: "real-user-id",
   createdAt: new Date("2026-09-02T14:00:00.000Z"),
@@ -28,7 +28,7 @@ describe("buildHandoffContract", () => {
     expect(contract).toEqual({
       event_type: "conversation.handoff.created",
       version: 1,
-      handoff_id: "ho_abc123",
+      handoff_id: "550e8400-e29b-41d4-a716-446655440000",
       created_at: "2026-09-02T14:00:00.000Z",
       npc: { external_id: "npc-user-id", name: "María José", archetype: "La Romántica Clásica" },
       user: {
@@ -96,5 +96,17 @@ describe("buildHandoffContract", () => {
     });
     expect(contract.user.external_id).toBe("real-user-id");
     expect(contract.npc.external_id).toBe("npc-user-id");
+  });
+
+  // La razón de existir de esta función: handoff_id debe ser el UUID aleatorio
+  // (externalId), nunca la PK interna del registro — un cuid trae
+  // timestamp/contador/huella de proceso codificados adentro, así que
+  // exponerlo filtraría pistas sobre handoffs vecinos creados por el mismo
+  // proceso casi al mismo tiempo (ver el comentario de externalId en
+  // schema.prisma).
+  it("uses externalId as handoff_id, and would never accidentally fall back to an internal id-shaped value", () => {
+    const contract = buildHandoffContract({ ...BASE_ROW, payload: {} });
+    expect(contract.handoff_id).toBe(BASE_ROW.externalId);
+    expect(contract.handoff_id).not.toMatch(/^c[a-z0-9]{20,}$/); // forma típica de un cuid
   });
 });

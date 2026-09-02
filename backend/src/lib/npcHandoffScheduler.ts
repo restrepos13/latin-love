@@ -30,6 +30,7 @@ let shuttingDown = false;
 
 interface ClaimedRow {
   id: string;
+  externalId: string;
   npcUserId: string;
   realUserId: string;
   payload: unknown;
@@ -48,7 +49,7 @@ async function claimBatch(): Promise<ClaimedRow[]> {
       LIMIT ${BATCH_SIZE}
       FOR UPDATE SKIP LOCKED
     )
-    RETURNING id, "npcUserId", "realUserId", payload, attempts, "createdAt"
+    RETURNING id, "externalId", "npcUserId", "realUserId", payload, attempts, "createdAt"
   `;
 }
 

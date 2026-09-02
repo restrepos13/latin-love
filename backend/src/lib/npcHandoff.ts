@@ -132,7 +132,7 @@ export interface ConversationHandoffV1 {
 }
 
 export function buildHandoffContract(
-  handoff: Pick<NpcHandoff, "id" | "npcUserId" | "realUserId" | "createdAt"> & { payload: unknown }
+  handoff: Pick<NpcHandoff, "externalId" | "npcUserId" | "realUserId" | "createdAt"> & { payload: unknown }
 ): ConversationHandoffV1 {
   // safeParse-por-campo no aplica acá (esto no viene de afuera, lo escribimos
   // nosotros mismos arriba) — el chequeo real es defensivo: un valor JSON
@@ -143,7 +143,11 @@ export function buildHandoffContract(
   return {
     event_type: "conversation.handoff.created",
     version: 1,
-    handoff_id: handoff.id,
+    // externalId (UUIDv4), NUNCA la PK interna `id` (cuid) — un cuid trae
+    // timestamp/contador/huella de proceso codificados adentro, así que
+    // conocer uno real filtra pistas sobre los IDs de filas vecinas. Ver el
+    // comentario del campo en schema.prisma.
+    handoff_id: handoff.externalId,
     created_at: handoff.createdAt.toISOString(),
     npc: {
       external_id: handoff.npcUserId,
