@@ -29,8 +29,9 @@ import {
 } from "./npc.schemas";
 import { eventInputSchema } from "../events/events.schemas";
 import { uploadPhoto, resolvePhotoUrl, toPublicPhotoUrl, deletePhotoFile } from "../profile/storage";
-import { getAllSettings, writeSetting } from "../../lib/settings";
+import { getAllSettings, writeSetting, getStringSetting } from "../../lib/settings";
 import { SETTINGS, SETTINGS_BY_KEY, normalizeSettingValue } from "../../lib/settingsCatalog";
+import { buildHandoffContract, deliverHandoffContract } from "../../lib/npcHandoff";
 
 const router = Router();
 
@@ -604,6 +605,38 @@ router.post(
       data: { status: "PENDING", attempts: 0, error: null, claimedAt: null },
     });
     res.json(handoff);
+  })
+);
+
+// Envío manual e inmediato de un traspaso existente, marcado `test: true` en
+// el contrato — a pedido del equipo de Sara, para la primera prueba
+// end-to-end sin necesitar un ambiente de staging aparte. Deliberadamente
+// NO toca status/attempts/sentAt/error de la fila real (no es un reintento,
+// es una copia de prueba que se manda aparte) y responde con el resultado
+// (incluido el conversationCode de Sara, si vino) directo al panel, en vez
+// de encolarlo para que el scheduler lo recoja después.
+router.post(
+  "/handoffs/:id/send-test",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const handoff = await prisma.npcHandoff.findUnique({
+      where: { id: req.params.id },
+      select: { externalId: true, npcUserId: true, realUserId: true, createdAt: true, payload: true },
+    });
+    if (!handoff) throw new HttpError(404, "Handoff not found");
+
+    const url = await getStringSetting("handoff_endpoint_url");
+    if (!url) throw new HttpError(400, "No hay una URL de traspaso configurada en Configuración.");
+
+    const contract = buildHandoffContract(handoff, { test: true });
+    try {
+      const { conversationCode } = await deliverHandoffContract(url, contract);
+      res.json({ ok: true, contract, conversationCode });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      throw new HttpError(502, `Sara respondió con error: ${message}`);
+    }
   })
 );
 

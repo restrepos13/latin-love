@@ -101,18 +101,38 @@ export const envSchema = z.object({
     .string()
     .min(32, "SARA_SERVICE_API_KEY debe tener al menos 32 caracteres si se configura")
     .optional(),
+  // Secreto para firmar el body del webhook con HMAC-SHA256 (header
+  // X-LatinLove-Signature, ver npcHandoffScheduler.ts) — a pedido del equipo
+  // de Sara, que soporta Bearer y/o firma. Es un secreto MÁS, no un
+  // reemplazo de HANDOFF_API_KEY: el Bearer prueba quién llama, la firma
+  // prueba que el body que llegó es exactamente el que se mandó (protege
+  // contra un proxy/intermediario que altere el payload en tránsito, algo
+  // que el Bearer solo no cubre). Opcional: si no se configura, el webhook
+  // sigue mandándose solo con el header Authorization, igual que antes.
+  HANDOFF_WEBHOOK_SIGNING_SECRET: z
+    .string()
+    .min(32, "HANDOFF_WEBHOOK_SIGNING_SECRET debe tener al menos 32 caracteres si se configura")
+    .optional(),
 })
-  // Sin esto, provisionar las dos credenciales con el mismo valor por error
-  // (un solo secreto "para la integración de Sara", copiado dos veces) deja
-  // que quien recibe el webhook legítimamente (Sara) también pueda usar ese
-  // mismo valor para leer CUALQUIER traspaso vía el endpoint de pull — el
-  // arranque debe fallar antes de que eso llegue a producción, no confiar en
-  // que quien configure las variables se acuerde de la regla del comentario.
-  .refine((data) => !data.HANDOFF_API_KEY || !data.SARA_SERVICE_API_KEY || data.HANDOFF_API_KEY !== data.SARA_SERVICE_API_KEY, {
-    message:
-      "HANDOFF_API_KEY y SARA_SERVICE_API_KEY deben ser secretos distintos — uno prueba que Latin Love llama a Sara, el otro que Sara llama a Latin Love.",
-    path: ["SARA_SERVICE_API_KEY"],
-  });
+  // Sin esto, provisionar dos de estas tres credenciales con el mismo valor
+  // por error (un solo secreto "para la integración de Sara", copiado varias
+  // veces) deja que quien tiene una legítimamente también pueda hacerse
+  // pasar por la otra — el arranque debe fallar antes de que eso llegue a
+  // producción, no confiar en que quien configure las variables se acuerde
+  // de la regla de los comentarios de cada una.
+  .refine(
+    (data) => {
+      const secrets = [data.HANDOFF_API_KEY, data.SARA_SERVICE_API_KEY, data.HANDOFF_WEBHOOK_SIGNING_SECRET].filter(
+        (value): value is string => Boolean(value)
+      );
+      return new Set(secrets).size === secrets.length;
+    },
+    {
+      message:
+        "HANDOFF_API_KEY, SARA_SERVICE_API_KEY y HANDOFF_WEBHOOK_SIGNING_SECRET deben ser secretos distintos entre sí — cada uno prueba algo distinto (que Latin Love llama a Sara, que Sara llama a Latin Love, que el body del webhook no fue alterado).",
+      path: ["SARA_SERVICE_API_KEY"],
+    }
+  );
 
 export const env = envSchema.parse(process.env);
 

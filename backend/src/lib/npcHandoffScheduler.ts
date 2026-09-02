@@ -1,9 +1,8 @@
 import { prisma } from "./prisma";
 import { getStringSetting } from "./settings";
-import { env } from "../config/env";
 import { isRetryable } from "./httpRetry";
 import { reportError } from "./reportError";
-import { buildHandoffContract } from "./npcHandoff";
+import { buildHandoffContract, deliverHandoffContract } from "./npcHandoff";
 
 /**
  * Manda los traspasos encolados (ver npcHandoff.ts) al sistema externo.
@@ -60,43 +59,14 @@ async function reclaimStuck(): Promise<void> {
   });
 }
 
-// El mismo handoff_id va en el cuerpo (campo "handoff_id" del contrato) Y en
-// esta cabecera — Sara puede loguear/correlacionar el request con solo leer
-// headers, sin tener que parsear el body primero, y es lo que hace que sus
-// propios reintentos/duplicados sean idempotentes del otro lado.
-//
-// El tick procesa su lote EN SECUENCIA (ver tick() más abajo) y solo agenda
-// el siguiente tick cuando termina — sin este timeout, un extremo lento (no
-// hace falta que sea malicioso, basta con que esté sobrecargado o mantenga la
-// conexión abierta sin cerrar la respuesta) podía colgar un fetch()
-// indefinidamente y frenar TODA la cola de traspasos, no solo esa fila.
-const SEND_TIMEOUT_MS = 10_000;
-
-async function sendHandoff(url: string, contract: ReturnType<typeof buildHandoffContract>): Promise<void> {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Handoff-Id": contract.handoff_id,
-      "X-Correlation-Id": contract.handoff_id,
-      ...(env.HANDOFF_API_KEY ? { Authorization: `Bearer ${env.HANDOFF_API_KEY}` } : {}),
-    },
-    body: JSON.stringify(contract),
-    signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
-  });
-
-  if (!response.ok) {
-    const err = new Error(`Handoff endpoint respondió ${response.status}`) as Error & { statusCode: number };
-    err.statusCode = response.status;
-    throw err;
-  }
-}
-
 async function processRow(url: string, row: ClaimedRow): Promise<void> {
   try {
     const contract = buildHandoffContract(row);
-    await sendHandoff(url, contract);
-    await prisma.npcHandoff.update({ where: { id: row.id }, data: { status: "SENT", sentAt: new Date() } });
+    const { conversationCode } = await deliverHandoffContract(url, contract);
+    await prisma.npcHandoff.update({
+      where: { id: row.id },
+      data: { status: "SENT", sentAt: new Date(), saraConversationCode: conversationCode },
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     if (isRetryable(err)) {

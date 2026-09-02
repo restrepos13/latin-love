@@ -530,6 +530,11 @@ model NpcHandoff {
   sentAt         DateTime?
   error          String?
   createdAt      DateTime         @default(now())
+  // Lo que Sara devuelve en el body de su respuesta al procesar el handoff —
+  // referencia suya a la sesión/conversación que crearon a partir de esto.
+  // Null hasta que la entrega tenga éxito; si su respuesta no trae el campo,
+  // se queda null (no es un error, solo no hay nada que guardar).
+  saraConversationCode String?
 
   relationship NpcRelationship @relation(fields: [relationshipId], references: [id], onDelete: Cascade)
   match        Match           @relation(fields: [matchId], references: [id], onDelete: Cascade)

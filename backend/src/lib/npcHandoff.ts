@@ -1,7 +1,9 @@
+import crypto from "crypto";
 import type { Match, NpcHandoff, NpcProfile, NpcRelationship } from "@prisma/client";
 import { prisma } from "./prisma";
 import { forceSummarizeRelationship } from "./npcRelationship";
 import { reportError } from "./reportError";
+import { env } from "../config/env";
 
 /**
  * Traspaso de la conversación a otro sistema, en el momento exacto en que el
@@ -112,6 +114,12 @@ export interface ConversationHandoffV1 {
   version: 1;
   handoff_id: string;
   created_at: string;
+  // Presente y en `true` únicamente en un envío manual de prueba (ver
+  // POST /admin/handoffs/:id/send-test) — ausente en cualquier traspaso real,
+  // nunca `false` explícito. A pedido del equipo de Sara: así su lado puede
+  // distinguir la primera prueba end-to-end de un evento real sin necesitar
+  // un ambiente de staging aparte.
+  test?: true;
   npc: { external_id: string; name: string | null; archetype: string | null };
   user: {
     external_id: string;
@@ -132,7 +140,8 @@ export interface ConversationHandoffV1 {
 }
 
 export function buildHandoffContract(
-  handoff: Pick<NpcHandoff, "externalId" | "npcUserId" | "realUserId" | "createdAt"> & { payload: unknown }
+  handoff: Pick<NpcHandoff, "externalId" | "npcUserId" | "realUserId" | "createdAt"> & { payload: unknown },
+  options?: { test?: boolean }
 ): ConversationHandoffV1 {
   // safeParse-por-campo no aplica acá (esto no viene de afuera, lo escribimos
   // nosotros mismos arriba) — el chequeo real es defensivo: un valor JSON
@@ -148,6 +157,7 @@ export function buildHandoffContract(
     // conocer uno real filtra pistas sobre los IDs de filas vecinas. Ver el
     // comentario del campo en schema.prisma.
     handoff_id: handoff.externalId,
+    ...(options?.test ? { test: true as const } : {}),
     created_at: handoff.createdAt.toISOString(),
     npc: {
       external_id: handoff.npcUserId,
@@ -171,4 +181,71 @@ export function buildHandoffContract(
       contact_phone_shared: payload.contactPhoneShared ?? null,
     },
   };
+}
+
+// El tick que consume la cola procesa su lote EN SECUENCIA (ver
+// npcHandoffScheduler.ts) y solo agenda el siguiente tick cuando termina —
+// sin este timeout, un extremo lento (no hace falta que sea malicioso, basta
+// con que esté sobrecargado o mantenga la conexión abierta sin cerrar la
+// respuesta) podía colgar el fetch() indefinidamente y frenar TODA la cola,
+// no solo esa fila.
+const SEND_TIMEOUT_MS = 10_000;
+
+export interface DeliverHandoffResult {
+  conversationCode: string | null;
+}
+
+// Única función que de verdad le habla a Sara por HTTP — la usan tanto el
+// scheduler (entrega automática) como POST /admin/handoffs/:id/send-test
+// (prueba manual bajo demanda), para que las dos vías firmen y armen headers
+// exactamente igual en vez de mantener la lógica por separado.
+export async function deliverHandoffContract(
+  url: string,
+  contract: ConversationHandoffV1
+): Promise<DeliverHandoffResult> {
+  // Se firma el string exacto que se manda, no el objeto — si se
+  // reserializara el body dentro de fetch, un orden de claves distinto
+  // (aunque el JSON sea "igual") produciría una firma que no coincide con lo
+  // que Sara recibe.
+  const body = JSON.stringify(contract);
+
+  const signature = env.HANDOFF_WEBHOOK_SIGNING_SECRET
+    ? crypto.createHmac("sha256", env.HANDOFF_WEBHOOK_SIGNING_SECRET).update(body).digest("hex")
+    : null;
+
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Handoff-Id": contract.handoff_id,
+      "X-Correlation-Id": contract.handoff_id,
+      ...(env.HANDOFF_API_KEY ? { Authorization: `Bearer ${env.HANDOFF_API_KEY}` } : {}),
+      // Formato propuesto a Sara, mismo criterio que usa GitHub para sus
+      // webhooks — si su equipo prefiere otro nombre/formato de header,
+      // ajustar acá y en backend/docs/sara-integration.md, en un solo lugar.
+      ...(signature ? { "X-LatinLove-Signature": `sha256=${signature}` } : {}),
+    },
+    body,
+    signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+  });
+
+  if (!response.ok) {
+    const err = new Error(`Handoff endpoint respondió ${response.status}`) as Error & { statusCode: number };
+    err.statusCode = response.status;
+    throw err;
+  }
+
+  // La respuesta de Sara es best-effort de leer: si no es JSON, o no trae
+  // conversationCode, la entrega igual se cuenta como éxito (ya respondió
+  // 2xx) — esto solo intenta capturar el dato si está, nunca convierte su
+  // ausencia en un error.
+  let conversationCode: string | null = null;
+  try {
+    const data = (await response.json()) as { conversationCode?: unknown };
+    if (typeof data.conversationCode === "string") conversationCode = data.conversationCode;
+  } catch {
+    // Respuesta 2xx sin body JSON válido — no es un fallo de la entrega.
+  }
+
+  return { conversationCode };
 }

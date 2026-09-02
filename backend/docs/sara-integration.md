@@ -30,7 +30,7 @@ Sara necesita para continuar.
 {
   "event_type": "conversation.handoff.created",
   "version": 1,
-  "handoff_id": "cktx9f2a10001abcd1234efgh",
+  "handoff_id": "550e8400-e29b-41d4-a716-446655440000",
   "created_at": "2026-09-02T14:00:00.000Z",
   "npc": {
     "external_id": "cktx7a1b0000abcd5678wxyz",
@@ -66,11 +66,12 @@ Sara necesita para continuar.
 |---|---|---|
 | `event_type` | string | Siempre `"conversation.handoff.created"` en v1. |
 | `version` | number | `1`. Un cambio incompatible del contrato sube este número, nunca reescribe v1. |
-| `handoff_id` | string | ID único y estable de este traspaso. **Es la clave de idempotencia** — ver abajo. |
+| `handoff_id` | string | UUIDv4. ID único y estable de este traspaso puntual (no del usuario ni del personaje). **Es la clave de idempotencia** — ver abajo. |
+| `test` | `true` \| ausente | Solo presente (y siempre `true`) en un envío manual de prueba que dispara Latin Love a pedido — nunca en un traspaso real. Ausente = evento real. Ver "Pruebas antes de producción" más abajo. |
 | `created_at` | string | ISO 8601, cuándo Latin Love generó el traspaso. |
-| `npc.external_id` | string | Identificador estable del personaje. Opaco — no asuman ningún formato ni lo usen para nada más que igualdad/lookup. |
+| `npc.external_id` | string | **El ID interno permanente del personaje en Latin Love** — no un token generado aparte. Se asigna una sola vez al crear el personaje, nunca cambia, nunca se reutiliza aunque el personaje se borre. Es el mismo valor para ese personaje en todos los traspasos que genere, para siempre. Opaco (no asuman formato), pero sí es la identidad estable que pueden usar como la suya. |
 | `npc.name`, `npc.archetype` | string \| null | Descriptivos, para que Sara pueda presentarse como el mismo personaje. |
-| `user.external_id` | string | Identificador estable del usuario real. Mismo criterio que `npc.external_id`: opaco. |
+| `user.external_id` | string | **El ID interno permanente del usuario real en Latin Love** — mismo criterio que `npc.external_id`: se asigna una sola vez al crear la cuenta, nunca cambia mientras la cuenta exista, nunca se reutiliza. Es el identificador que deben guardar como `playerId` u equivalente — el mismo usuario siempre va a traer este mismo valor, en este traspaso y en cualquier otro futuro. |
 | `user.name`, `user.city`, `user.country`, `user.primary_language` | string \| null | Lo que Latin Love tiene del perfil del usuario. Puede venir `null` si el usuario no lo llenó. |
 | `context.trust` / `interest` / `comfort` | number (0-100) | Qué tan avanzada estaba la relación con ese personaje al momento del traspaso. |
 | `context.summary` | string \| null | Resumen en español generado por IA de toda la conversación hasta el traspaso — no el transcript literal. |
@@ -79,8 +80,10 @@ Sara necesita para continuar.
 | `context.contact_phone_shared` | string \| null | El número que el personaje compartió — el evento que disparó este traspaso. |
 
 **No se manda el transcript de mensajes.** Solo el contexto estructurado de
-arriba. Si en el futuro Sara necesitara más, hay que pedirlo explícitamente —
-no asuman que existe un endpoint para pedir la conversación completa.
+arriba. Si necesitan un campo adicional dentro de `context`, dígannos cuál y
+lo agregamos explícitamente al contrato — no hay whitelist nuestra que
+consultar del lado de Latin Love, la definen ustedes según lo que su pipeline
+realmente necesite.
 
 ## Vía 1: Webhook (push)
 
@@ -91,18 +94,33 @@ arriba como body.
 
 ```
 Content-Type: application/json
-Authorization: Bearer <HANDOFF_API_KEY>   (si se configuró una credencial)
+Authorization: Bearer <HANDOFF_API_KEY>
+X-LatinLove-Signature: sha256=<HMAC-SHA256 hex del body crudo, con HANDOFF_WEBHOOK_SIGNING_SECRET>
 X-Handoff-Id: <mismo valor que handoff_id del body>
 X-Correlation-Id: <mismo valor que handoff_id del body>
 ```
+
+Latin Love manda **las dos cosas a la vez** (Bearer + firma) — ustedes dijeron
+que soportan ambas, así que las mandamos juntas por defecto en vez de elegir
+una. Si prefieren validar solo una de las dos, o quieren otro nombre/formato
+de header para la firma, avísennos — es un cambio de una línea de nuestro
+lado, ambos secretos son independientes.
+
+`X-LatinLove-Signature` se calcula así (mismo criterio que usa GitHub para
+sus webhooks): `hex(HMAC_SHA256(HANDOFF_WEBHOOK_SIGNING_SECRET, raw_body))`,
+antepuesto por `sha256=`. Deben calcularlo sobre el **body crudo tal cual
+llega** (los bytes exactos, antes de cualquier parseo/reserialización) —
+comparar contra un JSON re-serializado por su lado puede no coincidir aunque
+el contenido sea "igual", si el orden de las claves cambia.
 
 `X-Handoff-Id`/`X-Correlation-Id` están para que puedan loguear y
 correlacionar el request sin tener que parsear el body primero.
 
 **Su endpoint debe:**
-1. Validar el header `Authorization` (la credencial se las damos por fuera de este documento, nunca por escrito en un lugar no seguro).
+1. Validar `Authorization` y/o `X-LatinLove-Signature` (las credenciales se las damos por fuera de este documento, nunca por escrito en un lugar no seguro).
 2. Devolver `2xx` tan pronto confirmen que persistieron el handoff — no hace falta esperar a terminar de inicializar la sesión del bot antes de responder.
 3. Devolver `5xx` (o no responder) si algo falla del lado de ustedes — Latin Love reintenta automáticamente.
+4. **Devolver `conversationCode` en el body de la respuesta 2xx** — ej. `{"conversationCode": "conv_abc123"}`. Latin Love lo lee y lo guarda asociado a este `handoff_id` para referencia/soporte. Si no lo mandan, no pasa nada (el traspaso igual se cuenta como exitoso), simplemente no queda nada guardado de ese lado.
 
 **Reintentos:** si su endpoint responde `5xx`, `429`, o no responde, Latin
 Love vuelve a intentar el mismo `handoff_id` — indefinidamente, cada ~10
@@ -134,12 +152,23 @@ Authorization: Bearer <SARA_SERVICE_API_KEY>
 - Tiene rate limiting — este endpoint es para reconciliación puntual, no para
   sondear el estado de todos los handoffs en un loop.
 
-**Nota de seguridad:** `SARA_SERVICE_API_KEY` es una credencial DISTINTA de la
-que Latin Love usa para llamarlos a ustedes (`HANDOFF_API_KEY`). Cada
-dirección tiene su propio secreto, rotable por separado — el backend de Latin
-Love literalmente no arranca si las dos llegan a configurarse con el mismo
-valor. Ambas credenciales deben tener **al menos 32 caracteres** (generadas
-al azar, no una frase memorable) — tampoco arranca si alguna es más corta.
+**Nota de seguridad:** `SARA_SERVICE_API_KEY` es una credencial DISTINTA de
+`HANDOFF_API_KEY` (la que Latin Love usa para llamarlos) y de
+`HANDOFF_WEBHOOK_SIGNING_SECRET` (la que firma el body del webhook). Las tres
+son secretos independientes, rotables por separado — el backend de Latin Love
+literalmente no arranca si dos de las tres llegan a configurarse con el mismo
+valor. Las tres deben tener **al menos 32 caracteres** (generadas al azar, no
+una frase memorable) — tampoco arranca si alguna es más corta.
+
+## Pruebas antes de producción
+
+Como no tenemos un ambiente de staging permanente del lado de Latin Love,
+para la primera prueba end-to-end disparamos manualmente un traspaso ya
+existente marcado `"test": true` en el contrato (ver la tabla de campos
+arriba) — llega exactamente por el mismo webhook, con la misma firma y el
+mismo `Authorization`, pero con ese campo puesto para que puedan tratarlo
+como prueba y no como un evento real. Cuando estemos listos para la primera
+prueba, les avisamos y coordinamos el `handoff_id` que van a recibir.
 
 ## Idempotencia (importante)
 
