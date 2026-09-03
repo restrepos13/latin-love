@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { AppShell } from '../components/AppShell'
 import { MatchModal } from '../components/MatchModal'
 import { api } from '../lib/api'
+import { useNotificationsStore } from '../stores/notificationsStore'
 import { formatSmartTime } from '../lib/time'
 import type {
   AppNotification,
@@ -33,6 +34,8 @@ function idFromLinkPath(linkPath: string | null): string | null {
 
 export function NotificationsPage() {
   const navigate = useNavigate()
+  const setUnreadCount = useNotificationsStore((state) => state.setUnreadCount)
+  const decrementUnreadCount = useNotificationsStore((state) => state.decrementUnreadCount)
   const [notifications, setNotifications] = useState<AppNotification[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [hasMore, setHasMore] = useState(false)
@@ -58,9 +61,17 @@ export function NotificationsPage() {
     load(1)
   }, [])
 
+  // Entrar a esta pantalla ya cuenta como "las viste" — se marcan todas leídas
+  // apenas se monta, no solo cuando alguien hace clic en cada una o en el
+  // botón explícito (que se deja igual, por si se necesita para otra cosa).
+  useEffect(() => {
+    markAllRead()
+  }, [])
+
   async function markAllRead() {
     await api.post('/notifications/read-all')
     setNotifications((current) => current.map((item) => ({ ...item, read: true })))
+    setUnreadCount(0)
   }
 
   async function markRead(notification: AppNotification) {
@@ -69,6 +80,7 @@ export function NotificationsPage() {
     setNotifications((current) =>
       current.map((item) => (item.id === notification.id ? { ...item, read: true } : item)),
     )
+    decrementUnreadCount()
   }
 
   async function handleViewProfile(notification: AppNotification) {

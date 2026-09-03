@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react'
 import { AppShell } from '../components/AppShell'
 import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { api } from '../lib/api'
+import { getSocket } from '../lib/socket'
+import { useAuthStore } from '../stores/authStore'
 import { formatLocationLabel } from '../lib/location'
 import { formatSmartTime } from '../lib/time'
 import type { CommunityComment, CommunityQuestion, CommunityQuestionsResponse, Profile } from '../types'
 
 export function CommunityPage() {
+  const accessToken = useAuthStore((state) => state.accessToken)
   const [questions, setQuestions] = useState<CommunityQuestion[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [hasMore, setHasMore] = useState(false)
@@ -53,6 +56,27 @@ export function CommunityPage() {
       })
       .catch(() => {})
   }, [])
+
+  // El conteo de likes es público (cualquiera con la pantalla abierta debe
+  // verlo subir/bajar), no solo de quien hizo clic — sin esto, antes había
+  // que recargar la página para ver el like de otra persona. "likedByMe" no
+  // viaja acá a propósito: es por espectador, cada cliente ya actualiza el
+  // suyo directo desde la respuesta de su propio POST (ver toggleLike).
+  useEffect(() => {
+    const socket = getSocket(accessToken)
+    if (!socket) return
+
+    function handleLike({ questionId, likeCount }: { questionId: string; likeCount: number }) {
+      setQuestions((current) =>
+        current.map((item) => (item.id === questionId ? { ...item, likeCount } : item)),
+      )
+    }
+
+    socket.on('community:like', handleLike)
+    return () => {
+      socket.off('community:like', handleLike)
+    }
+  }, [accessToken])
 
   function cancelComposer() {
     setIsComposerOpen(false)

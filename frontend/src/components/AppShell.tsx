@@ -5,6 +5,7 @@ import { getSocket } from '../lib/socket'
 import { formatLocationLabel } from '../lib/location'
 import { useAuthStore } from '../stores/authStore'
 import { useToastStore } from '../stores/toastStore'
+import { useNotificationsStore } from '../stores/notificationsStore'
 import { BrandMark } from './BrandMark'
 import { PhotoPlaceholder } from './PhotoPlaceholder'
 import { ToastStack } from './Toast'
@@ -53,7 +54,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const storeLogout = useAuthStore((state) => state.logout)
   const pushToast = useToastStore((state) => state.push)
   const [me, setMe] = useState<OwnProfileSummary | null>(null)
-  const [unreadCount, setUnreadCount] = useState(0)
+  const unreadCount = useNotificationsStore((state) => state.unreadCount)
+  const setUnreadCount = useNotificationsStore((state) => state.setUnreadCount)
+  const incrementUnreadCount = useNotificationsStore((state) => state.incrementUnreadCount)
   // Hoja inferior de móvil con el resto del menú. Solo existe por debajo de lg.
   const [isMoreOpen, setIsMoreOpen] = useState(false)
 
@@ -88,7 +91,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (!socket) return
 
     function handleNotification(notification: AppNotification) {
-      setUnreadCount((current) => current + 1)
+      incrementUnreadCount()
       pushToast({ title: notification.title, body: notification.body, linkPath: notification.linkPath ?? undefined })
     }
 
@@ -96,7 +99,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => {
       socket.off('notification:new', handleNotification)
     }
-  }, [accessToken, pushToast])
+  }, [accessToken, pushToast, incrementUnreadCount])
 
   async function handleLogout() {
     // Antes llamaba directo a /auth/logout sin pasar por el store — la cookie de

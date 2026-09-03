@@ -47,3 +47,10 @@ export function getIO(): SocketIOServer {
 export function emitToUser(userId: string, event: string, payload: unknown): void {
   getIO().to(userRoom(userId)).emit(event, payload);
 }
+
+// A diferencia de emitToUser, esto va a TODOS los sockets conectados — para
+// eventos públicos como los likes de Comunidad, que cualquiera con la
+// pantalla abierta debe ver actualizarse, no solo quien dio el like.
+export function broadcast(event: string, payload: unknown): void {
+  getIO().emit(event, payload);
+}

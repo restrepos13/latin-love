@@ -7,6 +7,7 @@ import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { detectViolation } from "../../lib/contentFilter";
 import { isUserOnline } from "../../realtime/presence";
+import { broadcast } from "../../realtime/socket";
 import { toPublicPhotoUrl } from "../profile/storage";
 import { trimOldQuestions } from "./community.service";
 import { questionInputSchema, commentInputSchema, paginationQuerySchema } from "./community.schemas";
@@ -221,6 +222,9 @@ router.post(
       });
     }
     const likeCount = await prisma.communityLike.count({ where: { questionId } });
+    // A todos, no solo a quien dio like — "likedByMe" es por espectador, así
+    // que eso no viaja acá, cada cliente ya sabe el suyo por su propia acción.
+    broadcast("community:like", { questionId, likeCount });
     res.json({ liked: !existing, likeCount });
   })
 );

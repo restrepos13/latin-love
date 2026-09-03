@@ -69,7 +69,7 @@ function ConversationPane({
           ←
         </button>
 
-        <div className="relative shrink-0">
+        <Link to={`/discover/${match.otherUser.id}`} className="relative shrink-0" aria-label={`Ver perfil de ${match.otherUser.name}`}>
           {match.otherUser.photoUrl ? (
             <img
               src={match.otherUser.photoUrl}
@@ -84,9 +84,9 @@ function ConversationPane({
           {match.otherUser.isOnline && (
             <span className="absolute right-0 bottom-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-400" />
           )}
-        </div>
+        </Link>
 
-        <div className="min-w-0 flex-1">
+        <Link to={`/discover/${match.otherUser.id}`} className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <p className="truncate font-semibold text-gray-900">{match.otherUser.name}</p>
             {match.status === 'PENDING' && (
@@ -96,7 +96,7 @@ function ConversationPane({
             )}
           </div>
           {locationLabel && <p className="truncate text-xs text-gray-500">{locationLabel}</p>}
-        </div>
+        </Link>
 
         {otherLanguageBadge && (
           <span className="hidden shrink-0 items-center gap-1 rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-600 sm:flex">
