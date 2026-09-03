@@ -81,8 +81,8 @@ export function ExplorePage() {
                     <span className="text-2xl" aria-hidden>
                       {option.icon}
                     </span>
-                    <p className="mt-2 font-bold text-gray-900">{option.title}</p>
-                    <p className="mt-0.5 text-xs text-gray-500">{option.description}</p>
+                    <p className="mt-2 font-bold text-gray-900">{t(option.titleKey)}</p>
+                    <p className="mt-0.5 text-xs text-gray-500">{t(option.descriptionKey)}</p>
                   </button>
                 )
               })}
@@ -91,7 +91,7 @@ export function ExplorePage() {
 
           <div className="mt-8">
             <p className="text-lg font-bold text-gray-900">
-              {t('results.heading', { category: selectedOption.title.toLowerCase() })}
+              {t('results.heading', { category: t(selectedOption.titleKey).toLowerCase() })}
             </p>
 
             {isLoading && <p className="mt-4 text-gray-500">{t('results.loading')}</p>}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronLeftIcon, ChevronRightIcon } from './icons'
 import { tagColorClass, tagEmoji } from '../lib/interestStyles'
-import { AFFINITY_LABEL } from '../lib/affinity'
+import { AFFINITY_LABEL_KEY } from '../lib/affinity'
 import type { Affinity, Photo } from '../types'
 
 interface ProfileCardProps {
@@ -84,7 +84,7 @@ export function ProfileCard({
         )}
         {affinity && (
           <p className="mt-2 text-sm font-medium text-white/90">
-            {t('profileCard.affinity', { label: AFFINITY_LABEL[affinity] })}
+            {t('profileCard.affinity', { label: t(AFFINITY_LABEL_KEY[affinity]) })}
           </p>
         )}
         {caption && <p className="mt-2 text-xs text-white/70">{caption}</p>}

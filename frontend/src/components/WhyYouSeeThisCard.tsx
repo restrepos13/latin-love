@@ -3,18 +3,19 @@ import { intentionTitle } from '../lib/intentions'
 import { LANGUAGES } from '../lib/languages'
 import { tagColorClass, tagEmoji } from '../lib/interestStyles'
 import type { Candidate } from '../types'
+import type { TFunction } from 'i18next'
 
-function languageSpanishName(code: string): string {
-  return LANGUAGES.find((language) => language.code === code)?.spanishName ?? code
+function localizedLanguageName(code: string, t: TFunction): string {
+  return LANGUAGES.some((language) => language.code === code) ? t(`common:languageNames.${code}`) : code
 }
 
 export function WhyYouSeeThisCard({ candidate }: { candidate: Candidate }) {
   const { t } = useTranslation('discover')
   const sharedIntentionLabel = candidate.sharedIntentions[0]
-    ? intentionTitle(candidate.sharedIntentions[0])
+    ? intentionTitle(candidate.sharedIntentions[0], t)
     : null
   const sharedLanguageLabel = candidate.sharedLanguages[0]
-    ? languageSpanishName(candidate.sharedLanguages[0])
+    ? localizedLanguageName(candidate.sharedLanguages[0], t)
     : null
   const hasNothingInCommon =
     candidate.sharedInterests.length === 0 && !sharedIntentionLabel && !sharedLanguageLabel

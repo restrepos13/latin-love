@@ -7,7 +7,13 @@
     "subtitle": "One community to fall in love, make friends, share plans, or create opportunities."
   },
   "categories": {
-    "heading": "✨ What kind of connection are you looking for today?"
+    "heading": "✨ What kind of connection are you looking for today?",
+    "options": {
+      "RELATIONSHIP": { "title": "Love", "description": "Dates and relationships with intention" },
+      "CASUAL": { "title": "Friendship", "description": "People to talk and share with" },
+      "NEW_EXPERIENCES": { "title": "Plans", "description": "Activities, trips, and events" },
+      "INTERCULTURAL": { "title": "Business", "description": "Professional contacts and projects" }
+    }
   },
   "results": {
     "heading": "People for {{category}}",

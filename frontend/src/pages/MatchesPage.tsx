@@ -13,11 +13,12 @@ import { formatSmartTime } from '../lib/time'
 import { formatLocationLabel } from '../lib/location'
 import { LANGUAGES } from '../lib/languages'
 import type { ChatMessage, Match, Profile } from '../types'
+import type { TFunction } from 'i18next'
 
-function languageBadge(code: string | null) {
+function languageBadge(code: string | null, t: TFunction) {
   if (!code) return null
   const language = LANGUAGES.find((l) => l.code === code)
-  return language ? `${language.flag} ${language.spanishName}` : null
+  return language ? `${language.flag} ${t(`common:languageNames.${code}`)}` : null
 }
 
 // El mensaje se traduce al idioma del DESTINATARIO original y queda guardado
@@ -57,7 +58,7 @@ function ConversationPane({
   }
 
   const locationLabel = formatLocationLabel(match.otherUser.country, match.otherUser.city)
-  const otherLanguageBadge = languageBadge(match.otherUser.primaryLanguage)
+  const otherLanguageBadge = languageBadge(match.otherUser.primaryLanguage, t)
 
   return (
     <div className="flex h-full flex-col">

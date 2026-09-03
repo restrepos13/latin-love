@@ -3,6 +3,14 @@ import { INTENTION_OPTIONS } from '../../../lib/intentions'
 import { LANGUAGES } from '../../../lib/languages'
 import { COUNTRIES } from '../../../lib/countries'
 import { Field, Section, inputClass, type TabProps } from './shared'
+import i18n from '../../../i18n'
+
+// El panel de admin no tiene selector de idioma (siempre español), así que
+// acá se resuelve la clave directo contra el idioma "es" en vez de usar el
+// hook useTranslation (que seguiría el idioma elegido por quien esté logueado).
+function esLabel(key: string): string {
+  return i18n.t(key, { lng: 'es' })
+}
 
 export function IdentityTab({ draft, update }: TabProps) {
   function toggleIntention(value: (typeof INTENTION_OPTIONS)[number]['value']) {
@@ -128,7 +136,7 @@ export function IdentityTab({ draft, update }: TabProps) {
                       : 'border-gray-300 text-gray-600 hover:border-brand-400'
                   }`}
                 >
-                  {option.icon} {option.title}
+                  {option.icon} {esLabel(option.titleKey)}
                 </button>
               )
             })}

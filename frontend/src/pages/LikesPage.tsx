@@ -8,7 +8,7 @@ import { CupidArrowIcon } from '../components/icons'
 import { MatchModal } from '../components/MatchModal'
 import { api } from '../lib/api'
 import { formatLocationLabel } from '../lib/location'
-import { AFFINITY_LABEL } from '../lib/affinity'
+import { AFFINITY_LABEL_KEY } from '../lib/affinity'
 import type { Affinity, LikesResponse, Match, SwipeAction, SwipeResult } from '../types'
 
 type Tab = 'received' | 'sent' | 'archived'
@@ -113,9 +113,9 @@ export function LikesPage() {
             className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:border-brand-500 focus:outline-none"
           >
             <option value="">{t('filterPlaceholder')}</option>
-            <option value="HIGH">{AFFINITY_LABEL.HIGH}</option>
-            <option value="MEDIUM">{AFFINITY_LABEL.MEDIUM}</option>
-            <option value="LOW">{AFFINITY_LABEL.LOW}</option>
+            <option value="HIGH">{t(AFFINITY_LABEL_KEY.HIGH)}</option>
+            <option value="MEDIUM">{t(AFFINITY_LABEL_KEY.MEDIUM)}</option>
+            <option value="LOW">{t(AFFINITY_LABEL_KEY.LOW)}</option>
           </select>
         </div>
 

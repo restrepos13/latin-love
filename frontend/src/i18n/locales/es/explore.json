@@ -7,7 +7,13 @@
     "subtitle": "Una sola comunidad para enamorarte, hacer amigos, compartir planes o crear oportunidades."
   },
   "categories": {
-    "heading": "✨ ¿Qué tipo de conexión buscas hoy?"
+    "heading": "✨ ¿Qué tipo de conexión buscas hoy?",
+    "options": {
+      "RELATIONSHIP": { "title": "Amor", "description": "Citas y relaciones con intención" },
+      "CASUAL": { "title": "Amistad", "description": "Personas para conversar y compartir" },
+      "NEW_EXPERIENCES": { "title": "Planes", "description": "Actividades, viajes y eventos" },
+      "INTERCULTURAL": { "title": "Negocios", "description": "Contactos y proyectos profesionales" }
+    }
   },
   "results": {
     "heading": "Personas para {{category}}",

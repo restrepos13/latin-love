@@ -159,7 +159,7 @@ export function ProfileDetailPage() {
                         className="flex items-center gap-1 rounded-full border border-gray-300 px-3 py-1 text-sm font-medium text-gray-800"
                       >
                         <span aria-hidden>{language?.flag ?? '🌐'}</span>
-                        {language?.spanishName ?? code}
+                        {language ? t(`common:languageNames.${code}`) : code}
                       </span>
                     )
                   })}
@@ -179,7 +179,7 @@ export function ProfileDetailPage() {
                         className="flex items-center gap-1 rounded-full border border-gray-300 px-3 py-1 text-sm font-medium text-gray-800"
                       >
                         <span aria-hidden>{option?.icon}</span>
-                        {option?.title ?? value}
+                        {option ? t(option.titleKey) : value}
                       </span>
                     )
                   })}

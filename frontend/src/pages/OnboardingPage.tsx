@@ -707,8 +707,8 @@ export function OnboardingPage() {
                     <IntentionCard
                       key={option.value}
                       icon={option.icon}
-                      title={option.title}
-                      description={option.description}
+                      title={t(option.titleKey)}
+                      description={t(option.descriptionKey)}
                       active={intentions.includes(option.value)}
                       onClick={() => toggleIntention(option.value)}
                     />
@@ -902,7 +902,11 @@ export function OnboardingPage() {
                   languagesLabel={
                     primaryLanguage
                       ? [primaryLanguage, ...otherLanguages]
-                          .map((code) => LANGUAGES.find((language) => language.code === code)?.spanishName ?? code)
+                          .map((code) =>
+                            LANGUAGES.some((language) => language.code === code)
+                              ? t(`common:languageNames.${code}`)
+                              : code,
+                          )
                           .join(' - ')
                       : ''
                   }

@@ -1,7 +1,10 @@
 import type { Affinity } from '../types'
 
-export const AFFINITY_LABEL: Record<Affinity, string> = {
-  LOW: 'Baja',
-  MEDIUM: 'Media',
-  HIGH: 'Alta',
+// Clave del namespace "common" ("affinity.*"), no texto literal — lo
+// consumen componentes de namespaces distintos (discover, likes), cada uno
+// llama t() con la clave completa "common:affinity...".
+export const AFFINITY_LABEL_KEY: Record<Affinity, string> = {
+  LOW: 'common:affinity.low',
+  MEDIUM: 'common:affinity.medium',
+  HIGH: 'common:affinity.high',
 }

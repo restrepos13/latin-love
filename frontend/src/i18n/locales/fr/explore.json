@@ -7,7 +7,13 @@
     "subtitle": "Une seule communauté pour tomber amoureux, te faire des amis, partager des sorties ou créer des opportunités."
   },
   "categories": {
-    "heading": "✨ Quel genre de connexion cherches-tu aujourd'hui ?"
+    "heading": "✨ Quel genre de connexion cherches-tu aujourd'hui ?",
+    "options": {
+      "RELATIONSHIP": { "title": "Amour", "description": "Rendez-vous et relations sérieuses" },
+      "CASUAL": { "title": "Amitié", "description": "Des personnes avec qui discuter et partager" },
+      "NEW_EXPERIENCES": { "title": "Plans", "description": "Activités, voyages et événements" },
+      "INTERCULTURAL": { "title": "Affaires", "description": "Contacts et projets professionnels" }
+    }
   },
   "results": {
     "heading": "Des profils pour {{category}}",

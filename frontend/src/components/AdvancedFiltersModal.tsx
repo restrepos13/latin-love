@@ -167,7 +167,7 @@ export function AdvancedFiltersModal({ onClose, onApplied }: AdvancedFiltersModa
                 <option value="">{t('filters.selectOption')}</option>
                 {INTENTION_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
-                    {option.title}
+                    {t(option.titleKey)}
                   </option>
                 ))}
               </select>

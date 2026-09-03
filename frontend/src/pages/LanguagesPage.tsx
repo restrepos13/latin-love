@@ -223,7 +223,7 @@ export function LanguagesPage() {
                     <option value="es">{t('languages.experience.appLanguage.spanishOption')}</option>
                     {LANGUAGES.filter((language) => language.code !== 'es').map((language) => (
                       <option key={language.code} value={language.code}>
-                        {language.spanishName}
+                        {t(`common:languageNames.${language.code}`)}
                       </option>
                     ))}
                   </select>
@@ -322,8 +322,12 @@ export function LanguagesPage() {
                 disabled={isSaving}
                 title={
                   isSupported
-                    ? t('languages.available.receiveIn', { language: language.spanishName.toLowerCase() })
-                    : t('languages.available.comingSoonTitle', { language: language.spanishName })
+                    ? t('languages.available.receiveIn', {
+                        language: t(`common:languageNames.${language.code}`).toLowerCase(),
+                      })
+                    : t('languages.available.comingSoonTitle', {
+                        language: t(`common:languageNames.${language.code}`),
+                      })
                 }
                 className={`rounded-full px-4 py-2 text-sm transition disabled:opacity-60 ${
                   isSelected
