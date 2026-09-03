@@ -55,6 +55,7 @@ const NAV_GROUPS: AdminNavGroup[] = [
   {
     title: 'Sistema',
     items: [
+      { to: '/admin/staff', icon: '🔑', label: 'Cuentas de equipo', restricted: true },
       { to: '/admin/settings', icon: '⚙️', label: 'Configuración', restricted: true },
       { to: '/admin/audit', icon: '🩺', label: 'Diagnóstico con IA', restricted: true },
       { to: '/admin/ai-usage', icon: '💳', label: 'Gasto de IA', restricted: true },

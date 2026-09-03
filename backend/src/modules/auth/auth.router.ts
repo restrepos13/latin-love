@@ -27,6 +27,7 @@ import {
   verifyOtpSchema,
 } from "./auth.schemas";
 import { requireAuth } from "../../middleware/requireAuth";
+import { acceptStaffInviteSchema } from "../admin/staff.schemas";
 import "./google.strategy";
 
 const BCRYPT_SALT_ROUNDS = 12;
@@ -93,6 +94,10 @@ const loginLimiter = makeAuthLimiter(10);
 // defensa real acá, esto es solo para no dejar el endpoint completamente
 // abierto a intentos ilimitados desde una sola IP.
 const staffLoginLimiter = makeAuthLimiter(10);
+// El token es un secreto de 32 bytes al azar (ver admin.router.ts) —
+// prácticamente imposible de adivinar sin importar el rate limit, esto es
+// solo defensa en profundidad consistente con el resto de este router.
+const staffInviteLimiter = makeAuthLimiter(10);
 const otpLimiter = makeAuthLimiter(10);
 const passwordResetLimiter = makeAuthLimiter(10);
 
@@ -500,6 +505,64 @@ router.get(
     const newParam = isNew ? "&isNew=true" : "";
     return res.redirect(`${env.FRONTEND_URL}/oauth-callback?token=${accessToken}${newParam}`);
   }
+);
+
+// Pública a propósito (sin requireAuth) — quien la llama todavía no tiene
+// cuenta. Solo confirma que el token sirve y para qué rol, sin exponer nada
+// más — la pantalla de "configura tu cuenta" la usa para saludar por rol
+// antes de pedir la contraseña.
+router.get(
+  "/staff-invite/:token",
+  staffInviteLimiter,
+  asyncHandler(async (req, res) => {
+    const invite = await prisma.staffInvite.findUnique({ where: { token: req.params.token } });
+    if (!invite || invite.status !== "PENDING" || invite.expiresAt < new Date()) {
+      throw new HttpError(400, "Invitación inválida o vencida");
+    }
+    res.json({ email: invite.email, role: invite.role });
+  })
+);
+
+router.post(
+  "/accept-staff-invite",
+  staffInviteLimiter,
+  asyncHandler(async (req, res) => {
+    const { token, password } = acceptStaffInviteSchema.parse(req.body);
+
+    const invite = await prisma.staffInvite.findUnique({ where: { token } });
+    if (!invite || invite.status !== "PENDING" || invite.expiresAt < new Date()) {
+      throw new HttpError(400, "Invitación inválida o vencida");
+    }
+
+    // Puede haber pasado tiempo entre la invitación y que la acepten — si
+    // alguien más ya se registró con ese correo mientras tanto (normal,
+    // público), no se pisa esa cuenta silenciosamente.
+    const existing = await prisma.user.findUnique({ where: { email: invite.email }, select: { id: true } });
+    if (existing) throw new HttpError(409, "Ya existe una cuenta con este correo");
+
+    const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
+
+    const [user] = await prisma.$transaction([
+      prisma.user.create({
+        data: {
+          email: invite.email,
+          passwordHash,
+          role: invite.role,
+          // El correo de la invitación ya prueba que le llegó a esa bandeja
+          // — no tiene sentido pedirle un segundo código de verificación
+          // aparte para entrar por primera vez.
+          emailVerified: true,
+        },
+      }),
+      prisma.staffInvite.update({ where: { id: invite.id }, data: { status: "ACCEPTED", acceptedAt: new Date() } }),
+    ]);
+
+    const accessToken = signAccessToken(user.id, user.role);
+    const refreshToken = signRefreshToken(user.id, user.tokenVersion);
+    setRefreshCookie(res, refreshToken);
+
+    res.status(201).json({ accessToken });
+  })
 );
 
 export default router;

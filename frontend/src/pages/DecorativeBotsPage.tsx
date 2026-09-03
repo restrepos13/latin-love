@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { isAxiosError } from 'axios'
+import { AnimatePresence } from 'framer-motion'
 import { AdminShell } from '../components/admin/AdminShell'
 import { NpcPhotoManager } from '../components/admin/NpcPhotoManager'
 import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
+import { SuggestWithAiModal } from '../components/admin/npcEditor/SuggestWithAiModal'
 import { api } from '../lib/api'
 import { COUNTRIES } from '../lib/countries'
 import { calculateAge } from '../lib/age'
@@ -35,6 +37,15 @@ const EMPTY_FORM: FormState = {
   bio: '',
 }
 
+interface DecorativeBotSuggestion {
+  name?: string
+  gender?: 'MALE' | 'FEMALE' | 'OTHER'
+  birthdate?: string
+  country?: string
+  city?: string
+  bio?: string
+}
+
 export function DecorativeBotsPage() {
   const [bots, setBots] = useState<NpcSummary[]>([])
   const [managingPhotosId, setManagingPhotosId] = useState<string | null>(null)
@@ -44,6 +55,8 @@ export function DecorativeBotsPage() {
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [showSuggestModal, setShowSuggestModal] = useState(false)
+  const [isSuggesting, setIsSuggesting] = useState(false)
 
   function load() {
     setIsLoading(true)
@@ -56,9 +69,36 @@ export function DecorativeBotsPage() {
 
   useEffect(load, [])
 
+  const formAge = form.birthdate ? calculateAge(form.birthdate) : null
+
   function handlePhotosSelected(fileList: FileList | null) {
     if (!fileList) return
     setPhotos(Array.from(fileList).slice(0, MAX_PHOTOS))
+  }
+
+  // Solo llena identidad + bio (nunca fotos) — la edad que devuelve siempre
+  // viene forzada entre 18 y 40 años desde el backend, para poder elegir después
+  // una foto que sí corresponda a la edad mostrada.
+  async function handleSuggest(freeformNotes: string) {
+    setIsSuggesting(true)
+    setError(null)
+    try {
+      const { data } = await api.post<{ suggestion: DecorativeBotSuggestion }>('/admin/npcs/suggest-decorative', {
+        ...(freeformNotes ? { freeformNotes } : {}),
+        name: form.name,
+        gender: form.gender,
+        country: form.country,
+        city: form.city,
+        bio: form.bio,
+      })
+      setForm((f) => ({ ...f, ...data.suggestion }))
+    } catch (err) {
+      const message = isAxiosError(err) ? err.response?.data?.message : undefined
+      setError(message ?? 'No se pudo generar la sugerencia, intenta de nuevo.')
+    } finally {
+      setIsSuggesting(false)
+      setShowSuggestModal(false)
+    }
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -151,7 +191,16 @@ export function DecorativeBotsPage() {
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 rounded-xl bg-white p-5 shadow-sm">
-          <h2 className="font-semibold text-gray-800">Nuevo bot decorativo</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-semibold text-gray-800">Nuevo bot decorativo</h2>
+            <button
+              type="button"
+              onClick={() => setShowSuggestModal(true)}
+              className="shrink-0 rounded-lg bg-brand-50 px-3 py-1.5 text-xs font-semibold text-brand-700 hover:bg-brand-100"
+            >
+              ✨ Sugerir con IA
+            </button>
+          </div>
           {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
           <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <label className="block text-sm">
@@ -173,6 +222,11 @@ export function DecorativeBotsPage() {
                 onChange={(e) => setForm((f) => ({ ...f, birthdate: e.target.value }))}
                 className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"
               />
+              {formAge !== null && (
+                <p className="mt-1 text-xs font-medium text-brand-600">
+                  {formAge} años — elige una foto que corresponda a esa edad.
+                </p>
+              )}
             </label>
             <label className="block text-sm">
               <span className="font-medium text-gray-700">Género</span>
@@ -353,6 +407,16 @@ export function DecorativeBotsPage() {
           )}
         </div>
       </main>
+
+      <AnimatePresence>
+        {showSuggestModal && (
+          <SuggestWithAiModal
+            isSubmitting={isSuggesting}
+            onCancel={() => setShowSuggestModal(false)}
+            onSubmit={handleSuggest}
+          />
+        )}
+      </AnimatePresence>
     </AdminShell>
   )
 }

@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { Router } from "express";
 import { z } from "zod";
 import rateLimit from "express-rate-limit";
@@ -7,8 +8,11 @@ import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
 import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
-import { bedrockEnabled, imageGenEnabled } from "../../config/env";
-import { suggestNpcTraits, auditChatReply, type AuditChatTurn } from "../../lib/bedrock";
+import { bedrockEnabled, imageGenEnabled, env } from "../../config/env";
+import { staffInviteRequestSchema, staffRoleChangeSchema } from "./staff.schemas";
+import { sendStaffInviteEmail, sendStaffRoleChangedEmail } from "../../lib/mailer";
+import { wouldRemoveLastDev } from "../../lib/staffGuard";
+import { suggestNpcTraits, suggestDecorativeBotProfile, auditChatReply, type AuditChatTurn } from "../../lib/bedrock";
 import {
   generateImage,
   optimizeImagePrompt,
@@ -19,6 +23,7 @@ import { gatherSystemAuditContext } from "../../lib/auditContext";
 import {
   npcProfileSchema,
   npcSuggestRequestSchema,
+  decorativeBotSuggestRequestSchema,
   conversationStyleSchema,
   categoryDetailItemSchema,
   knowledgeTopicSchema,
@@ -1157,6 +1162,31 @@ router.post(
   })
 );
 
+// Versión reducida de /npcs/suggest para bots decorativos: solo identidad +
+// bio (5 campos), sin las ~22 claves narrativas de un personaje maestro que
+// acá no aplican (no conversan). El único requisito extra es la edad —
+// siempre 18-40, forzado con clamp en suggestDecorativeBotProfile — para que
+// el dev pueda elegirle fotos que combinen con la edad mostrada.
+router.post(
+  "/npcs/suggest-decorative",
+  requireAuth,
+  requireRole("DEV"),
+  bedrockAdminLimiter,
+  asyncHandler(async (req, res) => {
+    if (!bedrockEnabled) {
+      throw new HttpError(503, "El asistente de IA no está configurado en este entorno.", "BEDROCK_DISABLED");
+    }
+    const draft = decorativeBotSuggestRequestSchema.parse(req.body);
+    try {
+      const result = await suggestDecorativeBotProfile(draft);
+      res.json(result);
+    } catch (err) {
+      console.error("suggestDecorativeBotProfile failed", err);
+      throw new HttpError(502, "No se pudieron generar sugerencias, intenta de nuevo.", "BEDROCK_CALL_FAILED");
+    }
+  })
+);
+
 const auditChatSchema = z.object({
   history: z
     .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(2000) }))
@@ -1427,6 +1457,171 @@ router.delete(
   requireRole("DEV"),
   asyncHandler(async (req, res) => {
     await prisma.event.delete({ where: { id: req.params.id } });
+    res.status(204).send();
+  })
+);
+
+// ---------------------------------------------------------------------------
+// Cuentas de equipo (DEV/ADMIN) — a propósito DEV-only en las cuatro rutas:
+// quien administra el panel interno no debería poder crear ni degradar
+// cuentas con más (o los mismos) permisos que los suyos. Un ADMIN ve esta
+// sección directamente desaparecida del menú (ver AdminShell.tsx), no
+// deshabilitada.
+// ---------------------------------------------------------------------------
+
+const INVITE_EXPIRES_MS = 7 * 24 * 60 * 60 * 1000;
+
+router.get(
+  "/staff",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (_req, res) => {
+    const [staff, invites] = await Promise.all([
+      prisma.user.findMany({
+        where: { role: { in: ["ADMIN", "DEV"] } },
+        select: { id: true, email: true, role: true, createdAt: true, profile: { select: { name: true } } },
+        orderBy: { createdAt: "asc" },
+      }),
+      prisma.staffInvite.findMany({
+        where: { status: "PENDING" },
+        select: { id: true, email: true, role: true, createdAt: true, expiresAt: true },
+        orderBy: { createdAt: "desc" },
+      }),
+    ]);
+
+    res.json({
+      staff: staff.map((s) => ({
+        id: s.id,
+        email: s.email,
+        name: s.profile?.name ?? null,
+        role: s.role,
+        createdAt: s.createdAt,
+      })),
+      invites,
+    });
+  })
+);
+
+router.post(
+  "/staff/invite",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const { email, role } = staffInviteRequestSchema.parse(req.body);
+
+    const existingUser = await prisma.user.findUnique({ where: { email }, select: { id: true, role: true } });
+
+    // Ya tiene cuenta: no hace falta invitar a nadie a "aceptar" algo cuando
+    // ya puede iniciar sesión — se sube el rol directo y se avisa por correo.
+    if (existingUser) {
+      await prisma.user.update({ where: { id: existingUser.id }, data: { role } });
+      const emailResult = await sendStaffRoleChangedEmail(email, role).catch((err) => {
+        console.error("sendStaffRoleChangedEmail failed", err);
+        return { sent: false };
+      });
+      return res.json({ type: "role_updated", email, role, emailSent: emailResult.sent });
+    }
+
+    const token = crypto.randomBytes(32).toString("base64url");
+    await prisma.staffInvite.upsert({
+      where: { email },
+      create: {
+        email,
+        role,
+        token,
+        status: "PENDING",
+        invitedById: req.userId as string,
+        expiresAt: new Date(Date.now() + INVITE_EXPIRES_MS),
+      },
+      // Reinvitar (después de una revocada, o solo para renovar el link) pisa
+      // el token y la fecha de vencimiento — nunca dos invitaciones vivas
+      // para el mismo correo a la vez.
+      update: {
+        role,
+        token,
+        status: "PENDING",
+        invitedById: req.userId as string,
+        expiresAt: new Date(Date.now() + INVITE_EXPIRES_MS),
+        acceptedAt: null,
+      },
+    });
+
+    const inviteUrl = `${env.FRONTEND_URL}/staff-invite/${token}`;
+    const emailResult = await sendStaffInviteEmail(email, role, inviteUrl).catch((err) => {
+      console.error("sendStaffInviteEmail failed", err);
+      return { sent: false };
+    });
+
+    return res.json({ type: "invited", email, role, emailSent: emailResult.sent });
+  })
+);
+
+router.delete(
+  "/staff/invites/:id",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const existing = await prisma.staffInvite.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    if (!existing) throw new HttpError(404, "Invitación no encontrada");
+    await prisma.staffInvite.delete({ where: { id: existing.id } });
+    res.status(204).send();
+  })
+);
+
+router.patch(
+  "/staff/:userId/role",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    if (req.params.userId === req.userId) {
+      throw new HttpError(400, "No puedes cambiar tu propio rol desde acá.");
+    }
+
+    const { role } = staffRoleChangeSchema.parse(req.body);
+    const target = await prisma.user.findUnique({ where: { id: req.params.userId }, select: { id: true, email: true, role: true } });
+    if (!target) throw new HttpError(404, "Cuenta no encontrada");
+
+    const currentDevCount = await prisma.user.count({ where: { role: "DEV" } });
+    if (wouldRemoveLastDev({ currentDevCount, targetIsDev: target.role === "DEV", targetStaysDevAfter: role === "DEV" })) {
+      throw new HttpError(400, "No puedes quitarle DEV a la última cuenta DEV que queda.");
+    }
+
+    await prisma.user.update({ where: { id: target.id }, data: { role } });
+
+    // Solo se avisa por correo si sigue siendo staff — bajar a alguien a
+    // USER es más una acción de "quitar acceso" que algo que amerite un
+    // correo de bienvenida a un rol nuevo.
+    let emailSent = false;
+    if (role === "ADMIN" || role === "DEV") {
+      const result = await sendStaffRoleChangedEmail(target.email, role).catch((err) => {
+        console.error("sendStaffRoleChangedEmail failed", err);
+        return { sent: false };
+      });
+      emailSent = result.sent;
+    }
+
+    res.json({ id: target.id, role, emailSent });
+  })
+);
+
+router.delete(
+  "/staff/:userId",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    if (req.params.userId === req.userId) {
+      throw new HttpError(400, "No puedes eliminar tu propia cuenta desde acá.");
+    }
+
+    const target = await prisma.user.findUnique({ where: { id: req.params.userId }, select: { id: true, role: true } });
+    if (!target) throw new HttpError(404, "Cuenta no encontrada");
+
+    const currentDevCount = await prisma.user.count({ where: { role: "DEV" } });
+    if (wouldRemoveLastDev({ currentDevCount, targetIsDev: target.role === "DEV", targetStaysDevAfter: false })) {
+      throw new HttpError(400, "No puedes eliminar a la última cuenta DEV que queda.");
+    }
+
+    await prisma.user.delete({ where: { id: target.id } });
     res.status(204).send();
   })
 );

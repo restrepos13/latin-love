@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { extractInterestsFromBio, suggestNpcTraits, stripReasoningBlock, buildNpcSuggestUserContent } from "./bedrock";
+import {
+  extractInterestsFromBio,
+  suggestNpcTraits,
+  suggestDecorativeBotProfile,
+  stripReasoningBlock,
+  buildNpcSuggestUserContent,
+  clampBirthdateToAgeRange,
+} from "./bedrock";
 
 describe("extractInterestsFromBio", () => {
   it("fails open with empty arrays when Bedrock isn't configured (no BEDROCK_MODEL_ID in test env)", async () => {
@@ -112,5 +119,32 @@ describe("stripReasoningBlock", () => {
   it("returns null when a closed reasoning block leaves nothing after it", () => {
     const onlyReasoning = "<reasoning>pensó pero no llegó a escribir nada más</reasoning>";
     expect(stripReasoningBlock(onlyReasoning)).toBeNull();
+  });
+});
+
+describe("clampBirthdateToAgeRange", () => {
+  const now = new Date(Date.UTC(2026, 8, 3)); // 2026-09-03 UTC — fijo para que el test no dependa de la zona horaria de quien lo corre
+
+  it("leaves a birthdate untouched when it's already inside the range", () => {
+    expect(clampBirthdateToAgeRange("2000-09-03", 18, 40, now)).toBe("2000-09-03");
+  });
+
+  it("pushes an under-18 birthdate to exactly the minimum age", () => {
+    expect(clampBirthdateToAgeRange("2015-01-01", 18, 40, now)).toBe("2008-09-03");
+  });
+
+  it("pushes an over-40 birthdate to exactly the maximum age", () => {
+    expect(clampBirthdateToAgeRange("1950-01-01", 18, 40, now)).toBe("1986-09-03");
+  });
+
+  it("returns the input unchanged when it isn't a parseable date", () => {
+    expect(clampBirthdateToAgeRange("not-a-date", 18, 40, now)).toBe("not-a-date");
+  });
+});
+
+describe("suggestDecorativeBotProfile", () => {
+  it("fails open with an empty suggestion when Bedrock isn't configured (no BEDROCK_MODEL_ID in test env)", async () => {
+    const result = await suggestDecorativeBotProfile({ freeformNotes: "una mujer de 25 años en Medellín" });
+    expect(result).toEqual({ suggestion: {} });
   });
 });

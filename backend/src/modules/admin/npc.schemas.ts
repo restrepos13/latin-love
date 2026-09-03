@@ -5,6 +5,12 @@ import { isValidLanguageCode } from "../../lib/languages";
 const MIN_AGE = 18;
 const LEVEL_0_5 = z.number().int().min(0).max(5);
 
+// Rango de edad para bots decorativos (solo bio+fotos, nunca conversan) —
+// distinto del mínimo general de MIN_AGE: acá también hay un tope máximo,
+// para que la foto que se le elija después siga siendo creíble.
+export const DECORATIVE_BOT_MIN_AGE = 18;
+export const DECORATIVE_BOT_MAX_AGE = 40;
+
 // Para los campos de lista de texto libre de la IA (lifeGoals, fears, ...):
 // filtra en vez de rechazar. Antes suggestionTargetSchema aceptaba estos
 // campos sin ningún tope de longitud por elemento, mientras que
@@ -20,9 +26,24 @@ function boundedStringArray(maxItemLength: number) {
     .transform((items) => items.filter((item) => item.length > 0 && item.length <= maxItemLength));
 }
 
+// `birthdate` viene de un string "YYYY-MM-DD" parseado con `new Date(...)`,
+// que el spec de JS interpreta como medianoche UTC — no medianoche local. Si
+// los cortes de edad se arman con `new Date(y, m, d)` (que sí usa la zona
+// local), en cualquier servidor con offset negativo (ej. America/Bogota,
+// UTC-5) el corte queda ~5h "adelante" del nacimiento en la misma fecha
+// calendario, y una fecha justo en el límite exacto de edad se rechaza por
+// unas horas de diferencia que no tienen nada que ver con la edad real. Todo
+// se construye en UTC acá para que ambos lados de la comparación usen la
+// misma referencia sin importar la zona horaria del proceso.
 function isAtLeastMinAge(birthdate: Date, now: Date = new Date()): boolean {
-  const minBirthdate = new Date(now.getFullYear() - MIN_AGE, now.getMonth(), now.getDate());
+  const minBirthdate = new Date(Date.UTC(now.getUTCFullYear() - MIN_AGE, now.getUTCMonth(), now.getUTCDate()));
   return birthdate <= minBirthdate;
+}
+
+function isWithinAgeRange(birthdate: Date, minAge: number, maxAge: number, now: Date = new Date()): boolean {
+  const youngestBirthdate = new Date(Date.UTC(now.getUTCFullYear() - minAge, now.getUTCMonth(), now.getUTCDate()));
+  const oldestBirthdate = new Date(Date.UTC(now.getUTCFullYear() - maxAge, now.getUTCMonth(), now.getUTCDate()));
+  return birthdate <= youngestBirthdate && birthdate >= oldestBirthdate;
 }
 
 const languageCodeSchema = z.string().refine(isValidLanguageCode, { message: "Idioma no reconocido" });
@@ -251,5 +272,41 @@ export const suggestionTargetSchema = z.object({
 export const npcSuggestResponseSchema = z.object({
   suggestions: suggestionTargetSchema,
   inconsistencies: z.array(z.string()).default([]),
+});
+
+// "Sugerir con IA" reducido para bots decorativos — solo identidad + bio (5
+// campos), sin las ~22 claves narrativas de un personaje maestro. Request
+// laxo por la misma razón que npcSuggestRequestSchema: el borrador puede
+// venir a medio llenar o vacío.
+export const decorativeBotSuggestRequestSchema = z.object({
+  freeformNotes: z.string().trim().max(1000).optional(),
+  name: z.string().trim().max(60).optional(),
+  gender: z.enum(["MALE", "FEMALE", "OTHER"]).optional(),
+  country: z.string().trim().max(60).optional(),
+  city: z.string().trim().max(100).optional(),
+  bio: z.string().trim().max(500).optional(),
+});
+export type DecorativeBotSuggestRequestInput = z.infer<typeof decorativeBotSuggestRequestSchema>;
+
+export const decorativeBotSuggestionSchema = z.object({
+  name: z.string().trim().min(1).max(60),
+  gender: z.enum(["MALE", "FEMALE", "OTHER"]),
+  // La IA calcula esto en base a una edad, pero suggestDecorativeBotProfile
+  // (bedrock.ts) siempre lo fuerza al rango antes de llegar acá con un clamp
+  // — este refine es la red de seguridad, no el mecanismo principal.
+  birthdate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida")
+    .refine((value) => isWithinAgeRange(new Date(value), DECORATIVE_BOT_MIN_AGE, DECORATIVE_BOT_MAX_AGE), {
+      message: `Debe tener entre ${DECORATIVE_BOT_MIN_AGE} y ${DECORATIVE_BOT_MAX_AGE} años`,
+    }),
+  country: z.string().refine(isValidCountryName, { message: "País no reconocido" }),
+  city: z.string().trim().min(1).max(100),
+  bio: z.string().trim().min(1).max(500),
+});
+export type DecorativeBotSuggestion = z.infer<typeof decorativeBotSuggestionSchema>;
+
+export const decorativeBotSuggestResponseSchema = z.object({
+  suggestion: decorativeBotSuggestionSchema.partial(),
 });
 export type NpcSuggestResult = z.infer<typeof npcSuggestResponseSchema>;

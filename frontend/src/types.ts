@@ -302,6 +302,29 @@ export interface ErrorLogEntry extends ErrorLogSummary {
 
 export type HandoffStatus = 'PENDING' | 'SENDING' | 'SENT' | 'FAILED'
 
+export type StaffRole = 'USER' | 'ADMIN' | 'DEV'
+
+export interface StaffMember {
+  id: string
+  email: string
+  name: string | null
+  role: StaffRole
+  createdAt: string
+}
+
+export interface StaffInviteSummary {
+  id: string
+  email: string
+  role: 'ADMIN' | 'DEV'
+  createdAt: string
+  expiresAt: string
+}
+
+export interface StaffListResponse {
+  staff: StaffMember[]
+  invites: StaffInviteSummary[]
+}
+
 export interface HandoffSummary {
   id: string
   status: HandoffStatus

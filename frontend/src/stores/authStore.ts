@@ -13,6 +13,7 @@ interface AuthState {
   staffLogin: (email: string, password: string) => Promise<void>
   register: (email: string, password: string) => Promise<RegisterResponse>
   verifyOtp: (email: string, code: string) => Promise<void>
+  acceptStaffInvite: (token: string, password: string) => Promise<void>
   resendVerification: (email: string) => Promise<{ devVerificationCode?: string }>
   requestPasswordReset: (email: string) => Promise<RequestPasswordResetResponse>
   resetPassword: (email: string, code: string, password: string) => Promise<void>
@@ -48,6 +49,10 @@ export const useAuthStore = create<AuthState>()(
       },
       verifyOtp: async (email, code) => {
         const { data } = await api.post<AuthResponse>('/auth/verify-otp', { email, code })
+        set({ accessToken: data.accessToken })
+      },
+      acceptStaffInvite: async (token, password) => {
+        const { data } = await api.post<AuthResponse>('/auth/accept-staff-invite', { token, password })
         set({ accessToken: data.accessToken })
       },
       resendVerification: async (email) => {

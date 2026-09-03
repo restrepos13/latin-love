@@ -79,6 +79,71 @@ export function passwordResetCodeEmail(code: string): string {
   });
 }
 
+const ROLE_LABEL: Record<string, string> = { DEV: "DEV", ADMIN: "ADMIN" };
+
+// Layout hermano de codeEmailLayout — un botón en vez de un código, para las
+// dos únicas transaccionales de staff (invitación, cambio de rol). Separado
+// de campaignEmail: esa lleva pie de "darse de baja" (no aplica acá, esto no
+// es marketing) y su contrato pide bodyParagraphs/unsubscribeUrl que no
+// tienen sentido para un correo operativo de una sola persona invitada.
+function staffEmailLayout(opts: { heading: string; body: string; ctaLabel?: string; ctaUrl?: string }): string {
+  const year = new Date().getFullYear();
+  const ctaHtml =
+    opts.ctaLabel && opts.ctaUrl
+      ? `<tr>
+          <td style="padding:8px 32px 0 32px;text-align:center;">
+            <a href="${opts.ctaUrl}" style="display:inline-block;background-color:#e11d48;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;padding:12px 28px;border-radius:999px;">${opts.ctaLabel}</a>
+          </td>
+        </tr>`
+      : "";
+
+  return `<!doctype html>
+<html>
+  <body style="margin:0;padding:0;background-color:#f5f4f6;font-family:${FONT_STACK};">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f5f4f6;padding:40px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="480" cellpadding="0" cellspacing="0" style="max-width:480px;width:100%;background-color:#ffffff;border-radius:16px;">
+            <tr>
+              <td style="padding:32px 32px 0 32px;text-align:center;">
+                <span style="font-size:22px;font-weight:800;color:#111827;">
+                  <span style="color:#e11d48;">&#9829;</span> Latin-love.com
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:24px 32px 28px 32px;text-align:center;">
+                <p style="margin:0 0 8px 0;font-size:18px;font-weight:700;color:#111827;">${opts.heading}</p>
+                <p style="margin:0;font-size:14px;line-height:1.6;color:#6b7280;">${opts.body}</p>
+              </td>
+            </tr>
+            ${ctaHtml}
+            <tr><td style="height:28px;"></td></tr>
+          </table>
+          <p style="margin:20px 0 0 0;font-size:12px;color:#9ca3af;">&copy; ${year} Latin-love.com</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>`;
+}
+
+export function staffInviteEmail(role: "DEV" | "ADMIN", inviteUrl: string): string {
+  return staffEmailLayout({
+    heading: `Te invitaron al equipo de Latin-love.com`,
+    body: `Te dieron acceso de <strong>${ROLE_LABEL[role]}</strong> al panel interno. Este link vence en 7 días y solo funciona una vez — elige tu contraseña para activar la cuenta.`,
+    ctaLabel: "Configurar mi cuenta",
+    ctaUrl: inviteUrl,
+  });
+}
+
+export function staffRoleChangedEmail(role: "DEV" | "ADMIN"): string {
+  return staffEmailLayout({
+    heading: "Tu acceso en Latin-love.com cambió",
+    body: `Tu cuenta ahora tiene acceso de <strong>${ROLE_LABEL[role]}</strong> al panel interno. Si no esperabas este cambio, avísale a tu equipo.`,
+  });
+}
+
 export interface CampaignEmailContent {
   heading: string;
   bodyParagraphs: string[];

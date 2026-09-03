@@ -1,6 +1,6 @@
 import { Resend } from "resend";
 import { env, resendEnabled, devCodesExposed } from "../config/env";
-import { verificationCodeEmail, passwordResetCodeEmail } from "./emailTemplates";
+import { verificationCodeEmail, passwordResetCodeEmail, staffInviteEmail, staffRoleChangedEmail } from "./emailTemplates";
 
 const resend = resendEnabled ? new Resend(env.RESEND_API_KEY) : undefined;
 
@@ -98,5 +98,37 @@ export async function sendCampaignEmail({ to, subject, html, unsubscribeUrl }: S
   });
   if (error) throw Object.assign(new Error(error.message), { statusCode: error.statusCode ?? undefined });
 
+  return { sent: true };
+}
+
+// Sin Resend configurado, el link queda solo en consola — igual que el resto
+// de correos de un solo código, para poder probar el flujo en local. A
+// diferencia de esos, acá no hay "devCode" que devolver por API: el link
+// completo con el token ya es visible en el log del servidor.
+export async function sendStaffInviteEmail(email: string, role: "DEV" | "ADMIN", inviteUrl: string): Promise<{ sent: boolean }> {
+  if (!resendEnabled || !resend) {
+    console.log(`[dev email] Staff invite for ${email} (${role}): ${inviteUrl}`);
+    return { sent: false };
+  }
+
+  await sendOrThrow({
+    to: email,
+    subject: "Te invitaron al equipo de Latin-love.com",
+    html: staffInviteEmail(role, inviteUrl),
+  });
+  return { sent: true };
+}
+
+export async function sendStaffRoleChangedEmail(email: string, role: "DEV" | "ADMIN"): Promise<{ sent: boolean }> {
+  if (!resendEnabled || !resend) {
+    console.log(`[dev email] Role change for ${email}: now ${role}`);
+    return { sent: false };
+  }
+
+  await sendOrThrow({
+    to: email,
+    subject: "Tu acceso en Latin-love.com cambió",
+    html: staffRoleChangedEmail(role),
+  });
   return { sent: true };
 }

@@ -175,6 +175,8 @@ model User {
 
   supportThread SupportThread?
 
+  staffInvitesSent StaffInvite[] @relation("StaffInviteInvitedBy")
+
   @@index([isNpc])
   @@index([createdAt])
   @@index([suspendedAt])
@@ -607,6 +609,39 @@ model ErrorLog {
   lastSeenAt      DateTime  @default(now())
 
   @@index([createdAt])
+  @@index([status])
+}
+
+enum StaffInviteStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+}
+
+// Invitación a una cuenta DEV/ADMIN nueva — separado de User a propósito: un
+// invite no es todavía una cuenta (no tiene contraseña, no debería contar en
+// ningún listado/analítica de usuarios reales), y así una invitación
+// revocada o vencida no deja una fila de User a medio crear dando vueltas.
+// Si el correo invitado YA tiene cuenta en Latin Love, admin.router.ts ni
+// siquiera crea una fila acá — sube el rol directo y avisa por correo, sin
+// necesidad de un link para "aceptar" algo que ya puede iniciar sesión.
+model StaffInvite {
+  id     String            @id @default(cuid())
+  email  String            @unique
+  role   Role
+  // Token de un solo uso, en texto plano — mismo criterio que
+  // emailVerificationCode: no es una contraseña reusable, es un secreto de
+  // corta vida pensado para gastarse una sola vez.
+  token  String            @unique
+  status StaffInviteStatus @default(PENDING)
+
+  invitedById String
+  invitedBy   User   @relation("StaffInviteInvitedBy", fields: [invitedById], references: [id], onDelete: Cascade)
+
+  expiresAt  DateTime
+  acceptedAt DateTime?
+  createdAt  DateTime  @default(now())
+
   @@index([status])
 }
 

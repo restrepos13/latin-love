@@ -5,8 +5,13 @@ import { estimateCostUsd } from "./aiPricing";
 import { z } from "zod";
 import {
   suggestionTargetSchema,
+  decorativeBotSuggestionSchema,
+  DECORATIVE_BOT_MIN_AGE,
+  DECORATIVE_BOT_MAX_AGE,
   type NpcSuggestRequestInput,
   type NpcSuggestResult,
+  type DecorativeBotSuggestRequestInput,
+  type DecorativeBotSuggestion,
 } from "../modules/admin/npc.schemas";
 import {
   campaignEmailGenerateResponseSchema,
@@ -324,6 +329,113 @@ export async function suggestNpcTraits(draft: NpcSuggestRequestInput): Promise<N
     suggestions: keepOnlyEmptyFields(structuredDraft, suggestions),
     inconsistencies: inconsistencies.success ? inconsistencies.data : [],
   };
+}
+
+const DECORATIVE_BOT_SUGGEST_SYSTEM_PROMPT = `Eres una diseñadora de personajes para Latin-love.com, una app de citas latina. Te piden generar un perfil decorativo: aparece en Descubrir/Explorar como cualquier persona real, pero nunca conversa ni hace match de verdad — solo necesita datos básicos de identidad y una bio corta, para que el equipo le elija fotos que combinen después. Responde ÚNICAMENTE con un objeto JSON válido, sin texto adicional ni bloques de código, con este formato exacto:
+{"suggestion": {"name": string, "gender": "MALE"|"FEMALE"|"OTHER", "birthdate": "YYYY-MM-DD", "country": string, "city": string, "bio": string}}
+
+Reglas:
+- Te doy la fecha actual al inicio del mensaje ("Fecha actual: YYYY-MM-DD"). Calcula "birthdate" usando esa fecha como referencia, no el año en que fuiste entrenado.
+- "birthdate" SIEMPRE debe corresponder a una edad entre ${DECORATIVE_BOT_MIN_AGE} y ${DECORATIVE_BOT_MAX_AGE} años, sin excepción — aunque el texto libre mencione otra edad, ajústala al límite más cercano dentro de ese rango.
+- Si te doy un bloque de "Información real proporcionada por el desarrollador": es la fuente de verdad, mapea ahí lo que diga (nombre, edad, ciudad, país, personalidad para la bio) — lo que no mencione, complétalo tú de forma coherente.
+- "name": nombre común y formal de una persona real de su país (el que corresponda a "country"/"city"), nunca un apodo, diminutivo o nombre "de personaje".
+- "country"/"city": un país y una ciudad reales y coherentes entre sí.
+- "bio": 1-2 frases cortas y atractivas para un perfil de citas (tope 500 caracteres) — nunca menciones que es un personaje generado ni nada fuera de personaje.
+- No inventes datos sensibles, ofensivos o discriminatorios. No agregues texto fuera del JSON.`;
+
+// Puro y exportado para poder probarlo sin un cliente de Bedrock real. La IA
+// a veces calcula mal la edad pedida en el texto libre (o el texto libre
+// mismo la pide fuera de rango) — en vez de descartar toda la sugerencia por
+// un solo campo inválido (como hace el flujo del personaje maestro), acá se
+// empuja la fecha al límite más cercano del rango: el resultado sigue siendo
+// usable y la edad mostrada en el admin sigue siendo honesta sobre a quién
+// corresponde.
+// Todo en UTC (ver el comentario junto a isWithinAgeRange en npc.schemas.ts):
+// `birthdateIso` se parsea como medianoche UTC, así que los cortes de edad
+// tienen que construirse igual — si no, en un servidor con offset negativo
+// (ej. America/Bogota) el valor exacto que este clamp produce para el límite
+// (18 o 40 años clavados) queda a unas horas de distancia del corte real y
+// decorativeBotSuggestionSchema lo rechaza pese a estar "clampeado" bien.
+export function clampBirthdateToAgeRange(
+  birthdateIso: string,
+  minAge: number,
+  maxAge: number,
+  now: Date = new Date()
+): string {
+  const birth = new Date(birthdateIso);
+  if (Number.isNaN(birth.getTime())) return birthdateIso;
+
+  const nowYear = now.getUTCFullYear();
+  const nowMonth = now.getUTCMonth();
+  const nowDate = now.getUTCDate();
+  const isoDateFor = (year: number) => `${year}-${String(nowMonth + 1).padStart(2, "0")}-${String(nowDate).padStart(2, "0")}`;
+
+  const youngestBirthdate = new Date(Date.UTC(nowYear - minAge, nowMonth, nowDate));
+  const oldestBirthdate = new Date(Date.UTC(nowYear - maxAge, nowMonth, nowDate));
+  if (birth > youngestBirthdate) return isoDateFor(nowYear - minAge);
+  if (birth < oldestBirthdate) return isoDateFor(nowYear - maxAge);
+  return birthdateIso;
+}
+
+// Versión reducida de suggestNpcTraits para bots decorativos — mismo mecanismo
+// (JSON-only, validación campo-a-campo, keepOnlyEmptyFields para no pisar lo
+// que el dev ya escribió), pero con un prompt propio de solo 5 campos en vez
+// del de 22 claves del personaje maestro, y con el clamp de edad de arriba
+// aplicado siempre antes de validar.
+export async function suggestDecorativeBotProfile(
+  draft: DecorativeBotSuggestRequestInput
+): Promise<{ suggestion: Partial<DecorativeBotSuggestion> }> {
+  const empty: { suggestion: Partial<DecorativeBotSuggestion> } = { suggestion: {} };
+  if (!client) return empty;
+
+  const { freeformNotes, ...structuredDraft } = draft;
+  const userContent = buildNpcSuggestUserContent(structuredDraft, freeformNotes, new Date().toISOString().slice(0, 10));
+
+  const command = new InvokeModelCommand({
+    modelId: env.BEDROCK_MODEL_ID,
+    contentType: "application/json",
+    accept: "application/json",
+    body: JSON.stringify({
+      anthropic_version: "bedrock-2023-05-31",
+      max_tokens: 1024,
+      system: DECORATIVE_BOT_SUGGEST_SYSTEM_PROMPT,
+      messages: [{ role: "user", content: userContent }],
+    }),
+  });
+
+  const response = await client.send(command);
+  const payload = JSON.parse(new TextDecoder().decode(response.body));
+  void recordAiUsage("decorative_bot_suggest", env.BEDROCK_MODEL_ID as string, payload.usage);
+  const text: string = payload.content?.[0]?.text ?? "";
+
+  const raw = extractJsonBlock(text) as { suggestion?: unknown } | null;
+  if (!raw || typeof raw !== "object" || typeof raw.suggestion !== "object" || raw.suggestion === null) {
+    console.error("suggestDecorativeBotProfile: respuesta de Bedrock no fue JSON extraíble", {
+      stopReason: payload.stop_reason,
+      outputTokens: payload.usage?.output_tokens,
+      textLength: text.length,
+    });
+    return empty;
+  }
+
+  const rawSuggestion = raw.suggestion as Record<string, unknown>;
+  if (typeof rawSuggestion.birthdate === "string") {
+    rawSuggestion.birthdate = clampBirthdateToAgeRange(rawSuggestion.birthdate, DECORATIVE_BOT_MIN_AGE, DECORATIVE_BOT_MAX_AGE);
+  }
+
+  const suggestion: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(rawSuggestion)) {
+    const fieldSchema = decorativeBotSuggestionSchema.shape[key as keyof typeof decorativeBotSuggestionSchema.shape];
+    if (!fieldSchema) continue;
+    const fieldParsed = fieldSchema.safeParse(value);
+    if (fieldParsed.success) {
+      suggestion[key] = fieldParsed.data;
+    } else {
+      console.error(`suggestDecorativeBotProfile: campo "${key}" inválido, se descarta`, fieldParsed.error.issues);
+    }
+  }
+
+  return { suggestion: keepOnlyEmptyFields(structuredDraft, suggestion) as Partial<DecorativeBotSuggestion> };
 }
 
 const CAMPAIGN_EMAIL_SYSTEM_PROMPT = `Eres una redactora de marketing por correo para Latin-love.com, una app de citas para la comunidad latina. Te doy una descripción breve de lo que se quiere comunicar y una categoría. Responde ÚNICAMENTE con un objeto JSON válido, sin texto adicional ni bloques de código, con este formato exacto:

@@ -10,6 +10,7 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { StaffLoginPage } from './pages/StaffLoginPage'
 import { OAuthCallbackPage } from './pages/OAuthCallbackPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
+import { AcceptStaffInvitePage } from './pages/AcceptStaffInvitePage'
 import { OnboardingPage } from './pages/OnboardingPage'
 import { DiscoverPage } from './pages/DiscoverPage'
 import { ExplorePage } from './pages/ExplorePage'
@@ -44,6 +45,7 @@ import { SecurityPage } from './pages/SecurityPage'
 import { CupidoIaPage } from './pages/CupidoIaPage'
 import { AfinidadCupidoPage } from './pages/AfinidadCupidoPage'
 import { DecorativeBotsPage } from './pages/DecorativeBotsPage'
+import { StaffPage } from './pages/admin/StaffPage'
 import { CookieConsentBanner } from './components/CookieConsentBanner'
 import { useAuthStore } from './stores/authStore'
 
@@ -72,6 +74,7 @@ export default function App() {
         <Route path="/staff-login" element={<StaffLoginPage />} />
         <Route path="/oauth-callback" element={<OAuthCallbackPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/staff-invite/:token" element={<AcceptStaffInvitePage />} />
 
         <Route
           path="/onboarding"
@@ -421,6 +424,17 @@ export default function App() {
             <ProtectedRoute>
               <RequireRole roles={['DEV']}>
                 <DecorativeBotsPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/staff"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['DEV']}>
+                <StaffPage />
               </RequireRole>
             </ProtectedRoute>
           }
