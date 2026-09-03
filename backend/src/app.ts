@@ -66,10 +66,14 @@ export function createApp() {
   // :4000) ninguna foto carga, y volvería a romperse el día que el frontend
   // viva en otro dominio. Se relaja SOLO en /uploads: son archivos públicos sin
   // autenticación y con nombre UUID, no hay nada que CORP proteja ahí.
+  // maxAge+immutable: cada subida genera un nombre uuid nuevo (ver storage.ts),
+  // nunca se sobreescribe un archivo existente, así que una vez servida, esa
+  // URL nunca cambia de contenido — sin esto express.static manda
+  // "max-age=0" por defecto y el navegador revalida cada foto en cada carga.
   app.use(
     "/uploads",
     helmet.crossOriginResourcePolicy({ policy: "cross-origin" }),
-    express.static(uploadsDir)
+    express.static(uploadsDir, { maxAge: "1y", immutable: true })
   );
 
   // Va después de /health y de los estáticos, y antes de todo lo de producto:

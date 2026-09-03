@@ -24,7 +24,7 @@ export function UpcomingEventCard() {
   return (
     <div className="overflow-hidden rounded-2xl bg-brand-50">
       {event.imageUrl && (
-        <img src={event.imageUrl} alt="" className="h-32 w-full object-cover" />
+        <img src={event.imageUrl} alt="" loading="lazy" decoding="async" className="h-32 w-full object-cover" />
       )}
       <div className="p-5">
         <p className="text-xs font-bold tracking-wide text-brand-600 uppercase">Próximo para ti</p>

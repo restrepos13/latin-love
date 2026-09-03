@@ -60,6 +60,8 @@ export function SwipeCard({ candidate, isTop, onSwipe, exitDirection }: SwipeCar
         <img
           src={photo.url}
           alt={candidate.name}
+          loading="lazy"
+          decoding="async"
           className="pointer-events-none h-full w-full object-cover"
           draggable={false}
         />

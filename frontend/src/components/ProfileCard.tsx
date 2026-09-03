@@ -29,7 +29,7 @@ export function ProfileCard({
   return (
     <div className={`relative overflow-hidden rounded-2xl bg-gray-100 ${className}`}>
       {photo ? (
-        <img src={photo.url} alt={name} className="h-full w-full object-cover" />
+        <img src={photo.url} alt={name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
       ) : (
         <div className="flex h-full w-full items-center justify-center text-gray-400">Sin foto</div>
       )}

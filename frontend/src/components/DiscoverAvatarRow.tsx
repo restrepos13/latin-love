@@ -35,7 +35,7 @@ export function DiscoverAvatarRow({ candidates }: { candidates: Candidate[] }) {
           >
             <span className="h-14 w-14 overflow-hidden rounded-full ring-2 ring-brand-100">
               {photo ? (
-                <img src={photo.url} alt={candidate.name} className="h-full w-full object-cover" />
+                <img src={photo.url} alt={candidate.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
               ) : (
                 <PhotoPlaceholder tone="rose" className="h-full w-full" />
               )}

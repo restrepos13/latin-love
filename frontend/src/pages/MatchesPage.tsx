@@ -74,6 +74,8 @@ function ConversationPane({
             <img
               src={match.otherUser.photoUrl}
               alt={match.otherUser.name}
+              loading="lazy"
+              decoding="async"
               className="h-10 w-10 rounded-full object-cover"
             />
           ) : (
@@ -300,6 +302,8 @@ export function MatchesPage() {
                         <img
                           src={match.otherUser.photoUrl}
                           alt={match.otherUser.name}
+                          loading="lazy"
+                          decoding="async"
                           className="h-12 w-12 rounded-full object-cover"
                         />
                       ) : (

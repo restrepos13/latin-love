@@ -274,7 +274,7 @@ export function AfinidadCupidoPage() {
                     >
                       <div className="relative aspect-[4/5] w-full bg-gray-100">
                         {photoUrl ? (
-                          <img src={photoUrl} alt={card.name} className="h-full w-full object-cover" />
+                          <img src={photoUrl} alt={card.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                         ) : (
                           <div className="flex h-full w-full items-center justify-center text-gray-400">Sin foto</div>
                         )}

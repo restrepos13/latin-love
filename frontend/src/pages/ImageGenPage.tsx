@@ -191,7 +191,7 @@ export function ImageGenPage() {
 
         {image && (
           <div className="mt-4 rounded-xl bg-white p-4 shadow-sm">
-            <img src={image} alt="Imagen generada" className="w-full rounded-lg" />
+            <img src={image} alt="Imagen generada" loading="lazy" decoding="async" className="w-full rounded-lg" />
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <a
                 href={image}

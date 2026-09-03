@@ -155,7 +155,7 @@ export function CommunityPage() {
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full">
               {myAvatar ? (
-                <img src={myAvatar} alt="Tú" className="h-full w-full object-cover" />
+                <img src={myAvatar} alt="Tú" loading="lazy" decoding="async" className="h-full w-full object-cover" />
               ) : (
                 <PhotoPlaceholder tone="brand" className="h-full w-full" />
               )}
@@ -241,6 +241,8 @@ export function CommunityPage() {
                         <img
                           src={item.author.photoUrl}
                           alt={item.author.name}
+                          loading="lazy"
+                          decoding="async"
                           className="h-10 w-10 rounded-full object-cover"
                         />
                       ) : (
@@ -337,6 +339,8 @@ export function CommunityPage() {
                               <img
                                 src={comment.author.photoUrl}
                                 alt={comment.author.name}
+                                loading="lazy"
+                                decoding="async"
                                 className="h-full w-full object-cover"
                               />
                             ) : (

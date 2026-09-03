@@ -114,6 +114,8 @@ export function SwipeDeck() {
             src={nextPhotoUrl}
             alt=""
             aria-hidden="true"
+            loading="lazy"
+            decoding="async"
             className="absolute -bottom-4 -right-2 h-14 w-14 rounded-full object-cover ring-4 ring-white shadow-lg"
           />
         )}

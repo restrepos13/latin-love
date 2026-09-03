@@ -166,7 +166,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="flex items-center gap-3 px-2">
               <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full">
                 {me.photoUrl ? (
-                  <img src={me.photoUrl} alt={me.name} className="h-full w-full object-cover" />
+                  <img src={me.photoUrl} alt={me.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 ) : (
                   <PhotoPlaceholder tone="brand" className="h-full w-full" />
                 )}
@@ -199,7 +199,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {me && (
           <div className="h-9 w-9 overflow-hidden rounded-full">
             {me.photoUrl ? (
-              <img src={me.photoUrl} alt={me.name} className="h-full w-full object-cover" />
+              <img src={me.photoUrl} alt={me.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
             ) : (
               <PhotoPlaceholder tone="brand" className="h-full w-full" />
             )}

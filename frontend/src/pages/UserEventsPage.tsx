@@ -167,7 +167,7 @@ export function UserEventsPage() {
                 <div key={event.id} className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm">
                   <div className="relative h-40 w-full shrink-0">
                     {event.imageUrl ? (
-                      <img src={event.imageUrl} alt={event.title} className="h-full w-full object-cover" />
+                      <img src={event.imageUrl} alt={event.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-200 to-gray-300">
                         <span className="text-3xl" aria-hidden>
@@ -197,6 +197,8 @@ export function UserEventsPage() {
                             <img
                               src={event.organizer.photoUrl}
                               alt={event.organizer.name}
+                              loading="lazy"
+                              decoding="async"
                               className="h-full w-full object-cover"
                             />
                           ) : null}

@@ -17,7 +17,7 @@ export function NextInQueueCard({ candidates }: { candidates: Candidate[] }) {
             <li key={candidate.id} className="flex items-center gap-3">
               <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full">
                 {photo ? (
-                  <img src={photo.url} alt={candidate.name} className="h-full w-full object-cover" />
+                  <img src={photo.url} alt={candidate.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 ) : (
                   <PhotoPlaceholder tone="rose" className="h-full w-full" />
                 )}

@@ -67,7 +67,7 @@ export function NpcPhotoManager({ npcId }: { npcId: string }) {
         <div className="flex flex-wrap gap-2">
           {photos.map((photo) => (
             <div key={photo.id} className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-lg">
-              <img src={photo.url} alt="" className="h-full w-full object-cover" />
+              <img src={photo.url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
               {photo.isPrimary && (
                 <span className="absolute bottom-0.5 left-0.5 rounded bg-black/60 px-1 text-[9px] font-semibold text-white">
                   Principal

@@ -95,7 +95,7 @@ export function MatchModal({ match, onClose }: MatchModalProps) {
             className="z-10 h-28 w-28 overflow-hidden rounded-full ring-4 ring-white shadow-lg"
           >
             {myPhotoUrl ? (
-              <img src={myPhotoUrl} alt="Tú" className="h-full w-full object-cover" />
+              <img src={myPhotoUrl} alt="Tú" loading="lazy" decoding="async" className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-gray-200 text-gray-400">
                 Tú
@@ -122,6 +122,8 @@ export function MatchModal({ match, onClose }: MatchModalProps) {
               <img
                 src={match.otherUser.photoUrl}
                 alt={match.otherUser.name}
+                loading="lazy"
+                decoding="async"
                 className="h-full w-full object-cover"
               />
             ) : (
