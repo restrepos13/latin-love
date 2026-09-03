@@ -15,13 +15,17 @@ export const upsertProfileSchema = z
   .object({
     name: z.string().min(1),
     birthdate: z.coerce.date().refine(isAtLeastMinAge, { message: "Debes tener al menos 18 años" }),
-    gender: z.enum(["MALE", "FEMALE", "OTHER"]),
+    gender: z.enum(["MALE", "FEMALE", "TRANS", "OTHER"]),
+    // Distinta de gender a propósito (quién soy vs. a quién me atrae) — ver
+    // el comentario del enum Orientation en schema.prisma. Nullable porque
+    // nadie debe quedar obligado a declararla.
+    orientation: z.enum(["HETEROSEXUAL", "HOMOSEXUAL", "BISEXUAL", "OTHER"]).nullable().optional(),
     bio: z.string().optional(),
     country: z.string().refine(isValidCountryName, { message: "País no reconocido" }).optional(),
     city: z.string().min(1).max(100).optional(),
     lat: z.number().optional(),
     lng: z.number().optional(),
-    preferredGenders: z.array(z.enum(["MALE", "FEMALE", "OTHER"])).default([]),
+    preferredGenders: z.array(z.enum(["MALE", "FEMALE", "TRANS", "OTHER"])).default([]),
     minAge: z.number().int().min(18).default(18),
     maxAge: z.number().int().max(99).default(99),
     maxDistanceKm: z.number().int().positive().default(50),

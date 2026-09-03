@@ -24,13 +24,16 @@ function GenderPill({ label, active, onClick }: { label: string; active: boolean
   )
 }
 
-// Mismo patrón de mutua-exclusión que ya usa OnboardingPage para esta misma
-// preferencia — "Todos" es un atajo para las dos, no una tercera opción real
-// en Profile.preferredGenders.
+// "Ambos" y "Todos" son deliberadamente distintos: Ambos es solo mujeres+hombres
+// (el caso más común), Todos es el espectro completo de Gender, TRANS y OTHER
+// incluidos — antes "Todos" en realidad excluía OTHER por un descuido, dejando
+// a esos perfiles fuera del feed de cualquiera que lo hubiera elegido.
+const ALL_GENDERS: Gender[] = ['MALE', 'FEMALE', 'TRANS', 'OTHER']
 const GENDER_PRESETS: { label: string; genders: Gender[] }[] = [
   { label: 'Mujeres', genders: ['FEMALE'] },
   { label: 'Hombres', genders: ['MALE'] },
-  { label: 'Todos', genders: ['MALE', 'FEMALE'] },
+  { label: 'Ambos', genders: ['MALE', 'FEMALE'] },
+  { label: 'Todos', genders: ALL_GENDERS },
 ]
 
 export function AdvancedFiltersModal({ onClose, onApplied }: AdvancedFiltersModalProps) {
@@ -135,7 +138,7 @@ export function AdvancedFiltersModal({ onClose, onApplied }: AdvancedFiltersModa
 
             <div>
               <p className="text-sm font-bold text-gray-800">Sexo</p>
-              <div className="mt-2 flex gap-2">
+              <div className="mt-2 flex flex-wrap gap-2">
                 {GENDER_PRESETS.map((preset) => (
                   <GenderPill
                     key={preset.label}

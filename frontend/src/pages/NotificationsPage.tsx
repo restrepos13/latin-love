@@ -20,6 +20,7 @@ const TYPE_DISPLAY: Record<NotificationType, { icon: string; header: string; tag
   RECOMMENDATION: { icon: '✨', header: 'Nueva recomendación', tagline: 'Tienen mucho en común' },
   MESSAGE: { icon: '💬', header: 'Nuevo mensaje', tagline: 'Te escribieron' },
   MESSAGE_REQUEST: { icon: '💌', header: 'Quiere conocerte', tagline: 'Alguien te escribió primero' },
+  MISSED_LIKE: { icon: '😳', header: 'Fechazo perdido', tagline: 'Le gustabas a alguien que rechazaste' },
 }
 
 // El id del otro usuario/candidato viaja implícito en linkPath (que ya
@@ -205,7 +206,7 @@ export function NotificationsPage() {
                     </>
                   )}
 
-                  {notification.type === 'RECOMMENDATION' && (
+                  {(notification.type === 'RECOMMENDATION' || notification.type === 'MISSED_LIKE') && (
                     <button
                       type="button"
                       onClick={() => handleViewProfile(notification)}

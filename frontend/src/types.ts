@@ -1,4 +1,8 @@
-export type Gender = 'MALE' | 'FEMALE' | 'OTHER'
+export type Gender = 'MALE' | 'FEMALE' | 'TRANS' | 'OTHER'
+
+// Distinta de Gender a propósito: quién soy vs. a quién me atrae. Nullable —
+// nadie queda obligado a declararla.
+export type Orientation = 'HETEROSEXUAL' | 'HOMOSEXUAL' | 'BISEXUAL' | 'OTHER'
 
 export type Intention = 'RELATIONSHIP' | 'CASUAL' | 'INTERCULTURAL' | 'NEW_EXPERIENCES'
 
@@ -32,6 +36,7 @@ export interface Profile {
   name: string
   birthdate: string
   gender: Gender
+  orientation: Orientation | null
   bio: string
   country: string | null
   city: string | null
@@ -80,6 +85,7 @@ export interface ProfileUpdateInput {
   name: string
   birthdate: string
   gender: Gender
+  orientation?: Orientation | null
   bio: string
   country?: string
   city?: string
@@ -631,6 +637,7 @@ export type NotificationType =
   | 'MESSAGE_REQUEST'
   | 'PENDING_MATCH'
   | 'RECOMMENDATION'
+  | 'MISSED_LIKE'
 
 export interface AppNotification {
   id: string

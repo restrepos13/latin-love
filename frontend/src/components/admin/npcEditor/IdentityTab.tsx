@@ -48,6 +48,7 @@ export function IdentityTab({ draft, update }: TabProps) {
             >
               <option value="FEMALE">Femenino</option>
               <option value="MALE">Masculino</option>
+              <option value="TRANS">Trans</option>
               <option value="OTHER">Otro</option>
             </select>
           </Field>

@@ -23,6 +23,10 @@ const swipeSchema = z.object({
 // rangos ya produce esa sensación la mayoría de las veces.
 const DECORATIVE_REJECT_DELAY_RANGE_MS: [number, number] = [5 * 60_000, 3 * 60 * 60_000];
 const FEATURED_MATCH_DELAY_RANGE_MS: [number, number] = [60 * 60_000, 36 * 60 * 60_000];
+// Aviso retroactivo ("ya se había interesado en ti") cuando rechazan a la
+// destacada — más corto que su rango normal de match porque acá no hay
+// nadie "decidiendo" nada, es solo el sistema revelando algo que ya pasó.
+const MISSED_LIKE_NOTIFY_DELAY_RANGE_MS: [number, number] = [10 * 60_000, 6 * 60 * 60_000];
 
 function randomDelayMs([min, max]: [number, number]): number {
   return Math.floor(min + Math.random() * (max - min));
@@ -63,15 +67,8 @@ router.post(
 
     if (fromUserId === toUserId) throw new HttpError(400, "Cannot swipe on yourself");
 
-    if (action !== "LIKE") {
-      await prisma.swipe.upsert({
-        where: { fromUserId_toUserId: { fromUserId, toUserId } },
-        create: { fromUserId, toUserId, action },
-        update: { action },
-      });
-      return res.json({ matched: false });
-    }
-
+    // Movido antes del branch LIKE/PASS: un PASS a la destacada también
+    // necesita saber que es NPC (para el aviso retroactivo de abajo).
     const toUser = await prisma.user.findUnique({
       where: { id: toUserId },
       select: {
@@ -80,6 +77,52 @@ router.post(
         profile: { select: { country: true } },
       },
     });
+
+    if (action !== "LIKE") {
+      await prisma.swipe.upsert({
+        where: { fromUserId_toUserId: { fromUserId, toUserId } },
+        create: { fromUserId, toUserId, action },
+        update: { action },
+      });
+
+      if (toUser?.isNpc && toUser.npcProfile?.matchBehavior === "FEATURED_MATCH") {
+        // Mismo mecanismo de espera que su respuesta normal (cola + scheduler)
+        // para que se sienta como que el sistema recién "se entera", no como
+        // un bot avisando en el mismo segundo del rechazo.
+        const dueAt = new Date(Date.now() + randomDelayMs(MISSED_LIKE_NOTIFY_DELAY_RANGE_MS));
+        await prisma.npcSwipeQueue.upsert({
+          where: { npcUserId_realUserId: { npcUserId: toUserId, realUserId: fromUserId } },
+          create: { npcUserId: toUserId, realUserId: fromUserId, action: "NOTIFY_REGRET", dueAt },
+          update: {}, // ya había una fila encolada (ej. un like previo aún sin resolver) — no la pisa
+        });
+      } else if (!toUser?.isNpc) {
+        // Mismo aviso, pero entre personas reales: si a quien acabas de
+        // rechazar ya te había dado like (ej. estaba en "Te dieron Like" y
+        // lo rechazaste desde Descubrir sin verlo ahí), es instantáneo — acá
+        // no hay ningún personaje "decidiendo" nada, es un hecho que ya
+        // había pasado antes de este swipe.
+        const reverseLikeAlready = await prisma.swipe.findUnique({
+          where: { fromUserId_toUserId: { fromUserId: toUserId, toUserId: fromUserId } },
+        });
+        if (reverseLikeAlready?.action === "LIKE") {
+          const rejectedProfile = await prisma.profile.findUnique({
+            where: { userId: toUserId },
+            select: { name: true },
+          });
+          void createNotification({
+            userId: fromUserId,
+            type: "MISSED_LIKE",
+            title: "Fechazo perdido",
+            body: rejectedProfile?.name
+              ? `${rejectedProfile.name} ya te había dado like antes de que lo rechazaras.`
+              : "Alguien que rechazaste ya te había dado like.",
+            linkPath: `/discover/${toUserId}`,
+          });
+        }
+      }
+
+      return res.json({ matched: false });
+    }
 
     if (toUser?.isNpc) {
       // Un bot nunca reciproca al instante — registro mi like y encolo su

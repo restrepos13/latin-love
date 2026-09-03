@@ -10,6 +10,18 @@ datasource db {
 enum Gender {
   MALE
   FEMALE
+  TRANS
+  OTHER
+}
+
+// Orientación sexual — distinta de Gender a propósito: son dos preguntas
+// distintas (quién soy / a quién me atrae), no la misma cosa con más
+// opciones. Nullable porque es un dato sensible que nadie debe quedar
+// obligado a declarar — los perfiles existentes simplemente no lo tienen.
+enum Orientation {
+  HETEROSEXUAL
+  HOMOSEXUAL
+  BISEXUAL
   OTHER
 }
 
@@ -48,6 +60,7 @@ enum NotificationType {
   MESSAGE_REQUEST
   PENDING_MATCH // match activo, cero mensajes, pasó el tiempo prudente
   RECOMMENDATION // candidato de alta afinidad nunca contactado
+  MISSED_LIKE // rechazaste a alguien que ya te había dado like
 }
 
 enum BugStatus {
@@ -188,6 +201,7 @@ model Profile {
   name             String
   birthdate        DateTime
   gender           Gender
+  orientation      Orientation?
   bio              String?
   country          String?
   city             String?
@@ -799,6 +813,11 @@ model Event {
 enum NpcSwipeQueueAction {
   LIKE
   PASS
+  // No es una respuesta futura de swipe — es un aviso retroactivo ("ya se
+  // había interesado en ti") para cuando rechazan al bot destacado. Vive en
+  // la misma cola porque ya tiene reintentos/dueAt/scheduler resueltos; solo
+  // cambia qué hace resolveRow con la fila (ver npcSwipeScheduler.ts).
+  NOTIFY_REGRET
 }
 
 enum NpcReplyKind {

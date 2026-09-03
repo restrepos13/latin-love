@@ -60,7 +60,7 @@ export function buildRomanticEligibilityWhere(
             profile: {
               is: {
                 gender: myProfile.preferredGenders.length
-                  ? { in: myProfile.preferredGenders as ("MALE" | "FEMALE" | "OTHER")[] }
+                  ? { in: myProfile.preferredGenders as ("MALE" | "FEMALE" | "TRANS" | "OTHER")[] }
                   : undefined,
                 birthdate: {
                   gte: yearsAgo(myProfile.maxAge),

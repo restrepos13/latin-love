@@ -8,9 +8,17 @@ import { LANGUAGES } from '../lib/languages'
 import { formatLocationLabel } from '../lib/location'
 import { INTENTION_OPTIONS } from '../lib/intentions'
 import { calculateAge } from '../lib/age'
-import type { Gender, Intention, Interest, Photo, Profile, ProfileUpdateInput } from '../types'
+import type { Gender, Intention, Interest, Orientation, Photo, Profile, ProfileUpdateInput } from '../types'
 
-const GENDER_OPTIONS: Gender[] = ['MALE', 'FEMALE', 'OTHER']
+const GENDER_OPTIONS: Gender[] = ['MALE', 'FEMALE', 'TRANS', 'OTHER']
+const GENDER_LABEL: Record<Gender, string> = { FEMALE: 'Mujer', MALE: 'Hombre', TRANS: 'Trans', OTHER: 'Otro' }
+const ORIENTATION_OPTIONS: Orientation[] = ['HETEROSEXUAL', 'HOMOSEXUAL', 'BISEXUAL', 'OTHER']
+const ORIENTATION_LABEL: Record<Orientation, string> = {
+  HETEROSEXUAL: 'Heterosexual',
+  HOMOSEXUAL: 'Homosexual',
+  BISEXUAL: 'Bisexual',
+  OTHER: 'Otra',
+}
 // Puramente visual: cuántas casillas muestra la cuadrícula de fotos antes de
 // que todas estén llenas. No es un tope real — si alguien ya tiene más
 // (ej. datos de prueba), se muestran todas igual, solo no se ofrecen "+" de más.
@@ -99,6 +107,7 @@ export function ProfilePage() {
   const [name, setName] = useState('')
   const [birthdate, setBirthdate] = useState('')
   const [gender, setGender] = useState<Gender>('OTHER')
+  const [orientation, setOrientation] = useState<Orientation | ''>('')
   const [bio, setBio] = useState('')
   const [country, setCountry] = useState<string | null>(null)
   const [city, setCity] = useState<string | null>(null)
@@ -129,6 +138,7 @@ export function ProfilePage() {
         setName(profile.name)
         setBirthdate(profile.birthdate?.slice(0, 10) ?? '')
         setGender(profile.gender)
+        setOrientation(profile.orientation ?? '')
         setBio(profile.bio ?? '')
         setCountry(profile.country)
         setCity(profile.city)
@@ -245,6 +255,7 @@ export function ProfilePage() {
         name,
         birthdate,
         gender,
+        orientation: orientation || null,
         bio,
         lat: location?.lat,
         lng: location?.lng,
@@ -302,7 +313,7 @@ export function ProfilePage() {
               <div className="mt-2 flex flex-wrap gap-3">
                 {photos.map((photo) => (
                   <div key={photo.id} className="relative h-24 w-24 overflow-hidden rounded-lg">
-                    <img src={photo.url} alt="" className="h-full w-full object-cover" />
+                    <img src={photo.url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                     <button
                       type="button"
                       onClick={() => handleDeletePhoto(photo.id)}
@@ -360,7 +371,23 @@ export function ProfilePage() {
               >
                 {GENDER_OPTIONS.map((option) => (
                   <option key={option} value={option}>
-                    {option}
+                    {GENDER_LABEL[option]}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700">Orientación sexual (opcional)</label>
+              <select
+                value={orientation}
+                onChange={(event) => setOrientation(event.target.value as Orientation | '')}
+                className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
+              >
+                <option value="">Prefiero no decir</option>
+                {ORIENTATION_OPTIONS.map((option) => (
+                  <option key={option} value={option}>
+                    {ORIENTATION_LABEL[option]}
                   </option>
                 ))}
               </select>
@@ -400,7 +427,7 @@ export function ProfilePage() {
                       checked={preferredGenders.includes(option)}
                       onChange={() => togglePreferredGender(option)}
                     />
-                    {option}
+                    {GENDER_LABEL[option]}
                   </label>
                 ))}
               </div>
@@ -529,7 +556,7 @@ export function ProfilePage() {
             en las tarjetas de Descubrir — mismo patrón visual en toda la app. */}
         <div className="relative mt-6 aspect-[4/3] w-full overflow-hidden rounded-2xl bg-gray-100 sm:aspect-[16/10]">
           {heroPhoto ? (
-            <img src={heroPhoto.url} alt={name} className="h-full w-full object-cover" />
+            <img src={heroPhoto.url} alt={name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
           ) : (
             <PhotoPlaceholder tone="brand" className="h-full w-full" />
           )}
@@ -599,7 +626,7 @@ export function ProfilePage() {
           <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
             {photos.map((photo) => (
               <div key={photo.id} className="group relative aspect-square overflow-hidden rounded-lg">
-                <img src={photo.url} alt="" className="h-full w-full object-cover" />
+                <img src={photo.url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 <button
                   type="button"
                   onClick={() => handleDeletePhoto(photo.id)}

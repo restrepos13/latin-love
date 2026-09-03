@@ -1,6 +1,7 @@
 import { prisma } from "./prisma";
 import { notifyMatchActivated } from "../modules/discovery/matchEvents";
 import { scheduleNpcReplyIfApplicable } from "../modules/npc/npc.service";
+import { createNotification } from "../modules/notifications/notifications.service";
 import { reportError } from "./reportError";
 
 // Mismo patrón que campaignSender.ts (Postgres, sin cola/Redis) — timer único
@@ -20,7 +21,7 @@ interface ClaimedRow {
   id: string;
   npcUserId: string;
   realUserId: string;
-  action: "LIKE" | "PASS";
+  action: "LIKE" | "PASS" | "NOTIFY_REGRET";
 }
 
 // Reclamo atómico — igual que claimBatch en campaignSender.ts: Prisma no
@@ -52,6 +53,25 @@ async function reclaimStuck(): Promise<void> {
 }
 
 async function resolveRow(row: ClaimedRow): Promise<void> {
+  // No es un swipe del NPC — el PASS real de la persona ya se guardó al
+  // instante en swipes.router.ts. Esto solo entrega el aviso retroactivo,
+  // así que sale antes de tocar la tabla Swipe (crear una fila NPC→persona
+  // acá inventaría una interacción que nunca pasó).
+  if (row.action === "NOTIFY_REGRET") {
+    const npcProfile = await prisma.profile.findUnique({ where: { userId: row.npcUserId }, select: { name: true } });
+    void createNotification({
+      userId: row.realUserId,
+      type: "MISSED_LIKE",
+      title: "Fechazo perdido",
+      body: npcProfile?.name
+        ? `Rechazaste a ${npcProfile.name}, pero ya se había interesado en ti.`
+        : "Rechazaste a alguien que ya se había interesado en ti.",
+      linkPath: `/discover/${row.npcUserId}`,
+    });
+    await prisma.npcSwipeQueue.delete({ where: { id: row.id } }).catch(() => {});
+    return;
+  }
+
   await prisma.swipe.upsert({
     where: { fromUserId_toUserId: { fromUserId: row.npcUserId, toUserId: row.realUserId } },
     create: { fromUserId: row.npcUserId, toUserId: row.realUserId, action: row.action },

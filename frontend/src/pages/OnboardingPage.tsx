@@ -118,7 +118,7 @@ function ProfilePreviewCard({
   return (
     <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-gray-100">
       {photo ? (
-        <img src={photo.url} alt={name} className="h-full w-full object-cover" />
+        <img src={photo.url} alt={name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
       ) : (
         <div className="flex h-full w-full items-center justify-center text-gray-400">Sin foto</div>
       )}
@@ -636,9 +636,10 @@ export function OnboardingPage() {
 
               <form onSubmit={handleAboutSubmit} className="mt-8 max-w-sm">
                 <p className="text-sm font-bold text-gray-900">Soy</p>
-                <div className="mt-2 flex gap-2">
+                <div className="mt-2 flex flex-wrap gap-2">
                   <PillButton label="Mujer" active={gender === 'FEMALE'} onClick={() => setGender('FEMALE')} />
                   <PillButton label="Hombre" active={gender === 'MALE'} onClick={() => setGender('MALE')} />
+                  <PillButton label="Trans" active={gender === 'TRANS'} onClick={() => setGender('TRANS')} />
                   <PillButton label="Otro" active={gender === 'OTHER'} onClick={() => setGender('OTHER')} />
                 </div>
 
@@ -655,14 +656,19 @@ export function OnboardingPage() {
                     onClick={() => setPreferredGenders(['MALE'])}
                   />
                   <PillButton
+                    label="Trans"
+                    active={preferredGenders.length === 1 && preferredGenders[0] === 'TRANS'}
+                    onClick={() => setPreferredGenders(['TRANS'])}
+                  />
+                  <PillButton
                     label="Otro"
                     active={preferredGenders.length === 1 && preferredGenders[0] === 'OTHER'}
                     onClick={() => setPreferredGenders(['OTHER'])}
                   />
                   <PillButton
                     label="Todos"
-                    active={preferredGenders.length === 3}
-                    onClick={() => setPreferredGenders(['MALE', 'FEMALE', 'OTHER'])}
+                    active={preferredGenders.length === 4}
+                    onClick={() => setPreferredGenders(['MALE', 'FEMALE', 'TRANS', 'OTHER'])}
                   />
                 </div>
 
@@ -780,7 +786,7 @@ export function OnboardingPage() {
                   <div className="mb-4 flex flex-wrap gap-3">
                     {photos.map((photo) => (
                       <div key={photo.id} className="relative h-24 w-24 overflow-hidden rounded-lg">
-                        <img src={photo.url} alt="" className="h-full w-full object-cover" />
+                        <img src={photo.url} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                         <button
                           type="button"
                           onClick={() => handleDeletePhoto(photo.id)}

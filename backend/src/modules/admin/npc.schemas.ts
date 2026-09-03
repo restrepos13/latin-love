@@ -129,7 +129,7 @@ export type DefiningEvent = z.infer<typeof definingEventSchema>;
 export const npcProfileSchema = z.object({
   name: z.string().trim().min(1).max(60),
   birthdate: z.coerce.date().refine(isAtLeastMinAge, { message: "El personaje debe tener al menos 18 años" }),
-  gender: z.enum(["MALE", "FEMALE", "OTHER"]),
+  gender: z.enum(["MALE", "FEMALE", "TRANS", "OTHER"]),
   bio: z.string().trim().max(500).optional(),
   // Vacío = "sin especificar", igual que el resto de campos .optional() de
   // este formulario — antes cualquier valor (incluido "") tenía que pasar
@@ -208,7 +208,7 @@ export const npcSuggestRequestSchema = z.object({
   // vez de solo generar contenido genérico a partir del borrador estructurado.
   freeformNotes: z.string().trim().max(4000).optional(),
   name: z.string().trim().max(60).optional(),
-  gender: z.enum(["MALE", "FEMALE", "OTHER"]).optional(),
+  gender: z.enum(["MALE", "FEMALE", "TRANS", "OTHER"]).optional(),
   archetype: z.string().trim().max(60).optional(),
   personality: z.string().trim().max(1000).optional(),
   backstory: z.string().trim().max(2000).optional(),
@@ -238,7 +238,7 @@ export type NpcSuggestRequestInput = z.infer<typeof npcSuggestRequestSchema>;
 
 export const suggestionTargetSchema = z.object({
   name: z.string().trim().min(1).max(60).optional(),
-  gender: z.enum(["MALE", "FEMALE", "OTHER"]).optional(),
+  gender: z.enum(["MALE", "FEMALE", "TRANS", "OTHER"]).optional(),
   birthdate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha inválida")
@@ -281,7 +281,7 @@ export const npcSuggestResponseSchema = z.object({
 export const decorativeBotSuggestRequestSchema = z.object({
   freeformNotes: z.string().trim().max(1000).optional(),
   name: z.string().trim().max(60).optional(),
-  gender: z.enum(["MALE", "FEMALE", "OTHER"]).optional(),
+  gender: z.enum(["MALE", "FEMALE", "TRANS", "OTHER"]).optional(),
   country: z.string().trim().max(60).optional(),
   city: z.string().trim().max(100).optional(),
   bio: z.string().trim().max(500).optional(),
@@ -290,7 +290,7 @@ export type DecorativeBotSuggestRequestInput = z.infer<typeof decorativeBotSugge
 
 export const decorativeBotSuggestionSchema = z.object({
   name: z.string().trim().min(1).max(60),
-  gender: z.enum(["MALE", "FEMALE", "OTHER"]),
+  gender: z.enum(["MALE", "FEMALE", "TRANS", "OTHER"]),
   // La IA calcula esto en base a una edad, pero suggestDecorativeBotProfile
   // (bedrock.ts) siempre lo fuerza al rango antes de llegar acá con un clamp
   // — este refine es la red de seguridad, no el mecanismo principal.

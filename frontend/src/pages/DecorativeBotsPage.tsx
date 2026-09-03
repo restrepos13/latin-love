@@ -21,7 +21,7 @@ const PLACEHOLDER_SYSTEM_PROMPT = 'Perfil decorativo — no participa en convers
 
 interface FormState {
   name: string
-  gender: 'MALE' | 'FEMALE' | 'OTHER'
+  gender: 'MALE' | 'FEMALE' | 'TRANS' | 'OTHER'
   birthdate: string
   country: string
   city: string
@@ -39,7 +39,7 @@ const EMPTY_FORM: FormState = {
 
 interface DecorativeBotSuggestion {
   name?: string
-  gender?: 'MALE' | 'FEMALE' | 'OTHER'
+  gender?: 'MALE' | 'FEMALE' | 'TRANS' | 'OTHER'
   birthdate?: string
   country?: string
   city?: string
@@ -237,6 +237,7 @@ export function DecorativeBotsPage() {
               >
                 <option value="FEMALE">Femenino</option>
                 <option value="MALE">Masculino</option>
+                <option value="TRANS">Trans</option>
                 <option value="OTHER">Otro</option>
               </select>
             </label>
@@ -326,7 +327,7 @@ export function DecorativeBotsPage() {
                 <div key={bot.id} className="group relative overflow-hidden rounded-xl bg-white shadow-sm">
                   <div className={`relative aspect-[3/4] w-full ${bot.active ? '' : 'opacity-50 grayscale'}`}>
                     {bot.photoUrl ? (
-                      <img src={bot.photoUrl} alt={bot.name ?? ''} className="h-full w-full object-cover" />
+                      <img src={bot.photoUrl} alt={bot.name ?? ''} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                     ) : (
                       <>
                         <PhotoPlaceholder tone="slate" className="h-full w-full" />

@@ -47,35 +47,38 @@ async function buildLikesResponse(
 
   const matcher = createMatcher(myProfile);
 
-  const cards = (
-    await Promise.all(
-      users
-        .filter((user) => user.profile)
-        .map(async (user) => {
-          const profile = user.profile!;
-          const score =
-            matcher.sharedInterests(profile).length +
-            matcher.sharedIntentions(profile).length +
-            matcher.sharedLanguages(profile).length;
-          const photos = await resolvePhotos(user.photos);
-          return {
-            id: user.id,
-            name: profile.name,
-            country: profile.country ?? undefined,
-            city: profile.city ?? undefined,
-            photos,
-            interests: [...profile.interests.map((interest) => interest.label), ...profile.customTags],
-            affinity: affinityFromScore(score),
-          };
-        })
-    )
-  )
+  // La afinidad se calcula para todo el pool (barato: solo cuenta señales ya
+  // cargadas en memoria) porque el filtro y el total dependen de eso — pero
+  // resolvePhotos (firma una URL de S3 por foto) se pospone hasta después de
+  // paginar. Antes se firmaban hasta LIKES_POOL_SIZE=200 fotos para devolver
+  // una sola página de 10, un desperdicio que crece con cada like que exista
+  // en el sistema.
+  const scored = users
+    .filter((user) => user.profile)
+    .map((user) => {
+      const profile = user.profile!;
+      const score =
+        matcher.sharedInterests(profile).length +
+        matcher.sharedIntentions(profile).length +
+        matcher.sharedLanguages(profile).length;
+      return {
+        id: user.id,
+        name: profile.name,
+        country: profile.country ?? undefined,
+        city: profile.city ?? undefined,
+        photos: user.photos,
+        interests: [...profile.interests.map((interest) => interest.label), ...profile.customTags],
+        affinity: affinityFromScore(score),
+      };
+    })
     .filter((card) => !affinityFilter || card.affinity === affinityFilter)
     .sort((a, b) => (orderIndex.get(a.id) ?? 0) - (orderIndex.get(b.id) ?? 0));
 
-  const total = cards.length;
+  const total = scored.length;
   const start = (page - 1) * PAGE_SIZE;
-  const items = cards.slice(start, start + PAGE_SIZE);
+  const items = await Promise.all(
+    scored.slice(start, start + PAGE_SIZE).map(async (card) => ({ ...card, photos: await resolvePhotos(card.photos) }))
+  );
 
   return { items, total, page, pageSize: PAGE_SIZE, hasMore: start + PAGE_SIZE < total };
 }
@@ -86,6 +89,42 @@ async function loadBlockedIds(userId: string): Promise<Set<string>> {
     select: { userId: true, blockedUserId: true },
   });
   return new Set(blocks.map((block) => (block.userId === userId ? block.blockedUserId : block.userId)));
+}
+
+// Separa mis likes enviados en "todavía sin respuesta" (/sent) vs "ya me
+// rechazaron de vuelta" (/archived) — antes /sent no miraba el Swipe inverso
+// en absoluto, así que alguien que ya te dijo que no (un bot decorativo,
+// vía npcSwipeScheduler.ts, o una persona real) se quedaba ahí para
+// siempre, indistinguible de alguien que simplemente no ha respondido.
+async function partitionSentLikes(userId: string): Promise<{ pendingIds: string[]; archivedIds: string[] }> {
+  const likedByMe = await prisma.swipe.findMany({
+    where: { fromUserId: userId, action: "LIKE" },
+    select: { toUserId: true },
+    orderBy: { createdAt: "desc" },
+  });
+  const likedIds = likedByMe.map((swipe) => swipe.toUserId);
+
+  const [matches, blockedIds, rejections] = await Promise.all([
+    prisma.match.findMany({
+      where: { OR: [{ userAId: userId }, { userBId: userId }], unmatchedAt: null },
+      select: { userAId: true, userBId: true },
+    }),
+    loadBlockedIds(userId),
+    prisma.swipe.findMany({
+      where: { fromUserId: { in: likedIds }, toUserId: userId, action: "PASS" },
+      select: { fromUserId: true },
+    }),
+  ]);
+  const matchedIds = new Set(matches.map((match) => (match.userAId === userId ? match.userBId : match.userAId)));
+  const rejectedIds = new Set(rejections.map((swipe) => swipe.fromUserId));
+
+  const pendingIds: string[] = [];
+  const archivedIds: string[] = [];
+  for (const id of likedIds) {
+    if (matchedIds.has(id) || blockedIds.has(id)) continue;
+    (rejectedIds.has(id) ? archivedIds : pendingIds).push(id);
+  }
+  return { pendingIds, archivedIds };
 }
 
 const router = Router();
@@ -142,26 +181,29 @@ router.get(
     });
     if (!myProfile) throw new HttpError(400, "Complete your profile before browsing");
 
-    const likedByMe = await prisma.swipe.findMany({
-      where: { fromUserId: userId, action: "LIKE" },
-      select: { toUserId: true },
-      orderBy: { createdAt: "desc" },
-    });
-
-    // Una vez que hay match activo, esa persona pertenece a Matches/chat, no a "tus likes"
-    // pendientes — mismo criterio de "match activo" que ya usa chat.router.ts.
-    const matches = await prisma.match.findMany({
-      where: { OR: [{ userAId: userId }, { userBId: userId }], unmatchedAt: null },
-      select: { userAId: true, userBId: true },
-    });
-    const matchedIds = new Set(matches.map((match) => (match.userAId === userId ? match.userBId : match.userAId)));
-    const blockedIds = await loadBlockedIds(userId);
-
-    const pendingIds = likedByMe
-      .map((swipe) => swipe.toUserId)
-      .filter((id) => !matchedIds.has(id) && !blockedIds.has(id));
-
+    const { pendingIds } = await partitionSentLikes(userId);
     res.json(await buildLikesResponse(pendingIds, myProfile, page, affinity));
+  })
+);
+
+// Gente a la que le diste like y ya te rechazó de vuelta — separado de /sent
+// para que "Tus Likes" solo muestre lo que sigue genuinamente pendiente.
+router.get(
+  "/archived",
+  requireAuth,
+  requireRole("USER"),
+  asyncHandler(async (req, res) => {
+    const userId = req.userId as string;
+    const { page, affinity } = likesQuerySchema.parse(req.query);
+
+    const myProfile = await prisma.profile.findUnique({
+      where: { userId },
+      include: { interests: true },
+    });
+    if (!myProfile) throw new HttpError(400, "Complete your profile before browsing");
+
+    const { archivedIds } = await partitionSentLikes(userId);
+    res.json(await buildLikesResponse(archivedIds, myProfile, page, affinity));
   })
 );
 
