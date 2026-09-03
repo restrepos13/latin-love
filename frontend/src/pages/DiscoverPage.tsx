@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { AnimatePresence } from 'framer-motion'
 import { AppShell } from '../components/AppShell'
 import { SwipeDeck } from '../components/SwipeDeck'
@@ -10,6 +11,7 @@ import { AdvancedFiltersModal } from '../components/AdvancedFiltersModal'
 import { useDiscoveryStore } from '../stores/discoveryStore'
 
 export function DiscoverPage() {
+  const { t } = useTranslation('discover')
   const candidates = useDiscoveryStore((state) => state.candidates)
   const reset = useDiscoveryStore((state) => state.reset)
   const fetchNext = useDiscoveryStore((state) => state.fetchNext)
@@ -28,18 +30,18 @@ export function DiscoverPage() {
       <main className="mx-auto grid max-w-6xl grid-cols-1 gap-6 p-6 lg:grid-cols-[1fr_340px]">
         <div>
           <div className="flex items-center justify-between">
-            <h1 className="text-3xl font-extrabold text-gray-900">Descubrir</h1>
+            <h1 className="text-3xl font-extrabold text-gray-900">{t('page.title')}</h1>
             <button
               type="button"
               onClick={() => setShowFilters(true)}
               className="flex items-center gap-2 rounded-full border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:border-gray-400"
             >
-              ⚙️ Filtros
+              {t('page.filters')}
             </button>
           </div>
 
-          <p className="mt-6 text-lg font-bold text-gray-900">✨ ¿Quién podría gustarte hoy?</p>
-          <p className="text-gray-500">Cupido encontró nuevas personas para ti.</p>
+          <p className="mt-6 text-lg font-bold text-gray-900">{t('page.heading')}</p>
+          <p className="text-gray-500">{t('page.subheading')}</p>
 
           {candidates.length > 0 && (
             <div className="mt-4">
@@ -56,8 +58,8 @@ export function DiscoverPage() {
           {topCandidate && <WhyYouSeeThisCard candidate={topCandidate} />}
           <NextInQueueCard candidates={candidates.slice(1, 4)} />
           <TranslationTeaserCard
-            title="Habla sin preocuparte por el idioma."
-            description="Cuando hagan match, nuestra IA traduce la conversación en tiempo real."
+            title={t('translationTeaser.title')}
+            description={t('translationTeaser.description')}
           />
         </aside>
       </main>

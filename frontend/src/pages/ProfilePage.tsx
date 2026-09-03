@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { AppShell } from '../components/AppShell'
 import { InterestPicker } from '../components/InterestPicker'
 import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
@@ -11,14 +12,7 @@ import { calculateAge } from '../lib/age'
 import type { Gender, Intention, Interest, Orientation, Photo, Profile, ProfileUpdateInput } from '../types'
 
 const GENDER_OPTIONS: Gender[] = ['MALE', 'FEMALE', 'TRANS', 'OTHER']
-const GENDER_LABEL: Record<Gender, string> = { FEMALE: 'Mujer', MALE: 'Hombre', TRANS: 'Trans', OTHER: 'Otro' }
 const ORIENTATION_OPTIONS: Orientation[] = ['HETEROSEXUAL', 'HOMOSEXUAL', 'BISEXUAL', 'OTHER']
-const ORIENTATION_LABEL: Record<Orientation, string> = {
-  HETEROSEXUAL: 'Heterosexual',
-  HOMOSEXUAL: 'Homosexual',
-  BISEXUAL: 'Bisexual',
-  OTHER: 'Otra',
-}
 // Puramente visual: cuántas casillas muestra la cuadrícula de fotos antes de
 // que todas estén llenas. No es un tope real — si alguien ya tiene más
 // (ej. datos de prueba), se muestran todas igual, solo no se ofrecen "+" de más.
@@ -34,15 +28,18 @@ interface CompletenessResult {
 // métrica (son lo primero que ve cualquiera) — hasta PHOTO_GRID_SIZE, cada
 // una de más ya no suma. `nextStep` siempre apunta a lo que más rápido sube
 // el número, no solo lo primero que esté vacío.
-function computeCompleteness(profile: {
-  bio: string
-  photos: Photo[]
-  interestIds: string[]
-  customTags: string[]
-  primaryLanguage: string | null
-  intentions: Intention[]
-  city: string | null
-}): CompletenessResult {
+function computeCompleteness(
+  profile: {
+    bio: string
+    photos: Photo[]
+    interestIds: string[]
+    customTags: string[]
+    primaryLanguage: string | null
+    intentions: Intention[]
+    city: string | null
+  },
+  t: (key: string, options?: Record<string, unknown>) => string,
+): CompletenessResult {
   const PHOTO_WEIGHT = 40
   const FIELD_WEIGHT = 12 // 5 campos * 12 = 60, + 40 de fotos = 100
 
@@ -61,17 +58,20 @@ function computeCompleteness(profile: {
 
   let nextStep: string | null = null
   if (missingPhotos > 0) {
-    nextStep = `Agrega ${missingPhotos === 1 ? 'una foto más' : `${missingPhotos} fotos más`} para llegar al 100%.`
+    nextStep =
+      missingPhotos === 1
+        ? t('completeness.onePhotoMore')
+        : t('completeness.morePhotos', { count: missingPhotos })
   } else if (!fieldsFilled[0]) {
-    nextStep = 'Escribe algo sobre ti para llegar al 100%.'
+    nextStep = t('completeness.bio')
   } else if (!fieldsFilled[1]) {
-    nextStep = 'Agrega tus gustos para llegar al 100%.'
+    nextStep = t('completeness.interests')
   } else if (!fieldsFilled[2]) {
-    nextStep = 'Cuéntanos tu idioma principal para llegar al 100%.'
+    nextStep = t('completeness.language')
   } else if (!fieldsFilled[3]) {
-    nextStep = 'Cuéntanos qué buscas para llegar al 100%.'
+    nextStep = t('completeness.intentions')
   } else if (!fieldsFilled[4]) {
-    nextStep = 'Agrega tu ciudad para llegar al 100%.'
+    nextStep = t('completeness.city')
   }
 
   return { percent: Math.min(100, percent), missingPhotos, nextStep }
@@ -100,6 +100,19 @@ function EditIcon() {
 }
 
 export function ProfilePage() {
+  const { t } = useTranslation('profile')
+  const GENDER_LABEL: Record<Gender, string> = {
+    FEMALE: t('genders.female'),
+    MALE: t('genders.male'),
+    TRANS: t('genders.trans'),
+    OTHER: t('genders.other'),
+  }
+  const ORIENTATION_LABEL: Record<Orientation, string> = {
+    HETEROSEXUAL: t('orientations.heterosexual'),
+    HOMOSEXUAL: t('orientations.homosexual'),
+    BISEXUAL: t('orientations.bisexual'),
+    OTHER: t('orientations.other'),
+  }
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [mode, setMode] = useState<'view' | 'edit'>('view')
@@ -157,7 +170,7 @@ export function ProfilePage() {
           setLocation({ lat: profile.lat, lng: profile.lng })
         }
       })
-      .catch(() => setError('No se pudo cargar tu perfil.'))
+      .catch(() => setError(t('errors.loadFailed')))
       .finally(() => setIsLoading(false))
   }, [])
 
@@ -168,8 +181,8 @@ export function ProfilePage() {
   const age = useMemo(() => calculateAge(birthdate), [birthdate])
   const locationLabel = useMemo(() => formatLocationLabel(country, city), [country, city])
   const completeness = useMemo(
-    () => computeCompleteness({ bio, photos, interestIds, customTags, primaryLanguage: primaryLanguage || null, intentions, city }),
-    [bio, photos, interestIds, customTags, primaryLanguage, intentions, city],
+    () => computeCompleteness({ bio, photos, interestIds, customTags, primaryLanguage: primaryLanguage || null, intentions, city }, t),
+    [bio, photos, interestIds, customTags, primaryLanguage, intentions, city, t],
   )
   const selectedInterests = useMemo(
     () => interestCatalog.filter((interest) => interestIds.includes(interest.id)),
@@ -197,12 +210,12 @@ export function ProfilePage() {
 
   function handleUseCurrentLocation() {
     if (!navigator.geolocation) {
-      setError('Tu navegador no soporta geolocalización.')
+      setError(t('errors.geolocationUnsupported'))
       return
     }
     navigator.geolocation.getCurrentPosition(
       (position) => setLocation({ lat: position.coords.latitude, lng: position.coords.longitude }),
-      () => setError('No se pudo obtener tu ubicación (puedes continuar sin ella).'),
+      () => setError(t('errors.locationFailed')),
     )
   }
 
@@ -219,7 +232,7 @@ export function ProfilePage() {
       })
       setPhotos((current) => [...current, data])
     } catch {
-      setError('No se pudo subir la foto.')
+      setError(t('errors.photoUploadFailed'))
     } finally {
       setIsUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
@@ -232,7 +245,7 @@ export function ProfilePage() {
     try {
       await api.delete(`/profile/photos/${photoId}`)
     } catch {
-      setError('No se pudo eliminar la foto.')
+      setError(t('errors.photoDeleteFailed'))
     }
   }
 
@@ -245,7 +258,7 @@ export function ProfilePage() {
     // fechas imposible y Descubrir se queda sin mostrar perfiles para
     // siempre, sin ningún aviso de por qué — mejor cortarlo acá.
     if (minAge > maxAge) {
-      setError('La edad mínima no puede ser mayor que la edad máxima.')
+      setError(t('errors.ageRange'))
       return
     }
 
@@ -277,7 +290,7 @@ export function ProfilePage() {
       setSaved(true)
       setMode('view')
     } catch {
-      setError('No se pudo guardar tu perfil.')
+      setError(t('errors.saveFailed'))
     } finally {
       setIsSaving(false)
     }
@@ -286,7 +299,7 @@ export function ProfilePage() {
   if (isLoading) {
     return (
       <AppShell>
-        <p className="p-6 text-gray-500">Cargando perfil...</p>
+        <p className="p-6 text-gray-500">{t('loading')}</p>
       </AppShell>
     )
   }
@@ -300,16 +313,16 @@ export function ProfilePage() {
               type="button"
               onClick={() => setMode('view')}
               className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 text-gray-600 hover:bg-gray-50"
-              aria-label="Volver"
+              aria-label={t('back')}
             >
               <ChevronLeftIcon />
             </button>
-            <h1 className="text-2xl font-extrabold text-brand-600">Editar perfil</h1>
+            <h1 className="text-2xl font-extrabold text-brand-600">{t('edit.title')}</h1>
           </div>
 
           <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Fotos</label>
+              <label className="block text-sm font-medium text-gray-700">{t('edit.photosLabel')}</label>
               <div className="mt-2 flex flex-wrap gap-3">
                 {photos.map((photo) => (
                   <div key={photo.id} className="relative h-24 w-24 overflow-hidden rounded-lg">
@@ -329,7 +342,7 @@ export function ProfilePage() {
                   disabled={isUploading}
                   className="flex h-24 w-24 items-center justify-center rounded-lg border-2 border-dashed border-gray-300 text-sm text-gray-400 hover:border-brand-400"
                 >
-                  {isUploading ? '...' : '+ Foto'}
+                  {isUploading ? '...' : t('edit.addPhotoButton')}
                 </button>
                 <input
                   ref={fileInputRef}
@@ -342,7 +355,7 @@ export function ProfilePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Nombre</label>
+              <label className="block text-sm font-medium text-gray-700">{t('edit.nameLabel')}</label>
               <input
                 required
                 value={name}
@@ -352,7 +365,7 @@ export function ProfilePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Fecha de nacimiento</label>
+              <label className="block text-sm font-medium text-gray-700">{t('edit.birthdateLabel')}</label>
               <input
                 required
                 type="date"
@@ -363,7 +376,7 @@ export function ProfilePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Género</label>
+              <label className="block text-sm font-medium text-gray-700">{t('edit.genderLabel')}</label>
               <select
                 value={gender}
                 onChange={(event) => setGender(event.target.value as Gender)}
@@ -378,13 +391,13 @@ export function ProfilePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Orientación sexual (opcional)</label>
+              <label className="block text-sm font-medium text-gray-700">{t('edit.orientationLabel')}</label>
               <select
                 value={orientation}
                 onChange={(event) => setOrientation(event.target.value as Orientation | '')}
                 className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
               >
-                <option value="">Prefiero no decir</option>
+                <option value="">{t('edit.orientationPreferNotToSay')}</option>
                 {ORIENTATION_OPTIONS.map((option) => (
                   <option key={option} value={option}>
                     {ORIENTATION_LABEL[option]}
@@ -394,7 +407,7 @@ export function ProfilePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Bio</label>
+              <label className="block text-sm font-medium text-gray-700">{t('edit.bioLabel')}</label>
               <textarea
                 value={bio}
                 onChange={(event) => setBio(event.target.value)}
@@ -404,7 +417,7 @@ export function ProfilePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Tus gustos</label>
+              <label className="block text-sm font-medium text-gray-700">{t('edit.interestsLabel')}</label>
               <div className="mt-1">
                 <InterestPicker
                   interestIds={interestIds}
@@ -418,7 +431,7 @@ export function ProfilePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Me interesan</label>
+              <label className="block text-sm font-medium text-gray-700">{t('edit.preferredGendersLabel')}</label>
               <div className="mt-1 flex gap-3">
                 {GENDER_OPTIONS.map((option) => (
                   <label key={option} className="flex items-center gap-1 text-sm text-gray-600">
@@ -434,7 +447,7 @@ export function ProfilePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Qué buscas</label>
+              <label className="block text-sm font-medium text-gray-700">{t('edit.intentionsLabel')}</label>
               <div className="mt-1 flex flex-wrap gap-3">
                 {INTENTION_OPTIONS.map((option) => (
                   <label key={option.value} className="flex items-center gap-1 text-sm text-gray-600">
@@ -451,7 +464,7 @@ export function ProfilePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Idioma principal</label>
+              <label className="block text-sm font-medium text-gray-700">{t('edit.primaryLanguageLabel')}</label>
               <select
                 value={primaryLanguage}
                 onChange={(event) => {
@@ -461,7 +474,7 @@ export function ProfilePage() {
                 }}
                 className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-brand-500 focus:outline-none"
               >
-                <option value="">Sin especificar</option>
+                <option value="">{t('edit.primaryLanguageUnspecified')}</option>
                 {LANGUAGES.map((language) => (
                   <option key={language.code} value={language.code}>
                     {language.name}
@@ -471,7 +484,7 @@ export function ProfilePage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Otros idiomas</label>
+              <label className="block text-sm font-medium text-gray-700">{t('edit.otherLanguagesLabel')}</label>
               <div className="mt-1 flex flex-wrap gap-3">
                 {LANGUAGES.filter((language) => language.code !== primaryLanguage).map((language) => (
                   <label key={language.code} className="flex items-center gap-1 text-sm text-gray-600">
@@ -488,7 +501,7 @@ export function ProfilePage() {
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <label className="block text-sm font-medium text-gray-700">Edad mín.</label>
+                <label className="block text-sm font-medium text-gray-700">{t('edit.minAgeLabel')}</label>
                 <input
                   type="number"
                   min={18}
@@ -498,7 +511,7 @@ export function ProfilePage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700">Edad máx.</label>
+                <label className="block text-sm font-medium text-gray-700">{t('edit.maxAgeLabel')}</label>
                 <input
                   type="number"
                   min={18}
@@ -508,7 +521,7 @@ export function ProfilePage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700">Distancia (km)</label>
+                <label className="block text-sm font-medium text-gray-700">{t('edit.distanceLabel')}</label>
                 <input
                   type="number"
                   min={1}
@@ -525,7 +538,7 @@ export function ProfilePage() {
                 onClick={handleUseCurrentLocation}
                 className="text-sm font-semibold text-brand-600"
               >
-                {location ? 'Ubicación lista ✓' : 'Actualizar mi ubicación'}
+                {location ? t('edit.locationReady') : t('edit.updateLocation')}
               </button>
             </div>
 
@@ -536,7 +549,7 @@ export function ProfilePage() {
               disabled={isSaving}
               className="rounded-lg bg-brand-500 px-4 py-3 font-semibold text-white hover:bg-brand-600 disabled:opacity-60"
             >
-              {isSaving ? 'Guardando...' : 'Guardar cambios'}
+              {isSaving ? t('edit.saving') : t('edit.save')}
             </button>
           </form>
         </main>
@@ -547,9 +560,9 @@ export function ProfilePage() {
   return (
     <AppShell>
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">
-        <h1 className="text-2xl font-extrabold text-gray-900">Perfil</h1>
+        <h1 className="text-2xl font-extrabold text-gray-900">{t('view.title')}</h1>
 
-        {saved && <p className="mt-3 text-sm text-green-600">Perfil guardado.</p>}
+        {saved && <p className="mt-3 text-sm text-green-600">{t('view.savedNotice')}</p>}
         {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
 
         {/* Hero: foto + nombre/edad/ubicación/progreso superpuestos con degradado, como
@@ -575,7 +588,7 @@ export function ProfilePage() {
                 type="button"
                 onClick={() => setHeroIndex((current) => (current === 0 ? photos.length - 1 : current - 1))}
                 className="absolute top-1/2 left-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50"
-                aria-label="Foto anterior"
+                aria-label={t('view.previousPhoto')}
               >
                 <ChevronLeftIcon />
               </button>
@@ -583,7 +596,7 @@ export function ProfilePage() {
                 type="button"
                 onClick={() => setHeroIndex((current) => (current === photos.length - 1 ? 0 : current + 1))}
                 className="absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50"
-                aria-label="Foto siguiente"
+                aria-label={t('view.nextPhoto')}
               >
                 <ChevronRightIcon />
               </button>
@@ -596,13 +609,13 @@ export function ProfilePage() {
             className="absolute top-3 right-3 flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-gray-900 shadow-md hover:bg-gray-50"
           >
             <EditIcon />
-            Editar Perfil
+            {t('view.editProfile')}
           </button>
 
           <div className="absolute right-0 bottom-0 left-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 pt-10 text-white">
             <h2 className="text-xl font-bold">
               {name}
-              {age !== null ? ` – ${age} años` : ''}
+              {age !== null ? t('view.ageSuffix', { age }) : ''}
             </h2>
             {locationLabel && <p className="text-sm text-white/85">{locationLabel}</p>}
 
@@ -613,7 +626,9 @@ export function ProfilePage() {
                   style={{ width: `${completeness.percent}%` }}
                 />
               </div>
-              <span className="shrink-0 text-xs font-semibold text-white/90">{completeness.percent}% completo</span>
+              <span className="shrink-0 text-xs font-semibold text-white/90">
+                {t('view.completePercent', { percent: completeness.percent })}
+              </span>
             </div>
             {completeness.nextStep && <p className="mt-1 text-xs text-white/80">{completeness.nextStep}</p>}
           </div>
@@ -621,7 +636,7 @@ export function ProfilePage() {
 
         <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
           <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">
-            Fotos · {photos.length} de {Math.max(PHOTO_GRID_SIZE, photos.length)}
+            {t('view.photosCount', { count: photos.length, total: Math.max(PHOTO_GRID_SIZE, photos.length) })}
           </p>
           <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
             {photos.map((photo) => (
@@ -631,7 +646,7 @@ export function ProfilePage() {
                   type="button"
                   onClick={() => handleDeletePhoto(photo.id)}
                   className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100"
-                  aria-label="Eliminar foto"
+                  aria-label={t('view.deletePhoto')}
                 >
                   ✕
                 </button>
@@ -644,7 +659,7 @@ export function ProfilePage() {
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isUploading}
                 className="flex aspect-square items-center justify-center rounded-lg bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-60"
-                aria-label="Agregar foto"
+                aria-label={t('view.addPhoto')}
               >
                 {isUploading ? '...' : <PlusIcon />}
               </button>
@@ -655,14 +670,14 @@ export function ProfilePage() {
 
         {bio && (
           <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
-            <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">Sobre mí</p>
+            <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">{t('view.aboutMe')}</p>
             <p className="mt-2 whitespace-pre-line text-sm text-gray-700">{bio}</p>
           </section>
         )}
 
         {(selectedInterests.length > 0 || customTags.length > 0) && (
           <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
-            <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">Mis intereses</p>
+            <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">{t('view.myInterests')}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {selectedInterests.map((interest) => (
                 <span
@@ -686,7 +701,7 @@ export function ProfilePage() {
 
         {(primaryLanguage || otherLanguages.length > 0) && (
           <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
-            <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">Idiomas</p>
+            <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">{t('view.languages')}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {[primaryLanguage, ...otherLanguages].filter(Boolean).map((code) => {
                 const language = LANGUAGES.find((l) => l.code === code)
@@ -706,7 +721,7 @@ export function ProfilePage() {
 
         {intentions.length > 0 && (
           <section className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
-            <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">Qué busca</p>
+            <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">{t('view.whatTheyWant')}</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {intentions.map((value) => {
                 const option = INTENTION_OPTIONS.find((o) => o.value === value)

@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ProfilePreviewCard } from './ProfilePreviewCard'
 import { SwipeActionButtons } from './SwipeActionButtons'
 
 function ChatMockup({ showTranslation = false }: { showTranslation?: boolean }) {
+  const { t } = useTranslation('landing')
+
   return (
     <div className="flex h-56 w-44 flex-col overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-black/5">
       <div className="border-b border-gray-100 px-3 py-2">
@@ -29,7 +32,7 @@ function ChatMockup({ showTranslation = false }: { showTranslation?: boolean }) 
           </p>
           {showTranslation && (
             <p className="mt-0.5 flex items-center gap-1 text-[8px] font-medium text-brand-600">
-              ✨ Traducido IA
+              ✨ {t('howItWorks.chatMockup.aiTranslated')}
             </p>
           )}
         </div>
@@ -72,25 +75,27 @@ interface Step {
 }
 
 export function HowItWorksSection() {
+  const { t } = useTranslation('landing')
+
   const steps: Step[] = [
     {
-      title: '1. Crea tu perfil',
-      description: 'Cuéntanos quién eres, qué te gusta y qué estás buscando.',
+      title: t('howItWorks.steps.createProfile.title'),
+      description: t('howItWorks.steps.createProfile.description'),
       illustration: (
         <ProfilePreviewCard
           name="Mohamed Ibrahim"
           photo="perfil-mohamed.webp"
-          location="El Cairo, Egipto"
-          tags={['Música', 'Fotografía', 'Arte']}
-          bio="Hola, tengo 28 años y trabajo como piloto en una aerolínea. Me gustaría conocer a chicas latinas ya que viajo a latinoamérica siempre…"
+          location={t('locations.cairoEgypt')}
+          tags={[t('tags.music'), t('tags.photography'), t('tags.art')]}
+          bio={t('howItWorks.profiles.mohamed.bio')}
           tone="slate"
           className="relative h-56 w-40"
         />
       ),
     },
     {
-      title: '2. Descubre personas',
-      description: 'Explora perfiles de Latinoamérica que comparten tus intereses.',
+      title: t('howItWorks.steps.discoverPeople.title'),
+      description: t('howItWorks.steps.discoverPeople.description'),
       illustration: (
         <div className="flex flex-col items-center">
           <div className="relative h-48 w-36">
@@ -104,8 +109,8 @@ export function HowItWorksSection() {
             <ProfilePreviewCard
               name="Andrea Mendoza"
               photo="perfil-andrea.webp"
-              location="San José, Costa Rica"
-              tags={['Música', 'Fotografía']}
+              location={t('locations.sanJoseCostaRica')}
+              tags={[t('tags.music'), t('tags.photography')]}
               tone="brand"
               compact
               className="absolute inset-0 rotate-3"
@@ -116,8 +121,8 @@ export function HowItWorksSection() {
       ),
     },
     {
-      title: '3. Encuentra el match',
-      description: 'Nuestro sistema identifica afinidades para mostrarte conexiones ideales.',
+      title: t('howItWorks.steps.findMatch.title'),
+      description: t('howItWorks.steps.findMatch.description'),
       illustration: (
         <div className="flex flex-col items-center">
           <div className="relative h-48 w-36">
@@ -154,14 +159,13 @@ export function HowItWorksSection() {
       ),
     },
     {
-      title: '4. Empieza a conversar',
-      description: 'Haz match, abre el chat y comienza a conocer a esa persona especial.',
+      title: t('howItWorks.steps.startChat.title'),
+      description: t('howItWorks.steps.startChat.description'),
       illustration: <ChatMockup />,
     },
     {
-      title: '5. Habla sin barreras',
-      description:
-        'Nuestra IA traduce tus mensajes en tiempo real para que se entiendan sin importar el idioma.',
+      title: t('howItWorks.steps.noBarriers.title'),
+      description: t('howItWorks.steps.noBarriers.description'),
       illustration: <ChatMockup showTranslation />,
     },
   ]
@@ -169,12 +173,12 @@ export function HowItWorksSection() {
   return (
     <section className="mx-auto max-w-6xl px-6 py-16 sm:px-8">
       <h2 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
-        ¿Cómo funciona?
+        {t('howItWorks.title')}
       </h2>
       <p className="mt-3 max-w-lg text-gray-600">
-        Conectar es más fácil cuando tienes algo en común.
+        {t('howItWorks.subtitle.line1')}
         <br />
-        Así es como Latin-love te ayuda a encontrar conexiones reales.
+        {t('howItWorks.subtitle.line2')}
       </p>
 
       <div className="mt-14 flex flex-col items-start gap-12 lg:flex-row lg:items-center lg:gap-0">

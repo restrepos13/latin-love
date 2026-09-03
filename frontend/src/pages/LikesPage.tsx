@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { AppShell } from '../components/AppShell'
@@ -18,15 +19,8 @@ const TAB_ENDPOINT: Record<Tab, string> = {
   archived: '/likes/archived',
 }
 
-const TAB_COPY: Record<Tab, { heading: string; countSuffix: string }> = {
-  received: { heading: '❤️ Personas interesadas en ti', countSuffix: 'personas te han dado Like' },
-  // "Tus Likes" todavía no tiene captura confirmada — este copy es mi mejor estimación,
-  // fácil de ajustar cuando llegue el diseño real de esa pestaña.
-  sent: { heading: '❤️ Personas que te interesan', countSuffix: 'personas te han gustado' },
-  archived: { heading: '📁 No correspondidos', countSuffix: 'likes que no fueron correspondidos' },
-}
-
 export function LikesPage() {
+  const { t } = useTranslation('likes')
   const [tab, setTab] = useState<Tab>('received')
   const [affinityFilter, setAffinityFilter] = useState<Affinity | ''>('')
   const [response, setResponse] = useState<LikesResponse | null>(null)
@@ -69,12 +63,18 @@ export function LikesPage() {
     }
   }
 
-  const copy = TAB_COPY[tab]
+  // "Tus Likes" todavía no tiene captura confirmada — este copy es mi mejor estimación,
+  // fácil de ajustar cuando llegue el diseño real de esa pestaña.
+  const copy = {
+    received: { heading: t('tabs.received.heading'), countSuffix: t('tabs.received.countSuffix') },
+    sent: { heading: t('tabs.sent.heading'), countSuffix: t('tabs.sent.countSuffix') },
+    archived: { heading: t('tabs.archived.heading'), countSuffix: t('tabs.archived.countSuffix') },
+  }[tab]
 
   return (
     <AppShell>
       <main className="mx-auto max-w-6xl px-6 py-6">
-        <h1 className="text-3xl font-extrabold text-gray-900">Likes</h1>
+        <h1 className="text-3xl font-extrabold text-gray-900">{t('title')}</h1>
 
         <div className="mt-4 flex items-center justify-between gap-4">
           <div className="flex gap-2">
@@ -85,7 +85,7 @@ export function LikesPage() {
                 tab === 'received' ? 'bg-brand-600 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
               }`}
             >
-              Te dieron Like
+              {t('tabs.received.button')}
             </button>
             <button
               type="button"
@@ -94,7 +94,7 @@ export function LikesPage() {
                 tab === 'sent' ? 'bg-brand-600 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
               }`}
             >
-              Tus Likes
+              {t('tabs.sent.button')}
             </button>
             <button
               type="button"
@@ -103,7 +103,7 @@ export function LikesPage() {
                 tab === 'archived' ? 'bg-brand-600 text-white' : 'border border-gray-300 text-gray-700 hover:bg-gray-50'
               }`}
             >
-              Archivados
+              {t('tabs.archived.button')}
             </button>
           </div>
 
@@ -112,7 +112,7 @@ export function LikesPage() {
             onChange={(event) => setAffinityFilter(event.target.value as Affinity | '')}
             className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 focus:border-brand-500 focus:outline-none"
           >
-            <option value="">Filtrar por afinidad</option>
+            <option value="">{t('filterPlaceholder')}</option>
             <option value="HIGH">{AFFINITY_LABEL.HIGH}</option>
             <option value="MEDIUM">{AFFINITY_LABEL.MEDIUM}</option>
             <option value="LOW">{AFFINITY_LABEL.LOW}</option>
@@ -126,9 +126,9 @@ export function LikesPage() {
           </p>
         )}
 
-        {isLoading && <p className="mt-6 text-gray-500">Cargando...</p>}
+        {isLoading && <p className="mt-6 text-gray-500">{t('loading')}</p>}
         {!isLoading && response?.items.length === 0 && (
-          <p className="mt-6 text-gray-500">Todavía no hay nadie acá.</p>
+          <p className="mt-6 text-gray-500">{t('empty')}</p>
         )}
 
         {!isLoading && response && response.items.length > 0 && (
@@ -153,7 +153,7 @@ export function LikesPage() {
                           {locationLabel && <p className="truncate text-sm text-gray-500">{locationLabel}</p>}
                         </div>
                         <span className="shrink-0 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-500">
-                          No fue correspondido
+                          {t('notMatched')}
                         </span>
                       </Link>
                     </li>
@@ -172,7 +172,7 @@ export function LikesPage() {
                         locationLabel={formatLocationLabel(item.country, item.city)}
                         tags={item.interests}
                         affinity={item.affinity}
-                        caption="Toca la foto para ver el perfil completo"
+                        caption={t('cardCaption')}
                       />
                     </Link>
 
@@ -182,7 +182,7 @@ export function LikesPage() {
                           type="button"
                           onClick={() => handleAction(item.id, 'PASS')}
                           className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-xl text-brand-500 shadow disabled:opacity-40"
-                          aria-label="Pass"
+                          aria-label={t('actions.pass')}
                         >
                           ✕
                         </button>
@@ -190,7 +190,7 @@ export function LikesPage() {
                           type="button"
                           onClick={() => handleAction(item.id, 'LIKE')}
                           className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-700 text-white shadow disabled:opacity-40"
-                          aria-label="Like"
+                          aria-label={t('actions.like')}
                         >
                           <CupidArrowIcon />
                         </button>
@@ -209,7 +209,7 @@ export function LikesPage() {
                   disabled={isLoadingMore}
                   className="rounded-lg border border-gray-300 px-6 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
                 >
-                  {isLoadingMore ? 'Cargando...' : 'Cargar más'}
+                  {isLoadingMore ? t('loading') : t('loadMore')}
                 </button>
               </div>
             )}

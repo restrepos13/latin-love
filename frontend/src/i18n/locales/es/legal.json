@@ -1,0 +1,55 @@
+{
+  "common": {
+    "backToHome": "Volver al inicio",
+    "lastUpdated": "Última actualización: {{date}}"
+  },
+  "terms": {
+    "title": "Términos y Condiciones"
+  },
+  "termsModal": {
+    "acceptCheckbox": "He leído y acepto los Términos y Condiciones.",
+    "scrollPrompt": "Desplázate hasta el final para continuar",
+    "continue": "Continuar",
+    "saving": "Guardando...",
+    "errors": {
+      "saveFailed": "No se pudo guardar tu aceptación. Verifica tu conexión e intenta de nuevo."
+    }
+  },
+  "cookies": {
+    "title": "Política de Cookies",
+    "intro": "Latin-love.com usa una sola cookie, estrictamente necesaria para que la aplicación funcione. No usamos cookies de analítica, publicidad ni rastreo de terceros.",
+    "table": {
+      "cookieHeader": "Cookie",
+      "purposeHeader": "Para qué sirve",
+      "durationHeader": "Duración",
+      "refreshTokenPurpose": "Mantiene tu sesión iniciada sin que tengas que volver a escribir tu contraseña.",
+      "refreshTokenDuration": "7 días (1 día para cuentas del equipo interno)"
+    },
+    "footer": "Esta cookie es de solo lectura para el servidor (no la puede leer ningún script en tu navegador) y viaja únicamente entre tu navegador y nuestro propio servidor — nunca se comparte con terceros. Al ser estrictamente necesaria para el funcionamiento del servicio, no se puede desactivar sin cerrar tu sesión."
+  },
+  "privacy": {
+    "title": "Política de Privacidad",
+    "intro": "Estamos terminando de redactar nuestra Política de Privacidad con asesoría legal antes de publicarla. Queremos que diga exactamente qué datos tratamos y con qué base legal, y no publicar un texto provisional que después tengamos que corregir.",
+    "meanwhile": {
+      "title": "Mientras tanto",
+      "deleteAccount": {
+        "before": "Puedes eliminar tu cuenta y todos tus datos cuando quieras, desde",
+        "linkText": "Configuración",
+        "after": ". El borrado es inmediato e irreversible."
+      },
+      "contact": {
+        "before": "Para consultar, corregir o exportar tus datos, escríbenos a"
+      },
+      "termsLink": {
+        "before": "Los",
+        "linkText": "Términos y Condiciones",
+        "after": "ya describen las reglas de uso del servicio."
+      }
+    }
+  },
+  "cookieBanner": {
+    "message": "Usamos una cookie esencial para mantener tu sesión iniciada. No usamos cookies de rastreo ni de publicidad.",
+    "linkText": "Política de cookies",
+    "dismiss": "Entendido"
+  }
+}

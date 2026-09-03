@@ -1,0 +1,40 @@
+{
+  "title": "Explorar",
+  "hero": {
+    "eyebrow": "Tu mundo de conexiones",
+    "title": "Encuentra a la persona que buscas,",
+    "titleHighlight": "por la razón que hoy importa.",
+    "subtitle": "Una sola comunidad para enamorarte, hacer amigos, compartir planes o crear oportunidades."
+  },
+  "categories": {
+    "heading": "✨ ¿Qué tipo de conexión buscas hoy?"
+  },
+  "results": {
+    "heading": "Personas para {{category}}",
+    "loading": "Cargando...",
+    "empty": "Todavía no hay nadie en esta categoría.",
+    "loadMore": "Cargar más",
+    "loadMoreLoading": "Cargando..."
+  },
+  "profileDetail": {
+    "back": "Volver",
+    "title": "Detalle de Perfil",
+    "moreOptions": "Más opciones",
+    "report": "Reportar",
+    "block": "Bloquear",
+    "blockConfirm": "¿Bloquear a {{name}}? No podrán volver a verse.",
+    "loading": "Cargando perfil...",
+    "loadError": "No se pudo cargar este perfil.",
+    "about": "Sobre mí",
+    "languages": "Idiomas",
+    "lookingFor": "Qué busca",
+    "pass": "Pass",
+    "like": "Like"
+  },
+  "profileCard": {
+    "noPhoto": "Sin foto",
+    "previousPhoto": "Foto anterior",
+    "nextPhoto": "Foto siguiente",
+    "affinity": "Afinidad {{label}} ❤️"
+  }
+}

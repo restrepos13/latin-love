@@ -1,0 +1,47 @@
+{
+  "page": {
+    "title": "Notificaciones",
+    "markAllRead": "Marcar todas como leídas",
+    "loading": "Cargando...",
+    "empty": "Todavía no tienes notificaciones.",
+    "seeMore": "Ver más"
+  },
+  "types": {
+    "like": {
+      "header": "Nuevo Like",
+      "tagline": "Alguien está interesado en ti"
+    },
+    "match": {
+      "header": "¡Tienes un Fechazo!",
+      "tagline": "¡Es un match!"
+    },
+    "pendingMatch": {
+      "header": "Fechazo pendiente",
+      "tagline": "Tu match está esperando"
+    },
+    "recommendation": {
+      "header": "Nueva recomendación",
+      "tagline": "Tienen mucho en común"
+    },
+    "message": {
+      "header": "Nuevo mensaje",
+      "tagline": "Te escribieron"
+    },
+    "messageRequest": {
+      "header": "Quiere conocerte",
+      "tagline": "Alguien te escribió primero"
+    },
+    "missedLike": {
+      "header": "Fechazo perdido",
+      "tagline": "Le gustabas a alguien que rechazaste"
+    }
+  },
+  "actions": {
+    "viewProfile": "Ver Perfil",
+    "sendMessage": "Enviar Mensaje",
+    "reply": "Responder",
+    "returnLike": "Devolver Like",
+    "sending": "Enviando...",
+    "likedBack": "Like devuelto ✓"
+  }
+}

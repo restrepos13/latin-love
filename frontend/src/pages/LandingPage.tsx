@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { SiteImage } from '../components/SiteImage'
 import { SwipeActionButtons } from '../components/SwipeActionButtons'
@@ -8,6 +9,7 @@ import { StoriesSection } from '../components/StoriesSection'
 import { TrustSection } from '../components/TrustSection'
 import { Footer } from '../components/Footer'
 import { BrandMark } from '../components/BrandMark'
+import { LanguageSwitcher } from '../components/LanguageSwitcher'
 
 function CheckIcon() {
   return (
@@ -61,9 +63,11 @@ function FlagBadge({ emoji, label }: { emoji: string; label: string }) {
   )
 }
 
-const PROFILE_TAGS = ['Música', 'Fotografía', 'Arte', 'Diseño']
+const PROFILE_TAG_KEYS = ['music', 'photography', 'art', 'design'] as const
 
 export function LandingPage() {
+  const { t } = useTranslation('landing')
+
   return (
     <div className="min-h-screen overflow-x-hidden bg-white">
       {/* A 360px no caben el logo y dos botones sólidos: el de iniciar sesión
@@ -72,17 +76,18 @@ export function LandingPage() {
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-5 sm:gap-3 sm:px-8 sm:py-6">
         <BrandMark className="shrink-0 text-sm sm:text-xl" />
         <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <LanguageSwitcher className="bg-gray-100" />
           <Link
             to="/login"
             className="rounded-full px-1 py-2 text-xs font-semibold whitespace-nowrap text-brand-700 transition hover:text-brand-800 sm:bg-brand-500 sm:px-5 sm:py-2.5 sm:text-sm sm:text-white sm:shadow-sm sm:hover:bg-brand-600 sm:hover:text-white"
           >
-            Inicia sesión
+            {t('nav.login')}
           </Link>
           <Link
             to="/register"
             className="rounded-full bg-brand-900 px-3 py-2 text-xs font-semibold whitespace-nowrap text-white shadow-sm transition hover:bg-brand-800 sm:px-5 sm:py-2.5 sm:text-sm"
           >
-            Regístrate
+            {t('nav.register')}
           </Link>
         </div>
       </header>
@@ -90,35 +95,32 @@ export function LandingPage() {
       <main className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-16 px-6 py-10 sm:px-8 lg:grid-cols-2 lg:py-20">
         <div>
           <h1 className="text-balance text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-            Tu próxima conexión puede estar{' '}
+            {t('hero.titlePart1')}{' '}
             <span className="bg-gradient-to-r from-brand-600 to-brand-800 bg-clip-text text-transparent">
-              al otro lado del mundo.
+              {t('hero.titlePart2')}
             </span>
           </h1>
-          <p className="mt-5 max-w-md text-lg text-gray-600">
-            Conoce personas de Latinoamérica, encuentra gustos en común y conversa sin barreras de
-            idioma gracias a nuestra IA de traducción en tiempo real.
-          </p>
+          <p className="mt-5 max-w-md text-lg text-gray-600">{t('hero.subtitle')}</p>
 
           <Link
             to="/register"
             className="mt-8 inline-block rounded-full bg-gradient-to-r from-brand-900 to-brand-800 px-8 py-3.5 text-base font-semibold text-white shadow-lg shadow-brand-900/20 transition hover:from-brand-800 hover:to-brand-700"
           >
-            Empieza a conectar
+            {t('hero.cta')}
           </Link>
 
           <div className="mt-10 flex flex-wrap gap-x-8 gap-y-4">
             <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
               <CheckIcon />
-              Perfiles reales
+              {t('hero.features.realProfiles')}
             </div>
             <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
               <HeartIcon />
-              Gustos en común
+              {t('hero.features.commonInterests')}
             </div>
             <div className="flex items-center gap-2 text-sm font-medium text-gray-700">
               <SparkleIcon />
-              IA traducción
+              {t('hero.features.aiTranslation')}
             </div>
           </div>
         </div>
@@ -138,10 +140,10 @@ export function LandingPage() {
           />
 
           <div className="absolute left-4 top-6 h-16 w-16 -rotate-6 sm:left-8">
-            <FlagBadge emoji="🇨🇷" label="Costa Rica" />
+            <FlagBadge emoji="🇨🇷" label={t('hero.flags.costaRica')} />
           </div>
           <div className="absolute right-2 top-1/3 h-16 w-16 rotate-6 sm:right-0">
-            <FlagBadge emoji="🇪🇬" label="Egipto" />
+            <FlagBadge emoji="🇪🇬" label={t('hero.flags.egypt')} />
           </div>
 
           {/* Recorte de las dos personas (PNG con fondo transparente). Se
@@ -161,14 +163,14 @@ export function LandingPage() {
 
           <div className="absolute bottom-6 left-1/2 w-56 -translate-x-1/2 rounded-2xl bg-white p-3 shadow-2xl ring-1 ring-black/5">
             <p className="text-sm font-bold text-gray-900">Andrea Mendoza</p>
-            <p className="text-xs text-gray-500">📍 San José, Costa Rica</p>
+            <p className="text-xs text-gray-500">📍 {t('locations.sanJoseCostaRica')}</p>
             <div className="mt-2 flex flex-wrap gap-1">
-              {PROFILE_TAGS.map((tag) => (
+              {PROFILE_TAG_KEYS.map((tagKey) => (
                 <span
-                  key={tag}
+                  key={tagKey}
                   className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-600"
                 >
-                  {tag}
+                  {t(`tags.${tagKey}`)}
                 </span>
               ))}
             </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { animate, motion, useMotionValue, useTransform, type PanInfo } from 'framer-motion'
 import { formatLocationLabel } from '../lib/location'
@@ -16,6 +17,7 @@ interface SwipeCardProps {
 }
 
 export function SwipeCard({ candidate, isTop, onSwipe, exitDirection }: SwipeCardProps) {
+  const { t } = useTranslation('discover')
   const navigate = useNavigate()
   const x = useMotionValue(0)
   const rotate = useTransform(x, [-200, 200], [-15, 15])
@@ -67,7 +69,7 @@ export function SwipeCard({ candidate, isTop, onSwipe, exitDirection }: SwipeCar
         />
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-gray-100 text-gray-400">
-          Sin foto
+          {t('card.noPhoto')}
         </div>
       )}
 
@@ -90,7 +92,7 @@ export function SwipeCard({ candidate, isTop, onSwipe, exitDirection }: SwipeCar
               setPhotoIndex((current) => (current === 0 ? candidate.photos.length - 1 : current - 1))
             }}
             className="absolute top-1/2 left-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50"
-            aria-label="Foto anterior"
+            aria-label={t('card.prevPhoto')}
           >
             <ChevronLeftIcon />
           </button>
@@ -102,7 +104,7 @@ export function SwipeCard({ candidate, isTop, onSwipe, exitDirection }: SwipeCar
               setPhotoIndex((current) => (current === candidate.photos.length - 1 ? 0 : current + 1))
             }}
             className="absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50"
-            aria-label="Foto siguiente"
+            aria-label={t('card.nextPhoto')}
           >
             <ChevronRightIcon />
           </button>
@@ -113,13 +115,13 @@ export function SwipeCard({ candidate, isTop, onSwipe, exitDirection }: SwipeCar
         className="absolute top-6 left-6 -rotate-12 rounded-lg border-4 border-green-500 px-3 py-1 text-2xl font-extrabold text-green-500"
         style={{ opacity: likeOpacity }}
       >
-        LIKE
+        {t('card.likeStamp')}
       </motion.div>
       <motion.div
         className="absolute top-6 right-6 rotate-12 rounded-lg border-4 border-red-500 px-3 py-1 text-2xl font-extrabold text-red-500"
         style={{ opacity: passOpacity }}
       >
-        NOPE
+        {t('card.nopeStamp')}
       </motion.div>
 
       <div className="absolute right-0 bottom-0 left-0 bg-gradient-to-t from-black/80 to-transparent p-4 text-white">
@@ -138,7 +140,7 @@ export function SwipeCard({ candidate, isTop, onSwipe, exitDirection }: SwipeCar
             ))}
           </div>
         )}
-        <p className="mt-2 text-xs text-white/70">Toca la foto para ver el perfil completo</p>
+        <p className="mt-2 text-xs text-white/70">{t('card.tapHint')}</p>
       </div>
     </motion.div>
   )

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { AppShell } from '../components/AppShell'
 import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { api } from '../lib/api'
@@ -9,6 +10,7 @@ import { formatSmartTime } from '../lib/time'
 import type { CommunityComment, CommunityQuestion, CommunityQuestionsResponse, Profile } from '../types'
 
 export function CommunityPage() {
+  const { t } = useTranslation('community')
   const accessToken = useAuthStore((state) => state.accessToken)
   const [questions, setQuestions] = useState<CommunityQuestion[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -173,26 +175,26 @@ export function CommunityPage() {
   return (
     <AppShell>
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">
-        <h1 className="text-2xl font-extrabold text-gray-900">Comunidad</h1>
+        <h1 className="text-2xl font-extrabold text-gray-900">{t('title')}</h1>
 
         <div className="mt-4 rounded-xl bg-white p-4 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full">
               {myAvatar ? (
-                <img src={myAvatar} alt="Tú" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                <img src={myAvatar} alt={t('you')} loading="lazy" decoding="async" className="h-full w-full object-cover" />
               ) : (
                 <PhotoPlaceholder tone="brand" className="h-full w-full" />
               )}
             </div>
             {isComposerOpen ? (
-              <p className="flex-1 text-sm font-semibold text-gray-700">Nueva publicación</p>
+              <p className="flex-1 text-sm font-semibold text-gray-700">{t('composer.newPost')}</p>
             ) : (
               <input
                 type="text"
                 readOnly
                 onFocus={() => setIsComposerOpen(true)}
                 onClick={() => setIsComposerOpen(true)}
-                placeholder="En que estás pensando..."
+                placeholder={t('composer.placeholder')}
                 className="flex-1 cursor-pointer rounded-full bg-gray-100 px-4 py-2 text-sm text-gray-500 focus:outline-none"
               />
             )}
@@ -201,25 +203,25 @@ export function CommunityPage() {
           {isComposerOpen && (
             <div className="mt-3 flex flex-col gap-3">
               <div>
-                <label className="text-xs font-semibold text-gray-500">Tu pregunta</label>
+                <label className="text-xs font-semibold text-gray-500">{t('composer.questionLabel')}</label>
                 <input
                   type="text"
                   autoFocus
                   value={questionDraft}
                   onChange={(event) => setQuestionDraft(event.target.value)}
                   maxLength={200}
-                  placeholder="¿Qué quieres preguntar?"
+                  placeholder={t('composer.questionPlaceholder')}
                   className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-800 focus:border-brand-500 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="text-xs font-semibold text-gray-500">Tu respuesta</label>
+                <label className="text-xs font-semibold text-gray-500">{t('composer.answerLabel')}</label>
                 <textarea
                   value={answerDraft}
                   onChange={(event) => setAnswerDraft(event.target.value)}
                   maxLength={1000}
                   rows={3}
-                  placeholder="Comparte tu propia respuesta"
+                  placeholder={t('composer.answerPlaceholder')}
                   className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-800 focus:border-brand-500 focus:outline-none"
                 />
               </div>
@@ -229,7 +231,7 @@ export function CommunityPage() {
                   onClick={cancelComposer}
                   className="rounded-lg px-4 py-2 text-sm font-semibold text-gray-500 hover:bg-gray-100"
                 >
-                  Cancelar
+                  {t('composer.cancel')}
                 </button>
                 <button
                   type="button"
@@ -237,16 +239,16 @@ export function CommunityPage() {
                   disabled={isPublishing || !questionDraft.trim() || !answerDraft.trim()}
                   className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
-                  {isPublishing ? 'Publicando...' : 'Publicar'}
+                  {isPublishing ? t('composer.publishing') : t('composer.publish')}
                 </button>
               </div>
             </div>
           )}
         </div>
 
-        {isLoading && page === 1 && <p className="mt-4 text-gray-500">Cargando...</p>}
+        {isLoading && page === 1 && <p className="mt-4 text-gray-500">{t('loading')}</p>}
         {!isLoading && questions.length === 0 && (
-          <p className="mt-4 text-gray-500">Todavía no hay publicaciones. ¡Sé el primero!</p>
+          <p className="mt-4 text-gray-500">{t('emptyState')}</p>
         )}
 
         <div className="mt-4 flex flex-col gap-3">
@@ -291,7 +293,7 @@ export function CommunityPage() {
                         type="button"
                         onClick={() => setOpenMenuId((current) => (current === item.id ? null : item.id))}
                         className="px-2 text-gray-400 hover:text-gray-600"
-                        aria-label="Más opciones"
+                        aria-label={t('post.moreOptions')}
                       >
                         ⋮
                       </button>
@@ -303,10 +305,10 @@ export function CommunityPage() {
                               onClick={() => deleteQuestion(item.id)}
                               className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-50"
                             >
-                              Eliminar
+                              {t('actions.delete')}
                             </button>
                           ) : (
-                            <p className="px-4 py-2 text-sm text-gray-400">Sin opciones</p>
+                            <p className="px-4 py-2 text-sm text-gray-400">{t('post.noOptions')}</p>
                           )}
                         </div>
                       )}
@@ -344,15 +346,15 @@ export function CommunityPage() {
                     }`}
                   >
                     <span aria-hidden>⭐</span>
-                    Guardar
+                    {t('post.save')}
                   </button>
                 </div>
 
                 {isExpanded && (
                   <div className="mt-3 border-t border-gray-100 pt-3">
-                    {isLoadingThread && <p className="text-sm text-gray-400">Cargando comentarios...</p>}
+                    {isLoadingThread && <p className="text-sm text-gray-400">{t('comments.loading')}</p>}
                     {!isLoadingThread && threadComments.length === 0 && (
-                      <p className="text-sm text-gray-400">Sé el primero en comentar.</p>
+                      <p className="text-sm text-gray-400">{t('comments.empty')}</p>
                     )}
 
                     <div className="flex flex-col gap-2">
@@ -382,7 +384,7 @@ export function CommunityPage() {
                                   onClick={() => deleteComment(item.id, comment.id)}
                                   className="text-xs text-gray-400 hover:text-red-600"
                                 >
-                                  Eliminar
+                                  {t('actions.delete')}
                                 </button>
                               )}
                             </div>
@@ -403,7 +405,7 @@ export function CommunityPage() {
                           if (event.key === 'Enter') submitReply(item.id)
                         }}
                         maxLength={500}
-                        placeholder="Escribe una respuesta..."
+                        placeholder={t('comments.replyPlaceholder')}
                         className="flex-1 rounded-full border border-gray-200 px-3 py-1.5 text-sm text-gray-800 focus:border-brand-500 focus:outline-none"
                       />
                       <button
@@ -412,7 +414,7 @@ export function CommunityPage() {
                         disabled={!(replyDrafts[item.id] ?? '').trim()}
                         className="rounded-full bg-brand-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                       >
-                        Enviar
+                        {t('comments.send')}
                       </button>
                     </div>
                   </div>
@@ -429,7 +431,7 @@ export function CommunityPage() {
             disabled={isLoading}
             className="mt-4 w-full rounded-lg bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-200 disabled:opacity-60"
           >
-            {isLoading ? 'Cargando...' : 'Cargar más'}
+            {isLoading ? t('loading') : t('pagination.loadMore')}
           </button>
         )}
       </main>

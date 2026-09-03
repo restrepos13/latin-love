@@ -1,0 +1,122 @@
+{
+  "common": {
+    "continue": "Continuar"
+  },
+  "profilePreview": {
+    "noPhoto": "Sin foto",
+    "languagesLabel": "Idiomas: {{languages}}"
+  },
+  "name": {
+    "title": "¿Como te llamas?",
+    "subtitle": "Este será el nombre que aparecerá en tu perfil.",
+    "label": "Nombre completo",
+    "placeholder": "Escribe tu nombre"
+  },
+  "birthdate": {
+    "title": "¿Cuándo naciste?",
+    "subtitle": "Tu edad aparecerá en tu perfil, pero tu fecha de nacimiento nunca será pública.",
+    "day": "Día",
+    "dayPlaceholder": "00",
+    "month": "Mes",
+    "selectMonth": "Seleccionar",
+    "year": "Año",
+    "yearPlaceholder": "00",
+    "months": {
+      "january": "Enero",
+      "february": "Febrero",
+      "march": "Marzo",
+      "april": "Abril",
+      "may": "Mayo",
+      "june": "Junio",
+      "july": "Julio",
+      "august": "Agosto",
+      "september": "Septiembre",
+      "october": "Octubre",
+      "november": "Noviembre",
+      "december": "Diciembre"
+    },
+    "errors": {
+      "invalidDate": "Ingresa una fecha válida.",
+      "tooYoung": "Debes tener al menos 18 años para usar Latin-love.com."
+    }
+  },
+  "location": {
+    "title": "¿Desde dónde estás?",
+    "subtitle": "Queremos ayudarte a descubrir personas de todo el mundo.",
+    "detecting": "Detectando tu ubicación...",
+    "searchPlaceholder": "Busca tu país",
+    "noMatch": "Ningún país coincide.",
+    "noGeolocation": "Tu navegador no soporta geolocalización — búscala abajo.",
+    "detectFailed": "No pudimos detectar tu ubicación automáticamente, búscala abajo."
+  },
+  "about": {
+    "title": "Cuéntanos un poco sobre ti.",
+    "iAm": "Soy",
+    "interestedIn": "Estoy interesado/a en",
+    "genders": {
+      "female": "Mujer",
+      "male": "Hombre",
+      "trans": "Trans",
+      "other": "Otro",
+      "all": "Todos"
+    }
+  },
+  "goals": {
+    "title": "¿Qué te gustaría encontrar?",
+    "subtitle": "Cuéntanos qué tipo de conexión estás buscando. Puedes elegir más de una."
+  },
+  "languages": {
+    "title": "¿Qué idiomas hablas?",
+    "subtitle": "No importa si tú y tu match hablan idiomas diferentes.",
+    "primaryLabel": "Idioma principal",
+    "primaryPlaceholder": "Selecciona tu idioma principal",
+    "otherLabel": "Otros idiomas",
+    "teaserTitle": "Habla sin barreras",
+    "teaserDescription": "Nuestra IA puede traducir tus conversaciones en tiempo real para ayudarte a conectar con personas que hablan otro idioma."
+  },
+  "photos": {
+    "title": "Muéstranos quién eres.",
+    "subtitle": "Una buena foto puede ser el comienzo de una gran conversación.",
+    "uploading": "Subiendo...",
+    "dropInstructions": "Arrastra tu foto o haz clic para elegirla",
+    "formatHint": "JPG o PNG, hasta 10 MB.",
+    "recommendationsTitle": "Recomendaciones",
+    "recommendations": {
+      "count": "Adjunta unas 5 fotografías",
+      "faceVisible": "Tu rostro debe verse claramente.",
+      "avoidDark": "Evita fotos demasiado oscuras.",
+      "addMoreLater": "Puedes agregar más fotos después."
+    },
+    "errors": {
+      "invalidType": "Solo se permiten fotos JPG o PNG.",
+      "tooLarge": "La foto no puede pesar más de 10 MB.",
+      "uploadFailed": "No se pudo subir la foto.",
+      "deleteFailed": "No se pudo eliminar la foto."
+    }
+  },
+  "bio": {
+    "title": "Cuéntanos algo sobre ti.",
+    "subtitle": "Comparte algo que ayude a iniciar una conversación.",
+    "placeholder": "Déjanos una descripción que las demás personas puedan ver y conocer algo de ti ...",
+    "analyzing": "Analizando tu descripción..."
+  },
+  "done": {
+    "title": "¡Ya estás listo para conectar 💕!",
+    "subtitle": "Tu perfil está listo. Ahora podemos empezar a descubrir personas que podrían interesarte.",
+    "saving": "Guardando...",
+    "submit": "Descubrir personas",
+    "disclaimer": "Te mostraremos personas con intereses en común, no promesas de compatibilidad.",
+    "errors": {
+      "minAgeGreaterThanMax": "La edad mínima no puede ser mayor que la edad máxima.",
+      "saveFailed": "No se pudo guardar tu perfil. Intenta de nuevo."
+    }
+  },
+  "rest": {
+    "title": "Completa tu perfil",
+    "subtitle": "Esta información nos ayuda a encontrar tus mejores matches.",
+    "interestsLabel": "Tus gustos",
+    "minAgeLabel": "Edad mín.",
+    "maxAgeLabel": "Edad máx.",
+    "distanceLabel": "Distancia (km)"
+  }
+}

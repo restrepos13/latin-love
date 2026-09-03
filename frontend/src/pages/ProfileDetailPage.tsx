@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { AppShell } from '../components/AppShell'
@@ -14,6 +15,7 @@ import { useDiscoveryStore } from '../stores/discoveryStore'
 import type { Match, ProfileDetail, SwipeAction, SwipeResult } from '../types'
 
 export function ProfileDetailPage() {
+  const { t } = useTranslation('explore')
   const { userId } = useParams<{ userId: string }>()
   const navigate = useNavigate()
   const candidates = useDiscoveryStore((state) => state.candidates)
@@ -38,7 +40,7 @@ export function ProfileDetailPage() {
 
   async function handleBlock() {
     if (!profile) return
-    if (!window.confirm(`¿Bloquear a ${profile.name}? No podrán volver a verse.`)) return
+    if (!window.confirm(t('profileDetail.blockConfirm', { name: profile.name }))) return
     await api.post('/blocks', { blockedUserId: profile.id })
     navigate('/discover')
   }
@@ -79,11 +81,11 @@ export function ProfileDetailPage() {
               type="button"
               onClick={() => navigate('/discover')}
               className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50"
-              aria-label="Volver"
+              aria-label={t('profileDetail.back')}
             >
               ←
             </button>
-            <h1 className="text-2xl font-extrabold text-gray-900">Detalle de Perfil</h1>
+            <h1 className="text-2xl font-extrabold text-gray-900">{t('profileDetail.title')}</h1>
           </div>
 
           {profile && (
@@ -92,7 +94,7 @@ export function ProfileDetailPage() {
                 type="button"
                 onClick={() => setIsMenuOpen((open) => !open)}
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50"
-                aria-label="Más opciones"
+                aria-label={t('profileDetail.moreOptions')}
               >
                 ⋯
               </button>
@@ -106,7 +108,7 @@ export function ProfileDetailPage() {
                     }}
                     className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
                   >
-                    Reportar
+                    {t('profileDetail.report')}
                   </button>
                   <button
                     type="button"
@@ -116,7 +118,7 @@ export function ProfileDetailPage() {
                     }}
                     className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-50"
                   >
-                    Bloquear
+                    {t('profileDetail.block')}
                   </button>
                 </div>
               )}
@@ -124,8 +126,8 @@ export function ProfileDetailPage() {
           )}
         </div>
 
-        {isLoading && <p className="mt-8 text-gray-500">Cargando perfil...</p>}
-        {!isLoading && !profile && <p className="mt-8 text-gray-500">No se pudo cargar este perfil.</p>}
+        {isLoading && <p className="mt-8 text-gray-500">{t('profileDetail.loading')}</p>}
+        {!isLoading && !profile && <p className="mt-8 text-gray-500">{t('profileDetail.loadError')}</p>}
 
         {profile && (
           <>
@@ -140,14 +142,14 @@ export function ProfileDetailPage() {
 
             {profile.bio && (
               <div className="mt-6">
-                <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">Sobre mí</p>
+                <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">{t('profileDetail.about')}</p>
                 <p className="mt-2 whitespace-pre-line text-sm text-gray-700">{profile.bio}</p>
               </div>
             )}
 
             {profile.languages.length > 0 && (
               <div className="mt-6">
-                <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">Idiomas</p>
+                <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">{t('profileDetail.languages')}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {profile.languages.map((code) => {
                     const language = LANGUAGES.find((l) => l.code === code)
@@ -167,7 +169,7 @@ export function ProfileDetailPage() {
 
             {profile.intentions.length > 0 && (
               <div className="mt-6">
-                <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">Qué busca</p>
+                <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">{t('profileDetail.lookingFor')}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {profile.intentions.map((value) => {
                     const option = INTENTION_OPTIONS.find((o) => o.value === value)
@@ -191,7 +193,7 @@ export function ProfileDetailPage() {
                 disabled={isSwiping}
                 onClick={() => handleSwipeAction('PASS')}
                 className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-2xl text-brand-500 shadow-lg disabled:opacity-40"
-                aria-label="Pass"
+                aria-label={t('profileDetail.pass')}
               >
                 ✕
               </button>
@@ -200,7 +202,7 @@ export function ProfileDetailPage() {
                 disabled={isSwiping}
                 onClick={() => handleSwipeAction('LIKE')}
                 className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-lg disabled:opacity-40"
-                aria-label="Like"
+                aria-label={t('profileDetail.like')}
               >
                 <CupidArrowIcon />
               </button>

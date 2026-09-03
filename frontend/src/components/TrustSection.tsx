@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 function ShieldIcon() {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -35,17 +37,19 @@ const TONE_CLASSES = {
 interface Feature {
   icon: 'shield' | 'lock'
   tone: keyof typeof TONE_CLASSES
-  label: string
+  key: string
 }
 
 const FEATURES: Feature[] = [
-  { icon: 'shield', tone: 'red', label: 'Perfiles verificados' },
-  { icon: 'lock', tone: 'purple', label: 'Privacidad protegida' },
-  { icon: 'shield', tone: 'purple', label: 'Bloquea y reporta' },
-  { icon: 'lock', tone: 'red', label: 'Moderación 24/7' },
+  { icon: 'shield', tone: 'red', key: 'verifiedProfiles' },
+  { icon: 'lock', tone: 'purple', key: 'privacyProtected' },
+  { icon: 'shield', tone: 'purple', key: 'blockAndReport' },
+  { icon: 'lock', tone: 'red', key: 'moderation247' },
 ]
 
 export function TrustSection() {
+  const { t } = useTranslation('landing')
+
   return (
     <section className="mx-auto max-w-6xl px-6 py-16 sm:px-8">
       <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-2">
@@ -53,25 +57,22 @@ export function TrustSection() {
           <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-b from-red-500 to-red-700 text-white shadow-lg shadow-red-600/40">
             <LockIcon />
           </div>
-          <p className="mt-6 text-xl font-bold text-gray-900">Tu seguridad es nuestra prioridad</p>
+          <p className="mt-6 text-xl font-bold text-gray-900">{t('trust.eyebrow')}</p>
           <h2 className="mt-1 text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-            Conecta con confianza
+            {t('trust.title')}
           </h2>
-          <p className="mt-5 max-w-sm text-gray-600">
-            Implementamos herramientas y procesos para que tengas el control de tu experiencia y te
-            sientas siempre seguro.
-          </p>
+          <p className="mt-5 max-w-sm text-gray-600">{t('trust.subtitle')}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-x-8 gap-y-10">
           {FEATURES.map((feature) => (
-            <div key={feature.label} className="flex flex-col items-center text-center">
+            <div key={feature.key} className="flex flex-col items-center text-center">
               <div
                 className={`flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-lg ${TONE_CLASSES[feature.tone]}`}
               >
                 {feature.icon === 'shield' ? <ShieldIcon /> : <LockIcon />}
               </div>
-              <p className="mt-3 text-base font-bold text-gray-900">{feature.label}</p>
+              <p className="mt-3 text-base font-bold text-gray-900">{t(`trust.features.${feature.key}`)}</p>
             </div>
           ))}
         </div>

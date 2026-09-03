@@ -1,0 +1,30 @@
+{
+  "title": "Likes",
+  "tabs": {
+    "received": {
+      "button": "T'ont liké",
+      "heading": "❤️ Personnes intéressées par toi",
+      "countSuffix": "personnes t'ont liké"
+    },
+    "sent": {
+      "button": "Tes Likes",
+      "heading": "❤️ Personnes qui t'intéressent",
+      "countSuffix": "personnes que tu as likées"
+    },
+    "archived": {
+      "button": "Archivés",
+      "heading": "📁 Sans réponse",
+      "countSuffix": "likes restés sans réponse"
+    }
+  },
+  "filterPlaceholder": "Filtrer par affinité",
+  "loading": "Chargement...",
+  "empty": "Il n'y a encore personne ici.",
+  "notMatched": "Sans réponse",
+  "cardCaption": "Touche la photo pour voir le profil complet",
+  "actions": {
+    "pass": "Passer",
+    "like": "J'aime"
+  },
+  "loadMore": "Charger plus"
+}

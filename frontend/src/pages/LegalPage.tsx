@@ -1,5 +1,7 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { BrandMark } from '../components/BrandMark'
+import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { TERMS_LAST_UPDATED, TERMS_SECTIONS } from '../lib/termsContent'
 
 /**
@@ -12,6 +14,7 @@ import { TERMS_LAST_UPDATED, TERMS_SECTIONS } from '../lib/termsContent'
  * otra distinta en la web sería peor que no tener página.
  */
 function LegalShell({ title, children }: { title: string; children: React.ReactNode }) {
+  const { t } = useTranslation('legal')
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="border-b border-gray-200 bg-white px-6 py-4">
@@ -19,9 +22,12 @@ function LegalShell({ title, children }: { title: string; children: React.ReactN
           <Link to="/">
             <BrandMark />
           </Link>
-          <Link to="/" className="text-sm font-semibold text-brand-600 hover:text-brand-700">
-            Volver al inicio
-          </Link>
+          <div className="flex items-center gap-4">
+            <LanguageSwitcher />
+            <Link to="/" className="text-sm font-semibold text-brand-600 hover:text-brand-700">
+              {t('common.backToHome')}
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -34,9 +40,10 @@ function LegalShell({ title, children }: { title: string; children: React.ReactN
 }
 
 export function TermsPage() {
+  const { t } = useTranslation('legal')
   return (
-    <LegalShell title="Términos y Condiciones">
-      <p className="mt-1 text-sm text-gray-500">Última actualización: {TERMS_LAST_UPDATED}</p>
+    <LegalShell title={t('terms.title')}>
+      <p className="mt-1 text-sm text-gray-500">{t('common.lastUpdated', { date: TERMS_LAST_UPDATED })}</p>
 
       <div className="mt-8 flex flex-col gap-6">
         {TERMS_SECTIONS.map((section) => (
@@ -64,45 +71,39 @@ export function TermsPage() {
 // rastreo de terceros — solo una cookie estrictamente necesaria para
 // mantener la sesión (ver backend/src/lib/jwt.ts).
 export function CookiePolicyPage() {
+  const { t } = useTranslation('legal')
   return (
-    <LegalShell title="Política de Cookies">
-      <p className="mt-4 leading-relaxed text-gray-600">
-        Latin-love.com usa una sola cookie, estrictamente necesaria para que la aplicación
-        funcione. No usamos cookies de analítica, publicidad ni rastreo de terceros.
-      </p>
+    <LegalShell title={t('cookies.title')}>
+      <p className="mt-4 leading-relaxed text-gray-600">{t('cookies.intro')}</p>
 
       <div className="mt-6 overflow-x-auto rounded-xl border border-gray-200 bg-white">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-gray-200 text-xs tracking-wide text-gray-400 uppercase">
             <tr>
-              <th className="px-4 py-3">Cookie</th>
-              <th className="px-4 py-3">Para qué sirve</th>
-              <th className="px-4 py-3">Duración</th>
+              <th className="px-4 py-3">{t('cookies.table.cookieHeader')}</th>
+              <th className="px-4 py-3">{t('cookies.table.purposeHeader')}</th>
+              <th className="px-4 py-3">{t('cookies.table.durationHeader')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 text-gray-700">
             <tr>
               <td className="px-4 py-3 font-mono text-xs">refreshToken</td>
-              <td className="px-4 py-3">Mantiene tu sesión iniciada sin que tengas que volver a escribir tu contraseña.</td>
-              <td className="px-4 py-3">7 días (1 día para cuentas del equipo interno)</td>
+              <td className="px-4 py-3">{t('cookies.table.refreshTokenPurpose')}</td>
+              <td className="px-4 py-3">{t('cookies.table.refreshTokenDuration')}</td>
             </tr>
           </tbody>
         </table>
       </div>
 
-      <p className="mt-6 leading-relaxed text-gray-600">
-        Esta cookie es de solo lectura para el servidor (no la puede leer ningún script en tu
-        navegador) y viaja únicamente entre tu navegador y nuestro propio servidor — nunca se
-        comparte con terceros. Al ser estrictamente necesaria para el funcionamiento del
-        servicio, no se puede desactivar sin cerrar tu sesión.
-      </p>
+      <p className="mt-6 leading-relaxed text-gray-600">{t('cookies.footer')}</p>
     </LegalShell>
   )
 }
 
 export function PrivacyPage() {
+  const { t } = useTranslation('legal')
   return (
-    <LegalShell title="Política de Privacidad">
+    <LegalShell title={t('privacy.title')}>
       {/* Deliberadamente NO se publica un texto legal inventado. Latin Love
           trata ubicación, fotos, orientación y teléfono: la política tiene que
           redactarla un abogado (RGPD y Habeas Data). Esta página existe para
@@ -110,24 +111,20 @@ export function PrivacyPage() {
           está — publicar un texto de relleno como si fuera vinculante sería
           peor que no tener página. El contenido definitivo entra acá tal cual
           llegue, sin tocar rutas ni enlaces. */}
-      <p className="mt-4 leading-relaxed text-gray-600">
-        Estamos terminando de redactar nuestra Política de Privacidad con asesoría legal antes de
-        publicarla. Queremos que diga exactamente qué datos tratamos y con qué base legal, y no
-        publicar un texto provisional que después tengamos que corregir.
-      </p>
+      <p className="mt-4 leading-relaxed text-gray-600">{t('privacy.intro')}</p>
 
       <div className="mt-6 rounded-xl border border-gray-200 bg-white p-5">
-        <h2 className="text-base font-bold text-gray-800">Mientras tanto</h2>
+        <h2 className="text-base font-bold text-gray-800">{t('privacy.meanwhile.title')}</h2>
         <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-gray-600">
           <li>
-            Puedes eliminar tu cuenta y todos tus datos cuando quieras, desde{' '}
+            {t('privacy.meanwhile.deleteAccount.before')}{' '}
             <Link to="/settings" className="font-semibold text-brand-600 hover:text-brand-700">
-              Configuración
+              {t('privacy.meanwhile.deleteAccount.linkText')}
             </Link>
-            . El borrado es inmediato e irreversible.
+            {t('privacy.meanwhile.deleteAccount.after')}
           </li>
           <li>
-            Para consultar, corregir o exportar tus datos, escríbenos a{' '}
+            {t('privacy.meanwhile.contact.before')}{' '}
             <a
               href="mailto:soporte@latin-love.com"
               className="font-semibold text-brand-600 hover:text-brand-700"
@@ -137,11 +134,11 @@ export function PrivacyPage() {
             .
           </li>
           <li>
-            Los{' '}
+            {t('privacy.meanwhile.termsLink.before')}{' '}
             <Link to="/terms" className="font-semibold text-brand-600 hover:text-brand-700">
-              Términos y Condiciones
+              {t('privacy.meanwhile.termsLink.linkText')}
             </Link>{' '}
-            ya describen las reglas de uso del servicio.
+            {t('privacy.meanwhile.termsLink.after')}
           </li>
         </ul>
       </div>

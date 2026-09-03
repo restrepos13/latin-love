@@ -1,0 +1,144 @@
+{
+  "nav": {
+    "login": "Inicia sesión",
+    "register": "Regístrate"
+  },
+  "hero": {
+    "titlePart1": "Tu próxima conexión puede estar",
+    "titlePart2": "al otro lado del mundo.",
+    "subtitle": "Conoce personas de Latinoamérica, encuentra gustos en común y conversa sin barreras de idioma gracias a nuestra IA de traducción en tiempo real.",
+    "cta": "Empieza a conectar",
+    "features": {
+      "realProfiles": "Perfiles reales",
+      "commonInterests": "Gustos en común",
+      "aiTranslation": "IA traducción"
+    },
+    "flags": {
+      "costaRica": "Costa Rica",
+      "egypt": "Egipto"
+    }
+  },
+  "tags": {
+    "music": "Música",
+    "photography": "Fotografía",
+    "art": "Arte",
+    "design": "Diseño",
+    "travel": "Viajes",
+    "romanticDinner": "Cena Romántica",
+    "movies": "Cine",
+    "pets": "Mascotas",
+    "football": "Futbol",
+    "books": "Libros",
+    "gaming": "Gaming"
+  },
+  "locations": {
+    "cairoEgypt": "El Cairo, Egipto",
+    "sanJoseCostaRica": "San José, Costa Rica"
+  },
+  "affinity": {
+    "title": {
+      "line1": "Más que un match.",
+      "linePrefix": "una",
+      "highlight": "conexión"
+    },
+    "subtitle": "Nuestro algoritmo analiza tus intereses, preferencias y afinidades para ayudarte a descubrir personas con las que realmente tienes algo en común.",
+    "interests": {
+      "music": "Música",
+      "travel": "Viajes",
+      "romanticDinner": "Cena Romántica",
+      "movies": "Cine",
+      "pets": "Mascotas",
+      "football": "Futbol",
+      "books": "Libros",
+      "gaming": "Gaming"
+    },
+    "badge": {
+      "veryHigh": "Muy Alta",
+      "commonInterests": "8 gustos en común"
+    }
+  },
+  "howItWorks": {
+    "title": "¿Cómo funciona?",
+    "subtitle": {
+      "line1": "Conectar es más fácil cuando tienes algo en común.",
+      "line2": "Así es como Latin-love te ayuda a encontrar conexiones reales."
+    },
+    "steps": {
+      "createProfile": {
+        "title": "1. Crea tu perfil",
+        "description": "Cuéntanos quién eres, qué te gusta y qué estás buscando."
+      },
+      "discoverPeople": {
+        "title": "2. Descubre personas",
+        "description": "Explora perfiles de Latinoamérica que comparten tus intereses."
+      },
+      "findMatch": {
+        "title": "3. Encuentra el match",
+        "description": "Nuestro sistema identifica afinidades para mostrarte conexiones ideales."
+      },
+      "startChat": {
+        "title": "4. Empieza a conversar",
+        "description": "Haz match, abre el chat y comienza a conocer a esa persona especial."
+      },
+      "noBarriers": {
+        "title": "5. Habla sin barreras",
+        "description": "Nuestra IA traduce tus mensajes en tiempo real para que se entiendan sin importar el idioma."
+      }
+    },
+    "profiles": {
+      "mohamed": {
+        "bio": "Hola, tengo 28 años y trabajo como piloto en una aerolínea. Me gustaría conocer a chicas latinas ya que viajo a latinoamérica siempre…"
+      }
+    },
+    "chatMockup": {
+      "aiTranslated": "Traducido IA"
+    }
+  },
+  "stories": {
+    "title": {
+      "line1": "Conoce a alguien.",
+      "line2": "Descubre un mundo."
+    },
+    "subtitle": "Comparte tus experiencias, descubre nuevas costumbres y encuentra cosas que quizás nunca imaginaste tener en común.",
+    "cta": "Únete Ahora",
+    "tagline": "Historias diferentes, conexiones reales."
+  },
+  "translationFeature": {
+    "title": {
+      "line1": "Dos idiomas.",
+      "line2": "Una conversación."
+    },
+    "subtitle": "La IA integrada de Latin-love traduce tus mensajes en tiempo real para que puedan comunicarse de forma natural y auténtica.",
+    "bullets": {
+      "instantTranslation": "Traducción instantánea en el chat.",
+      "contextAndTone": "Conserva el contexto y el tono.",
+      "moreHuman": "Más natural, más humano."
+    },
+    "cta": "Conocer esta función",
+    "conversation": {
+      "travel": "¿Qué lugares te gustaría conocer algún día?",
+      "food": "¿Cuál es tu comida favorita?",
+      "keepTalking": "¿Quisieras que siguiéramos hablando?"
+    }
+  },
+  "trust": {
+    "eyebrow": "Tu seguridad es nuestra prioridad",
+    "title": "Conecta con confianza",
+    "subtitle": "Implementamos herramientas y procesos para que tengas el control de tu experiencia y te sientas siempre seguro.",
+    "features": {
+      "verifiedProfiles": "Perfiles verificados",
+      "privacyProtected": "Privacidad protegida",
+      "blockAndReport": "Bloquea y reporta",
+      "moderation247": "Moderación 24/7"
+    }
+  },
+  "footer": {
+    "tagline": "Conectamos personas en diferentes continentes.",
+    "links": {
+      "terms": "Términos y condiciones",
+      "privacy": "Política de privacidad",
+      "cookies": "Política de cookies"
+    },
+    "copyright": "© {{year}} Latin-love.com. Todos los derechos reservados."
+  }
+}

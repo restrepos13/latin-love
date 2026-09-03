@@ -1,0 +1,74 @@
+{
+  "loading": "Cargando perfil...",
+  "back": "Volver",
+  "genders": {
+    "female": "Mujer",
+    "male": "Hombre",
+    "trans": "Trans",
+    "other": "Otro"
+  },
+  "orientations": {
+    "heterosexual": "Heterosexual",
+    "homosexual": "Homosexual",
+    "bisexual": "Bisexual",
+    "other": "Otra"
+  },
+  "completeness": {
+    "onePhotoMore": "Agrega una foto más para llegar al 100%.",
+    "morePhotos": "Agrega {{count}} fotos más para llegar al 100%.",
+    "bio": "Escribe algo sobre ti para llegar al 100%.",
+    "interests": "Agrega tus gustos para llegar al 100%.",
+    "language": "Cuéntanos tu idioma principal para llegar al 100%.",
+    "intentions": "Cuéntanos qué buscas para llegar al 100%.",
+    "city": "Agrega tu ciudad para llegar al 100%."
+  },
+  "errors": {
+    "loadFailed": "No se pudo cargar tu perfil.",
+    "geolocationUnsupported": "Tu navegador no soporta geolocalización.",
+    "locationFailed": "No se pudo obtener tu ubicación (puedes continuar sin ella).",
+    "photoUploadFailed": "No se pudo subir la foto.",
+    "photoDeleteFailed": "No se pudo eliminar la foto.",
+    "ageRange": "La edad mínima no puede ser mayor que la edad máxima.",
+    "saveFailed": "No se pudo guardar tu perfil."
+  },
+  "edit": {
+    "title": "Editar perfil",
+    "photosLabel": "Fotos",
+    "addPhotoButton": "+ Foto",
+    "nameLabel": "Nombre",
+    "birthdateLabel": "Fecha de nacimiento",
+    "genderLabel": "Género",
+    "orientationLabel": "Orientación sexual (opcional)",
+    "orientationPreferNotToSay": "Prefiero no decir",
+    "bioLabel": "Bio",
+    "interestsLabel": "Tus gustos",
+    "preferredGendersLabel": "Me interesan",
+    "intentionsLabel": "Qué buscas",
+    "primaryLanguageLabel": "Idioma principal",
+    "primaryLanguageUnspecified": "Sin especificar",
+    "otherLanguagesLabel": "Otros idiomas",
+    "minAgeLabel": "Edad mín.",
+    "maxAgeLabel": "Edad máx.",
+    "distanceLabel": "Distancia (km)",
+    "locationReady": "Ubicación lista ✓",
+    "updateLocation": "Actualizar mi ubicación",
+    "saving": "Guardando...",
+    "save": "Guardar cambios"
+  },
+  "view": {
+    "title": "Perfil",
+    "savedNotice": "Perfil guardado.",
+    "previousPhoto": "Foto anterior",
+    "nextPhoto": "Foto siguiente",
+    "editProfile": "Editar Perfil",
+    "ageSuffix": " – {{age}} años",
+    "completePercent": "{{percent}}% completo",
+    "photosCount": "Fotos · {{count}} de {{total}}",
+    "deletePhoto": "Eliminar foto",
+    "addPhoto": "Agregar foto",
+    "aboutMe": "Sobre mí",
+    "myInterests": "Mis intereses",
+    "languages": "Idiomas",
+    "whatTheyWant": "Qué busca"
+  }
+}

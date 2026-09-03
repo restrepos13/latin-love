@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { isAxiosError } from 'axios'
+import { useTranslation } from 'react-i18next'
 import { AppShell } from '../components/AppShell'
 import { api } from '../lib/api'
 import { useAuthStore } from '../stores/authStore'
@@ -92,7 +93,7 @@ function LevelTile({
   title,
   subtitle,
   state,
-  actionLabel = 'Verificar',
+  actionLabel,
   onVerify,
   isBusy,
   onDoneClick,
@@ -110,6 +111,7 @@ function LevelTile({
   // una sola vez al crear la cuenta y nunca necesita repetirse.
   onDoneClick?: () => void
 }) {
+  const { t } = useTranslation('settingsHub')
   return (
     <div className="flex items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-4 py-4">
       <div className="flex min-w-0 items-center gap-3">
@@ -131,7 +133,7 @@ function LevelTile({
           disabled={isBusy}
           className="shrink-0 text-sm font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50"
         >
-          {isBusy ? 'Verificando...' : actionLabel}
+          {isBusy ? t('security.levels.verifying') : (actionLabel ?? t('security.levels.verify'))}
         </button>
       )}
       {state === 'done' && onDoneClick && (
@@ -140,7 +142,7 @@ function LevelTile({
           onClick={onDoneClick}
           className="shrink-0 text-sm font-semibold text-emerald-600 hover:text-emerald-700"
         >
-          Verificado
+          {t('security.levels.verified')}
         </button>
       )}
     </div>
@@ -182,24 +184,24 @@ function ActionCard({
 // función pendiente, así que se muestra de verdad.
 const SAFETY_TIPS = [
   {
-    title: 'Desconfía de la prisa',
-    body: 'Quien insiste en pasarse a otra app, pedir dinero o verte de inmediato suele tener un motivo. Una persona real acepta ir a tu ritmo.',
+    titleKey: 'security.tips.items.rushing.title',
+    bodyKey: 'security.tips.items.rushing.body',
   },
   {
-    title: 'Nunca envíes dinero',
-    body: 'Ni préstamos, ni "una emergencia", ni inversiones. Es la estafa más común en apps de citas, y siempre empieza con una historia creíble.',
+    titleKey: 'security.tips.items.money.title',
+    bodyKey: 'security.tips.items.money.body',
   },
   {
-    title: 'Cuida tus datos',
-    body: 'Tu dirección, tu lugar de trabajo, tu documento o tus claves no van en un chat. Nadie legítimo los necesita para conocerte.',
+    titleKey: 'security.tips.items.data.title',
+    bodyKey: 'security.tips.items.data.body',
   },
   {
-    title: 'Revisa las fotos',
-    body: 'Si todas parecen de sesión profesional o no coinciden entre sí, sospecha. Pedir una foto espontánea del momento aclara mucho.',
+    titleKey: 'security.tips.items.photos.title',
+    bodyKey: 'security.tips.items.photos.body',
   },
   {
-    title: 'La primera cita, en público',
-    body: 'Un lugar concurrido, transporte propio, y alguien que sepa dónde estás y a qué hora vuelves.',
+    titleKey: 'security.tips.items.firstDate.title',
+    bodyKey: 'security.tips.items.firstDate.body',
   },
 ]
 
@@ -207,6 +209,7 @@ const SAFETY_TIPS = [
    No hay "contacto de confianza" real detrás todavía — lo que sí existe es
    un canal directo para contar el problema y que el equipo responda. */
 function AssistanceChat() {
+  const { t } = useTranslation('settingsHub')
   const pushToast = useToastStore((state) => state.push)
   const [thread, setThread] = useState<SupportThread | null>(null)
   const [draft, setDraft] = useState('')
@@ -233,7 +236,7 @@ function AssistanceChat() {
       setDraft('')
       load()
     } catch {
-      pushToast({ title: 'No se pudo enviar', body: 'Intenta de nuevo.' })
+      pushToast({ title: t('security.assistance.sendFailed.title'), body: t('security.assistance.sendFailed.body') })
     } finally {
       setIsSending(false)
     }
@@ -241,14 +244,12 @@ function AssistanceChat() {
 
   return (
     <section className="mt-4 rounded-2xl border border-gray-200 bg-white p-5">
-      <h3 className="font-bold text-gray-900">Modo de asistencia</h3>
-      <p className="mt-1 text-sm text-gray-500">
-        Cuéntanos qué está pasando — este mensaje llega directo al equipo, no a otros usuarios.
-      </p>
+      <h3 className="font-bold text-gray-900">{t('security.assistance.heading')}</h3>
+      <p className="mt-1 text-sm text-gray-500">{t('security.assistance.description')}</p>
 
       <div className="mt-4 flex max-h-80 flex-col gap-2 overflow-y-auto rounded-lg bg-gray-50 p-3">
         {!thread || thread.messages.length === 0 ? (
-          <p className="text-sm text-gray-400">Todavía no has escrito nada. Cuéntanos qué pasó.</p>
+          <p className="text-sm text-gray-400">{t('security.assistance.empty')}</p>
         ) : (
           thread.messages.map((message) => (
             <div key={message.id} className={`flex ${message.fromUser ? 'justify-end' : 'justify-start'}`}>
@@ -271,7 +272,7 @@ function AssistanceChat() {
           onKeyDown={(event) => {
             if (event.key === 'Enter') void send()
           }}
-          placeholder="Escribe qué está pasando..."
+          placeholder={t('security.assistance.placeholder')}
           className="flex-1 rounded-full border border-gray-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none"
         />
         <button
@@ -280,7 +281,7 @@ function AssistanceChat() {
           disabled={isSending || !draft.trim()}
           className="rounded-full bg-amber-500 px-5 py-2 text-sm font-semibold text-white hover:bg-amber-600 disabled:opacity-50"
         >
-          Enviar
+          {t('security.assistance.send')}
         </button>
       </div>
     </section>
@@ -290,6 +291,7 @@ function AssistanceChat() {
 /* ─── Pantalla ───────────────────────────────────────────────────────────── */
 
 export function SecurityPage() {
+  const { t } = useTranslation('settingsHub')
   const user = useAuthStore((state) => state.user)
   const fetchMe = useAuthStore((state) => state.fetchMe)
   const pushToast = useToastStore((state) => state.push)
@@ -319,17 +321,17 @@ export function SecurityPage() {
     try {
       await api.delete(`/blocks/${blockedUserId}`)
       setBlocked((current) => current.filter((item) => item.blockedUserId !== blockedUserId))
-      pushToast({ title: 'Desbloqueado', body: 'Esa persona puede volver a aparecerte.' })
+      pushToast({ title: t('security.toasts.unblocked.title'), body: t('security.toasts.unblocked.body') })
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      pushToast({ title: 'No se pudo desbloquear', body: message ?? 'Intenta de nuevo.' })
+      pushToast({ title: t('security.toasts.unblockFailed.title'), body: message ?? t('security.toasts.unblockFailed.body') })
     } finally {
       setUnblockingId(null)
     }
   }
 
   function comingSoon(what: string) {
-    pushToast({ title: 'Próximamente', body: `${what} todavía se está preparando.` })
+    pushToast({ title: t('security.toasts.comingSoon.title'), body: t('security.toasts.comingSoon.body', { what }) })
   }
 
   async function handleSelfieSelected(file: File | undefined) {
@@ -345,13 +347,13 @@ export function SecurityPage() {
       )
       if (data.matches) {
         await fetchMe()
-        pushToast({ title: 'Selfie verificada', body: data.reason })
+        pushToast({ title: t('security.toasts.selfieVerified'), body: data.reason })
       } else {
-        pushToast({ title: 'No pudimos verificarla', body: data.reason })
+        pushToast({ title: t('security.toasts.selfieNotVerified'), body: data.reason })
       }
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      pushToast({ title: 'No se pudo verificar', body: message ?? 'Intenta de nuevo.' })
+      pushToast({ title: t('security.toasts.verifyFailed.title'), body: message ?? t('security.toasts.verifyFailed.body') })
     } finally {
       setIsUploadingSelfie(false)
       if (selfieInputRef.current) selfieInputRef.current.value = ''
@@ -371,13 +373,13 @@ export function SecurityPage() {
       )
       if (data.matches) {
         await fetchMe()
-        pushToast({ title: 'Documento verificado', body: data.reason })
+        pushToast({ title: t('security.toasts.idVerified'), body: data.reason })
       } else {
-        pushToast({ title: 'No pudimos verificarlo', body: data.reason })
+        pushToast({ title: t('security.toasts.idNotVerified'), body: data.reason })
       }
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      pushToast({ title: 'No se pudo verificar', body: message ?? 'Intenta de nuevo.' })
+      pushToast({ title: t('security.toasts.verifyFailed.title'), body: message ?? t('security.toasts.verifyFailed.body') })
     } finally {
       setIsUploadingId(false)
       if (idInputRef.current) idInputRef.current.value = ''
@@ -401,36 +403,38 @@ export function SecurityPage() {
         <div className="flex items-center gap-3">
           <Link
             to="/advanced-features"
-            aria-label="Volver"
+            aria-label={t('security.back')}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50"
           >
             ←
           </Link>
           <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">
-            Seguridad y verificación
+            {t('security.title')}
           </h1>
         </div>
 
         <section className="mt-5 flex flex-col gap-6 rounded-2xl bg-gradient-to-r from-brand-900 to-brand-800 px-7 py-7 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-xl">
             <p className="text-xs font-bold tracking-widest text-brand-200 uppercase">
-              Centro de seguridad
+              {t('security.hero.eyebrow')}
             </p>
-            <h2 className="mt-2 text-3xl font-extrabold text-white">Tu tranquilidad es primero</h2>
-            <p className="mt-2 text-sm text-white/80">
-              Herramientas para proteger tu identidad, conversar con confianza y tener citas más
-              seguras.
-            </p>
+            <h2 className="mt-2 text-3xl font-extrabold text-white">{t('security.hero.title')}</h2>
+            <p className="mt-2 text-sm text-white/80">{t('security.hero.description')}</p>
           </div>
 
           <div className="shrink-0 rounded-xl bg-white/10 p-5 lg:max-w-xs">
             <p className="font-bold text-white">
-              {allDone ? 'Cuenta verificada' : 'Verificación pendiente'}
+              {allDone ? t('security.hero.status.verified') : t('security.hero.status.pending')}
             </p>
             <p className="mt-1 text-xs text-white/75">
               {allDone
-                ? 'Completaste todos los niveles de verificación disponibles.'
-                : `Completa ${4 - doneCount === 1 ? 'el nivel que falta' : `los ${4 - doneCount} niveles que faltan`} para dar más confianza a quien te escribe.`}
+                ? t('security.hero.status.verifiedDetail')
+                : t('security.hero.status.pendingDetail', {
+                    remaining:
+                      4 - doneCount === 1
+                        ? t('security.hero.status.remainingOne')
+                        : t('security.hero.status.remainingMany', { count: 4 - doneCount }),
+                  })}
             </p>
             {!allDone && !phoneDone && (
               <Link
@@ -438,7 +442,7 @@ export function SecurityPage() {
                 className="mt-3 inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand-800 transition hover:bg-brand-50"
               >
                 <HeartIcon />
-                Completar verificación
+                {t('security.hero.completeVerification')}
               </Link>
             )}
           </div>
@@ -447,23 +451,23 @@ export function SecurityPage() {
         {/* El diseño traía "Tu experiencia de idioma" como encabezado, copiado de
             la pantalla de idiomas. Acá corresponde el nivel de verificación. */}
         <h2 className="mt-8 text-2xl font-extrabold tracking-tight text-gray-900">
-          Tu nivel de verificación
+          {t('security.levels.heading')}
         </h2>
 
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           <LevelTile
             icon={<CheckIcon />}
             iconClass="bg-emerald-100 text-emerald-600"
-            title="Correo verificado"
-            subtitle="Cuenta y contacto confirmados"
+            title={t('security.levels.email.title')}
+            subtitle={t('security.levels.email.subtitle')}
             state="done"
-            onDoneClick={() => pushToast({ title: 'Ya está verificado', body: 'Confirmamos tu correo cuando creaste la cuenta.' })}
+            onDoneClick={() => pushToast({ title: t('security.toasts.alreadyVerified.title'), body: t('security.toasts.alreadyVerified.body') })}
           />
           <LevelTile
             icon={<PhoneIcon />}
             iconClass={phoneDone ? 'bg-emerald-100 text-emerald-600' : 'bg-brand-600 text-white'}
-            title="Teléfono verificado"
-            subtitle={phoneDone ? 'Número confirmado por SMS' : 'Confirma que el número es tuyo'}
+            title={t('security.levels.phone.title')}
+            subtitle={phoneDone ? t('security.levels.phone.subtitleDone') : t('security.levels.phone.subtitleTodo')}
             state={phoneDone ? 'done' : 'todo'}
             onVerify={() => {
               window.location.href = '/settings'
@@ -472,8 +476,8 @@ export function SecurityPage() {
           <LevelTile
             icon={<CameraIcon />}
             iconClass={selfieDone ? 'bg-emerald-100 text-emerald-600' : 'bg-brand-600 text-white'}
-            title="Selfie verificada"
-            subtitle={selfieDone ? 'Confirmamos que apareces en tus fotos' : 'Confirma que apareces en tus fotografías'}
+            title={t('security.levels.selfie.title')}
+            subtitle={selfieDone ? t('security.levels.selfie.subtitleDone') : t('security.levels.selfie.subtitleTodo')}
             state={selfieDone ? 'done' : 'todo'}
             isBusy={isUploadingSelfie}
             onVerify={() => selfieInputRef.current?.click()}
@@ -481,8 +485,8 @@ export function SecurityPage() {
           <LevelTile
             icon={<IdIcon />}
             iconClass={idDone ? 'bg-emerald-100 text-emerald-600' : 'bg-brand-900 text-white'}
-            title="Documento de identidad"
-            subtitle={idDone ? 'Máximo nivel de confianza, ya confirmado' : 'Máximo nivel de confianza'}
+            title={t('security.levels.id.title')}
+            subtitle={idDone ? t('security.levels.id.subtitleDone') : t('security.levels.id.subtitleTodo')}
             state={idDone ? 'done' : 'todo'}
             isBusy={isUploadingId}
             onVerify={() => idInputRef.current?.click()}
@@ -509,37 +513,35 @@ export function SecurityPage() {
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           <ActionCard
             icon={<ShieldIcon />}
-            title="Cita segura"
-            description="Comparte lugar, hora y contacto de confianza antes de encontrarte."
-            action="Configurar cita"
-            onClick={() => comingSoon('La cita segura')}
+            title={t('security.actions.safeDate.title')}
+            description={t('security.actions.safeDate.description')}
+            action={t('security.actions.safeDate.action')}
+            onClick={() => comingSoon(t('security.actions.safeDate.comingSoonName'))}
           />
           <ActionCard
             icon={<InfoIcon />}
-            title="Reportar o bloquear"
-            description="Controla quién puede contactarte. Los reportes son confidenciales."
-            action={showBlocked ? 'Ocultar lista' : 'Ver bloqueados'}
+            title={t('security.actions.reportBlock.title')}
+            description={t('security.actions.reportBlock.description')}
+            action={showBlocked ? t('security.actions.reportBlock.hideList') : t('security.actions.reportBlock.viewBlocked')}
             onClick={() => setShowBlocked((open) => !open)}
           />
           <ActionCard
             icon={<GuideIcon />}
-            title="Consejos de seguridad"
-            description="Reconoce perfiles falsos y evita compartir información sensible."
-            action={showTips ? 'Cerrar la guía' : 'Leer la guía'}
+            title={t('security.actions.safetyTips.title')}
+            description={t('security.actions.safetyTips.description')}
+            action={showTips ? t('security.actions.safetyTips.closeGuide') : t('security.actions.safetyTips.readGuide')}
             onClick={() => setShowTips((open) => !open)}
           />
         </div>
 
         {showBlocked && (
           <section className="mt-4 rounded-2xl border border-gray-200 bg-white p-5">
-            <h3 className="font-bold text-gray-900">Personas bloqueadas</h3>
-            <p className="mt-1 text-sm text-gray-500">
-              No pueden escribirte ni aparecerte, y tú tampoco a ellas.
-            </p>
+            <h3 className="font-bold text-gray-900">{t('security.blocked.heading')}</h3>
+            <p className="mt-1 text-sm text-gray-500">{t('security.blocked.description')}</p>
             {isLoadingBlocked ? (
-              <p className="mt-3 text-sm text-gray-400">Cargando...</p>
+              <p className="mt-3 text-sm text-gray-400">{t('security.blocked.loading')}</p>
             ) : blocked.length === 0 ? (
-              <p className="mt-3 text-sm text-gray-400">No has bloqueado a nadie.</p>
+              <p className="mt-3 text-sm text-gray-400">{t('security.blocked.empty')}</p>
             ) : (
               <ul className="mt-3 divide-y divide-gray-100">
                 {blocked.map((item) => (
@@ -551,27 +553,26 @@ export function SecurityPage() {
                       disabled={unblockingId === item.blockedUserId}
                       className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
                     >
-                      {unblockingId === item.blockedUserId ? 'Desbloqueando...' : 'Desbloquear'}
+                      {unblockingId === item.blockedUserId ? t('security.blocked.unblocking') : t('security.blocked.unblock')}
                     </button>
                   </li>
                 ))}
               </ul>
             )}
             <p className="mt-4 border-t border-gray-100 pt-3 text-xs text-gray-500">
-              Para reportar o bloquear a alguien, abre su perfil o la conversación y usa el menú de
-              opciones.
+              {t('security.blocked.howToFootnote')}
             </p>
           </section>
         )}
 
         {showTips && (
           <section className="mt-4 rounded-2xl border border-gray-200 bg-white p-5">
-            <h3 className="font-bold text-gray-900">Consejos de seguridad</h3>
+            <h3 className="font-bold text-gray-900">{t('security.tips.heading')}</h3>
             <div className="mt-3 flex flex-col divide-y divide-gray-100">
               {SAFETY_TIPS.map((tip) => (
-                <div key={tip.title} className="py-3 first:pt-0 last:pb-0">
-                  <p className="text-sm font-semibold text-gray-900">{tip.title}</p>
-                  <p className="mt-0.5 text-sm text-gray-600">{tip.body}</p>
+                <div key={tip.titleKey} className="py-3 first:pt-0 last:pb-0">
+                  <p className="text-sm font-semibold text-gray-900">{t(tip.titleKey)}</p>
+                  <p className="mt-0.5 text-sm text-gray-600">{t(tip.bodyKey)}</p>
                 </div>
               ))}
             </div>
@@ -582,15 +583,15 @@ export function SecurityPage() {
 
         <section className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-amber-50 px-5 py-4">
           <p className="text-sm text-amber-900">
-            <span className="font-bold">¿Estás en una situación incómoda?</span>{' '}
-            <span className="text-amber-800/80">Cuéntanoslo y te respondemos directamente.</span>
+            <span className="font-bold">{t('security.assistanceBanner.question')}</span>{' '}
+            <span className="text-amber-800/80">{t('security.assistanceBanner.subtext')}</span>
           </p>
           <button
             type="button"
             onClick={() => setShowAssistance((open) => !open)}
             className="shrink-0 rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-amber-600"
           >
-            {showAssistance ? 'Cerrar' : 'Pedir asistencia'}
+            {showAssistance ? t('security.assistanceBanner.close') : t('security.assistanceBanner.request')}
           </button>
         </section>
       </main>

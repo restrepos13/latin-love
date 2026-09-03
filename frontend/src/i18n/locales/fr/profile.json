@@ -1,0 +1,74 @@
+{
+  "loading": "Chargement du profil...",
+  "back": "Retour",
+  "genders": {
+    "female": "Femme",
+    "male": "Homme",
+    "trans": "Trans",
+    "other": "Autre"
+  },
+  "orientations": {
+    "heterosexual": "Hétérosexuel(le)",
+    "homosexual": "Homosexuel(le)",
+    "bisexual": "Bisexuel(le)",
+    "other": "Autre"
+  },
+  "completeness": {
+    "onePhotoMore": "Ajoute une photo de plus pour atteindre 100 %.",
+    "morePhotos": "Ajoute {{count}} photos de plus pour atteindre 100 %.",
+    "bio": "Écris quelque chose sur toi pour atteindre 100 %.",
+    "interests": "Ajoute tes centres d'intérêt pour atteindre 100 %.",
+    "language": "Indique-nous ta langue principale pour atteindre 100 %.",
+    "intentions": "Dis-nous ce que tu recherches pour atteindre 100 %.",
+    "city": "Ajoute ta ville pour atteindre 100 %."
+  },
+  "errors": {
+    "loadFailed": "Impossible de charger ton profil.",
+    "geolocationUnsupported": "Ton navigateur ne prend pas en charge la géolocalisation.",
+    "locationFailed": "Impossible d'obtenir ta position (tu peux continuer sans elle).",
+    "photoUploadFailed": "Impossible d'envoyer la photo.",
+    "photoDeleteFailed": "Impossible de supprimer la photo.",
+    "ageRange": "L'âge minimum ne peut pas être supérieur à l'âge maximum.",
+    "saveFailed": "Impossible d'enregistrer ton profil."
+  },
+  "edit": {
+    "title": "Modifier le profil",
+    "photosLabel": "Photos",
+    "addPhotoButton": "+ Photo",
+    "nameLabel": "Nom",
+    "birthdateLabel": "Date de naissance",
+    "genderLabel": "Genre",
+    "orientationLabel": "Orientation sexuelle (facultatif)",
+    "orientationPreferNotToSay": "Je préfère ne pas préciser",
+    "bioLabel": "Bio",
+    "interestsLabel": "Tes centres d'intérêt",
+    "preferredGendersLabel": "Je suis intéressé(e) par",
+    "intentionsLabel": "Ce que tu recherches",
+    "primaryLanguageLabel": "Langue principale",
+    "primaryLanguageUnspecified": "Non précisé",
+    "otherLanguagesLabel": "Autres langues",
+    "minAgeLabel": "Âge min.",
+    "maxAgeLabel": "Âge max.",
+    "distanceLabel": "Distance (km)",
+    "locationReady": "Position enregistrée ✓",
+    "updateLocation": "Mettre à jour ma position",
+    "saving": "Enregistrement...",
+    "save": "Enregistrer les modifications"
+  },
+  "view": {
+    "title": "Profil",
+    "savedNotice": "Profil enregistré.",
+    "previousPhoto": "Photo précédente",
+    "nextPhoto": "Photo suivante",
+    "editProfile": "Modifier le profil",
+    "ageSuffix": " – {{age}} ans",
+    "completePercent": "{{percent}} % complet",
+    "photosCount": "Photos · {{count}} sur {{total}}",
+    "deletePhoto": "Supprimer la photo",
+    "addPhoto": "Ajouter une photo",
+    "aboutMe": "À propos de moi",
+    "myInterests": "Mes centres d'intérêt",
+    "languages": "Langues",
+    "whatTheyWant": "Recherche"
+  }
+}

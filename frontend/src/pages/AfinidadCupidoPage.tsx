@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { AppShell } from '../components/AppShell'
 import { api } from '../lib/api'
 import { formatLocationLabel } from '../lib/location'
@@ -19,12 +20,12 @@ import type {
 
 interface QuizOption<T extends string> {
   value: T
-  label: string
+  labelKey: string
 }
 
 interface QuizQuestion<T extends string> {
   key: keyof CupidoAffinityQuizInput
-  question: string
+  questionKey: string
   options: QuizOption<T>[]
 }
 
@@ -36,38 +37,38 @@ const QUESTIONS: [
 ] = [
   {
     key: 'seekingType',
-    question: '¿Qué buscas en Latin Love?',
+    questionKey: 'afinidadCupido.questions.seekingType.question',
     options: [
-      { value: 'seria', label: 'Una relación seria' },
-      { value: 'casual', label: 'Conocer y ver qué pasa' },
-      { value: 'amistad', label: 'Nuevas amistades' },
+      { value: 'seria', labelKey: 'afinidadCupido.questions.seekingType.options.seria' },
+      { value: 'casual', labelKey: 'afinidadCupido.questions.seekingType.options.casual' },
+      { value: 'amistad', labelKey: 'afinidadCupido.questions.seekingType.options.amistad' },
     ],
   },
   {
     key: 'idealWeekend',
-    question: '¿Cómo es tu fin de semana ideal?',
+    questionKey: 'afinidadCupido.questions.idealWeekend.question',
     options: [
-      { value: 'aventura', label: 'Aventura y naturaleza' },
-      { value: 'cena', label: 'Cena y conversación' },
-      { value: 'casa', label: 'Casa, película y descanso' },
+      { value: 'aventura', labelKey: 'afinidadCupido.questions.idealWeekend.options.aventura' },
+      { value: 'cena', labelKey: 'afinidadCupido.questions.idealWeekend.options.cena' },
+      { value: 'casa', labelKey: 'afinidadCupido.questions.idealWeekend.options.casa' },
     ],
   },
   {
     key: 'partnerValue',
-    question: '¿Qué valoras más en una pareja?',
+    questionKey: 'afinidadCupido.questions.partnerValue.question',
     options: [
-      { value: 'lealtad', label: 'Lealtad' },
-      { value: 'humor', label: 'Sentido del humor' },
-      { value: 'ambicion', label: 'Ambición' },
+      { value: 'lealtad', labelKey: 'afinidadCupido.questions.partnerValue.options.lealtad' },
+      { value: 'humor', labelKey: 'afinidadCupido.questions.partnerValue.options.humor' },
+      { value: 'ambicion', labelKey: 'afinidadCupido.questions.partnerValue.options.ambicion' },
     ],
   },
   {
     key: 'wantsKids',
-    question: '¿Quieres tener hijos?',
+    questionKey: 'afinidadCupido.questions.wantsKids.question',
     options: [
-      { value: 'si', label: 'Sí' },
-      { value: 'no', label: 'No' },
-      { value: 'quizas', label: 'Quizás' },
+      { value: 'si', labelKey: 'afinidadCupido.questions.wantsKids.options.si' },
+      { value: 'no', labelKey: 'afinidadCupido.questions.wantsKids.options.no' },
+      { value: 'quizas', labelKey: 'afinidadCupido.questions.wantsKids.options.quizas' },
     ],
   },
 ]
@@ -76,7 +77,7 @@ type Phase = 'quiz' | 'loading' | 'result' | 'error'
 
 function labelFor(index: number, value: string): string {
   const question = QUESTIONS[index]
-  return question.options.find((option) => option.value === value)?.label ?? value
+  return question.options.find((option) => option.value === value)?.labelKey ?? value
 }
 
 function primaryPhotoUrl(photos: CupidoRecommendationPhoto[]): string | null {
@@ -93,14 +94,15 @@ function overallAffinity(items: CupidoRecommendationCard[]): number {
   return Math.max(...items.map((item) => item.affinityPercent))
 }
 
-function affinityBadgeLabel(percent: number): string {
-  if (percent >= 85) return 'Afinidad muy Alta'
-  if (percent >= 65) return 'Afinidad Alta'
-  if (percent >= 40) return 'Afinidad Media'
-  return 'Afinidad Baja'
+function affinityBadgeLabelKey(percent: number): string {
+  if (percent >= 85) return 'afinidadCupido.results.badge.veryHigh'
+  if (percent >= 65) return 'afinidadCupido.results.badge.high'
+  if (percent >= 40) return 'afinidadCupido.results.badge.medium'
+  return 'afinidadCupido.results.badge.low'
 }
 
 export function AfinidadCupidoPage() {
+  const { t } = useTranslation('settingsHub')
   const pushToast = useToastStore((state) => state.push)
 
   const [phase, setPhase] = useState<Phase>('quiz')
@@ -152,12 +154,12 @@ export function AfinidadCupidoPage() {
     try {
       const { data } = await api.post<SwipeResult>('/swipes', { toUserId: card.id, action: 'LIKE' })
       if (data.matched) {
-        pushToast({ title: '¡Es un match!', body: `Hiciste match con ${card.name}.` })
+        pushToast({ title: t('afinidadCupido.toasts.matched.title'), body: t('afinidadCupido.toasts.matched.body', { name: card.name }) })
       } else {
-        pushToast({ title: 'Like enviado', body: `Le diste like a ${card.name}.` })
+        pushToast({ title: t('afinidadCupido.toasts.liked.title'), body: t('afinidadCupido.toasts.liked.body', { name: card.name }) })
       }
     } catch {
-      pushToast({ title: 'No se pudo enviar el like', body: 'Intenta de nuevo más tarde.' })
+      pushToast({ title: t('afinidadCupido.toasts.likeFailed.title'), body: t('afinidadCupido.toasts.likeFailed.body') })
     }
   }
 
@@ -166,7 +168,7 @@ export function AfinidadCupidoPage() {
     try {
       await api.post<SwipeResult>('/swipes', { toUserId: card.id, action: 'PASS' })
     } catch {
-      pushToast({ title: 'No se pudo rechazar', body: 'Intenta de nuevo más tarde.' })
+      pushToast({ title: t('afinidadCupido.toasts.rejectFailed.title'), body: t('afinidadCupido.toasts.rejectFailed.body') })
     }
   }
 
@@ -179,18 +181,18 @@ export function AfinidadCupidoPage() {
         <div className="flex items-center gap-4">
           <Link
             to="/advanced-features"
-            aria-label="Volver"
+            aria-label={t('afinidadCupido.back')}
             className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50"
           >
             ←
           </Link>
-          <h1 className="text-3xl font-extrabold text-gray-900">Afinidad de Cupido</h1>
+          <h1 className="text-3xl font-extrabold text-gray-900">{t('afinidadCupido.title')}</h1>
         </div>
 
         {(phase === 'quiz' || phase === 'loading') && (
           <div className="mt-8 rounded-2xl bg-white p-8 shadow-sm">
             <p className="text-sm font-semibold text-gray-400">
-              Pregunta {currentIndex + 1} de {QUESTIONS.length}
+              {t('afinidadCupido.questionProgress', { current: currentIndex + 1, total: QUESTIONS.length })}
             </p>
             <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-gray-100">
               <div
@@ -199,7 +201,7 @@ export function AfinidadCupidoPage() {
               />
             </div>
 
-            <h2 className="mt-6 text-xl font-extrabold text-gray-900">{question.question}</h2>
+            <h2 className="mt-6 text-xl font-extrabold text-gray-900">{t(question.questionKey)}</h2>
 
             <div className="mt-6 flex flex-col gap-3">
               {question.options.map((option) => (
@@ -210,24 +212,24 @@ export function AfinidadCupidoPage() {
                   onClick={() => handleSelect(option.value)}
                   className="w-full rounded-xl border border-gray-200 px-5 py-3 text-left text-sm font-semibold text-gray-700 transition hover:border-brand-500 hover:bg-brand-50 disabled:opacity-50"
                 >
-                  {option.label}
+                  {t(option.labelKey)}
                 </button>
               ))}
             </div>
 
-            {phase === 'loading' && <p className="mt-6 text-sm text-gray-500">Calculando tu afinidad...</p>}
+            {phase === 'loading' && <p className="mt-6 text-sm text-gray-500">{t('afinidadCupido.calculating')}</p>}
           </div>
         )}
 
         {phase === 'error' && (
           <div className="mt-8 rounded-2xl bg-white p-8 text-center shadow-sm">
-            <p className="text-gray-600">No se pudo calcular tu afinidad. Intenta de nuevo.</p>
+            <p className="text-gray-600">{t('afinidadCupido.errors.calculationFailed')}</p>
             <button
               type="button"
               onClick={handleRetry}
               className="mt-4 rounded-full bg-brand-600 px-6 py-2 text-sm font-semibold text-white hover:bg-brand-700"
             >
-              Reintentar
+              {t('afinidadCupido.retry')}
             </button>
           </div>
         )}
@@ -238,10 +240,8 @@ export function AfinidadCupidoPage() {
               <div className="flex h-28 w-28 items-center justify-center rounded-full border-8 border-brand-500 text-3xl font-extrabold text-brand-600">
                 {overallAffinity(recommendations.items)}%
               </div>
-              <h2 className="mt-4 text-2xl font-extrabold text-gray-900">¡Encontramos personas afines a ti!</h2>
-              <p className="mt-2 max-w-md text-sm text-gray-500">
-                Con base en tus respuestas, esto es lo que Cupido cree que combina mejor contigo.
-              </p>
+              <h2 className="mt-4 text-2xl font-extrabold text-gray-900">{t('afinidadCupido.results.heading')}</h2>
+              <p className="mt-2 max-w-md text-sm text-gray-500">{t('afinidadCupido.results.description')}</p>
 
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 {QUESTIONS.map((_, index) => {
@@ -252,7 +252,7 @@ export function AfinidadCupidoPage() {
                       key={QUESTIONS[index].key}
                       className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600"
                     >
-                      {labelFor(index, value)}
+                      {t(labelFor(index, value))}
                     </span>
                   )
                 })}
@@ -260,9 +260,7 @@ export function AfinidadCupidoPage() {
             </div>
 
             {recommendations.items.length === 0 ? (
-              <p className="mt-6 text-center text-gray-500">
-                Todavía no tenemos recomendaciones para ti. Vuelve a intentarlo más tarde.
-              </p>
+              <p className="mt-6 text-center text-gray-500">{t('afinidadCupido.results.noRecommendations')}</p>
             ) : (
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {recommendations.items.map((card) => {
@@ -276,14 +274,14 @@ export function AfinidadCupidoPage() {
                         {photoUrl ? (
                           <img src={photoUrl} alt={card.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                         ) : (
-                          <div className="flex h-full w-full items-center justify-center text-gray-400">Sin foto</div>
+                          <div className="flex h-full w-full items-center justify-center text-gray-400">{t('afinidadCupido.results.noPhoto')}</div>
                         )}
                         <span className="absolute top-3 left-3 rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white">
-                          {affinityBadgeLabel(card.affinityPercent)}
+                          {t(affinityBadgeLabelKey(card.affinityPercent))}
                         </span>
                         {card.isFeatured && (
                           <span className="absolute top-3 right-3 rounded-full bg-amber-400 px-2 py-0.5 text-xs font-semibold text-white">
-                            ⭐ Destacado
+                            {t('afinidadCupido.results.featured')}
                           </span>
                         )}
                       </div>
@@ -313,7 +311,7 @@ export function AfinidadCupidoPage() {
                             type="button"
                             onClick={() => handleReject(card)}
                             className="flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-xl text-gray-500 hover:bg-gray-200"
-                            aria-label="Rechazar"
+                            aria-label={t('afinidadCupido.results.reject')}
                           >
                             ✕
                           </button>
@@ -321,7 +319,7 @@ export function AfinidadCupidoPage() {
                             type="button"
                             onClick={() => handleLike(card)}
                             className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-600 text-xl text-white hover:bg-brand-700"
-                            aria-label="Me gusta"
+                            aria-label={t('afinidadCupido.results.like')}
                           >
                             ❤️
                           </button>

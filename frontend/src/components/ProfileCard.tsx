@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ChevronLeftIcon, ChevronRightIcon } from './icons'
 import { tagColorClass, tagEmoji } from '../lib/interestStyles'
 import { AFFINITY_LABEL } from '../lib/affinity'
@@ -23,6 +24,7 @@ export function ProfileCard({
   caption,
   className = '',
 }: ProfileCardProps) {
+  const { t } = useTranslation('explore')
   const [photoIndex, setPhotoIndex] = useState(0)
   const photo = photos[photoIndex]
 
@@ -31,7 +33,7 @@ export function ProfileCard({
       {photo ? (
         <img src={photo.url} alt={name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
       ) : (
-        <div className="flex h-full w-full items-center justify-center text-gray-400">Sin foto</div>
+        <div className="flex h-full w-full items-center justify-center text-gray-400">{t('profileCard.noPhoto')}</div>
       )}
 
       {photos.length > 1 && (
@@ -49,7 +51,7 @@ export function ProfileCard({
             type="button"
             onClick={() => setPhotoIndex((current) => (current === 0 ? photos.length - 1 : current - 1))}
             className="absolute top-1/2 left-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50"
-            aria-label="Foto anterior"
+            aria-label={t('profileCard.previousPhoto')}
           >
             <ChevronLeftIcon />
           </button>
@@ -57,7 +59,7 @@ export function ProfileCard({
             type="button"
             onClick={() => setPhotoIndex((current) => (current === photos.length - 1 ? 0 : current + 1))}
             className="absolute top-1/2 right-2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-black/30 text-white hover:bg-black/50"
-            aria-label="Foto siguiente"
+            aria-label={t('profileCard.nextPhoto')}
           >
             <ChevronRightIcon />
           </button>
@@ -81,7 +83,9 @@ export function ProfileCard({
           </div>
         )}
         {affinity && (
-          <p className="mt-2 text-sm font-medium text-white/90">Afinidad {AFFINITY_LABEL[affinity]} ❤️</p>
+          <p className="mt-2 text-sm font-medium text-white/90">
+            {t('profileCard.affinity', { label: AFFINITY_LABEL[affinity] })}
+          </p>
         )}
         {caption && <p className="mt-2 text-xs text-white/70">{caption}</p>}
       </div>

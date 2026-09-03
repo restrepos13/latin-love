@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { BrandMark } from './BrandMark'
 import { TERMS_LAST_UPDATED, TERMS_SECTIONS } from '../lib/termsContent'
 
@@ -11,6 +12,7 @@ interface TermsModalProps {
 // y OAuthCallbackPage.tsx) — no es descartable con click afuera ni tiene botón
 // de cerrar a propósito, es un paso requerido del registro, no un aviso opcional.
 export function TermsModal({ onAccept }: TermsModalProps) {
+  const { t } = useTranslation('legal')
   const [hasScrolledToEnd, setHasScrolledToEnd] = useState(false)
   const [isChecked, setIsChecked] = useState(false)
   const [isAccepting, setIsAccepting] = useState(false)
@@ -38,7 +40,7 @@ export function TermsModal({ onAccept }: TermsModalProps) {
       // Este modal no se puede cerrar ni descartar (ver comentario del
       // componente) — sin este mensaje, un fallo de red o del servidor dejaba
       // el botón re-habilitado sin ninguna señal visible de que algo falló.
-      setError('No se pudo guardar tu aceptación. Verifica tu conexión e intenta de nuevo.')
+      setError(t('termsModal.errors.saveFailed'))
     } finally {
       setIsAccepting(false)
     }
@@ -60,8 +62,8 @@ export function TermsModal({ onAccept }: TermsModalProps) {
       >
         <div className="border-b border-gray-100 px-6 py-4 text-center">
           <BrandMark className="text-2xl" />
-          <h2 className="mt-2 text-lg font-bold text-gray-900">Términos y Condiciones</h2>
-          <p className="text-xs text-gray-400">Última actualización: {TERMS_LAST_UPDATED}</p>
+          <h2 className="mt-2 text-lg font-bold text-gray-900">{t('terms.title')}</h2>
+          <p className="text-xs text-gray-400">{t('common.lastUpdated', { date: TERMS_LAST_UPDATED })}</p>
         </div>
 
         <div ref={contentRef} onScroll={handleScroll} className="flex-1 overflow-y-auto px-6 py-4">
@@ -83,7 +85,7 @@ export function TermsModal({ onAccept }: TermsModalProps) {
 
         <div className="border-t border-gray-100 px-6 py-4">
           {!hasScrolledToEnd && (
-            <p className="mb-2 text-center text-xs text-gray-400">Desplázate hasta el final para continuar</p>
+            <p className="mb-2 text-center text-xs text-gray-400">{t('termsModal.scrollPrompt')}</p>
           )}
           <label
             className={`mb-3 flex items-start gap-2 text-sm text-gray-700 ${
@@ -97,7 +99,7 @@ export function TermsModal({ onAccept }: TermsModalProps) {
               onChange={(event) => setIsChecked(event.target.checked)}
               className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600"
             />
-            He leído y acepto los Términos y Condiciones.
+            {t('termsModal.acceptCheckbox')}
           </label>
           {error && <p className="mb-2 text-center text-sm text-red-500">{error}</p>}
           <button
@@ -106,7 +108,7 @@ export function TermsModal({ onAccept }: TermsModalProps) {
             disabled={!hasScrolledToEnd || !isChecked || isAccepting}
             className="w-full rounded-lg bg-brand-600 px-4 py-2.5 font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isAccepting ? 'Guardando...' : 'Continuar'}
+            {isAccepting ? t('termsModal.saving') : t('termsModal.continue')}
           </button>
         </div>
       </motion.div>

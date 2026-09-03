@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { BrandMark } from './BrandMark'
 
@@ -39,25 +40,27 @@ function FacebookIcon() {
   )
 }
 
-const LINKS: { label: string; to: string }[] = [
-  { label: 'Términos y condiciones', to: '/terms' },
-  { label: 'Política de privacidad', to: '/privacy' },
-  { label: 'Política de cookies', to: '/cookies' },
+const LINKS: { key: string; to: string }[] = [
+  { key: 'terms', to: '/terms' },
+  { key: 'privacy', to: '/privacy' },
+  { key: 'cookies', to: '/cookies' },
 ]
 
 export function Footer() {
+  const { t } = useTranslation('landing')
+
   return (
     <footer className="bg-gradient-to-r from-brand-800 to-brand-900 px-6 py-10 text-white sm:px-8">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <BrandMark variant="light" />
-          <p className="mt-2 text-sm text-white/70">Conectamos personas en diferentes continentes.</p>
+          <p className="mt-2 text-sm text-white/70">{t('footer.tagline')}</p>
         </div>
 
         <nav className="flex flex-col gap-2 text-sm text-white/80 sm:flex-row sm:gap-6">
           {LINKS.map((link) => (
-            <Link key={link.label} to={link.to} className="hover:text-white">
-              {link.label}
+            <Link key={link.key} to={link.to} className="hover:text-white">
+              {t(`footer.links.${link.key}`)}
             </Link>
           ))}
         </nav>
@@ -80,7 +83,7 @@ export function Footer() {
       </div>
 
       <div className="mx-auto mt-8 max-w-6xl border-t border-white/15 pt-5 text-center text-xs text-white/60">
-        © {new Date().getFullYear()} Latin-love.com. Todos los derechos reservados.
+        {t('footer.copyright', { year: new Date().getFullYear() })}
       </div>
     </footer>
   )

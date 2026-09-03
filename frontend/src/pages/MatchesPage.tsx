@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { AppShell } from '../components/AppShell'
@@ -44,12 +45,13 @@ function ConversationPane({
   onBlocked: () => void
   initialDraft?: string
 }) {
+  const { t } = useTranslation('matches')
   const navigate = useNavigate()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isReportOpen, setIsReportOpen] = useState(false)
 
   async function handleBlock() {
-    if (!window.confirm(`¿Bloquear a ${match.otherUser.name}? No podrán volver a verse.`)) return
+    if (!window.confirm(t('header.confirmBlock', { name: match.otherUser.name }))) return
     await api.post('/blocks', { blockedUserId: match.otherUser.id })
     onBlocked()
   }
@@ -64,12 +66,12 @@ function ConversationPane({
           type="button"
           onClick={() => navigate('/matches')}
           className="text-gray-400 lg:hidden"
-          aria-label="Volver a mensajes"
+          aria-label={t('header.back')}
         >
           ←
         </button>
 
-        <Link to={`/discover/${match.otherUser.id}`} className="relative shrink-0" aria-label={`Ver perfil de ${match.otherUser.name}`}>
+        <Link to={`/discover/${match.otherUser.id}`} className="relative shrink-0" aria-label={t('header.viewProfile', { name: match.otherUser.name })}>
           {match.otherUser.photoUrl ? (
             <img
               src={match.otherUser.photoUrl}
@@ -91,7 +93,7 @@ function ConversationPane({
             <p className="truncate font-semibold text-gray-900">{match.otherUser.name}</p>
             {match.status === 'PENDING' && (
               <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
-                Pendiente
+                {t('pendingBadge')}
               </span>
             )}
           </div>
@@ -109,7 +111,7 @@ function ConversationPane({
             type="button"
             onClick={() => setIsMenuOpen((open) => !open)}
             className="px-2 text-gray-400 hover:text-gray-600"
-            aria-label="Más opciones"
+            aria-label={t('header.moreOptions')}
           >
             ⋮
           </button>
@@ -123,7 +125,7 @@ function ConversationPane({
                 }}
                 className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
               >
-                Reportar
+                {t('header.report')}
               </button>
               <button
                 type="button"
@@ -133,7 +135,7 @@ function ConversationPane({
                 }}
                 className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-50"
               >
-                Bloquear
+                {t('header.block')}
               </button>
             </div>
           )}
@@ -163,16 +165,18 @@ function ConversationPane({
 }
 
 function EmptyConversationState() {
+  const { t } = useTranslation('matches')
   return (
     <div className="hidden h-full flex-col items-center justify-center gap-2 text-center text-gray-400 lg:flex">
       <span className="text-4xl">💬</span>
-      <p className="font-medium text-gray-500">Selecciona una conversación</p>
-      <p className="max-w-xs text-sm">Elige un match de la lista para ver los mensajes aquí.</p>
+      <p className="font-medium text-gray-500">{t('emptyState.title')}</p>
+      <p className="max-w-xs text-sm">{t('emptyState.subtitle')}</p>
     </div>
   )
 }
 
 export function MatchesPage() {
+  const { t } = useTranslation('matches')
   const { matchId } = useParams<{ matchId?: string }>()
   // Un tip de Cupido IA puede llegar acá con un mensaje ya escrito (ver
   // CupidoIaPage.tsx) — viaja por state de navegación, no por la URL, para
@@ -273,7 +277,7 @@ export function MatchesPage() {
   return (
     <AppShell>
       <main className="mx-auto flex h-[calc(100dvh-9rem)] w-full max-w-6xl flex-1 flex-col p-0 sm:p-6 lg:h-screen">
-        <h1 className="hidden px-4 pb-4 text-2xl font-extrabold text-gray-900 sm:px-0 lg:block">Mensajes</h1>
+        <h1 className="hidden px-4 pb-4 text-2xl font-extrabold text-gray-900 sm:px-0 lg:block">{t('title')}</h1>
 
         <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-none border-gray-200 bg-white sm:rounded-xl sm:border sm:shadow-sm lg:grid-cols-[340px_1fr]">
           {/* Lista: en móvil ocupa toda la pantalla cuando no hay chat abierto, y se
@@ -282,10 +286,10 @@ export function MatchesPage() {
           <div
             className={`min-h-0 flex-col overflow-y-auto border-gray-200 lg:flex lg:border-r ${matchId ? 'hidden lg:flex' : 'flex'}`}
           >
-            {isLoading && <p className="p-4 text-gray-500">Cargando...</p>}
+            {isLoading && <p className="p-4 text-gray-500">{t('list.loading')}</p>}
 
             {!isLoading && matches.length === 0 && (
-              <p className="p-4 text-gray-500">Todavía no tienes matches. ¡Sigue explorando!</p>
+              <p className="p-4 text-gray-500">{t('list.empty')}</p>
             )}
 
             <ul className="divide-y divide-gray-100">
@@ -319,7 +323,7 @@ export function MatchesPage() {
                         <p className="truncate font-semibold text-gray-800">{match.otherUser.name}</p>
                         {match.status === 'PENDING' && (
                           <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700">
-                            Pendiente
+                            {t('pendingBadge')}
                           </span>
                         )}
                       </div>
@@ -360,7 +364,7 @@ export function MatchesPage() {
                 }}
               />
             ) : matchId ? (
-              !isLoading && <p className="p-4 text-gray-500">Esta conversación ya no está disponible.</p>
+              !isLoading && <p className="p-4 text-gray-500">{t('conversationGone')}</p>
             ) : (
               <EmptyConversationState />
             )}
@@ -369,11 +373,11 @@ export function MatchesPage() {
 
         {!autoTranslateEnabled && (
           <p className="px-4 pt-3 text-center text-xs text-gray-400 sm:px-0">
-            La traducción automática está desactivada.{' '}
+            {t('autoTranslateBanner.prefix')}{' '}
             <Link to="/idiomas" className="font-semibold text-brand-600">
-              Actívala en Idiomas y traducción
+              {t('autoTranslateBanner.linkText')}
             </Link>{' '}
-            para leer los mensajes en tu idioma.
+            {t('autoTranslateBanner.suffix')}
           </p>
         )}
       </main>

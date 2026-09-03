@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { SiteImage } from './SiteImage'
 
@@ -32,15 +33,6 @@ interface Bubble {
   rtl?: boolean
 }
 
-const CONVERSATION: Bubble[] = [
-  { side: 'left', text: '¿Qué lugares te gustaría conocer algún día?', time: '10:30' },
-  { side: 'right', text: 'ما هي الأماكن التي تود زيارتها يوماً ما؟', time: '10:31', rtl: true },
-  { side: 'left', text: '¿Cuál es tu comida favorita?', time: '12:10' },
-  { side: 'right', text: 'ما هو طعامك المفضل؟', time: '12:11', rtl: true },
-  { side: 'left', text: '¿Quisieras que siguiéramos hablando?', time: '12:22' },
-  { side: 'right', text: 'هل تود أن نواصل الحديث؟', time: '12:24', rtl: true },
-]
-
 function ChatBubbleRow({ side, text, time, rtl }: Bubble) {
   const avatar = (
     <SiteImage
@@ -68,25 +60,33 @@ function ChatBubbleRow({ side, text, time, rtl }: Bubble) {
 }
 
 export function TranslationFeatureSection() {
+  const { t } = useTranslation('landing')
+
+  const CONVERSATION: Bubble[] = [
+    { side: 'left', text: t('translationFeature.conversation.travel'), time: '10:30' },
+    { side: 'right', text: 'ما هي الأماكن التي تود زيارتها يوماً ما؟', time: '10:31', rtl: true },
+    { side: 'left', text: t('translationFeature.conversation.food'), time: '12:10' },
+    { side: 'right', text: 'ما هو طعامك المفضل؟', time: '12:11', rtl: true },
+    { side: 'left', text: t('translationFeature.conversation.keepTalking'), time: '12:22' },
+    { side: 'right', text: 'هل تود أن نواصل الحديث؟', time: '12:24', rtl: true },
+  ]
+
   return (
     <section className="bg-brand-100 px-6 py-16 sm:px-8">
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-16 lg:grid-cols-2">
         <div>
           <h2 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-            Dos idiomas.
+            {t('translationFeature.title.line1')}
             <br />
-            <span className="text-brand-700">Una conversación.</span>
+            <span className="text-brand-700">{t('translationFeature.title.line2')}</span>
           </h2>
-          <p className="mt-5 max-w-md text-gray-700">
-            La IA integrada de Latin-love traduce tus mensajes en tiempo real para que puedan
-            comunicarse de forma natural y auténtica.
-          </p>
+          <p className="mt-5 max-w-md text-gray-700">{t('translationFeature.subtitle')}</p>
 
           <ul className="mt-6 space-y-3">
             {[
-              'Traducción instantánea en el chat.',
-              'Conserva el contexto y el tono.',
-              'Más natural, más humano.',
+              t('translationFeature.bullets.instantTranslation'),
+              t('translationFeature.bullets.contextAndTone'),
+              t('translationFeature.bullets.moreHuman'),
             ].map((item) => (
               <li key={item} className="flex items-center gap-2.5 text-sm font-semibold text-gray-800">
                 <CheckBadge />
@@ -99,7 +99,7 @@ export function TranslationFeatureSection() {
             to="/register"
             className="mt-8 inline-block rounded-full bg-gradient-to-r from-brand-900 to-brand-800 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-brand-900/20 transition hover:from-brand-800 hover:to-brand-700"
           >
-            Conocer esta función
+            {t('translationFeature.cta')}
           </Link>
         </div>
 

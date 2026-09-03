@@ -1,0 +1,34 @@
+{
+  "title": "Communauté",
+  "you": "Toi",
+  "composer": {
+    "newPost": "Nouvelle publication",
+    "placeholder": "À quoi penses-tu...",
+    "questionLabel": "Ta question",
+    "questionPlaceholder": "Que veux-tu demander ?",
+    "answerLabel": "Ta réponse",
+    "answerPlaceholder": "Partage ta propre réponse",
+    "cancel": "Annuler",
+    "publishing": "Publication...",
+    "publish": "Publier"
+  },
+  "loading": "Chargement...",
+  "emptyState": "Pas encore de publications. Sois le premier !",
+  "post": {
+    "moreOptions": "Plus d'options",
+    "noOptions": "Aucune option",
+    "save": "Enregistrer"
+  },
+  "actions": {
+    "delete": "Supprimer"
+  },
+  "comments": {
+    "loading": "Chargement des commentaires...",
+    "empty": "Sois le premier à commenter.",
+    "replyPlaceholder": "Écris une réponse...",
+    "send": "Envoyer"
+  },
+  "pagination": {
+    "loadMore": "Charger plus"
+  }
+}

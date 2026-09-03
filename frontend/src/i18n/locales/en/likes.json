@@ -1,0 +1,30 @@
+{
+  "title": "Likes",
+  "tabs": {
+    "received": {
+      "button": "Liked You",
+      "heading": "❤️ People interested in you",
+      "countSuffix": "people have liked you"
+    },
+    "sent": {
+      "button": "Your Likes",
+      "heading": "❤️ People you're interested in",
+      "countSuffix": "people you've liked"
+    },
+    "archived": {
+      "button": "Archived",
+      "heading": "📁 Not matched",
+      "countSuffix": "likes that weren't matched"
+    }
+  },
+  "filterPlaceholder": "Filter by affinity",
+  "loading": "Loading...",
+  "empty": "There's no one here yet.",
+  "notMatched": "Not matched",
+  "cardCaption": "Tap the photo to see the full profile",
+  "actions": {
+    "pass": "Pass",
+    "like": "Like"
+  },
+  "loadMore": "Load more"
+}

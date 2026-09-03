@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { api } from '../lib/api'
 import type { EventSummary } from '../types'
 
@@ -10,6 +11,7 @@ function formatEventWhen(startsAtIso: string): string {
 }
 
 export function UpcomingEventCard() {
+  const { t } = useTranslation('settingsHub')
   const [event, setEvent] = useState<EventSummary | null | undefined>(undefined)
 
   useEffect(() => {
@@ -27,7 +29,7 @@ export function UpcomingEventCard() {
         <img src={event.imageUrl} alt="" loading="lazy" decoding="async" className="h-32 w-full object-cover" />
       )}
       <div className="p-5">
-        <p className="text-xs font-bold tracking-wide text-brand-600 uppercase">Próximo para ti</p>
+        <p className="text-xs font-bold tracking-wide text-brand-600 uppercase">{t('upcomingEvent.eyebrow')}</p>
         <p className="mt-2 text-sm font-semibold text-gray-500">{formatEventWhen(event.startsAt)}</p>
         <h3 className="mt-1 text-xl leading-snug font-bold text-gray-900">{event.title}</h3>
         {event.location && <p className="mt-2 text-sm text-gray-600">📍 {event.location}</p>}

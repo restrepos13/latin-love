@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { intentionTitle } from '../lib/intentions'
 import { LANGUAGES } from '../lib/languages'
 import { tagColorClass, tagEmoji } from '../lib/interestStyles'
@@ -8,6 +9,7 @@ function languageSpanishName(code: string): string {
 }
 
 export function WhyYouSeeThisCard({ candidate }: { candidate: Candidate }) {
+  const { t } = useTranslation('discover')
   const sharedIntentionLabel = candidate.sharedIntentions[0]
     ? intentionTitle(candidate.sharedIntentions[0])
     : null
@@ -19,12 +21,12 @@ export function WhyYouSeeThisCard({ candidate }: { candidate: Candidate }) {
 
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-5">
-      <p className="text-lg font-bold text-gray-900">¿Por qué ves a esta persona?</p>
+      <p className="text-lg font-bold text-gray-900">{t('whyYouSeeThis.title')}</p>
 
       {candidate.sharedInterests.length > 0 && (
         <div className="mt-4">
           <p className="text-xs font-bold tracking-wide text-gray-400 uppercase">
-            Tienen cosas en común
+            {t('whyYouSeeThis.commonInterests')}
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {candidate.sharedInterests.map((interest) => (
@@ -42,19 +44,18 @@ export function WhyYouSeeThisCard({ candidate }: { candidate: Candidate }) {
 
       {sharedIntentionLabel && (
         <p className="mt-3 text-sm text-gray-600">
-          Buscan algo similar: <span className="font-semibold text-gray-900">{sharedIntentionLabel}</span>
+          {t('whyYouSeeThis.similarGoal')} <span className="font-semibold text-gray-900">{sharedIntentionLabel}</span>
         </p>
       )}
       {sharedLanguageLabel && (
         <p className="mt-1 text-sm text-gray-600">
-          Hablan un idioma en común: <span className="font-semibold text-gray-900">{sharedLanguageLabel}</span>
+          {t('whyYouSeeThis.sharedLanguage')} <span className="font-semibold text-gray-900">{sharedLanguageLabel}</span>
         </p>
       )}
 
       {hasNothingInCommon && (
         <p className="mt-3 text-sm text-gray-500">
-          Todavía no tienen mucho en común según sus perfiles, ¡pero eso no significa que no haya
-          conexión!
+          {t('whyYouSeeThis.nothingInCommon')}
         </p>
       )}
     </div>

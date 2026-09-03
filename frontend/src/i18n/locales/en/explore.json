@@ -1,0 +1,40 @@
+{
+  "title": "Explore",
+  "hero": {
+    "eyebrow": "Your world of connections",
+    "title": "Find the person you're looking for,",
+    "titleHighlight": "for whatever reason matters today.",
+    "subtitle": "One community to fall in love, make friends, share plans, or create opportunities."
+  },
+  "categories": {
+    "heading": "✨ What kind of connection are you looking for today?"
+  },
+  "results": {
+    "heading": "People for {{category}}",
+    "loading": "Loading...",
+    "empty": "No one's here in this category yet.",
+    "loadMore": "Load more",
+    "loadMoreLoading": "Loading..."
+  },
+  "profileDetail": {
+    "back": "Back",
+    "title": "Profile Details",
+    "moreOptions": "More options",
+    "report": "Report",
+    "block": "Block",
+    "blockConfirm": "Block {{name}}? You won't be able to see each other again.",
+    "loading": "Loading profile...",
+    "loadError": "This profile couldn't be loaded.",
+    "about": "About me",
+    "languages": "Languages",
+    "lookingFor": "Looking for",
+    "pass": "Pass",
+    "like": "Like"
+  },
+  "profileCard": {
+    "noPhoto": "No photo",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "affinity": "{{label}} affinity ❤️"
+  }
+}

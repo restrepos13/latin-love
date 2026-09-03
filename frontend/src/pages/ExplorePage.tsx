@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { AppShell } from '../components/AppShell'
 import { ProfileCard } from '../components/ProfileCard'
@@ -9,6 +10,7 @@ import { formatLocationLabel } from '../lib/location'
 import type { ExploreResponse, Intention } from '../types'
 
 export function ExplorePage() {
+  const { t } = useTranslation('explore')
   const [selectedCategory, setSelectedCategory] = useState<Intention>(EXPLORE_CATEGORY_OPTIONS[0].value)
   const [response, setResponse] = useState<ExploreResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -43,20 +45,20 @@ export function ExplorePage() {
     <AppShell>
       <main className="mx-auto grid max-w-6xl grid-cols-1 gap-6 p-6 lg:grid-cols-[1fr_340px]">
         <div>
-          <h1 className="text-3xl font-extrabold text-gray-900">Explorar</h1>
+          <h1 className="text-3xl font-extrabold text-gray-900">{t('title')}</h1>
 
           <div className="relative mt-6 overflow-hidden rounded-2xl bg-gradient-to-br from-brand-900 via-brand-800 to-brand-700 px-8 py-10 text-white">
-            <p className="text-xs font-bold tracking-widest text-brand-200 uppercase">Tu mundo de conexiones</p>
+            <p className="text-xs font-bold tracking-widest text-brand-200 uppercase">{t('hero.eyebrow')}</p>
             <h2 className="mt-3 max-w-lg text-3xl leading-tight font-extrabold">
-              Encuentra a la persona que buscas, <em className="font-serif italic">por la razón que hoy importa.</em>
+              {t('hero.title')} <em className="font-serif italic">{t('hero.titleHighlight')}</em>
             </h2>
             <p className="mt-3 max-w-md text-sm text-white/80">
-              Una sola comunidad para enamorarte, hacer amigos, compartir planes o crear oportunidades.
+              {t('hero.subtitle')}
             </p>
           </div>
 
           <div className="mt-8">
-            <p className="text-lg font-bold text-gray-900">✨ ¿Qué tipo de conexión buscas hoy?</p>
+            <p className="text-lg font-bold text-gray-900">{t('categories.heading')}</p>
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {EXPLORE_CATEGORY_OPTIONS.map((option) => {
                 const isSelected = option.value === selectedCategory
@@ -88,11 +90,13 @@ export function ExplorePage() {
           </div>
 
           <div className="mt-8">
-            <p className="text-lg font-bold text-gray-900">Personas para {selectedOption.title.toLowerCase()}</p>
+            <p className="text-lg font-bold text-gray-900">
+              {t('results.heading', { category: selectedOption.title.toLowerCase() })}
+            </p>
 
-            {isLoading && <p className="mt-4 text-gray-500">Cargando...</p>}
+            {isLoading && <p className="mt-4 text-gray-500">{t('results.loading')}</p>}
             {!isLoading && response?.items.length === 0 && (
-              <p className="mt-4 text-gray-500">Todavía no hay nadie en esta categoría.</p>
+              <p className="mt-4 text-gray-500">{t('results.empty')}</p>
             )}
 
             {!isLoading && response && response.items.length > 0 && (
@@ -119,7 +123,7 @@ export function ExplorePage() {
                       disabled={isLoadingMore}
                       className="rounded-lg border border-gray-300 px-6 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
                     >
-                      {isLoadingMore ? 'Cargando...' : 'Cargar más'}
+                      {isLoadingMore ? t('results.loadMoreLoading') : t('results.loadMore')}
                     </button>
                   </div>
                 )}

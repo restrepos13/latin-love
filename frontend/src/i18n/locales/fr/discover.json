@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "Découvrir",
+    "filters": "⚙️ Filtres",
+    "heading": "✨ Qui pourrait te plaire aujourd'hui ?",
+    "subheading": "Cupidon a trouvé de nouvelles personnes pour toi."
+  },
+  "translationTeaser": {
+    "title": "Discute sans te soucier de la langue.",
+    "description": "Dès que vous matchez, notre IA traduit la conversation en temps réel."
+  },
+  "deck": {
+    "searching": "Recherche de personnes...",
+    "loadError": "Nous n'avons pas pu charger les profils.",
+    "retry": "Réessayer",
+    "empty": "Plus de profils pour le moment",
+    "passAria": "Passer",
+    "likeAria": "J'aime"
+  },
+  "card": {
+    "noPhoto": "Pas de photo",
+    "prevPhoto": "Photo précédente",
+    "nextPhoto": "Photo suivante",
+    "likeStamp": "LIKE",
+    "nopeStamp": "NOPE",
+    "tapHint": "Touche la photo pour voir le profil complet"
+  },
+  "avatarRow": {
+    "yourProfile": "Ton profil"
+  },
+  "nextInQueue": {
+    "title": "À suivre",
+    "sharedCount": "{{count}} points communs"
+  },
+  "whyYouSeeThis": {
+    "title": "Pourquoi vois-tu cette personne ?",
+    "commonInterests": "Vous avez des points communs",
+    "similarGoal": "Vous cherchez la même chose :",
+    "sharedLanguage": "Vous parlez une langue en commun :",
+    "nothingInCommon": "Vous n'avez pas encore beaucoup de points communs selon vos profils, mais ça ne veut pas dire qu'il n'y a pas de connexion !"
+  },
+  "filters": {
+    "eyebrow": "Filtres avancés",
+    "title": "Ta connexion idéale",
+    "close": "Fermer",
+    "loading": "Chargement...",
+    "ageRange": "Tranche d'âge",
+    "gender": "Sexe",
+    "lookingFor": "Je recherche",
+    "selectOption": "Choisis une option",
+    "verifiedOnly": "Afficher uniquement les profils vérifiés",
+    "saving": "Enregistrement...",
+    "submit": "Voir les profils compatibles",
+    "genders": {
+      "women": "Femmes",
+      "men": "Hommes",
+      "both": "Les deux",
+      "all": "Tous"
+    },
+    "errors": {
+      "loadFailed": "Nous n'avons pas pu charger tes préférences actuelles.",
+      "saveFailed": "Nous n'avons pas pu enregistrer les filtres. Réessaie."
+    }
+  },
+  "ageSlider": {
+    "minAge": "Âge minimum",
+    "maxAge": "Âge maximum"
+  },
+  "matchModal": {
+    "title": "C'est un match !",
+    "mutualLike": "Toi et {{name}} vous êtes plu mutuellement.",
+    "you": "Toi",
+    "sendMessage": "Envoyer un message",
+    "keepExploring": "Continuer à explorer"
+  }
+}

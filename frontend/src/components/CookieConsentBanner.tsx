@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 const STORAGE_KEY = 'cookie-notice-acknowledged'
@@ -9,6 +10,7 @@ const STORAGE_KEY = 'cookie-notice-acknowledged'
 // poder iniciar sesión. Mostrar un botón de "rechazar" ahí sería fingir una
 // opción que no existe.
 export function CookieConsentBanner() {
+  const { t } = useTranslation('legal')
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
@@ -36,10 +38,9 @@ export function CookieConsentBanner() {
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white px-4 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
       <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-gray-600">
-          Usamos una cookie esencial para mantener tu sesión iniciada. No usamos cookies de
-          rastreo ni de publicidad.{' '}
+          {t('cookieBanner.message')}{' '}
           <Link to="/cookies" className="font-semibold text-brand-600 hover:text-brand-700">
-            Política de cookies
+            {t('cookieBanner.linkText')}
           </Link>
           .
         </p>
@@ -48,7 +49,7 @@ export function CookieConsentBanner() {
           onClick={dismiss}
           className="shrink-0 rounded-full bg-brand-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-brand-700"
         >
-          Entendido
+          {t('cookieBanner.dismiss')}
         </button>
       </div>
     </div>

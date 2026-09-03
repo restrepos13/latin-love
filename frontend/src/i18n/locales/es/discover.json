@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "Descubrir",
+    "filters": "⚙️ Filtros",
+    "heading": "✨ ¿Quién podría gustarte hoy?",
+    "subheading": "Cupido encontró nuevas personas para ti."
+  },
+  "translationTeaser": {
+    "title": "Habla sin preocuparte por el idioma.",
+    "description": "Cuando hagan match, nuestra IA traduce la conversación en tiempo real."
+  },
+  "deck": {
+    "searching": "Buscando personas...",
+    "loadError": "No pudimos cargar los perfiles.",
+    "retry": "Reintentar",
+    "empty": "No hay más perfiles por ahora",
+    "passAria": "Pass",
+    "likeAria": "Like"
+  },
+  "card": {
+    "noPhoto": "Sin foto",
+    "prevPhoto": "Foto anterior",
+    "nextPhoto": "Foto siguiente",
+    "likeStamp": "LIKE",
+    "nopeStamp": "NOPE",
+    "tapHint": "Toca la foto para ver el perfil completo"
+  },
+  "avatarRow": {
+    "yourProfile": "Tu perfil"
+  },
+  "nextInQueue": {
+    "title": "Siguientes en la fila",
+    "sharedCount": "{{count}} Cosas en común"
+  },
+  "whyYouSeeThis": {
+    "title": "¿Por qué ves a esta persona?",
+    "commonInterests": "Tienen cosas en común",
+    "similarGoal": "Buscan algo similar:",
+    "sharedLanguage": "Hablan un idioma en común:",
+    "nothingInCommon": "Todavía no tienen mucho en común según sus perfiles, ¡pero eso no significa que no haya conexión!"
+  },
+  "filters": {
+    "eyebrow": "Filtros avanzados",
+    "title": "Tu conexión ideal",
+    "close": "Cerrar",
+    "loading": "Cargando...",
+    "ageRange": "Rango de edad",
+    "gender": "Sexo",
+    "lookingFor": "Busco",
+    "selectOption": "Selecciona una opción",
+    "verifiedOnly": "Mostrar solo perfiles verificados",
+    "saving": "Guardando...",
+    "submit": "Ver perfiles compatibles",
+    "genders": {
+      "women": "Mujeres",
+      "men": "Hombres",
+      "both": "Ambos",
+      "all": "Todos"
+    },
+    "errors": {
+      "loadFailed": "No se pudo cargar tus preferencias actuales.",
+      "saveFailed": "No se pudieron guardar los filtros. Intenta de nuevo."
+    }
+  },
+  "ageSlider": {
+    "minAge": "Edad mínima",
+    "maxAge": "Edad máxima"
+  },
+  "matchModal": {
+    "title": "¡Es un match!",
+    "mutualLike": "A ti y a {{name}} les gustaron mutuamente.",
+    "you": "Tú",
+    "sendMessage": "Enviar un mensaje",
+    "keepExploring": "Seguir explorando"
+  }
+}

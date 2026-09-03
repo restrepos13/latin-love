@@ -1,0 +1,47 @@
+{
+  "page": {
+    "title": "Notifications",
+    "markAllRead": "Tout marquer comme lu",
+    "loading": "Chargement...",
+    "empty": "Tu n'as pas encore de notifications.",
+    "seeMore": "Voir plus"
+  },
+  "types": {
+    "like": {
+      "header": "Nouveau Like",
+      "tagline": "Quelqu'un s'intéresse à toi"
+    },
+    "match": {
+      "header": "T'as un Match !",
+      "tagline": "C'est un match !"
+    },
+    "pendingMatch": {
+      "header": "Match en attente",
+      "tagline": "Ton match attend"
+    },
+    "recommendation": {
+      "header": "Nouvelle recommandation",
+      "tagline": "Vous avez beaucoup en commun"
+    },
+    "message": {
+      "header": "Nouveau message",
+      "tagline": "Quelqu'un t'a écrit"
+    },
+    "messageRequest": {
+      "header": "Veut te rencontrer",
+      "tagline": "Quelqu'un t'a écrit en premier"
+    },
+    "missedLike": {
+      "header": "Match manqué",
+      "tagline": "Tu plaisais à quelqu'un que tu avais rejeté"
+    }
+  },
+  "actions": {
+    "viewProfile": "Voir le profil",
+    "sendMessage": "Envoyer un message",
+    "reply": "Répondre",
+    "returnLike": "Renvoyer le Like",
+    "sending": "Envoi...",
+    "likedBack": "Like renvoyé ✓"
+  }
+}

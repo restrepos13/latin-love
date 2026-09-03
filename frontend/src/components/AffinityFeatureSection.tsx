@@ -1,19 +1,20 @@
+import { useTranslation } from 'react-i18next'
 import { ProfilePreviewCard } from './ProfilePreviewCard'
 
 interface Interest {
   emoji: string
-  label: string
+  key: string
 }
 
 const INTERESTS: Interest[] = [
-  { emoji: '🎵', label: 'Música' },
-  { emoji: '✈️', label: 'Viajes' },
-  { emoji: '🍽️', label: 'Cena Romántica' },
-  { emoji: '🎬', label: 'Cine' },
-  { emoji: '🐶', label: 'Mascotas' },
-  { emoji: '⚽', label: 'Futbol' },
-  { emoji: '📚', label: 'Libros' },
-  { emoji: '🎮', label: 'Gaming' },
+  { emoji: '🎵', key: 'music' },
+  { emoji: '✈️', key: 'travel' },
+  { emoji: '🍽️', key: 'romanticDinner' },
+  { emoji: '🎬', key: 'movies' },
+  { emoji: '🐶', key: 'pets' },
+  { emoji: '⚽', key: 'football' },
+  { emoji: '📚', key: 'books' },
+  { emoji: '🎮', key: 'gaming' },
 ]
 
 // Contrarrota respecto al padre (que sí está inclinado) para que los botones
@@ -35,28 +36,28 @@ function CardActions({ counterRotate }: { counterRotate: string }) {
 // para "Afinidad de Cupido": 87% cae en el rango "muy Alta" (>=85), no es un
 // número decorativo inventado para el marketing.
 export function AffinityFeatureSection() {
+  const { t } = useTranslation('landing')
+
   return (
     <section className="mx-auto max-w-6xl px-6 py-16 sm:px-8">
       <div className="grid grid-cols-1 items-center gap-16 lg:grid-cols-2">
         <div>
           <h2 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-            Más que un match.
+            {t('affinity.title.line1')}
             <br />
-            una <span className="text-brand-700">conexión</span>
+            {t('affinity.title.linePrefix')}{' '}
+            <span className="text-brand-700">{t('affinity.title.highlight')}</span>
           </h2>
-          <p className="mt-5 max-w-md text-gray-600">
-            Nuestro algoritmo analiza tus intereses, preferencias y afinidades para ayudarte a
-            descubrir personas con las que realmente tienes algo en común.
-          </p>
+          <p className="mt-5 max-w-md text-gray-600">{t('affinity.subtitle')}</p>
 
           <div className="mt-6 flex flex-wrap gap-2.5">
             {INTERESTS.map((interest) => (
               <span
-                key={interest.label}
+                key={interest.key}
                 className="flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm"
               >
                 <span aria-hidden>{interest.emoji}</span>
-                {interest.label}
+                {t(`affinity.interests.${interest.key}`)}
               </span>
             ))}
           </div>
@@ -73,8 +74,8 @@ export function AffinityFeatureSection() {
               <ProfilePreviewCard
                 name="Mohamed Ibrahim"
                 photo="perfil-mohamed.webp"
-                location="El Cairo, Egipto"
-                tags={['Música']}
+                location={t('locations.cairoEgypt')}
+                tags={[t('tags.music')]}
                 tone="slate"
                 className="relative h-60 w-44"
               />
@@ -85,8 +86,8 @@ export function AffinityFeatureSection() {
               <ProfilePreviewCard
                 name="Andrea Mendoza"
                 photo="perfil-andrea.webp"
-                location="San José, Costa Rica"
-                tags={['Fotografía']}
+                location={t('locations.sanJoseCostaRica')}
+                tags={[t('tags.photography')]}
                 tone="brand"
                 className="relative h-60 w-44"
               />
@@ -95,8 +96,8 @@ export function AffinityFeatureSection() {
 
             <div className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full bg-white text-center shadow-2xl ring-1 ring-black/5">
               <p className="text-2xl font-extrabold text-gray-900">87%</p>
-              <p className="text-[11px] font-bold text-brand-600">Muy Alta</p>
-              <p className="text-[9px] text-gray-400">8 gustos en común</p>
+              <p className="text-[11px] font-bold text-brand-600">{t('affinity.badge.veryHigh')}</p>
+              <p className="text-[9px] text-gray-400">{t('affinity.badge.commonInterests')}</p>
             </div>
           </div>
         </div>

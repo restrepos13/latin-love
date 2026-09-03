@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { AppShell } from '../components/AppShell'
 import { MatchModal } from '../components/MatchModal'
@@ -14,14 +15,25 @@ import type {
   SwipeResult,
 } from '../types'
 
-const TYPE_DISPLAY: Record<NotificationType, { icon: string; header: string; tagline: string }> = {
-  LIKE: { icon: '❤️', header: 'Nuevo Like', tagline: 'Alguien está interesado en ti' },
-  MATCH: { icon: '💕', header: '¡Tienes un Fechazo!', tagline: '¡Es un match!' },
-  PENDING_MATCH: { icon: '💕', header: 'Fechazo pendiente', tagline: 'Tu match está esperando' },
-  RECOMMENDATION: { icon: '✨', header: 'Nueva recomendación', tagline: 'Tienen mucho en común' },
-  MESSAGE: { icon: '💬', header: 'Nuevo mensaje', tagline: 'Te escribieron' },
-  MESSAGE_REQUEST: { icon: '💌', header: 'Quiere conocerte', tagline: 'Alguien te escribió primero' },
-  MISSED_LIKE: { icon: '😳', header: 'Fechazo perdido', tagline: 'Le gustabas a alguien que rechazaste' },
+// header/tagline se traducen vía t() con estas keys en vez de guardar el
+// texto ya resuelto acá — este objeto vive a nivel de módulo, fuera del
+// componente, donde el hook useTranslation no está disponible.
+const TYPE_DISPLAY: Record<NotificationType, { icon: string; headerKey: string; taglineKey: string }> = {
+  LIKE: { icon: '❤️', headerKey: 'types.like.header', taglineKey: 'types.like.tagline' },
+  MATCH: { icon: '💕', headerKey: 'types.match.header', taglineKey: 'types.match.tagline' },
+  PENDING_MATCH: { icon: '💕', headerKey: 'types.pendingMatch.header', taglineKey: 'types.pendingMatch.tagline' },
+  RECOMMENDATION: {
+    icon: '✨',
+    headerKey: 'types.recommendation.header',
+    taglineKey: 'types.recommendation.tagline',
+  },
+  MESSAGE: { icon: '💬', headerKey: 'types.message.header', taglineKey: 'types.message.tagline' },
+  MESSAGE_REQUEST: {
+    icon: '💌',
+    headerKey: 'types.messageRequest.header',
+    taglineKey: 'types.messageRequest.tagline',
+  },
+  MISSED_LIKE: { icon: '😳', headerKey: 'types.missedLike.header', taglineKey: 'types.missedLike.tagline' },
 }
 
 // El id del otro usuario/candidato viaja implícito en linkPath (que ya
@@ -33,6 +45,7 @@ function idFromLinkPath(linkPath: string | null): string | null {
 }
 
 export function NotificationsPage() {
+  const { t } = useTranslation('notifications')
   const navigate = useNavigate()
   const setUnreadCount = useNotificationsStore((state) => state.setUnreadCount)
   const decrementUnreadCount = useNotificationsStore((state) => state.decrementUnreadCount)
@@ -134,21 +147,21 @@ export function NotificationsPage() {
     <AppShell>
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-extrabold text-gray-900">Notificaciones</h1>
+          <h1 className="text-2xl font-extrabold text-gray-900">{t('page.title')}</h1>
           {hasUnread && (
             <button
               type="button"
               onClick={markAllRead}
               className="text-sm font-semibold text-brand-600 hover:text-brand-700"
             >
-              Marcar todas como leídas
+              {t('page.markAllRead')}
             </button>
           )}
         </div>
 
-        {isLoading && page === 1 && <p className="mt-4 text-gray-500">Cargando...</p>}
+        {isLoading && page === 1 && <p className="mt-4 text-gray-500">{t('page.loading')}</p>}
         {!isLoading && notifications.length === 0 && (
-          <p className="mt-4 text-gray-500">Todavía no tienes notificaciones.</p>
+          <p className="mt-4 text-gray-500">{t('page.empty')}</p>
         )}
 
         <div className="mt-4 flex flex-col gap-3">
@@ -167,10 +180,10 @@ export function NotificationsPage() {
                   <div className="min-w-0">
                     <p className="flex items-center gap-1 text-lg font-extrabold text-gray-900">
                       {!notification.read && <span className="h-2 w-2 shrink-0 rounded-full bg-brand-600" />}
-                      {display.header}
+                      {t(display.headerKey)}
                     </p>
                     <p className="mt-0.5 text-sm text-gray-500">
-                      <span aria-hidden>{display.icon}</span> {display.tagline}
+                      <span aria-hidden>{display.icon}</span> {t(display.taglineKey)}
                     </p>
                   </div>
                   <span className="shrink-0 text-xs text-gray-400">{formatSmartTime(notification.createdAt)}</span>
@@ -186,7 +199,7 @@ export function NotificationsPage() {
                         onClick={() => handleViewProfile(notification)}
                         className="rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-900"
                       >
-                        Ver Perfil
+                        {t('actions.viewProfile')}
                       </button>
                       <button
                         type="button"
@@ -194,7 +207,11 @@ export function NotificationsPage() {
                         disabled={isReturningLike || hasLikedBack}
                         className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                       >
-                        {hasLikedBack ? 'Like devuelto ✓' : isReturningLike ? 'Enviando...' : 'Devolver Like'}
+                        {hasLikedBack
+                          ? t('actions.likedBack')
+                          : isReturningLike
+                            ? t('actions.sending')
+                            : t('actions.returnLike')}
                       </button>
                     </>
                   )}
@@ -206,14 +223,14 @@ export function NotificationsPage() {
                         onClick={() => handleViewProfile(notification)}
                         className="rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-900"
                       >
-                        Ver Perfil
+                        {t('actions.viewProfile')}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleSendMessage(notification)}
                         className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
                       >
-                        Enviar Mensaje
+                        {t('actions.sendMessage')}
                       </button>
                     </>
                   )}
@@ -224,7 +241,7 @@ export function NotificationsPage() {
                       onClick={() => handleViewProfile(notification)}
                       className="rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-900"
                     >
-                      Ver Perfil
+                      {t('actions.viewProfile')}
                     </button>
                   )}
 
@@ -234,7 +251,7 @@ export function NotificationsPage() {
                       onClick={() => handleViewProfile(notification)}
                       className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
                     >
-                      Responder
+                      {t('actions.reply')}
                     </button>
                   )}
                 </div>
@@ -250,7 +267,7 @@ export function NotificationsPage() {
             disabled={isLoading}
             className="mt-4 w-full rounded-lg bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-200 disabled:opacity-60"
           >
-            {isLoading ? 'Cargando...' : 'Ver más'}
+            {isLoading ? t('page.loading') : t('page.seeMore')}
           </button>
         )}
       </main>

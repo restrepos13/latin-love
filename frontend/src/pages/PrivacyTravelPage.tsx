@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { isAxiosError } from 'axios'
+import { useTranslation } from 'react-i18next'
 import { AppShell } from '../components/AppShell'
 import { api } from '../lib/api'
 import { useToastStore } from '../stores/toastStore'
 import type { CitySuggestion, Profile } from '../types'
 
 export function PrivacyTravelPage() {
+  const { t } = useTranslation('settingsHub')
   const pushToast = useToastStore((state) => state.push)
 
   const [isLoading, setIsLoading] = useState(true)
@@ -70,15 +72,15 @@ export function PrivacyTravelPage() {
     try {
       await api.patch('/profile/me/privacy', { discoverable: next })
       pushToast({
-        title: next ? 'Perfil visible' : 'Perfil oculto',
+        title: next ? t('privacyTravel.toasts.visibilityOn.title') : t('privacyTravel.toasts.visibilityOff.title'),
         body: next
-          ? 'Vuelves a aparecer en Descubrir y Explorar.'
-          : 'Ya no le apareces a gente nueva. Tus chats siguen igual.',
+          ? t('privacyTravel.toasts.visibilityOn.body')
+          : t('privacyTravel.toasts.visibilityOff.body'),
       })
     } catch (err) {
       setDiscoverable(!next)
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      pushToast({ title: 'No se pudo guardar', body: message ?? 'Intenta de nuevo.' })
+      pushToast({ title: t('privacyTravel.toasts.saveFailed.title'), body: message ?? t('privacyTravel.toasts.saveFailed.body') })
     } finally {
       setIsSavingVisibility(false)
     }
@@ -97,10 +99,10 @@ export function PrivacyTravelPage() {
       setTravelCountry(city.countryName)
       setCityQuery('')
       setSuggestions([])
-      pushToast({ title: 'Modo viaje activo', body: `Ahora exploras desde ${city.name}.` })
+      pushToast({ title: t('privacyTravel.toasts.travelOn.title'), body: t('privacyTravel.toasts.travelOn.body', { city: city.name }) })
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      pushToast({ title: 'No se pudo activar', body: message ?? 'Intenta de nuevo.' })
+      pushToast({ title: t('privacyTravel.toasts.travelActivateFailed.title'), body: message ?? t('privacyTravel.toasts.travelActivateFailed.body') })
     } finally {
       setIsSavingTravel(false)
     }
@@ -112,10 +114,10 @@ export function PrivacyTravelPage() {
       await api.delete('/profile/me/travel')
       setTravelCity(null)
       setTravelCountry(null)
-      pushToast({ title: 'Modo viaje desactivado', body: 'Volviste a tu ubicación real.' })
+      pushToast({ title: t('privacyTravel.toasts.travelOff.title'), body: t('privacyTravel.toasts.travelOff.body') })
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      pushToast({ title: 'No se pudo desactivar', body: message ?? 'Intenta de nuevo.' })
+      pushToast({ title: t('privacyTravel.toasts.travelDeactivateFailed.title'), body: message ?? t('privacyTravel.toasts.travelDeactivateFailed.body') })
     } finally {
       setIsSavingTravel(false)
     }
@@ -127,7 +129,7 @@ export function PrivacyTravelPage() {
         <div className="flex items-center gap-3">
           <Link
             to="/advanced-features"
-            aria-label="Volver"
+            aria-label={t('privacyTravel.back')}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50"
           >
             ←
@@ -136,17 +138,17 @@ export function PrivacyTravelPage() {
             🔒
           </span>
           <div>
-            <h1 className="text-2xl font-extrabold text-gray-900">Privacidad y viajes</h1>
-            <p className="text-sm text-gray-500">Controla tu visibilidad o explora otra ciudad.</p>
+            <h1 className="text-2xl font-extrabold text-gray-900">{t('privacyTravel.title')}</h1>
+            <p className="text-sm text-gray-500">{t('privacyTravel.subtitle')}</p>
           </div>
         </div>
 
         {isLoading ? (
-          <p className="mt-6 text-sm text-gray-400">Cargando...</p>
+          <p className="mt-6 text-sm text-gray-400">{t('privacyTravel.loading')}</p>
         ) : (
           <>
             <section className="mt-6 rounded-xl bg-white p-5 shadow-sm">
-              <h2 className="text-sm font-semibold text-gray-800">Visibilidad de mi perfil</h2>
+              <h2 className="text-sm font-semibold text-gray-800">{t('privacyTravel.visibility.heading')}</h2>
 
               <label className="mt-3 flex cursor-pointer items-start gap-3">
                 <input
@@ -157,27 +159,23 @@ export function PrivacyTravelPage() {
                   className="mt-0.5 h-5 w-5 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
                 />
                 <span className="text-sm text-gray-700">
-                  Aparecer en Descubrir y Explorar
+                  {t('privacyTravel.visibility.label')}
                   <span className="mt-0.5 block text-xs text-gray-400">
-                    Si lo apagas dejas de aparecerle a gente nueva, pero tus matches y
-                    conversaciones actuales siguen funcionando igual.
+                    {t('privacyTravel.visibility.hint')}
                   </span>
                 </span>
               </label>
 
               {!discoverable && (
                 <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                  Tu perfil está oculto. No te va a llegar gente nueva mientras siga así.
+                  {t('privacyTravel.visibility.hiddenNotice')}
                 </p>
               )}
             </section>
 
             <section className="mt-4 rounded-xl bg-white p-5 shadow-sm">
-              <h2 className="text-sm font-semibold text-gray-800">Modo viaje</h2>
-              <p className="mt-1 text-xs text-gray-500">
-                Explora perfiles de otra ciudad antes de llegar. Solo cambia desde dónde se miden
-                las distancias que ves; tu ubicación real no se modifica.
-              </p>
+              <h2 className="text-sm font-semibold text-gray-800">{t('privacyTravel.travel.heading')}</h2>
+              <p className="mt-1 text-xs text-gray-500">{t('privacyTravel.travel.description')}</p>
 
               {travelCity ? (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-blue-50 px-4 py-3">
@@ -185,7 +183,7 @@ export function PrivacyTravelPage() {
                     <span className="font-semibold">✈️ {travelCity}</span>
                     {travelCountry && <span className="text-blue-900/70">, {travelCountry}</span>}
                     <span className="mt-0.5 block text-xs text-blue-900/70">
-                      Estás explorando desde acá.
+                      {t('privacyTravel.travel.exploringFromHere')}
                     </span>
                   </div>
                   <button
@@ -194,7 +192,7 @@ export function PrivacyTravelPage() {
                     disabled={isSavingTravel}
                     className="rounded-lg border border-blue-300 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-50 disabled:opacity-60"
                   >
-                    Volver a mi ubicación
+                    {t('privacyTravel.travel.returnToMyLocation')}
                   </button>
                 </div>
               ) : (
@@ -202,14 +200,14 @@ export function PrivacyTravelPage() {
                   <input
                     value={cityQuery}
                     onChange={(event) => setCityQuery(event.target.value)}
-                    placeholder="Busca una ciudad..."
+                    placeholder={t('privacyTravel.travel.searchPlaceholder')}
                     className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none"
                   />
 
-                  {isSearching && <p className="mt-2 text-xs text-gray-400">Buscando...</p>}
+                  {isSearching && <p className="mt-2 text-xs text-gray-400">{t('privacyTravel.travel.searching')}</p>}
 
                   {!isSearching && cityQuery.trim().length >= 2 && suggestions.length === 0 && (
-                    <p className="mt-2 text-xs text-gray-400">Ninguna ciudad coincide.</p>
+                    <p className="mt-2 text-xs text-gray-400">{t('privacyTravel.travel.noMatches')}</p>
                   )}
 
                   {suggestions.length > 0 && (

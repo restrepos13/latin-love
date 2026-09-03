@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../stores/authStore'
 import { useChatStore } from '../stores/chatStore'
 import { getSocket } from '../lib/socket'
@@ -29,6 +30,7 @@ const EMPTY_MESSAGES: ChatMessage[] = []
 const SEND_ACK_TIMEOUT_MS = 8000
 
 export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, initialDraft = '' }: ChatWindowProps) {
+  const { t } = useTranslation('matches')
   const accessToken = useAuthStore((state) => state.accessToken)
   const messages = useChatStore((state) => state.messagesByMatch[matchId] ?? EMPTY_MESSAGES)
   const isOtherTyping = useChatStore((state) => state.typingByMatch[matchId] ?? false)
@@ -178,7 +180,7 @@ export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, i
     window.clearTimeout(sendTimeoutRef.current)
     sendTimeoutRef.current = setTimeout(() => {
       setIsSending(false)
-      setSendError('No se pudo confirmar el envío — revisa tu conexión. El mensaje sigue en el cuadro de texto.')
+      setSendError(t('chat.errors.sendTimeout'))
     }, SEND_ACK_TIMEOUT_MS)
 
     getSocket(accessToken)?.emit(
@@ -190,13 +192,13 @@ export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, i
         if (response?.ok) {
           setDraft('')
         } else if (response?.reason === 'phone_number' || response?.reason === 'banned_word') {
-          setSendError('No se permite compartir números de teléfono ni otras apps de mensajería.')
+          setSendError(t('chat.errors.bannedContent'))
         } else if (response?.reason === 'too_long') {
-          setSendError('Ese mensaje es demasiado largo.')
+          setSendError(t('chat.errors.tooLong'))
         } else if (response?.reason === 'rate_limited') {
-          setSendError('Estás enviando mensajes muy rápido — espera unos segundos.')
+          setSendError(t('chat.errors.rateLimited'))
         } else {
-          setSendError('No se pudo enviar el mensaje.')
+          setSendError(t('chat.errors.generic'))
         }
       },
     )
@@ -206,7 +208,7 @@ export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, i
     <div className="flex h-full flex-col">
       {!isConnected && (
         <p className="bg-amber-50 px-3 py-1.5 text-center text-xs font-medium text-amber-800">
-          Reconectando...
+          {t('chat.reconnecting')}
         </p>
       )}
       <div ref={scrollContainerRef} className="flex-1 space-y-2 overflow-y-auto p-4">
@@ -218,7 +220,7 @@ export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, i
               onClick={handleLoadOlder}
               className="rounded-full border border-gray-200 px-3 py-1 text-xs font-semibold text-gray-500 hover:bg-gray-50 disabled:opacity-50"
             >
-              {isLoadingOlder ? 'Cargando...' : 'Cargar mensajes anteriores'}
+              {isLoadingOlder ? t('chat.loadingOlder') : t('chat.loadOlderMessages')}
             </button>
           </div>
         )}
@@ -255,7 +257,7 @@ export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, i
                     onClick={() => toggleOriginal(message.id)}
                     className="mt-1 block text-xs text-gray-400 underline hover:text-gray-600"
                   >
-                    {isShowingOriginal ? 'Ver traducción' : 'Ver original'}
+                    {isShowingOriginal ? t('chat.viewTranslation') : t('chat.viewOriginal')}
                   </button>
                 )}
               </div>
@@ -264,7 +266,7 @@ export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, i
         })}
         {historyError && (
           <div className="rounded-lg bg-amber-50 px-3 py-2 text-center text-xs text-amber-800">
-            No pudimos cargar los mensajes anteriores.{' '}
+            {t('chat.historyLoadError')}{' '}
             <button
               type="button"
               onClick={() => {
@@ -273,11 +275,11 @@ export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, i
               }}
               className="font-semibold underline"
             >
-              Reintentar
+              {t('chat.retry')}
             </button>
           </div>
         )}
-        {isOtherTyping && <p className="text-xs text-gray-400">Escribiendo...</p>}
+        {isOtherTyping && <p className="text-xs text-gray-400">{t('chat.typing')}</p>}
         <div ref={bottomRef} />
       </div>
 
@@ -293,7 +295,7 @@ export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, i
               getSocket(accessToken)?.emit('typing', { matchId })
             }
           }}
-          placeholder="Escribe un mensaje..."
+          placeholder={t('chat.inputPlaceholder')}
           maxLength={2000}
           className="flex-1 rounded-full border border-gray-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none"
         />
@@ -302,7 +304,7 @@ export function ChatWindow({ matchId, otherUserId, showOriginalAlways = false, i
           disabled={isSending}
           className="rounded-full bg-brand-500 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-60"
         >
-          {isSending ? 'Enviando...' : 'Enviar'}
+          {isSending ? t('chat.sending') : t('chat.send')}
         </button>
       </form>
     </div>

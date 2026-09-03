@@ -1,0 +1,22 @@
+{
+  "nav": {
+    "discover": "Discover",
+    "explore": "Explore",
+    "likes": "Likes",
+    "matches": "Messages",
+    "profile": "Profile",
+    "notifications": "Notifications",
+    "community": "Community",
+    "events": "Events",
+    "advancedFeatures": "Advanced Features",
+    "settings": "Settings"
+  },
+  "comingSoon": {
+    "title": "Coming soon",
+    "body": "{{feature}} is still being prepared."
+  },
+  "logout": "Log Out",
+  "home": "Home",
+  "closeMenu": "Close menu",
+  "more": "More"
+}

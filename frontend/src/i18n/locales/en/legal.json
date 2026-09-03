@@ -1,0 +1,55 @@
+{
+  "common": {
+    "backToHome": "Back to home",
+    "lastUpdated": "Last updated: {{date}}"
+  },
+  "terms": {
+    "title": "Terms and Conditions"
+  },
+  "termsModal": {
+    "acceptCheckbox": "I have read and accept the Terms and Conditions.",
+    "scrollPrompt": "Scroll to the end to continue",
+    "continue": "Continue",
+    "saving": "Saving...",
+    "errors": {
+      "saveFailed": "We couldn't save your acceptance. Check your connection and try again."
+    }
+  },
+  "cookies": {
+    "title": "Cookie Policy",
+    "intro": "Latin-love.com uses a single cookie, strictly necessary for the app to work. We don't use analytics, advertising, or third-party tracking cookies.",
+    "table": {
+      "cookieHeader": "Cookie",
+      "purposeHeader": "What it's for",
+      "durationHeader": "Duration",
+      "refreshTokenPurpose": "Keeps you signed in so you don't have to re-enter your password.",
+      "refreshTokenDuration": "7 days (1 day for internal team accounts)"
+    },
+    "footer": "This cookie is read-only for the server (no script in your browser can read it) and only travels between your browser and our own server — it's never shared with third parties. Since it's strictly necessary for the service to work, it can't be turned off without signing you out."
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "intro": "We're finishing our Privacy Policy with legal counsel before publishing it. We want it to state exactly what data we process and under what legal basis, rather than publish a provisional text we'd have to correct later.",
+    "meanwhile": {
+      "title": "In the meantime",
+      "deleteAccount": {
+        "before": "You can delete your account and all your data at any time, from",
+        "linkText": "Settings",
+        "after": ". Deletion is immediate and irreversible."
+      },
+      "contact": {
+        "before": "To review, correct, or export your data, write to us at"
+      },
+      "termsLink": {
+        "before": "The",
+        "linkText": "Terms and Conditions",
+        "after": "already describe the rules for using the service."
+      }
+    }
+  },
+  "cookieBanner": {
+    "message": "We use an essential cookie to keep you signed in. We don't use tracking or advertising cookies.",
+    "linkText": "Cookie policy",
+    "dismiss": "Got it"
+  }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { AppShell } from '../components/AppShell'
 import { api } from '../lib/api'
 import type { CupidoAdvice, ExpandTipResult, Match } from '../types'
@@ -8,19 +9,18 @@ type CupidoMode = 'flechazo' | 'profile' | 'openers'
 
 interface ModeOption {
   key: CupidoMode
-  label: string
+  labelKey: string
   needsMatch: boolean
 }
 
 const MODE_OPTIONS: ModeOption[] = [
-  { key: 'flechazo', label: 'Analiza un flechazo', needsMatch: true },
-  { key: 'profile', label: 'Mejora mi perfil', needsMatch: false },
-  { key: 'openers', label: 'Iniciar conversación', needsMatch: true },
+  { key: 'flechazo', labelKey: 'cupidoIa.modes.flechazo', needsMatch: true },
+  { key: 'profile', labelKey: 'cupidoIa.modes.profile', needsMatch: false },
+  { key: 'openers', labelKey: 'cupidoIa.modes.openers', needsMatch: true },
 ]
 
-const UNAVAILABLE_MESSAGE = 'Cupido IA no está disponible en este momento. Intenta más tarde.'
-
 export function CupidoIaPage() {
+  const { t } = useTranslation('settingsHub')
   const navigate = useNavigate()
 
   const [matches, setMatches] = useState<Match[]>([])
@@ -96,7 +96,7 @@ export function CupidoIaPage() {
       const { data } = await api.post<ExpandTipResult>('/cupido-ia/expand-tip', { tip: tipText })
       setExpandedByIndex((current) => ({ ...current, [index]: data.text }))
     } catch {
-      setTipErrorByIndex((current) => ({ ...current, [index]: 'No se pudo ampliar este consejo.' }))
+      setTipErrorByIndex((current) => ({ ...current, [index]: t('cupidoIa.errors.expandFailed') }))
     } finally {
       setBusyIndex(null)
     }
@@ -126,18 +126,18 @@ export function CupidoIaPage() {
         <div className="flex items-center gap-4">
           <Link
             to="/advanced-features"
-            aria-label="Volver"
+            aria-label={t('cupidoIa.back')}
             className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50"
           >
             ←
           </Link>
-          <h1 className="text-3xl font-extrabold text-gray-900">Cupido IA</h1>
+          <h1 className="text-3xl font-extrabold text-gray-900">{t('cupidoIa.title')}</h1>
         </div>
 
         {!isLoadingMatches && matches.length > 1 && (
           <div className="mt-6 max-w-sm">
             <label htmlFor="cupido-match" className="block text-xs font-bold tracking-wide text-gray-400 uppercase">
-              Match a analizar
+              {t('cupidoIa.matchToAnalyze')}
             </label>
             <select
               id="cupido-match"
@@ -148,7 +148,7 @@ export function CupidoIaPage() {
               {matches.map((match) => (
                 <option key={match.id} value={match.id}>
                   {match.otherUser.name}
-                  {match.status === 'PENDING' ? ' (Pendiente)' : ''}
+                  {match.status === 'PENDING' ? t('cupidoIa.pendingSuffix') : ''}
                 </option>
               ))}
             </select>
@@ -163,7 +163,7 @@ export function CupidoIaPage() {
             >
               💘
             </span>
-            <p className="text-sm font-bold tracking-wide text-gray-500 uppercase">¿En qué te ayudo?</p>
+            <p className="text-sm font-bold tracking-wide text-gray-500 uppercase">{t('cupidoIa.howCanIHelp')}</p>
 
             <div className="flex w-full flex-col gap-3">
               {MODE_OPTIONS.map((option) => (
@@ -177,9 +177,9 @@ export function CupidoIaPage() {
                       : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
                   }`}
                 >
-                  {option.label}
+                  {t(option.labelKey)}
                   {option.needsMatch && !isLoadingMatches && !hasMatches && (
-                    <span className="mt-1 block text-xs font-normal text-gray-400">Necesitas un match</span>
+                    <span className="mt-1 block text-xs font-normal text-gray-400">{t('cupidoIa.needsMatch')}</span>
                   )}
                 </button>
               ))}
@@ -187,21 +187,19 @@ export function CupidoIaPage() {
           </div>
 
           <div className="rounded-2xl bg-white p-6 shadow-sm">
-            <p className="text-xs font-bold tracking-wide text-brand-600 uppercase">Consejo de Cupido IA</p>
+            <p className="text-xs font-bold tracking-wide text-brand-600 uppercase">{t('cupidoIa.adviceHeading')}</p>
 
             {!activeMode && (
-              <p className="mt-4 text-gray-500">Elige un modo a la izquierda para recibir consejos personalizados.</p>
+              <p className="mt-4 text-gray-500">{t('cupidoIa.chooseMode')}</p>
             )}
 
             {activeMode && loadError === 'needs_match' && (
-              <p className="mt-4 text-gray-500">
-                Este modo necesita que ya tengas un match. Sigue explorando personas en Descubrir para conseguir uno.
-              </p>
+              <p className="mt-4 text-gray-500">{t('cupidoIa.errors.needsMatch')}</p>
             )}
 
-            {activeMode && loadError === 'unavailable' && <p className="mt-4 text-gray-500">{UNAVAILABLE_MESSAGE}</p>}
+            {activeMode && loadError === 'unavailable' && <p className="mt-4 text-gray-500">{t('cupidoIa.errors.unavailable')}</p>}
 
-            {activeMode && isLoadingAdvice && <p className="mt-4 text-gray-500">Cupido está pensando...</p>}
+            {activeMode && isLoadingAdvice && <p className="mt-4 text-gray-500">{t('cupidoIa.thinking')}</p>}
 
             {activeMode && !isLoadingAdvice && !loadError && advice && (
               <div className="mt-4">
@@ -224,9 +222,9 @@ export function CupidoIaPage() {
                         >
                           {activeMode === 'profile'
                             ? busyIndex === index
-                              ? 'Ampliando...'
-                              : 'Ampliar consejo'
-                            : 'Usar este mensaje'}
+                              ? t('cupidoIa.expanding')
+                              : t('cupidoIa.expandTip')
+                            : t('cupidoIa.useMessage')}
                         </button>
                       </div>
                       {tipErrorByIndex[index] && (
@@ -247,7 +245,7 @@ export function CupidoIaPage() {
                   disabled={isRegenerating}
                   className="mt-4 text-sm font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50"
                 >
-                  {isRegenerating ? 'Pensando en algo distinto...' : '↻ Dame otra opción'}
+                  {isRegenerating ? t('cupidoIa.regenerating') : t('cupidoIa.tryAnother')}
                 </button>
               </div>
             )}

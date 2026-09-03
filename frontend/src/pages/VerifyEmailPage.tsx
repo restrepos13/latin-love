@@ -1,22 +1,23 @@
+import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 
-const COPY: Record<string, { title: string; message: string }> = {
-  success: {
-    title: '¡Correo verificado!',
-    message: 'Tu cuenta ya está activa. Ahora puedes iniciar sesión.',
-  },
-  expired: {
-    title: 'El enlace expiró',
-    message: 'Este enlace de verificación ya venció. Solicita uno nuevo desde el login.',
-  },
-  invalid: {
-    title: 'Enlace inválido',
-    message: 'No pudimos verificar tu correo con este enlace. Solicita uno nuevo desde el login.',
-  },
-}
-
 export function VerifyEmailPage() {
+  const { t } = useTranslation('auth')
   const [searchParams] = useSearchParams()
+  const COPY: Record<string, { title: string; message: string }> = {
+    success: {
+      title: t('verifyEmail.success.title'),
+      message: t('verifyEmail.success.message'),
+    },
+    expired: {
+      title: t('verifyEmail.expired.title'),
+      message: t('verifyEmail.expired.message'),
+    },
+    invalid: {
+      title: t('verifyEmail.invalid.title'),
+      message: t('verifyEmail.invalid.message'),
+    },
+  }
   const status = searchParams.get('status') ?? 'invalid'
   const copy = COPY[status] ?? COPY.invalid
 
@@ -29,7 +30,7 @@ export function VerifyEmailPage() {
           to="/login"
           className="mt-6 inline-block rounded-lg bg-brand-500 px-4 py-2 font-semibold text-white hover:bg-brand-600"
         >
-          Ir a iniciar sesión
+          {t('verifyEmail.link')}
         </Link>
       </div>
     </div>

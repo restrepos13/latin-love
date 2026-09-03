@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { getSocket } from '../lib/socket'
@@ -8,26 +9,27 @@ import { useToastStore } from '../stores/toastStore'
 import { useNotificationsStore } from '../stores/notificationsStore'
 import { BrandMark } from './BrandMark'
 import { PhotoPlaceholder } from './PhotoPlaceholder'
+import { LanguageSwitcher } from './LanguageSwitcher'
 import { ToastStack } from './Toast'
 import type { AppNotification, Profile } from '../types'
 
 interface NavItem {
   to: string
   icon: string
-  label: string
+  labelKey: string
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: '/discover', icon: '✨', label: 'Descubrir' },
-  { to: '/explore', icon: '🔍', label: 'Explorar' },
-  { to: '/likes', icon: '❤️', label: 'Likes' },
-  { to: '/matches', icon: '💬', label: 'Mensajes' },
-  { to: '/profile', icon: '👤', label: 'Perfil' },
-  { to: '/notifications', icon: '🔔', label: 'Notificaciones' },
-  { to: '/community', icon: '👥', label: 'Comunidad' },
-  { to: '/events', icon: '🎉', label: 'Eventos' },
-  { to: '/advanced-features', icon: '💡', label: 'Funciones Avanzadas' },
-  { to: '/settings', icon: '⚙️', label: 'Configuración' },
+  { to: '/discover', icon: '✨', labelKey: 'nav.discover' },
+  { to: '/explore', icon: '🔍', labelKey: 'nav.explore' },
+  { to: '/likes', icon: '❤️', labelKey: 'nav.likes' },
+  { to: '/matches', icon: '💬', labelKey: 'nav.matches' },
+  { to: '/profile', icon: '👤', labelKey: 'nav.profile' },
+  { to: '/notifications', icon: '🔔', labelKey: 'nav.notifications' },
+  { to: '/community', icon: '👥', labelKey: 'nav.community' },
+  { to: '/events', icon: '🎉', labelKey: 'nav.events' },
+  { to: '/advanced-features', icon: '💡', labelKey: 'nav.advancedFeatures' },
+  { to: '/settings', icon: '⚙️', labelKey: 'nav.settings' },
 ]
 
 // Rutas del sidebar marcadas como "Próximamente" a propósito (la pantalla ya
@@ -48,6 +50,7 @@ interface OwnProfileSummary {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const { t } = useTranslation('common')
   const navigate = useNavigate()
   const location = useLocation()
   const accessToken = useAuthStore((state) => state.accessToken)
@@ -127,12 +130,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                 key={item.to}
                 type="button"
                 onClick={() =>
-                  pushToast({ title: 'Próximamente', body: `${item.label} todavía se está preparando.` })
+                  pushToast({ title: t('comingSoon.title'), body: t('comingSoon.body', { feature: t(item.labelKey) }) })
                 }
                 className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-gray-400 hover:bg-white/40"
               >
                 <span aria-hidden>{item.icon}</span>
-                {item.label}
+                {t(item.labelKey)}
               </button>
             ) : (
               <NavLink
@@ -147,7 +150,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 {({ isActive }) => (
                   <>
                     <span aria-hidden>{item.icon}</span>
-                    {item.label}
+                    {t(item.labelKey)}
                     {item.to === '/notifications' && unreadCount > 0 && (
                       <span
                         className={`ml-auto flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold ${
@@ -182,13 +185,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
             </div>
           )}
+          <LanguageSwitcher className="mx-2" />
           <button
             type="button"
             onClick={handleLogout}
             className="flex items-center gap-2 rounded-xl px-4 py-2 text-left text-sm font-medium text-gray-500 hover:bg-white/60"
           >
             <span aria-hidden>⏻</span>
-            Cerrar Sesión
+            {t('logout')}
           </button>
         </div>
       </aside>
@@ -196,7 +200,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Barra superior de móvil: la marca y el acceso a la cuenta, que en
           escritorio viven en la barra lateral escondida. */}
       <header className="fixed inset-x-0 top-0 z-30 flex items-center justify-between border-b border-brand-100 bg-brand-50/95 px-4 py-3 backdrop-blur lg:hidden">
-        <NavLink to="/discover" aria-label="Inicio">
+        <NavLink to="/discover" aria-label={t('home')}>
           <BrandMark />
         </NavLink>
         {me && (
@@ -221,12 +225,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         <>
           <button
             type="button"
-            aria-label="Cerrar menú"
+            aria-label={t('closeMenu')}
             onClick={() => setIsMoreOpen(false)}
             className="fixed inset-0 z-40 bg-black/40 lg:hidden"
           />
           <div className="fixed inset-x-0 bottom-0 z-50 max-h-[75vh] overflow-y-auto rounded-t-2xl bg-white pb-[env(safe-area-inset-bottom)] shadow-xl lg:hidden">
             <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-gray-300" />
+            <div className="flex justify-end px-3 pt-2">
+              <LanguageSwitcher className="bg-gray-100" />
+            </div>
             <nav className="flex flex-col p-3">
               {secondaryItems.map((item) =>
                 INERT_ROUTES.has(item.to) ? (
@@ -235,12 +242,12 @@ export function AppShell({ children }: { children: ReactNode }) {
                     type="button"
                     onClick={() => {
                       setIsMoreOpen(false)
-                      pushToast({ title: 'Próximamente', body: `${item.label} todavía se está preparando.` })
+                      pushToast({ title: t('comingSoon.title'), body: t('comingSoon.body', { feature: t(item.labelKey) }) })
                     }}
                     className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-base font-medium text-gray-400"
                   >
                     <span aria-hidden>{item.icon}</span>
-                    {item.label}
+                    {t(item.labelKey)}
                   </button>
                 ) : (
                   <NavLink
@@ -254,7 +261,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     }
                   >
                     <span aria-hidden>{item.icon}</span>
-                    {item.label}
+                    {t(item.labelKey)}
                     {item.to === '/notifications' && unreadCount > 0 && (
                       <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 text-xs font-semibold text-white">
                         {unreadCount > 99 ? '99+' : unreadCount}
@@ -269,7 +276,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-base font-medium text-gray-500"
               >
                 <span aria-hidden>⏻</span>
-                Cerrar Sesión
+                {t('logout')}
               </button>
             </nav>
           </div>
@@ -290,7 +297,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span aria-hidden className="text-lg leading-none">
               {item.icon}
             </span>
-            {item.label}
+            {t(item.labelKey)}
           </NavLink>
         ))}
         <button
@@ -304,7 +311,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span aria-hidden className="text-lg leading-none">
             ☰
           </span>
-          Más
+          {t('more')}
           {/* Notificaciones vive dentro de "Más", así que el contador se
               muestra acá o no se vería nunca en móvil. */}
           {unreadCount > 0 && (

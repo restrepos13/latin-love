@@ -1,0 +1,56 @@
+{
+  "title": "Messages",
+  "pendingBadge": "En attente",
+  "list": {
+    "loading": "Chargement...",
+    "empty": "Pas encore de matchs. Continue à explorer !"
+  },
+  "emptyState": {
+    "title": "Sélectionne une conversation",
+    "subtitle": "Choisis un match dans la liste pour voir les messages ici."
+  },
+  "conversationGone": "Cette conversation n'est plus disponible.",
+  "header": {
+    "back": "Retour aux messages",
+    "viewProfile": "Voir le profil de {{name}}",
+    "moreOptions": "Plus d'options",
+    "report": "Signaler",
+    "block": "Bloquer",
+    "confirmBlock": "Bloquer {{name}} ? Vous ne pourrez plus vous revoir."
+  },
+  "autoTranslateBanner": {
+    "prefix": "La traduction automatique est désactivée.",
+    "linkText": "Active-la dans Langue et traduction",
+    "suffix": "pour lire les messages dans ta langue."
+  },
+  "chat": {
+    "reconnecting": "Reconnexion...",
+    "loadingOlder": "Chargement...",
+    "loadOlderMessages": "Charger les messages précédents",
+    "viewTranslation": "Voir la traduction",
+    "viewOriginal": "Voir l'original",
+    "historyLoadError": "Impossible de charger les messages précédents.",
+    "retry": "Réessayer",
+    "typing": "En train d'écrire...",
+    "inputPlaceholder": "Écris un message...",
+    "sending": "Envoi...",
+    "send": "Envoyer",
+    "errors": {
+      "sendTimeout": "Impossible de confirmer l'envoi — vérifie ta connexion. Le message est toujours dans le champ de texte.",
+      "bannedContent": "Le partage de numéros de téléphone ou d'autres applications de messagerie n'est pas autorisé.",
+      "tooLong": "Ce message est trop long.",
+      "rateLimited": "Tu envoies des messages trop vite — attends quelques secondes.",
+      "generic": "Impossible d'envoyer le message."
+    }
+  },
+  "report": {
+    "submittedTitle": "Signalement envoyé",
+    "submittedMessage": "Merci, un modérateur va l'examiner.",
+    "close": "Fermer",
+    "title": "Signaler {{name}}",
+    "placeholder": "Dis-nous ce qui s'est passé...",
+    "cancel": "Annuler",
+    "submitting": "Envoi...",
+    "submit": "Signaler"
+  }
+}

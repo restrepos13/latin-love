@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { useAuthStore } from '../stores/authStore'
@@ -6,6 +7,7 @@ import { resolvePostAuthPath } from '../lib/postAuthRedirect'
 import { TermsModal } from '../components/TermsModal'
 
 export function OAuthCallbackPage() {
+  const { t } = useTranslation('auth')
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const setToken = useAuthStore((state) => state.setToken)
@@ -35,7 +37,7 @@ export function OAuthCallbackPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center text-gray-500">
-      Conectando tu cuenta...
+      {t('oauthCallback.connecting')}
       <AnimatePresence>{showTerms && <TermsModal onAccept={handleAcceptTerms} />}</AnimatePresence>
     </div>
   )

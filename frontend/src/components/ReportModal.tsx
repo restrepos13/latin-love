@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { api } from '../lib/api'
 
@@ -9,6 +10,7 @@ interface ReportModalProps {
 }
 
 export function ReportModal({ targetUserId, targetName, onClose }: ReportModalProps) {
+  const { t } = useTranslation('matches')
   const [reason, setReason] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -41,24 +43,24 @@ export function ReportModal({ targetUserId, targetName, onClose }: ReportModalPr
       >
         {submitted ? (
           <>
-            <h2 className="text-lg font-bold text-gray-800">Reporte enviado</h2>
-            <p className="mt-2 text-sm text-gray-600">Gracias, un moderador lo revisará.</p>
+            <h2 className="text-lg font-bold text-gray-800">{t('report.submittedTitle')}</h2>
+            <p className="mt-2 text-sm text-gray-600">{t('report.submittedMessage')}</p>
             <button
               type="button"
               onClick={onClose}
               className="mt-6 w-full rounded-lg bg-brand-500 px-4 py-2 font-semibold text-white hover:bg-brand-600"
             >
-              Cerrar
+              {t('report.close')}
             </button>
           </>
         ) : (
           <form onSubmit={handleSubmit}>
-            <h2 className="text-lg font-bold text-gray-800">Reportar a {targetName}</h2>
+            <h2 className="text-lg font-bold text-gray-800">{t('report.title', { name: targetName })}</h2>
             <textarea
               required
               value={reason}
               onChange={(event) => setReason(event.target.value)}
-              placeholder="Cuéntanos qué pasó..."
+              placeholder={t('report.placeholder')}
               rows={4}
               className="mt-3 w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
@@ -68,14 +70,14 @@ export function ReportModal({ targetUserId, targetName, onClose }: ReportModalPr
                 onClick={onClose}
                 className="flex-1 rounded-lg px-4 py-2 font-semibold text-gray-500 hover:bg-gray-100"
               >
-                Cancelar
+                {t('report.cancel')}
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
                 className="flex-1 rounded-lg bg-red-500 px-4 py-2 font-semibold text-white hover:bg-red-600 disabled:opacity-60"
               >
-                {isSubmitting ? 'Enviando...' : 'Reportar'}
+                {isSubmitting ? t('report.submitting') : t('report.submit')}
               </button>
             </div>
           </form>

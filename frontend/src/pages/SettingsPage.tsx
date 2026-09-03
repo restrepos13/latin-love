@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { isAxiosError } from 'axios'
+import { useTranslation } from 'react-i18next'
 import { AppShell } from '../components/AppShell'
 import { OtpInputs } from '../components/OtpInputs'
 import { api } from '../lib/api'
@@ -11,6 +12,7 @@ function maskPhone(phone: string): string {
 }
 
 export function SettingsPage() {
+  const { t } = useTranslation('settingsHub')
   const user = useAuthStore((state) => state.user)
   const fetchMe = useAuthStore((state) => state.fetchMe)
   const logout = useAuthStore((state) => state.logout)
@@ -47,7 +49,7 @@ export function SettingsPage() {
       window.location.href = '/'
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      setDeleteError(message ?? 'No se pudo eliminar la cuenta. Intenta de nuevo.')
+      setDeleteError(message ?? t('settings.deleteAccount.errors.generic'))
       setIsDeletingNow(false)
     }
   }
@@ -70,7 +72,7 @@ export function SettingsPage() {
       setPhoneStep('code')
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      setPhoneError(message ?? 'No se pudo enviar el código. Revisa el número e intenta de nuevo.')
+      setPhoneError(message ?? t('settings.phone.errors.sendFailed'))
     } finally {
       setIsSendingCode(false)
     }
@@ -85,7 +87,7 @@ export function SettingsPage() {
       setIsEditingPhone(false)
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      setPhoneError(message ?? 'Código inválido o vencido. Intenta de nuevo.')
+      setPhoneError(message ?? t('settings.phone.errors.invalidCode'))
     } finally {
       setIsVerifyingCode(false)
     }
@@ -124,9 +126,9 @@ export function SettingsPage() {
     try {
       const ok = await subscribeToPush()
       refreshSubscriptionStatus()
-      if (!ok) setError('No se pudo activar — revisa los permisos de notificaciones de tu navegador.')
+      if (!ok) setError(t('settings.push.errors.permissionDenied'))
     } catch {
-      setError('No se pudo activar las notificaciones. Intenta de nuevo.')
+      setError(t('settings.push.errors.generic'))
     } finally {
       setIsToggling(false)
     }
@@ -147,52 +149,44 @@ export function SettingsPage() {
   return (
     <AppShell>
       <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6">
-        <h1 className="text-2xl font-extrabold text-gray-900">Configuración</h1>
+        <h1 className="text-2xl font-extrabold text-gray-900">{t('settings.title')}</h1>
 
         <section className="mt-6 rounded-xl bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-bold text-gray-800">Notificaciones</h2>
-          <p className="mt-1 text-sm text-gray-500">
-            Recibe un aviso en tu navegador cuando tengas un match, un mensaje nuevo o alguien te dé
-            like — incluso con la pestaña cerrada.
-          </p>
+          <h2 className="text-sm font-bold text-gray-800">{t('settings.push.title')}</h2>
+          <p className="mt-1 text-sm text-gray-500">{t('settings.push.description')}</p>
 
           {permission === 'unsupported' && (
-            <p className="mt-3 text-sm text-gray-400">Tu navegador no soporta notificaciones push.</p>
+            <p className="mt-3 text-sm text-gray-400">{t('settings.push.unsupported')}</p>
           )}
           {permission === 'denied' && (
-            <p className="mt-3 text-sm text-gray-400">
-              Bloqueaste las notificaciones para este sitio — actívalas desde la configuración de tu
-              navegador si quieres recibirlas.
-            </p>
+            <p className="mt-3 text-sm text-gray-400">{t('settings.push.deniedByBrowser')}</p>
           )}
           {isSubscribed === null && (permission === 'granted' || permission === 'default') && (
-            <p className="mt-3 text-sm text-gray-400">Comprobando...</p>
+            <p className="mt-3 text-sm text-gray-400">{t('settings.push.checking')}</p>
           )}
           {activated && (
             <div className="mt-3 flex items-center justify-between">
-              <span className="text-sm font-semibold text-green-600">✓ Notificaciones activadas</span>
+              <span className="text-sm font-semibold text-green-600">{t('settings.push.activated')}</span>
               <button
                 type="button"
                 onClick={handleDisablePush}
                 disabled={isToggling}
                 className="text-sm font-semibold text-gray-500 hover:text-gray-700 disabled:opacity-60"
               >
-                Desactivar
+                {t('settings.push.disable')}
               </button>
             </div>
           )}
           {permission === 'granted' && isSubscribed === false && (
             <div className="mt-3">
-              <p className="text-sm text-amber-600">
-                Diste permiso, pero no quedaron activadas del todo — intenta de nuevo.
-              </p>
+              <p className="text-sm text-amber-600">{t('settings.push.partiallyGranted')}</p>
               <button
                 type="button"
                 onClick={handleEnablePush}
                 disabled={isToggling}
                 className="mt-2 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
               >
-                {isToggling ? 'Activando...' : 'Reintentar'}
+                {isToggling ? t('settings.push.activating') : t('settings.push.retry')}
               </button>
             </div>
           )}
@@ -203,35 +197,33 @@ export function SettingsPage() {
               disabled={isToggling}
               className="mt-3 rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
             >
-              {isToggling ? 'Activando...' : 'Activar notificaciones'}
+              {isToggling ? t('settings.push.activating') : t('settings.push.enable')}
             </button>
           )}
           {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
         </section>
 
         <section className="mt-4 rounded-xl bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-bold text-gray-800">Número de WhatsApp</h2>
-          <p className="mt-1 text-sm text-gray-500">
-            Úsalo para recibir avisos importantes por WhatsApp además de por correo.
-          </p>
+          <h2 className="text-sm font-bold text-gray-800">{t('settings.phone.title')}</h2>
+          <p className="mt-1 text-sm text-gray-500">{t('settings.phone.description')}</p>
 
           {!phoneVerificationEnabled && (
             <p className="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-500">
-              Próximamente. Todavía no podemos enviar el código de verificación por SMS.
+              {t('settings.phone.comingSoon')}
             </p>
           )}
 
           {phoneVerificationEnabled && !isEditingPhone && (
             <div className="mt-3 flex items-center justify-between">
               <span className="text-sm text-gray-800">
-                {user?.phone ? maskPhone(user.phone) : 'Todavía no has agregado un número'}
+                {user?.phone ? maskPhone(user.phone) : t('settings.phone.noneAdded')}
               </span>
               <button
                 type="button"
                 onClick={startEditingPhone}
                 className="text-sm font-semibold text-brand-600 hover:text-brand-700"
               >
-                {user?.phone ? 'Cambiar' : 'Agregar'}
+                {user?.phone ? t('settings.phone.change') : t('settings.phone.add')}
               </button>
             </div>
           )}
@@ -240,7 +232,7 @@ export function SettingsPage() {
             <div className="mt-3 flex flex-col gap-2">
               <input
                 type="tel"
-                placeholder="+57 300 123 4567"
+                placeholder={t('settings.phone.placeholder')}
                 value={phoneInput}
                 onChange={(event) => setPhoneInput(event.target.value)}
                 className="rounded-lg border border-gray-300 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none"
@@ -252,14 +244,14 @@ export function SettingsPage() {
                   disabled={isSendingCode || !phoneInput.trim()}
                   className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
-                  {isSendingCode ? 'Enviando...' : 'Enviar código'}
+                  {isSendingCode ? t('settings.phone.sending') : t('settings.phone.sendCode')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsEditingPhone(false)}
                   className="rounded-lg px-4 py-2 text-sm font-semibold text-gray-500 hover:text-gray-700"
                 >
-                  Cancelar
+                  {t('settings.phone.cancel')}
                 </button>
               </div>
             </div>
@@ -267,10 +259,10 @@ export function SettingsPage() {
 
           {phoneVerificationEnabled && isEditingPhone && phoneStep === 'code' && (
             <div className="mt-3 flex flex-col items-start gap-3">
-              <p className="text-sm text-gray-500">Enviamos un código de 6 dígitos a {phoneInput}.</p>
+              <p className="text-sm text-gray-500">{t('settings.phone.codeSentTo', { phone: phoneInput })}</p>
               <OtpInputs digits={otpDigits} onChange={setOtpDigits} />
               {devPhoneCode && (
-                <p className="text-xs text-gray-400">(Solo desarrollo) Tu código es {devPhoneCode}.</p>
+                <p className="text-xs text-gray-400">{t('settings.phone.devCode', { code: devPhoneCode })}</p>
               )}
               <div className="flex gap-2">
                 <button
@@ -279,14 +271,14 @@ export function SettingsPage() {
                   disabled={isVerifyingCode || otpDigits.some((d) => !d)}
                   className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
-                  {isVerifyingCode ? 'Verificando...' : 'Verificar'}
+                  {isVerifyingCode ? t('settings.phone.verifying') : t('settings.phone.verify')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsEditingPhone(false)}
                   className="rounded-lg px-4 py-2 text-sm font-semibold text-gray-500 hover:text-gray-700"
                 >
-                  Cancelar
+                  {t('settings.phone.cancel')}
                 </button>
               </div>
             </div>
@@ -296,15 +288,15 @@ export function SettingsPage() {
         </section>
 
         <section className="mt-4 rounded-xl bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-bold text-gray-800">Cuenta</h2>
+          <h2 className="text-sm font-bold text-gray-800">{t('settings.account.title')}</h2>
           <dl className="mt-3 flex flex-col gap-2 text-sm">
             <div className="flex justify-between">
-              <dt className="text-gray-500">Correo</dt>
+              <dt className="text-gray-500">{t('settings.account.email')}</dt>
               <dd className="font-medium text-gray-800">{user?.email}</dd>
             </div>
             {user?.createdAt && (
               <div className="flex justify-between">
-                <dt className="text-gray-500">Miembro desde</dt>
+                <dt className="text-gray-500">{t('settings.account.memberSince')}</dt>
                 <dd className="font-medium text-gray-800">
                   {new Date(user.createdAt).toLocaleDateString()}
                 </dd>
@@ -316,11 +308,8 @@ export function SettingsPage() {
         {/* Borrado autoservicio (RGPD / Habeas Data). Antes no existía: para
             irse había que escribirle al equipo y esperar. */}
         <section className="mt-4 rounded-xl border border-red-200 bg-white p-5 shadow-sm">
-          <h2 className="text-sm font-bold text-red-700">Eliminar mi cuenta</h2>
-          <p className="mt-1 text-xs text-gray-500">
-            Se borran tu perfil, fotos, matches y conversaciones. Es inmediato y no se puede
-            deshacer.
-          </p>
+          <h2 className="text-sm font-bold text-red-700">{t('settings.deleteAccount.title')}</h2>
+          <p className="mt-1 text-xs text-gray-500">{t('settings.deleteAccount.description')}</p>
 
           {!isDeleting ? (
             <button
@@ -332,12 +321,12 @@ export function SettingsPage() {
               }}
               className="mt-3 rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
             >
-              Eliminar mi cuenta
+              {t('settings.deleteAccount.title')}
             </button>
           ) : (
             <div className="mt-3 flex flex-col gap-2">
               <label htmlFor="delete-password" className="text-xs font-medium text-gray-700">
-                Confirma tu contraseña para continuar
+                {t('settings.deleteAccount.confirmPassword')}
               </label>
               <input
                 id="delete-password"
@@ -354,14 +343,14 @@ export function SettingsPage() {
                   disabled={!deletePassword || isDeletingNow}
                   className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
                 >
-                  {isDeletingNow ? 'Eliminando...' : 'Sí, eliminar definitivamente'}
+                  {isDeletingNow ? t('settings.deleteAccount.deleting') : t('settings.deleteAccount.confirm')}
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsDeleting(false)}
                   className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
                 >
-                  Cancelar
+                  {t('settings.deleteAccount.cancel')}
                 </button>
               </div>
             </div>

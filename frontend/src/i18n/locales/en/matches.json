@@ -1,0 +1,56 @@
+{
+  "title": "Messages",
+  "pendingBadge": "Pending",
+  "list": {
+    "loading": "Loading...",
+    "empty": "No matches yet. Keep exploring!"
+  },
+  "emptyState": {
+    "title": "Select a conversation",
+    "subtitle": "Pick a match from the list to see the messages here."
+  },
+  "conversationGone": "This conversation is no longer available.",
+  "header": {
+    "back": "Back to messages",
+    "viewProfile": "View {{name}}'s profile",
+    "moreOptions": "More options",
+    "report": "Report",
+    "block": "Block",
+    "confirmBlock": "Block {{name}}? You won't be able to see each other again."
+  },
+  "autoTranslateBanner": {
+    "prefix": "Auto-translate is turned off.",
+    "linkText": "Turn it on in Language and translation",
+    "suffix": "to read messages in your language."
+  },
+  "chat": {
+    "reconnecting": "Reconnecting...",
+    "loadingOlder": "Loading...",
+    "loadOlderMessages": "Load earlier messages",
+    "viewTranslation": "View translation",
+    "viewOriginal": "View original",
+    "historyLoadError": "We couldn't load earlier messages.",
+    "retry": "Retry",
+    "typing": "Typing...",
+    "inputPlaceholder": "Type a message...",
+    "sending": "Sending...",
+    "send": "Send",
+    "errors": {
+      "sendTimeout": "We couldn't confirm your message was sent — check your connection. It's still in the text box.",
+      "bannedContent": "Sharing phone numbers or other messaging apps isn't allowed.",
+      "tooLong": "That message is too long.",
+      "rateLimited": "You're sending messages too fast — wait a few seconds.",
+      "generic": "We couldn't send the message."
+    }
+  },
+  "report": {
+    "submittedTitle": "Report sent",
+    "submittedMessage": "Thanks, a moderator will review it.",
+    "close": "Close",
+    "title": "Report {{name}}",
+    "placeholder": "Tell us what happened...",
+    "cancel": "Cancel",
+    "submitting": "Sending...",
+    "submit": "Report"
+  }
+}

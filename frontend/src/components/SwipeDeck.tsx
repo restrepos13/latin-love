@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { AnimatePresence } from 'framer-motion'
 import { useDiscoveryStore } from '../stores/discoveryStore'
 import { useAuthStore } from '../stores/authStore'
@@ -12,6 +13,7 @@ const VISIBLE_CARDS = 3
 const REFETCH_THRESHOLD = 2
 
 export function SwipeDeck() {
+  const { t } = useTranslation('discover')
   const candidates = useDiscoveryStore((state) => state.candidates)
   const isLoading = useDiscoveryStore((state) => state.isLoading)
   const hasFetchedOnce = useDiscoveryStore((state) => state.hasFetchedOnce)
@@ -74,22 +76,22 @@ export function SwipeDeck() {
         {candidates.length === 0 ? (
           <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-2xl bg-gray-50 px-6 text-center text-gray-500">
             {isLoading ? (
-              'Buscando personas...'
+              t('deck.searching')
             ) : loadError ? (
               // Un fallo de red decía "No hay más perfiles por ahora", así que
               // parecía que la app estaba vacía y no había forma de reintentar.
               <>
-                <p className="text-gray-700">No pudimos cargar los perfiles.</p>
+                <p className="text-gray-700">{t('deck.loadError')}</p>
                 <button
                   type="button"
                   onClick={() => void fetchNext()}
                   className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
                 >
-                  Reintentar
+                  {t('deck.retry')}
                 </button>
               </>
             ) : (
-              'No hay más perfiles por ahora'
+              t('deck.empty')
             )}
           </div>
         ) : (
@@ -127,7 +129,7 @@ export function SwipeDeck() {
           disabled={!topCandidate}
           onClick={() => topCandidate && handleSwipe(topCandidate, 'PASS')}
           className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-2xl text-brand-500 shadow-lg disabled:opacity-40"
-          aria-label="Pass"
+          aria-label={t('deck.passAria')}
         >
           ✕
         </button>
@@ -136,7 +138,7 @@ export function SwipeDeck() {
           disabled={!topCandidate}
           onClick={() => topCandidate && handleSwipe(topCandidate, 'LIKE')}
           className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-700 text-white shadow-lg disabled:opacity-40"
-          aria-label="Like"
+          aria-label={t('deck.likeAria')}
         >
           <CupidArrowIcon />
         </button>

@@ -1,0 +1,74 @@
+{
+  "loading": "Loading profile...",
+  "back": "Back",
+  "genders": {
+    "female": "Woman",
+    "male": "Man",
+    "trans": "Trans",
+    "other": "Other"
+  },
+  "orientations": {
+    "heterosexual": "Heterosexual",
+    "homosexual": "Homosexual",
+    "bisexual": "Bisexual",
+    "other": "Other"
+  },
+  "completeness": {
+    "onePhotoMore": "Add one more photo to reach 100%.",
+    "morePhotos": "Add {{count}} more photos to reach 100%.",
+    "bio": "Write something about yourself to reach 100%.",
+    "interests": "Add your interests to reach 100%.",
+    "language": "Tell us your primary language to reach 100%.",
+    "intentions": "Tell us what you're looking for to reach 100%.",
+    "city": "Add your city to reach 100%."
+  },
+  "errors": {
+    "loadFailed": "We couldn't load your profile.",
+    "geolocationUnsupported": "Your browser doesn't support geolocation.",
+    "locationFailed": "We couldn't get your location (you can continue without it).",
+    "photoUploadFailed": "We couldn't upload the photo.",
+    "photoDeleteFailed": "We couldn't delete the photo.",
+    "ageRange": "Minimum age can't be greater than maximum age.",
+    "saveFailed": "We couldn't save your profile."
+  },
+  "edit": {
+    "title": "Edit profile",
+    "photosLabel": "Photos",
+    "addPhotoButton": "+ Photo",
+    "nameLabel": "Name",
+    "birthdateLabel": "Date of birth",
+    "genderLabel": "Gender",
+    "orientationLabel": "Sexual orientation (optional)",
+    "orientationPreferNotToSay": "Prefer not to say",
+    "bioLabel": "Bio",
+    "interestsLabel": "Your interests",
+    "preferredGendersLabel": "Interested in",
+    "intentionsLabel": "What you're looking for",
+    "primaryLanguageLabel": "Primary language",
+    "primaryLanguageUnspecified": "Not specified",
+    "otherLanguagesLabel": "Other languages",
+    "minAgeLabel": "Min. age",
+    "maxAgeLabel": "Max. age",
+    "distanceLabel": "Distance (km)",
+    "locationReady": "Location set ✓",
+    "updateLocation": "Update my location",
+    "saving": "Saving...",
+    "save": "Save changes"
+  },
+  "view": {
+    "title": "Profile",
+    "savedNotice": "Profile saved.",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "editProfile": "Edit Profile",
+    "ageSuffix": " – {{age}}",
+    "completePercent": "{{percent}}% complete",
+    "photosCount": "Photos · {{count}} of {{total}}",
+    "deletePhoto": "Delete photo",
+    "addPhoto": "Add photo",
+    "aboutMe": "About me",
+    "myInterests": "My interests",
+    "languages": "Languages",
+    "whatTheyWant": "What they're looking for"
+  }
+}

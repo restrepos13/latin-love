@@ -1,0 +1,144 @@
+{
+  "nav": {
+    "login": "Log in",
+    "register": "Sign up"
+  },
+  "hero": {
+    "titlePart1": "Your next connection could be",
+    "titlePart2": "on the other side of the world.",
+    "subtitle": "Meet people from Latin America, find things in common, and chat without language barriers thanks to our real-time AI translation.",
+    "cta": "Start connecting",
+    "features": {
+      "realProfiles": "Real profiles",
+      "commonInterests": "Shared interests",
+      "aiTranslation": "AI translation"
+    },
+    "flags": {
+      "costaRica": "Costa Rica",
+      "egypt": "Egypt"
+    }
+  },
+  "tags": {
+    "music": "Music",
+    "photography": "Photography",
+    "art": "Art",
+    "design": "Design",
+    "travel": "Travel",
+    "romanticDinner": "Romantic Dinner",
+    "movies": "Movies",
+    "pets": "Pets",
+    "football": "Soccer",
+    "books": "Books",
+    "gaming": "Gaming"
+  },
+  "locations": {
+    "cairoEgypt": "Cairo, Egypt",
+    "sanJoseCostaRica": "San José, Costa Rica"
+  },
+  "affinity": {
+    "title": {
+      "line1": "More than a match.",
+      "linePrefix": "a real",
+      "highlight": "connection"
+    },
+    "subtitle": "Our algorithm analyzes your interests, preferences, and affinities to help you discover people you truly have something in common with.",
+    "interests": {
+      "music": "Music",
+      "travel": "Travel",
+      "romanticDinner": "Romantic Dinner",
+      "movies": "Movies",
+      "pets": "Pets",
+      "football": "Soccer",
+      "books": "Books",
+      "gaming": "Gaming"
+    },
+    "badge": {
+      "veryHigh": "Very High",
+      "commonInterests": "8 shared interests"
+    }
+  },
+  "howItWorks": {
+    "title": "How does it work?",
+    "subtitle": {
+      "line1": "Connecting is easier when you have something in common.",
+      "line2": "Here's how Latin-love helps you find real connections."
+    },
+    "steps": {
+      "createProfile": {
+        "title": "1. Create your profile",
+        "description": "Tell us who you are, what you like, and what you're looking for."
+      },
+      "discoverPeople": {
+        "title": "2. Discover people",
+        "description": "Explore profiles from Latin America who share your interests."
+      },
+      "findMatch": {
+        "title": "3. Find your match",
+        "description": "Our system identifies affinities to show you ideal connections."
+      },
+      "startChat": {
+        "title": "4. Start chatting",
+        "description": "Match, open the chat, and start getting to know that special someone."
+      },
+      "noBarriers": {
+        "title": "5. Talk without barriers",
+        "description": "Our AI translates your messages in real time so you can understand each other no matter the language."
+      }
+    },
+    "profiles": {
+      "mohamed": {
+        "bio": "Hi, I'm 28 and I work as an airline pilot. I'd love to meet Latina women since I travel to Latin America all the time…"
+      }
+    },
+    "chatMockup": {
+      "aiTranslated": "AI Translated"
+    }
+  },
+  "stories": {
+    "title": {
+      "line1": "Meet someone.",
+      "line2": "Discover a world."
+    },
+    "subtitle": "Share your experiences, discover new customs, and find things you may have never imagined having in common.",
+    "cta": "Join Now",
+    "tagline": "Different stories, real connections."
+  },
+  "translationFeature": {
+    "title": {
+      "line1": "Two languages.",
+      "line2": "One conversation."
+    },
+    "subtitle": "Latin-love's built-in AI translates your messages in real time so you can communicate naturally and authentically.",
+    "bullets": {
+      "instantTranslation": "Instant translation in chat.",
+      "contextAndTone": "Keeps the context and tone.",
+      "moreHuman": "More natural, more human."
+    },
+    "cta": "Learn about this feature",
+    "conversation": {
+      "travel": "What places would you like to visit someday?",
+      "food": "What's your favorite food?",
+      "keepTalking": "Would you like to keep talking?"
+    }
+  },
+  "trust": {
+    "eyebrow": "Your safety is our priority",
+    "title": "Connect with confidence",
+    "subtitle": "We put tools and processes in place so you're always in control of your experience and feel safe.",
+    "features": {
+      "verifiedProfiles": "Verified profiles",
+      "privacyProtected": "Privacy protected",
+      "blockAndReport": "Block and report",
+      "moderation247": "24/7 moderation"
+    }
+  },
+  "footer": {
+    "tagline": "Connecting people across continents.",
+    "links": {
+      "terms": "Terms and conditions",
+      "privacy": "Privacy policy",
+      "cookies": "Cookie policy"
+    },
+    "copyright": "© {{year}} Latin-love.com. All rights reserved."
+  }
+}

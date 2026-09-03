@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "Discover",
+    "filters": "⚙️ Filters",
+    "heading": "✨ Who might you like today?",
+    "subheading": "Cupid found some new people for you."
+  },
+  "translationTeaser": {
+    "title": "Chat without worrying about the language.",
+    "description": "Once you match, our AI translates the conversation in real time."
+  },
+  "deck": {
+    "searching": "Looking for people...",
+    "loadError": "We couldn't load any profiles.",
+    "retry": "Try again",
+    "empty": "No more profiles for now",
+    "passAria": "Pass",
+    "likeAria": "Like"
+  },
+  "card": {
+    "noPhoto": "No photo",
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "likeStamp": "LIKE",
+    "nopeStamp": "NOPE",
+    "tapHint": "Tap the photo to see the full profile"
+  },
+  "avatarRow": {
+    "yourProfile": "Your profile"
+  },
+  "nextInQueue": {
+    "title": "Up next",
+    "sharedCount": "{{count}} things in common"
+  },
+  "whyYouSeeThis": {
+    "title": "Why are you seeing this person?",
+    "commonInterests": "You have things in common",
+    "similarGoal": "Looking for something similar:",
+    "sharedLanguage": "You speak a common language:",
+    "nothingInCommon": "You don't have much in common yet based on your profiles, but that doesn't mean there's no connection!"
+  },
+  "filters": {
+    "eyebrow": "Advanced filters",
+    "title": "Your ideal match",
+    "close": "Close",
+    "loading": "Loading...",
+    "ageRange": "Age range",
+    "gender": "Gender",
+    "lookingFor": "Looking for",
+    "selectOption": "Select an option",
+    "verifiedOnly": "Show only verified profiles",
+    "saving": "Saving...",
+    "submit": "See matching profiles",
+    "genders": {
+      "women": "Women",
+      "men": "Men",
+      "both": "Both",
+      "all": "Everyone"
+    },
+    "errors": {
+      "loadFailed": "We couldn't load your current preferences.",
+      "saveFailed": "We couldn't save your filters. Please try again."
+    }
+  },
+  "ageSlider": {
+    "minAge": "Minimum age",
+    "maxAge": "Maximum age"
+  },
+  "matchModal": {
+    "title": "It's a match!",
+    "mutualLike": "You and {{name}} liked each other.",
+    "you": "You",
+    "sendMessage": "Send a message",
+    "keepExploring": "Keep exploring"
+  }
+}

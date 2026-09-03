@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { isAxiosError } from 'axios'
+import { useTranslation } from 'react-i18next'
 import { AppShell } from '../components/AppShell'
 import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { api } from '../lib/api'
@@ -18,13 +19,16 @@ const SUPPORTED_CODES = new Set(LANGUAGES.map((language) => language.code))
 // Conversación de ejemplo. Va en un idioma REALMENTE soportado a propósito:
 // ilustrarla con uno que aparece como "Próximamente" en la lista de abajo
 // sería prometer algo que la app no hace todavía.
+// El nombre de la persona y los mensajes de ejemplo (árabe/español) no son
+// contenido dinámico de IA — son texto de demostración fijo, así que sí se
+// traducen como cualquier otra copia estática de la interfaz.
 const DEMO = {
-  speaker: 'Amira',
-  speaksLabel: 'Habla العربية',
-  sent: 'مرحباً خوسيه! سعيدة بلقائك. هل الموسيقى جزء مهم من حياتك؟',
-  sentCaption: 'Traducido automáticamente del árabe',
-  received: '¡Hola, José! Me alegra conocerte. ¿La música es una parte importante de tu vida?',
-  receivedCaption: 'Traducido automáticamente al español',
+  speaker: 'languages.demo.speaker',
+  speaksLabel: 'languages.demo.speaksLabel',
+  sent: 'languages.demo.sent',
+  sentCaption: 'languages.demo.sentCaption',
+  received: 'languages.demo.received',
+  receivedCaption: 'languages.demo.receivedCaption',
 }
 
 function Toggle({
@@ -91,6 +95,7 @@ function SettingCard({
 }
 
 export function LanguagesPage() {
+  const { t } = useTranslation('settingsHub')
   const pushToast = useToastStore((state) => state.push)
 
   const [isLoading, setIsLoading] = useState(true)
@@ -136,7 +141,7 @@ export function LanguagesPage() {
       setPrimaryLanguage(payload.primaryLanguage)
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      pushToast({ title: 'No se pudo guardar', body: message ?? 'Intenta de nuevo.' })
+      pushToast({ title: t('languages.toasts.saveFailed.title'), body: message ?? t('languages.toasts.saveFailed.body') })
     } finally {
       setIsSaving(false)
     }
@@ -145,8 +150,8 @@ export function LanguagesPage() {
   function selectLanguage(code: string, nativeName: string) {
     if (!SUPPORTED_CODES.has(code)) {
       pushToast({
-        title: 'Próximamente',
-        body: `${nativeName} todavía no está disponible. Por ahora puedes elegir entre los idiomas activos.`,
+        title: t('languages.toasts.comingSoon.title'),
+        body: t('languages.toasts.comingSoon.body', { language: nativeName }),
       })
       return
     }
@@ -161,28 +166,25 @@ export function LanguagesPage() {
         <div className="flex items-center gap-3">
           <Link
             to="/advanced-features"
-            aria-label="Volver"
+            aria-label={t('languages.back')}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50"
           >
             ←
           </Link>
-          <h1 className="text-3xl font-extrabold text-gray-900">Idioma y traducción</h1>
+          <h1 className="text-3xl font-extrabold text-gray-900">{t('languages.title')}</h1>
         </div>
 
         <section className="relative mt-5 overflow-hidden rounded-2xl bg-gradient-to-r from-brand-900 via-brand-800 to-brand-700 px-7 py-7">
           <div className="relative z-10 max-w-2xl">
             <p className="text-xs font-bold tracking-widest text-brand-200 uppercase">
-              Latin Love Translate
+              {t('languages.hero.eyebrow')}
             </p>
             <h2 className="mt-2 text-3xl leading-tight font-extrabold text-white">
-              Cada persona escribe
+              {t('languages.hero.titleLine1')}
               <br />
-              <span className="italic">en su propio idioma.</span>
+              <span className="italic">{t('languages.hero.titleLine2')}</span>
             </h2>
-            <p className="mt-3 text-sm text-white/80">
-              La conversación aparece traducida para ambos, sin copiar textos ni salir del chat. El
-              mensaje original siempre puede consultarse.
-            </p>
+            <p className="mt-3 text-sm text-white/80">{t('languages.hero.description')}</p>
           </div>
           {/* Degradado decorativo donde el diseño lleva una foto — se cambia por
               un <img> cuando exista el asset. aria-hidden porque no aporta nada
@@ -193,32 +195,32 @@ export function LanguagesPage() {
           />
         </section>
 
-        <h2 className="mt-7 text-xl font-bold text-gray-900">Tu experiencia de idioma</h2>
+        <h2 className="mt-7 text-xl font-bold text-gray-900">{t('languages.experience.heading')}</h2>
 
         {isLoading ? (
-          <p className="mt-3 text-sm text-gray-400">Cargando...</p>
+          <p className="mt-3 text-sm text-gray-400">{t('languages.loading')}</p>
         ) : (
           <>
             <div className="mt-3 grid gap-3 md:grid-cols-3">
               <SettingCard
                 badge="Aa"
                 badgeClass="bg-purple-600"
-                title="Idioma de Latin Love"
-                subtitle="Menús, botones y notificaciones"
+                title={t('languages.experience.appLanguage.title')}
+                subtitle={t('languages.experience.appLanguage.subtitle')}
                 control={
                   <select
                     value="es"
                     onChange={(event) => {
                       if (event.target.value !== 'es') {
                         pushToast({
-                          title: 'Próximamente',
-                          body: 'Por ahora los menús y botones de Latin Love están solo en español.',
+                          title: t('languages.toasts.appLanguageComingSoon.title'),
+                          body: t('languages.toasts.appLanguageComingSoon.body'),
                         })
                       }
                     }}
                     className="shrink-0 rounded-lg border border-gray-300 px-2 py-1.5 text-xs focus:border-brand-500 focus:outline-none"
                   >
-                    <option value="es">Español</option>
+                    <option value="es">{t('languages.experience.appLanguage.spanishOption')}</option>
                     {LANGUAGES.filter((language) => language.code !== 'es').map((language) => (
                       <option key={language.code} value={language.code}>
                         {language.spanishName}
@@ -231,14 +233,14 @@ export function LanguagesPage() {
               <SettingCard
                 badge="Aa"
                 badgeClass="bg-brand-600"
-                title="Traducir mensajes automáticamente"
-                subtitle="Detecta el idioma de cada persona"
+                title={t('languages.experience.autoTranslate.title')}
+                subtitle={t('languages.experience.autoTranslate.subtitle')}
                 control={
                   <Toggle
                     checked={autoTranslate}
                     disabled={isSaving}
                     onChange={(next) => void save({ autoTranslate: next })}
-                    label="Traducir mensajes automáticamente"
+                    label={t('languages.experience.autoTranslate.title')}
                   />
                 }
               />
@@ -246,14 +248,14 @@ export function LanguagesPage() {
               <SettingCard
                 badge="Aa"
                 badgeClass="bg-purple-900"
-                title="Mostrar siempre el original"
-                subtitle="Debajo de cada mensaje traducido"
+                title={t('languages.experience.showOriginal.title')}
+                subtitle={t('languages.experience.showOriginal.subtitle')}
                 control={
                   <Toggle
                     checked={showOriginalAlways}
                     disabled={isSaving}
                     onChange={(next) => void save({ showOriginalAlways: next })}
-                    label="Mostrar siempre el mensaje original"
+                    label={t('languages.experience.showOriginal.toggleLabel')}
                   />
                 }
               />
@@ -261,53 +263,50 @@ export function LanguagesPage() {
 
             {!autoTranslate && (
               <p className="mt-3 rounded-lg bg-amber-50 px-4 py-2 text-xs text-amber-800">
-                La traducción automática está apagada: vas a recibir cada mensaje tal cual lo
-                escribió la otra persona.
+                {t('languages.experience.autoTranslateOffNotice')}
               </p>
             )}
           </>
         )}
 
-        <h2 className="mt-7 text-xl font-bold text-gray-900">Así funciona una conversación</h2>
+        <h2 className="mt-7 text-xl font-bold text-gray-900">{t('languages.demo.heading')}</h2>
 
         <section className="mt-3 rounded-2xl border border-gray-200 bg-white p-6">
           <div className="flex flex-col gap-6 md:flex-row md:items-start">
             <div className="flex shrink-0 flex-col items-center md:w-40">
               <PhotoPlaceholder tone="rose" className="h-24 w-24 rounded-full" />
-              <p className="mt-2 text-lg font-bold text-gray-900">{DEMO.speaker}</p>
-              <p className="text-xs text-gray-500">{DEMO.speaksLabel}</p>
+              <p className="mt-2 text-lg font-bold text-gray-900">{t(DEMO.speaker)}</p>
+              <p className="text-xs text-gray-500">{t(DEMO.speaksLabel)}</p>
             </div>
 
             <div className="min-w-0 flex-1 space-y-5">
               <div>
-                <p className="text-xs font-semibold text-gray-700">Mensaje enviado</p>
+                <p className="text-xs font-semibold text-gray-700">{t('languages.demo.sentLabel')}</p>
                 <div className="mt-1 rounded-xl bg-gray-100 px-4 py-3">
                   <p dir="auto" className="text-sm text-gray-900">
-                    {DEMO.sent}
+                    {t(DEMO.sent)}
                   </p>
-                  <p className="mt-1 text-xs text-gray-500">{DEMO.sentCaption}</p>
+                  <p className="mt-1 text-xs text-gray-500">{t(DEMO.sentCaption)}</p>
                 </div>
               </div>
 
               <div>
-                <p className="text-right text-xs font-semibold text-gray-700">Mensaje recibido</p>
+                <p className="text-right text-xs font-semibold text-gray-700">{t('languages.demo.receivedLabel')}</p>
                 <div className="mt-1 rounded-xl bg-brand-50 px-4 py-3">
-                  <p className="text-sm text-gray-900">{DEMO.received}</p>
-                  <p className="mt-1 text-xs text-gray-500">{DEMO.receivedCaption}</p>
+                  <p className="text-sm text-gray-900">{t(DEMO.received)}</p>
+                  <p className="mt-1 text-xs text-gray-500">{t(DEMO.receivedCaption)}</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <p className="mt-5 text-xs text-gray-500 italic">
-            Cada persona ve la conversación en su idioma elegido.
-          </p>
+          <p className="mt-5 text-xs text-gray-500 italic">{t('languages.demo.footnote')}</p>
         </section>
 
         <div className="mt-7 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-xl font-bold text-gray-900">Idiomas disponibles</h2>
+          <h2 className="text-xl font-bold text-gray-900">{t('languages.available.heading')}</h2>
           <p className="text-xs text-gray-500">
-            {activeCount} activos de {LANGUAGE_CATALOG.length} preparados en la experiencia
+            {t('languages.available.countSummary', { active: activeCount, total: LANGUAGE_CATALOG.length })}
           </p>
         </div>
 
@@ -323,8 +322,8 @@ export function LanguagesPage() {
                 disabled={isSaving}
                 title={
                   isSupported
-                    ? `Recibir mis mensajes en ${language.spanishName.toLowerCase()}`
-                    : `${language.spanishName} — próximamente`
+                    ? t('languages.available.receiveIn', { language: language.spanishName.toLowerCase() })
+                    : t('languages.available.comingSoonTitle', { language: language.spanishName })
                 }
                 className={`rounded-full px-4 py-2 text-sm transition disabled:opacity-60 ${
                   isSelected
@@ -340,10 +339,7 @@ export function LanguagesPage() {
           })}
         </div>
 
-        <p className="mt-4 text-xs text-gray-500">
-          Los idiomas en color ya traducen tus conversaciones. El resto está preparado en la
-          interfaz y se irá activando más adelante.
-        </p>
+        <p className="mt-4 text-xs text-gray-500">{t('languages.available.footnote')}</p>
       </main>
     </AppShell>
   )

@@ -1,0 +1,465 @@
+{
+  "settings": {
+    "title": "Configuración",
+    "push": {
+      "title": "Notificaciones",
+      "description": "Recibe un aviso en tu navegador cuando tengas un match, un mensaje nuevo o alguien te dé like — incluso con la pestaña cerrada.",
+      "unsupported": "Tu navegador no soporta notificaciones push.",
+      "deniedByBrowser": "Bloqueaste las notificaciones para este sitio — actívalas desde la configuración de tu navegador si quieres recibirlas.",
+      "checking": "Comprobando...",
+      "activated": "✓ Notificaciones activadas",
+      "disable": "Desactivar",
+      "partiallyGranted": "Diste permiso, pero no quedaron activadas del todo — intenta de nuevo.",
+      "activating": "Activando...",
+      "retry": "Reintentar",
+      "enable": "Activar notificaciones",
+      "errors": {
+        "permissionDenied": "No se pudo activar — revisa los permisos de notificaciones de tu navegador.",
+        "generic": "No se pudo activar las notificaciones. Intenta de nuevo."
+      }
+    },
+    "phone": {
+      "title": "Número de WhatsApp",
+      "description": "Úsalo para recibir avisos importantes por WhatsApp además de por correo.",
+      "comingSoon": "Próximamente. Todavía no podemos enviar el código de verificación por SMS.",
+      "noneAdded": "Todavía no has agregado un número",
+      "change": "Cambiar",
+      "add": "Agregar",
+      "placeholder": "+57 300 123 4567",
+      "sending": "Enviando...",
+      "sendCode": "Enviar código",
+      "cancel": "Cancelar",
+      "codeSentTo": "Enviamos un código de 6 dígitos a {{phone}}.",
+      "devCode": "(Solo desarrollo) Tu código es {{code}}.",
+      "verifying": "Verificando...",
+      "verify": "Verificar",
+      "errors": {
+        "sendFailed": "No se pudo enviar el código. Revisa el número e intenta de nuevo.",
+        "invalidCode": "Código inválido o vencido. Intenta de nuevo."
+      }
+    },
+    "account": {
+      "title": "Cuenta",
+      "email": "Correo",
+      "memberSince": "Miembro desde"
+    },
+    "deleteAccount": {
+      "title": "Eliminar mi cuenta",
+      "description": "Se borran tu perfil, fotos, matches y conversaciones. Es inmediato y no se puede deshacer.",
+      "confirmPassword": "Confirma tu contraseña para continuar",
+      "deleting": "Eliminando...",
+      "confirm": "Sí, eliminar definitivamente",
+      "cancel": "Cancelar",
+      "errors": {
+        "generic": "No se pudo eliminar la cuenta. Intenta de nuevo."
+      }
+    }
+  },
+  "advancedFeatures": {
+    "title": "Funciones avanzadas",
+    "hero": {
+      "eyebrow": "Más de Latin Love",
+      "title": "Cupido te acompaña, tú decides",
+      "description": "Recomendaciones explicables, conversaciones auténticas y herramientas para conectar mejor."
+    },
+    "comingSoon": {
+      "title": "Muy pronto",
+      "body": "{{feature}} todavía se está preparando."
+    },
+    "items": {
+      "cupidoIa": {
+        "title": "Cupido IA",
+        "description": "Analiza conexiones y te ayuda a conversar con autenticidad."
+      },
+      "afinidadCupido": {
+        "title": "Afinidad de Cupido",
+        "description": "Descubre valores, intereses y planes en común."
+      },
+      "planearCita": {
+        "title": "Planear una cita",
+        "description": "Encuentra un lugar y activa cita segura."
+      },
+      "conectaSinFiltros": {
+        "title": "Conecta sin filtros",
+        "description": "Conversaciones de tres minutos sin fotografías."
+      },
+      "idiomasTraduccion": {
+        "title": "Idiomas y traducción",
+        "description": "Conversa automáticamente en el idioma de cada persona."
+      },
+      "seguridadVerificacion": {
+        "title": "Seguridad y verificación",
+        "description": "Protege tu identidad y verifica tu perfil."
+      },
+      "privacidadViajes": {
+        "title": "Privacidad y viajes",
+        "description": "Controla tu visibilidad o explora otra ciudad."
+      }
+    }
+  },
+  "languages": {
+    "back": "Volver",
+    "title": "Idioma y traducción",
+    "hero": {
+      "eyebrow": "Latin Love Translate",
+      "titleLine1": "Cada persona escribe",
+      "titleLine2": "en su propio idioma.",
+      "description": "La conversación aparece traducida para ambos, sin copiar textos ni salir del chat. El mensaje original siempre puede consultarse."
+    },
+    "experience": {
+      "heading": "Tu experiencia de idioma",
+      "appLanguage": {
+        "title": "Idioma de Latin Love",
+        "subtitle": "Menús, botones y notificaciones",
+        "spanishOption": "Español"
+      },
+      "autoTranslate": {
+        "title": "Traducir mensajes automáticamente",
+        "subtitle": "Detecta el idioma de cada persona"
+      },
+      "showOriginal": {
+        "title": "Mostrar siempre el original",
+        "subtitle": "Debajo de cada mensaje traducido",
+        "toggleLabel": "Mostrar siempre el mensaje original"
+      },
+      "autoTranslateOffNotice": "La traducción automática está apagada: vas a recibir cada mensaje tal cual lo escribió la otra persona."
+    },
+    "loading": "Cargando...",
+    "demo": {
+      "heading": "Así funciona una conversación",
+      "speaker": "Amira",
+      "speaksLabel": "Habla العربية",
+      "sent": "مرحباً خوسيه! سعيدة بلقائك. هل الموسيقى جزء مهم من حياتك؟",
+      "sentCaption": "Traducido automáticamente del árabe",
+      "received": "¡Hola, José! Me alegra conocerte. ¿La música es una parte importante de tu vida?",
+      "receivedCaption": "Traducido automáticamente al español",
+      "sentLabel": "Mensaje enviado",
+      "receivedLabel": "Mensaje recibido",
+      "footnote": "Cada persona ve la conversación en su idioma elegido."
+    },
+    "available": {
+      "heading": "Idiomas disponibles",
+      "countSummary": "{{active}} activos de {{total}} preparados en la experiencia",
+      "receiveIn": "Recibir mis mensajes en {{language}}",
+      "comingSoonTitle": "{{language}} — próximamente",
+      "footnote": "Los idiomas en color ya traducen tus conversaciones. El resto está preparado en la interfaz y se irá activando más adelante."
+    },
+    "toasts": {
+      "saveFailed": {
+        "title": "No se pudo guardar",
+        "body": "Intenta de nuevo."
+      },
+      "comingSoon": {
+        "title": "Próximamente",
+        "body": "{{language}} todavía no está disponible. Por ahora puedes elegir entre los idiomas activos."
+      },
+      "appLanguageComingSoon": {
+        "title": "Próximamente",
+        "body": "Por ahora los menús y botones de Latin Love están solo en español."
+      }
+    }
+  },
+  "privacyTravel": {
+    "back": "Volver",
+    "title": "Privacidad y viajes",
+    "subtitle": "Controla tu visibilidad o explora otra ciudad.",
+    "loading": "Cargando...",
+    "visibility": {
+      "heading": "Visibilidad de mi perfil",
+      "label": "Aparecer en Descubrir y Explorar",
+      "hint": "Si lo apagas dejas de aparecerle a gente nueva, pero tus matches y conversaciones actuales siguen funcionando igual.",
+      "hiddenNotice": "Tu perfil está oculto. No te va a llegar gente nueva mientras siga así."
+    },
+    "travel": {
+      "heading": "Modo viaje",
+      "description": "Explora perfiles de otra ciudad antes de llegar. Solo cambia desde dónde se miden las distancias que ves; tu ubicación real no se modifica.",
+      "exploringFromHere": "Estás explorando desde acá.",
+      "returnToMyLocation": "Volver a mi ubicación",
+      "searchPlaceholder": "Busca una ciudad...",
+      "searching": "Buscando...",
+      "noMatches": "Ninguna ciudad coincide."
+    },
+    "toasts": {
+      "visibilityOn": {
+        "title": "Perfil visible",
+        "body": "Vuelves a aparecer en Descubrir y Explorar."
+      },
+      "visibilityOff": {
+        "title": "Perfil oculto",
+        "body": "Ya no le apareces a gente nueva. Tus chats siguen igual."
+      },
+      "saveFailed": {
+        "title": "No se pudo guardar",
+        "body": "Intenta de nuevo."
+      },
+      "travelOn": {
+        "title": "Modo viaje activo",
+        "body": "Ahora exploras desde {{city}}."
+      },
+      "travelActivateFailed": {
+        "title": "No se pudo activar",
+        "body": "Intenta de nuevo."
+      },
+      "travelOff": {
+        "title": "Modo viaje desactivado",
+        "body": "Volviste a tu ubicación real."
+      },
+      "travelDeactivateFailed": {
+        "title": "No se pudo desactivar",
+        "body": "Intenta de nuevo."
+      }
+    }
+  },
+  "security": {
+    "back": "Volver",
+    "title": "Seguridad y verificación",
+    "hero": {
+      "eyebrow": "Centro de seguridad",
+      "title": "Tu tranquilidad es primero",
+      "description": "Herramientas para proteger tu identidad, conversar con confianza y tener citas más seguras.",
+      "completeVerification": "Completar verificación",
+      "status": {
+        "verified": "Cuenta verificada",
+        "pending": "Verificación pendiente",
+        "verifiedDetail": "Completaste todos los niveles de verificación disponibles.",
+        "pendingDetail": "Completa {{remaining}} para dar más confianza a quien te escribe.",
+        "remainingOne": "el nivel que falta",
+        "remainingMany": "los {{count}} niveles que faltan"
+      }
+    },
+    "levels": {
+      "heading": "Tu nivel de verificación",
+      "email": {
+        "title": "Correo verificado",
+        "subtitle": "Cuenta y contacto confirmados"
+      },
+      "phone": {
+        "title": "Teléfono verificado",
+        "subtitleDone": "Número confirmado por SMS",
+        "subtitleTodo": "Confirma que el número es tuyo"
+      },
+      "selfie": {
+        "title": "Selfie verificada",
+        "subtitleDone": "Confirmamos que apareces en tus fotos",
+        "subtitleTodo": "Confirma que apareces en tus fotografías"
+      },
+      "id": {
+        "title": "Documento de identidad",
+        "subtitleDone": "Máximo nivel de confianza, ya confirmado",
+        "subtitleTodo": "Máximo nivel de confianza"
+      },
+      "verify": "Verificar",
+      "verifying": "Verificando...",
+      "verified": "Verificado"
+    },
+    "actions": {
+      "safeDate": {
+        "title": "Cita segura",
+        "description": "Comparte lugar, hora y contacto de confianza antes de encontrarte.",
+        "action": "Configurar cita",
+        "comingSoonName": "La cita segura"
+      },
+      "reportBlock": {
+        "title": "Reportar o bloquear",
+        "description": "Controla quién puede contactarte. Los reportes son confidenciales.",
+        "viewBlocked": "Ver bloqueados",
+        "hideList": "Ocultar lista"
+      },
+      "safetyTips": {
+        "title": "Consejos de seguridad",
+        "description": "Reconoce perfiles falsos y evita compartir información sensible.",
+        "readGuide": "Leer la guía",
+        "closeGuide": "Cerrar la guía"
+      }
+    },
+    "blocked": {
+      "heading": "Personas bloqueadas",
+      "description": "No pueden escribirte ni aparecerte, y tú tampoco a ellas.",
+      "loading": "Cargando...",
+      "empty": "No has bloqueado a nadie.",
+      "unblock": "Desbloquear",
+      "unblocking": "Desbloqueando...",
+      "howToFootnote": "Para reportar o bloquear a alguien, abre su perfil o la conversación y usa el menú de opciones."
+    },
+    "tips": {
+      "heading": "Consejos de seguridad",
+      "items": {
+        "rushing": {
+          "title": "Desconfía de la prisa",
+          "body": "Quien insiste en pasarse a otra app, pedir dinero o verte de inmediato suele tener un motivo. Una persona real acepta ir a tu ritmo."
+        },
+        "money": {
+          "title": "Nunca envíes dinero",
+          "body": "Ni préstamos, ni \"una emergencia\", ni inversiones. Es la estafa más común en apps de citas, y siempre empieza con una historia creíble."
+        },
+        "data": {
+          "title": "Cuida tus datos",
+          "body": "Tu dirección, tu lugar de trabajo, tu documento o tus claves no van en un chat. Nadie legítimo los necesita para conocerte."
+        },
+        "photos": {
+          "title": "Revisa las fotos",
+          "body": "Si todas parecen de sesión profesional o no coinciden entre sí, sospecha. Pedir una foto espontánea del momento aclara mucho."
+        },
+        "firstDate": {
+          "title": "La primera cita, en público",
+          "body": "Un lugar concurrido, transporte propio, y alguien que sepa dónde estás y a qué hora vuelves."
+        }
+      }
+    },
+    "assistance": {
+      "heading": "Modo de asistencia",
+      "description": "Cuéntanos qué está pasando — este mensaje llega directo al equipo, no a otros usuarios.",
+      "empty": "Todavía no has escrito nada. Cuéntanos qué pasó.",
+      "placeholder": "Escribe qué está pasando...",
+      "send": "Enviar",
+      "sendFailed": {
+        "title": "No se pudo enviar",
+        "body": "Intenta de nuevo."
+      }
+    },
+    "assistanceBanner": {
+      "question": "¿Estás en una situación incómoda?",
+      "subtext": "Cuéntanoslo y te respondemos directamente.",
+      "request": "Pedir asistencia",
+      "close": "Cerrar"
+    },
+    "toasts": {
+      "alreadyVerified": {
+        "title": "Ya está verificado",
+        "body": "Confirmamos tu correo cuando creaste la cuenta."
+      },
+      "comingSoon": {
+        "title": "Próximamente",
+        "body": "{{what}} todavía se está preparando."
+      },
+      "unblocked": {
+        "title": "Desbloqueado",
+        "body": "Esa persona puede volver a aparecerte."
+      },
+      "unblockFailed": {
+        "title": "No se pudo desbloquear",
+        "body": "Intenta de nuevo."
+      },
+      "selfieVerified": "Selfie verificada",
+      "selfieNotVerified": "No pudimos verificarla",
+      "idVerified": "Documento verificado",
+      "idNotVerified": "No pudimos verificarlo",
+      "verifyFailed": {
+        "title": "No se pudo verificar",
+        "body": "Intenta de nuevo."
+      }
+    }
+  },
+  "cupidoIa": {
+    "back": "Volver",
+    "title": "Cupido IA",
+    "matchToAnalyze": "Match a analizar",
+    "pendingSuffix": " (Pendiente)",
+    "howCanIHelp": "¿En qué te ayudo?",
+    "modes": {
+      "flechazo": "Analiza un flechazo",
+      "profile": "Mejora mi perfil",
+      "openers": "Iniciar conversación"
+    },
+    "needsMatch": "Necesitas un match",
+    "adviceHeading": "Consejo de Cupido IA",
+    "chooseMode": "Elige un modo a la izquierda para recibir consejos personalizados.",
+    "errors": {
+      "needsMatch": "Este modo necesita que ya tengas un match. Sigue explorando personas en Descubrir para conseguir uno.",
+      "unavailable": "Cupido IA no está disponible en este momento. Intenta más tarde.",
+      "expandFailed": "No se pudo ampliar este consejo."
+    },
+    "thinking": "Cupido está pensando...",
+    "expanding": "Ampliando...",
+    "expandTip": "Ampliar consejo",
+    "useMessage": "Usar este mensaje",
+    "regenerating": "Pensando en algo distinto...",
+    "tryAnother": "↻ Dame otra opción"
+  },
+  "afinidadCupido": {
+    "back": "Volver",
+    "title": "Afinidad de Cupido",
+    "questionProgress": "Pregunta {{current}} de {{total}}",
+    "calculating": "Calculando tu afinidad...",
+    "errors": {
+      "calculationFailed": "No se pudo calcular tu afinidad. Intenta de nuevo."
+    },
+    "retry": "Reintentar",
+    "questions": {
+      "seekingType": {
+        "question": "¿Qué buscas en Latin Love?",
+        "options": {
+          "seria": "Una relación seria",
+          "casual": "Conocer y ver qué pasa",
+          "amistad": "Nuevas amistades"
+        }
+      },
+      "idealWeekend": {
+        "question": "¿Cómo es tu fin de semana ideal?",
+        "options": {
+          "aventura": "Aventura y naturaleza",
+          "cena": "Cena y conversación",
+          "casa": "Casa, película y descanso"
+        }
+      },
+      "partnerValue": {
+        "question": "¿Qué valoras más en una pareja?",
+        "options": {
+          "lealtad": "Lealtad",
+          "humor": "Sentido del humor",
+          "ambicion": "Ambición"
+        }
+      },
+      "wantsKids": {
+        "question": "¿Quieres tener hijos?",
+        "options": {
+          "si": "Sí",
+          "no": "No",
+          "quizas": "Quizás"
+        }
+      }
+    },
+    "results": {
+      "heading": "¡Encontramos personas afines a ti!",
+      "description": "Con base en tus respuestas, esto es lo que Cupido cree que combina mejor contigo.",
+      "noRecommendations": "Todavía no tenemos recomendaciones para ti. Vuelve a intentarlo más tarde.",
+      "noPhoto": "Sin foto",
+      "featured": "⭐ Destacado",
+      "reject": "Rechazar",
+      "like": "Me gusta",
+      "badge": {
+        "veryHigh": "Afinidad muy Alta",
+        "high": "Afinidad Alta",
+        "medium": "Afinidad Media",
+        "low": "Afinidad Baja"
+      }
+    },
+    "toasts": {
+      "matched": {
+        "title": "¡Es un match!",
+        "body": "Hiciste match con {{name}}."
+      },
+      "liked": {
+        "title": "Like enviado",
+        "body": "Le diste like a {{name}}."
+      },
+      "likeFailed": {
+        "title": "No se pudo enviar el like",
+        "body": "Intenta de nuevo más tarde."
+      },
+      "rejectFailed": {
+        "title": "No se pudo rechazar",
+        "body": "Intenta de nuevo más tarde."
+      }
+    }
+  },
+  "eventsComingSoon": {
+    "eyebrow": "Próximamente",
+    "title": "Eventos",
+    "description": "Estamos preparando encuentros y planes para que conozcas gente en persona. Muy pronto vas a poder verlos aquí.",
+    "backToDiscover": "Volver a Descubrir"
+  },
+  "upcomingEvent": {
+    "eyebrow": "Próximo para ti"
+  }
+}

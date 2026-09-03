@@ -1,0 +1,56 @@
+{
+  "title": "Mensajes",
+  "pendingBadge": "Pendiente",
+  "list": {
+    "loading": "Cargando...",
+    "empty": "Todavía no tienes matches. ¡Sigue explorando!"
+  },
+  "emptyState": {
+    "title": "Selecciona una conversación",
+    "subtitle": "Elige un match de la lista para ver los mensajes aquí."
+  },
+  "conversationGone": "Esta conversación ya no está disponible.",
+  "header": {
+    "back": "Volver a mensajes",
+    "viewProfile": "Ver perfil de {{name}}",
+    "moreOptions": "Más opciones",
+    "report": "Reportar",
+    "block": "Bloquear",
+    "confirmBlock": "¿Bloquear a {{name}}? No podrán volver a verse."
+  },
+  "autoTranslateBanner": {
+    "prefix": "La traducción automática está desactivada.",
+    "linkText": "Actívala en Idiomas y traducción",
+    "suffix": "para leer los mensajes en tu idioma."
+  },
+  "chat": {
+    "reconnecting": "Reconectando...",
+    "loadingOlder": "Cargando...",
+    "loadOlderMessages": "Cargar mensajes anteriores",
+    "viewTranslation": "Ver traducción",
+    "viewOriginal": "Ver original",
+    "historyLoadError": "No pudimos cargar los mensajes anteriores.",
+    "retry": "Reintentar",
+    "typing": "Escribiendo...",
+    "inputPlaceholder": "Escribe un mensaje...",
+    "sending": "Enviando...",
+    "send": "Enviar",
+    "errors": {
+      "sendTimeout": "No se pudo confirmar el envío — revisa tu conexión. El mensaje sigue en el cuadro de texto.",
+      "bannedContent": "No se permite compartir números de teléfono ni otras apps de mensajería.",
+      "tooLong": "Ese mensaje es demasiado largo.",
+      "rateLimited": "Estás enviando mensajes muy rápido — espera unos segundos.",
+      "generic": "No se pudo enviar el mensaje."
+    }
+  },
+  "report": {
+    "submittedTitle": "Reporte enviado",
+    "submittedMessage": "Gracias, un moderador lo revisará.",
+    "close": "Cerrar",
+    "title": "Reportar a {{name}}",
+    "placeholder": "Cuéntanos qué pasó...",
+    "cancel": "Cancelar",
+    "submitting": "Enviando...",
+    "submit": "Reportar"
+  }
+}

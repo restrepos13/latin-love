@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 interface AgeRangeSliderProps {
   min: number
   max: number
@@ -10,6 +12,7 @@ interface AgeRangeSliderProps {
 // index.css) en vez de una librería — es el único par de valores tipo
 // "rango" en toda la app, no justifica una dependencia nueva.
 export function AgeRangeSlider({ min, max, valueMin, valueMax, onChange }: AgeRangeSliderProps) {
+  const { t } = useTranslation('discover')
   const span = max - min || 1
   const minPercent = ((valueMin - min) / span) * 100
   const maxPercent = ((valueMax - min) / span) * 100
@@ -32,7 +35,7 @@ export function AgeRangeSlider({ min, max, valueMin, valueMax, onChange }: AgeRa
           value={valueMin}
           onChange={(event) => onChange(Math.min(Number(event.target.value), valueMax - 1), valueMax)}
           className="range-thumb-only pointer-events-none absolute top-1/2 h-1.5 w-full -translate-y-1/2 bg-transparent"
-          aria-label="Edad mínima"
+          aria-label={t('ageSlider.minAge')}
         />
         <input
           type="range"
@@ -41,7 +44,7 @@ export function AgeRangeSlider({ min, max, valueMin, valueMax, onChange }: AgeRa
           value={valueMax}
           onChange={(event) => onChange(valueMin, Math.max(Number(event.target.value), valueMin + 1))}
           className="range-thumb-only pointer-events-none absolute top-1/2 h-1.5 w-full -translate-y-1/2 bg-transparent"
-          aria-label="Edad máxima"
+          aria-label={t('ageSlider.maxAge')}
         />
       </div>
     </div>

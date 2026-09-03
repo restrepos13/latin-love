@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
@@ -34,6 +35,7 @@ function useHeartBurst(count: number): HeartParticle[] {
 }
 
 export function MatchModal({ match, onClose }: MatchModalProps) {
+  const { t } = useTranslation('discover')
   const hearts = useHeartBurst(22)
   const [myPhotoUrl, setMyPhotoUrl] = useState<string | null>(null)
 
@@ -81,10 +83,10 @@ export function MatchModal({ match, onClose }: MatchModalProps) {
           transition={{ type: 'spring', stiffness: 300, damping: 12, delay: 0.15 }}
           className="text-4xl font-extrabold tracking-tight text-brand-600"
         >
-          ¡Es un match!
+          {t('matchModal.title')}
         </motion.h2>
         <p className="mt-2 text-gray-600">
-          A ti y a {match.otherUser.name} les gustaron mutuamente.
+          {t('matchModal.mutualLike', { name: match.otherUser.name })}
         </p>
 
         <div className="relative mt-8 flex items-center justify-center">
@@ -95,10 +97,10 @@ export function MatchModal({ match, onClose }: MatchModalProps) {
             className="z-10 h-28 w-28 overflow-hidden rounded-full ring-4 ring-white shadow-lg"
           >
             {myPhotoUrl ? (
-              <img src={myPhotoUrl} alt="Tú" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+              <img src={myPhotoUrl} alt={t('matchModal.you')} loading="lazy" decoding="async" className="h-full w-full object-cover" />
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-gray-200 text-gray-400">
-                Tú
+                {t('matchModal.you')}
               </div>
             )}
           </motion.div>
@@ -145,14 +147,14 @@ export function MatchModal({ match, onClose }: MatchModalProps) {
             onClick={onClose}
             className="rounded-full bg-brand-500 px-6 py-3 font-semibold text-white hover:bg-brand-600"
           >
-            Enviar un mensaje
+            {t('matchModal.sendMessage')}
           </Link>
           <button
             type="button"
             onClick={onClose}
             className="rounded-full px-6 py-3 font-semibold text-gray-500 hover:bg-gray-100"
           >
-            Seguir explorando
+            {t('matchModal.keepExploring')}
           </button>
         </motion.div>
       </motion.div>

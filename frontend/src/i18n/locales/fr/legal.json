@@ -1,0 +1,55 @@
+{
+  "common": {
+    "backToHome": "Retour à l'accueil",
+    "lastUpdated": "Dernière mise à jour : {{date}}"
+  },
+  "terms": {
+    "title": "Conditions Générales"
+  },
+  "termsModal": {
+    "acceptCheckbox": "J'ai lu et j'accepte les Conditions Générales.",
+    "scrollPrompt": "Fais défiler jusqu'en bas pour continuer",
+    "continue": "Continuer",
+    "saving": "Enregistrement...",
+    "errors": {
+      "saveFailed": "Impossible d'enregistrer ton acceptation. Vérifie ta connexion et réessaie."
+    }
+  },
+  "cookies": {
+    "title": "Politique de Cookies",
+    "intro": "Latin-love.com utilise un seul cookie, strictement nécessaire au fonctionnement de l'application. Nous n'utilisons aucun cookie d'analyse, de publicité ou de suivi tiers.",
+    "table": {
+      "cookieHeader": "Cookie",
+      "purposeHeader": "À quoi il sert",
+      "durationHeader": "Durée",
+      "refreshTokenPurpose": "Garde ta session ouverte sans que tu aies à retaper ton mot de passe.",
+      "refreshTokenDuration": "7 jours (1 jour pour les comptes de l'équipe interne)"
+    },
+    "footer": "Ce cookie est en lecture seule pour le serveur (aucun script de ton navigateur ne peut le lire) et ne circule qu'entre ton navigateur et notre propre serveur — il n'est jamais partagé avec des tiers. Étant strictement nécessaire au fonctionnement du service, il ne peut pas être désactivé sans déconnecter ta session."
+  },
+  "privacy": {
+    "title": "Politique de Confidentialité",
+    "intro": "Nous finalisons la rédaction de notre Politique de Confidentialité avec l'aide d'un conseil juridique avant de la publier. Nous voulons qu'elle indique exactement quelles données nous traitons et sur quelle base légale, plutôt que de publier un texte provisoire qu'il faudrait corriger plus tard.",
+    "meanwhile": {
+      "title": "En attendant",
+      "deleteAccount": {
+        "before": "Tu peux supprimer ton compte et toutes tes données à tout moment, depuis",
+        "linkText": "Paramètres",
+        "after": ". La suppression est immédiate et irréversible."
+      },
+      "contact": {
+        "before": "Pour consulter, corriger ou exporter tes données, écris-nous à"
+      },
+      "termsLink": {
+        "before": "Les",
+        "linkText": "Conditions Générales",
+        "after": "décrivent déjà les règles d'utilisation du service."
+      }
+    }
+  },
+  "cookieBanner": {
+    "message": "Nous utilisons un cookie essentiel pour garder ta session ouverte. Nous n'utilisons aucun cookie de suivi ni de publicité.",
+    "linkText": "Politique de cookies",
+    "dismiss": "Compris"
+  }
+}

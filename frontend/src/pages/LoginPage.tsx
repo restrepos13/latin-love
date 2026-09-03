@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { useAuthStore } from '../stores/authStore'
@@ -6,6 +7,7 @@ import { resolvePostAuthPath } from '../lib/postAuthRedirect'
 import { SiteImage } from '../components/SiteImage'
 import { BrandMark } from '../components/BrandMark'
 import { BackButton } from '../components/BackButton'
+import { LanguageSwitcher } from '../components/LanguageSwitcher'
 
 const HIDDEN_TAP_COUNT = 5
 const HIDDEN_TAP_WINDOW_MS = 3000
@@ -58,6 +60,7 @@ function EyeIcon({ open }: { open: boolean }) {
 }
 
 export function LoginPage() {
+  const { t } = useTranslation('auth')
   const navigate = useNavigate()
   const tapCountRef = useRef(0)
   const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -104,13 +107,13 @@ export function LoginPage() {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
       if (code === 'EMAIL_NOT_VERIFIED') {
         setNeedsVerification(true)
-        setError('Tu correo aún no está verificado.')
+        setError(t('login.errors.emailNotVerified'))
       } else if (message === 'Account suspended') {
-        setError('Tu cuenta está suspendida. Escríbenos si crees que es un error.')
+        setError(t('login.errors.accountSuspended'))
       } else if (typeof message === 'string' && message.startsWith('Too many failed attempts')) {
-        setError('Demasiados intentos fallidos. Intenta de nuevo en unos minutos.')
+        setError(t('login.errors.tooManyAttempts'))
       } else {
-        setError('Correo o contraseña incorrectos.')
+        setError(t('login.errors.invalidCredentials'))
       }
     } finally {
       setIsSubmitting(false)
@@ -120,7 +123,7 @@ export function LoginPage() {
   async function handleResend() {
     setResendStatus(null)
     await resendVerification(email)
-    setResendStatus('Correo reenviado.')
+    setResendStatus(t('login.resendSuccess'))
   }
 
   function handleGoogleLogin() {
@@ -132,16 +135,19 @@ export function LoginPage() {
       <div className="flex flex-col px-8 py-8 sm:px-14">
         {/* Sin <Link>: tocar 5 veces seguidas el logo lleva a /staff-login. Si
             navegara al primer clic, el gesto nunca llegaría a completarse. */}
-        <div onClick={handleTitleTap} className="w-fit cursor-default select-none">
-          <BrandMark />
+        <div className="flex items-center justify-between">
+          <div onClick={handleTitleTap} className="w-fit cursor-default select-none">
+            <BrandMark />
+          </div>
+          <LanguageSwitcher className="bg-gray-100" />
         </div>
         <BackButton onClick={() => navigate('/')} />
 
         <div className="mt-8 flex flex-1 flex-col justify-center">
           <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl">
-            ¡Qué bueno verte de nuevo!
+            {t('login.title')}
           </h1>
-          <p className="mt-2 text-gray-600">Inicia sesión para continuar.</p>
+          <p className="mt-2 text-gray-600">{t('login.subtitle')}</p>
 
           <div className="mt-8 flex max-w-sm flex-col gap-3">
             <button
@@ -150,27 +156,25 @@ export function LoginPage() {
               className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-3 font-semibold text-gray-800 hover:bg-gray-50"
             >
               <GoogleIcon />
-              Continuar con Google
+              {t('login.continueWithGoogle')}
             </button>
             {googleNotice && (
-              <p className="text-center text-sm text-gray-500">
-                Iniciar sesión con Google estará disponible próximamente — por ahora usa tu correo.
-              </p>
+              <p className="text-center text-sm text-gray-500">{t('login.googleComingSoon')}</p>
             )}
 
             <div className="my-1 flex items-center gap-3 text-xs text-gray-400">
               <div className="h-px flex-1 bg-gray-200" />
-              O continúa con
+              {t('login.orContinueWith')}
               <div className="h-px flex-1 bg-gray-200" />
             </div>
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-gray-700">Correo electrónico</label>
+                <label className="mb-1.5 block text-sm font-medium text-gray-700">{t('login.email')}</label>
                 <input
                   type="email"
                   required
-                  placeholder="Ingresa tu correo electrónico"
+                  placeholder={t('login.emailPlaceholder')}
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   className="w-full rounded-lg border border-gray-300 px-4 py-2.5 focus:border-brand-500 focus:outline-none"
@@ -178,12 +182,12 @@ export function LoginPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-sm font-medium text-gray-700">Contraseña</label>
+                <label className="mb-1.5 block text-sm font-medium text-gray-700">{t('login.password')}</label>
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
                     required
-                    placeholder="Ingresa tu contraseña"
+                    placeholder={t('login.passwordPlaceholder')}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 pr-11 focus:border-brand-500 focus:outline-none"
@@ -192,7 +196,7 @@ export function LoginPage() {
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                    aria-label={showPassword ? t('login.hidePassword') : t('login.showPassword')}
                   >
                     <EyeIcon open={showPassword} />
                   </button>
@@ -206,7 +210,7 @@ export function LoginPage() {
                   onClick={handleResend}
                   className="text-left text-sm font-semibold text-brand-600"
                 >
-                  Reenviar correo de verificación
+                  {t('login.resendVerification')}
                 </button>
               )}
               {resendStatus && <p className="text-sm text-gray-500">{resendStatus}</p>}
@@ -216,20 +220,20 @@ export function LoginPage() {
                 disabled={isSubmitting}
                 className="rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
               >
-                {isSubmitting ? 'Ingresando...' : 'Iniciar Sesión'}
+                {isSubmitting ? t('login.submitting') : t('login.submit')}
               </button>
 
               <Link to="/forgot-password" className="text-center text-sm font-semibold text-brand-600">
-                ¿Olvidaste tu contraseña?
+                {t('login.forgotPassword')}
               </Link>
             </form>
 
-            <p className="mt-2 text-center text-sm text-gray-500">¿Todavía no tienes una cuenta?</p>
+            <p className="mt-2 text-center text-sm text-gray-500">{t('login.noAccount')}</p>
             <Link
               to="/register"
               className="rounded-lg border border-brand-600 px-4 py-3 text-center font-semibold text-brand-600 hover:bg-brand-50"
             >
-              Crear Cuenta
+              {t('login.createAccount')}
             </Link>
           </div>
         </div>

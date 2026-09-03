@@ -1,10 +1,12 @@
 import { useMemo, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { useAuthStore } from '../stores/authStore'
 import { resolvePostAuthPath } from '../lib/postAuthRedirect'
 import { SiteImage } from '../components/SiteImage'
 import { OtpInputs } from '../components/OtpInputs'
+import { LanguageSwitcher } from '../components/LanguageSwitcher'
 
 type Step = 'email' | 'reset' | 'success'
 
@@ -70,6 +72,7 @@ function ChecklistItem({ met, label }: { met: boolean; label: string }) {
 // ese archivo específico no está entre las imágenes que se entregaron. Si
 // llega, este panel es el único lugar donde reemplazarla.
 function DecorativePanel() {
+  const { t } = useTranslation('auth')
   return (
     <div className="relative hidden overflow-hidden bg-gradient-to-br from-brand-700 via-brand-800 to-brand-950 lg:block">
       <div
@@ -86,15 +89,15 @@ function DecorativePanel() {
       </div>
 
       <div className="absolute left-8 top-12 w-52 rounded-2xl bg-white p-3 shadow-2xl">
-        <p className="text-sm text-gray-800">Hola, ¿cómo estuvo tu día? 😊</p>
+        <p className="text-sm text-gray-800">{t('forgotPassword.decorativeChat.message1')}</p>
         <p className="mt-1 text-right text-[10px] text-gray-400">10:30 PM</p>
       </div>
       <div className="absolute right-6 top-40 w-52 rounded-2xl bg-white p-3 shadow-2xl">
-        <p className="text-sm text-gray-800">¡Hola! Muy bien, ¿y el tuyo? ❤️</p>
+        <p className="text-sm text-gray-800">{t('forgotPassword.decorativeChat.message2')}</p>
         <p className="mt-1 text-right text-[10px] text-gray-400">10:32 PM</p>
       </div>
       <div className="absolute bottom-16 left-10 w-56 rounded-2xl bg-white p-3 shadow-2xl">
-        <p className="text-sm text-gray-800">Increíble, contándote todo cuando nos veamos ✨</p>
+        <p className="text-sm text-gray-800">{t('forgotPassword.decorativeChat.message3')}</p>
         <p className="mt-1 text-right text-[10px] text-gray-400">10:35 PM</p>
       </div>
     </div>
@@ -102,6 +105,7 @@ function DecorativePanel() {
 }
 
 export function ForgotPasswordPage() {
+  const { t } = useTranslation('auth')
   const navigate = useNavigate()
   const requestPasswordReset = useAuthStore((state) => state.requestPasswordReset)
   const resetPassword = useAuthStore((state) => state.resetPassword)
@@ -139,7 +143,7 @@ export function ForgotPasswordPage() {
       setStep('reset')
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      setError(message ?? 'No se pudo enviar el código. Intenta de nuevo.')
+      setError(message ?? t('forgotPassword.request.error'))
     } finally {
       setIsSubmitting(false)
     }
@@ -149,7 +153,7 @@ export function ForgotPasswordPage() {
     event.preventDefault()
     setError(null)
     if (!passwordsMatch) {
-      setError('Las contraseñas no coinciden.')
+      setError(t('forgotPassword.reset.passwordsMismatch'))
       return
     }
     setIsSubmitting(true)
@@ -158,7 +162,7 @@ export function ForgotPasswordPage() {
       setStep('success')
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      setError(message ?? 'Código inválido o vencido. Intenta de nuevo.')
+      setError(message ?? t('forgotPassword.reset.error'))
     } finally {
       setIsSubmitting(false)
     }
@@ -177,26 +181,27 @@ export function ForgotPasswordPage() {
               type="button"
               onClick={() => (step === 'reset' ? setStep('email') : navigate('/login'))}
               className="absolute left-6 top-6 flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 text-gray-600 hover:bg-gray-50"
-              aria-label="Volver"
+              aria-label={t('forgotPassword.back')}
             >
               <BackArrowIcon />
             </button>
           )}
+          <LanguageSwitcher className="absolute right-6 top-6 bg-gray-100" />
 
           {step === 'email' && (
             <>
-              <h1 className="text-2xl font-bold text-gray-900">¿Olvidaste tu contraseña?</h1>
+              <h1 className="text-2xl font-bold text-gray-900">{t('forgotPassword.request.title')}</h1>
               <p className="mt-2 text-sm text-gray-500">
-                Escribe tu correo y te enviamos un código para restablecerla.
+                {t('forgotPassword.request.subtitle')}
               </p>
 
               <form onSubmit={handleRequestSubmit} className="mt-8 flex flex-col gap-4">
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">Correo electrónico</label>
+                  <label className="mb-1.5 block text-sm font-medium text-gray-700">{t('forgotPassword.request.emailLabel')}</label>
                   <input
                     type="email"
                     required
-                    placeholder="tu@correo.com"
+                    placeholder={t('forgotPassword.request.emailPlaceholder')}
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                     className="w-full rounded-lg border border-gray-300 px-4 py-2.5 focus:border-brand-500 focus:outline-none"
@@ -208,7 +213,7 @@ export function ForgotPasswordPage() {
                   disabled={isSubmitting}
                   className="mt-2 rounded-lg bg-brand-700 px-4 py-3 font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
                 >
-                  {isSubmitting ? 'Enviando...' : 'Enviar código'}
+                  {isSubmitting ? t('forgotPassword.request.sending') : t('forgotPassword.request.submit')}
                 </button>
               </form>
             </>
@@ -216,27 +221,27 @@ export function ForgotPasswordPage() {
 
           {step === 'reset' && (
             <>
-              <h1 className="text-2xl font-bold text-gray-900">Crea una nueva contraseña</h1>
+              <h1 className="text-2xl font-bold text-gray-900">{t('forgotPassword.reset.title')}</h1>
               <p className="mt-2 text-sm text-gray-500">
-                Elige una contraseña que puedas recordar y que nadie más adivine.
+                {t('forgotPassword.reset.subtitle')}
               </p>
 
               <form onSubmit={handleResetSubmit} className="mt-8 flex flex-col gap-5">
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                    Código de 6 dígitos
+                    {t('forgotPassword.reset.codeLabel')}
                   </label>
                   <OtpInputs digits={otpDigits} onChange={setOtpDigits} />
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">Nueva contraseña</label>
+                  <label className="mb-1.5 block text-sm font-medium text-gray-700">{t('forgotPassword.reset.newPasswordLabel')}</label>
                   <div className="relative">
                     <input
                       type={showPassword ? 'text' : 'password'}
                       required
                       minLength={8}
-                      placeholder="Ingresa tu nueva contraseña"
+                      placeholder={t('forgotPassword.reset.newPasswordPlaceholder')}
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
                       className="w-full rounded-lg border border-gray-300 px-4 py-2.5 pr-11 focus:border-brand-500 focus:outline-none"
@@ -245,7 +250,7 @@ export function ForgotPasswordPage() {
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                      aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      aria-label={showPassword ? t('forgotPassword.reset.hidePassword') : t('forgotPassword.reset.showPassword')}
                     >
                       <EyeIcon open={showPassword} />
                     </button>
@@ -253,13 +258,13 @@ export function ForgotPasswordPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-sm font-medium text-gray-700">Confirmar contraseña</label>
+                  <label className="mb-1.5 block text-sm font-medium text-gray-700">{t('forgotPassword.reset.confirmPasswordLabel')}</label>
                   <div className="relative">
                     <input
                       type={showConfirmPassword ? 'text' : 'password'}
                       required
                       minLength={8}
-                      placeholder="Repite tu nueva contraseña"
+                      placeholder={t('forgotPassword.reset.confirmPasswordPlaceholder')}
                       value={confirmPassword}
                       onChange={(event) => setConfirmPassword(event.target.value)}
                       className="w-full rounded-lg border border-gray-300 px-4 py-2.5 pr-11 focus:border-brand-500 focus:outline-none"
@@ -268,22 +273,22 @@ export function ForgotPasswordPage() {
                       type="button"
                       onClick={() => setShowConfirmPassword((v) => !v)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                      aria-label={showConfirmPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      aria-label={showConfirmPassword ? t('forgotPassword.reset.hidePassword') : t('forgotPassword.reset.showPassword')}
                     >
                       <EyeIcon open={showConfirmPassword} />
                     </button>
                   </div>
                   {confirmPassword.length > 0 && !passwordsMatch && (
-                    <p className="mt-1 text-xs text-red-500">Las contraseñas no coinciden.</p>
+                    <p className="mt-1 text-xs text-red-500">{t('forgotPassword.reset.passwordsMismatch')}</p>
                   )}
                 </div>
 
                 <div>
-                  <p className="mb-1.5 text-xs font-medium text-gray-500">Tu contraseña debe tener:</p>
+                  <p className="mb-1.5 text-xs font-medium text-gray-500">{t('forgotPassword.reset.requirementsLabel')}</p>
                   <ul className="flex flex-col gap-1">
-                    <ChecklistItem met={requirements.length} label="Al menos 8 caracteres" />
-                    <ChecklistItem met={requirements.uppercase} label="Una letra mayúscula" />
-                    <ChecklistItem met={requirements.number} label="Un número" />
+                    <ChecklistItem met={requirements.length} label={t('forgotPassword.reset.requirements.length')} />
+                    <ChecklistItem met={requirements.uppercase} label={t('forgotPassword.reset.requirements.uppercase')} />
+                    <ChecklistItem met={requirements.number} label={t('forgotPassword.reset.requirements.number')} />
                   </ul>
                 </div>
 
@@ -294,13 +299,13 @@ export function ForgotPasswordPage() {
                   disabled={isSubmitting || !canSubmitReset}
                   className="rounded-lg bg-brand-700 px-4 py-3 font-semibold text-white hover:bg-brand-800 disabled:opacity-60"
                 >
-                  {isSubmitting ? 'Guardando...' : 'Crear nueva contraseña'}
+                  {isSubmitting ? t('forgotPassword.reset.saving') : t('forgotPassword.reset.submit')}
                 </button>
 
                 {devResetCode && (
                   <div className="rounded-lg border border-dashed border-gray-300 p-3 text-left">
                     <p className="text-xs text-gray-400">
-                      (Solo desarrollo) No hay proveedor de correo configurado — tu código es{' '}
+                      {t('forgotPassword.reset.devCode.prefix')}{' '}
                       <strong>{devResetCode}</strong>.
                     </p>
                     <button
@@ -308,7 +313,7 @@ export function ForgotPasswordPage() {
                       onClick={() => setOtpDigits(devResetCode.split(''))}
                       className="mt-2 rounded-lg bg-gray-800 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-900"
                     >
-                      Autocompletar (dev)
+                      {t('forgotPassword.reset.devCode.autofill')}
                     </button>
                   </div>
                 )}
@@ -329,15 +334,15 @@ export function ForgotPasswordPage() {
                   />
                 </svg>
               </div>
-              <h1 className="mt-5 text-2xl font-bold text-gray-900">¡Contraseña actualizada! 🎉</h1>
-              <p className="mt-2 text-sm text-gray-500">Tu cuenta está lista para continuar.</p>
+              <h1 className="mt-5 text-2xl font-bold text-gray-900">{t('forgotPassword.success.title')}</h1>
+              <p className="mt-2 text-sm text-gray-500">{t('forgotPassword.success.subtitle')}</p>
 
               <button
                 type="button"
                 onClick={handleContinue}
                 className="mt-8 w-full rounded-lg bg-brand-700 px-4 py-3 font-semibold text-white hover:bg-brand-800"
               >
-                Iniciar Sesión
+                {t('forgotPassword.success.submit')}
               </button>
             </div>
           )}
@@ -345,7 +350,7 @@ export function ForgotPasswordPage() {
           {step !== 'success' && (
             <p className="mt-6 text-center text-sm text-gray-500">
               <Link to="/login" className="font-semibold text-brand-600">
-                Volver a iniciar sesión
+                {t('forgotPassword.backToLogin')}
               </Link>
             </p>
           )}

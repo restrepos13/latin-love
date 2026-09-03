@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { api } from '../lib/api'
 import { AgeRangeSlider } from './AgeRangeSlider'
@@ -29,14 +30,17 @@ function GenderPill({ label, active, onClick }: { label: string; active: boolean
 // incluidos — antes "Todos" en realidad excluía OTHER por un descuido, dejando
 // a esos perfiles fuera del feed de cualquiera que lo hubiera elegido.
 const ALL_GENDERS: Gender[] = ['MALE', 'FEMALE', 'TRANS', 'OTHER']
+// `label` guarda la clave de traducción (no el texto visible) — se resuelve
+// con t() al momento de renderizar, dentro del componente.
 const GENDER_PRESETS: { label: string; genders: Gender[] }[] = [
-  { label: 'Mujeres', genders: ['FEMALE'] },
-  { label: 'Hombres', genders: ['MALE'] },
-  { label: 'Ambos', genders: ['MALE', 'FEMALE'] },
-  { label: 'Todos', genders: ALL_GENDERS },
+  { label: 'filters.genders.women', genders: ['FEMALE'] },
+  { label: 'filters.genders.men', genders: ['MALE'] },
+  { label: 'filters.genders.both', genders: ['MALE', 'FEMALE'] },
+  { label: 'filters.genders.all', genders: ALL_GENDERS },
 ]
 
 export function AdvancedFiltersModal({ onClose, onApplied }: AdvancedFiltersModalProps) {
+  const { t } = useTranslation('discover')
   const [profile, setProfile] = useState<Profile | null>(null)
   const [minAge, setMinAge] = useState(18)
   const [maxAge, setMaxAge] = useState(50)
@@ -59,7 +63,7 @@ export function AdvancedFiltersModal({ onClose, onApplied }: AdvancedFiltersModa
         setIntention(p.intentions[0] ?? '')
         setRequireVerifiedMatches(p.requireVerifiedMatches)
       })
-      .catch(() => setError('No se pudo cargar tus preferencias actuales.'))
+      .catch(() => setError(t('filters.errors.loadFailed')))
       .finally(() => setIsLoading(false))
   }, [])
 
@@ -95,7 +99,7 @@ export function AdvancedFiltersModal({ onClose, onApplied }: AdvancedFiltersModa
       onApplied()
       onClose()
     } catch {
-      setError('No se pudieron guardar los filtros. Intenta de nuevo.')
+      setError(t('filters.errors.saveFailed'))
     } finally {
       setIsSaving(false)
     }
@@ -117,32 +121,32 @@ export function AdvancedFiltersModal({ onClose, onApplied }: AdvancedFiltersModa
       >
         <div className="flex items-start justify-between">
           <div>
-            <p className="text-xs font-bold tracking-wide text-brand-600 uppercase">Filtros avanzados</p>
-            <h2 className="mt-1 text-2xl font-extrabold text-gray-900">Tu conexión ideal</h2>
+            <p className="text-xs font-bold tracking-wide text-brand-600 uppercase">{t('filters.eyebrow')}</p>
+            <h2 className="mt-1 text-2xl font-extrabold text-gray-900">{t('filters.title')}</h2>
           </div>
-          <button type="button" onClick={onClose} aria-label="Cerrar" className="text-gray-400 hover:text-gray-600">
+          <button type="button" onClick={onClose} aria-label={t('filters.close')} className="text-gray-400 hover:text-gray-600">
             ✕
           </button>
         </div>
 
-        {isLoading && <p className="mt-6 text-sm text-gray-400">Cargando...</p>}
+        {isLoading && <p className="mt-6 text-sm text-gray-400">{t('filters.loading')}</p>}
 
         {!isLoading && profile && (
           <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-6">
             <div>
-              <p className="text-sm font-bold text-gray-800">Rango de edad</p>
+              <p className="text-sm font-bold text-gray-800">{t('filters.ageRange')}</p>
               <div className="mt-2">
                 <AgeRangeSlider min={18} max={99} valueMin={minAge} valueMax={maxAge} onChange={handleAgeChange} />
               </div>
             </div>
 
             <div>
-              <p className="text-sm font-bold text-gray-800">Sexo</p>
+              <p className="text-sm font-bold text-gray-800">{t('filters.gender')}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {GENDER_PRESETS.map((preset) => (
                   <GenderPill
                     key={preset.label}
-                    label={preset.label}
+                    label={t(preset.label)}
                     active={
                       preferredGenders.length === preset.genders.length &&
                       preset.genders.every((g) => preferredGenders.includes(g))
@@ -154,13 +158,13 @@ export function AdvancedFiltersModal({ onClose, onApplied }: AdvancedFiltersModa
             </div>
 
             <div>
-              <p className="text-sm font-bold text-gray-800">Busco</p>
+              <p className="text-sm font-bold text-gray-800">{t('filters.lookingFor')}</p>
               <select
                 value={intention}
                 onChange={(event) => setIntention(event.target.value as Intention | '')}
                 className="mt-2 w-full rounded-lg border border-gray-300 px-4 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
               >
-                <option value="">Selecciona una opción</option>
+                <option value="">{t('filters.selectOption')}</option>
                 {INTENTION_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.title}
@@ -176,7 +180,7 @@ export function AdvancedFiltersModal({ onClose, onApplied }: AdvancedFiltersModa
                 onChange={(event) => setRequireVerifiedMatches(event.target.checked)}
                 className="h-4 w-4 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
               />
-              Mostrar solo perfiles verificados
+              {t('filters.verifiedOnly')}
             </label>
 
             {error && <p className="text-sm text-red-500">{error}</p>}
@@ -186,7 +190,7 @@ export function AdvancedFiltersModal({ onClose, onApplied }: AdvancedFiltersModa
               disabled={isSaving}
               className="rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
             >
-              {isSaving ? 'Guardando...' : 'Ver perfiles compatibles'}
+              {isSaving ? t('filters.saving') : t('filters.submit')}
             </button>
           </form>
         )}

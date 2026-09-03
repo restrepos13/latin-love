@@ -1,0 +1,34 @@
+{
+  "title": "Community",
+  "you": "You",
+  "composer": {
+    "newPost": "New post",
+    "placeholder": "What's on your mind...",
+    "questionLabel": "Your question",
+    "questionPlaceholder": "What do you want to ask?",
+    "answerLabel": "Your answer",
+    "answerPlaceholder": "Share your own answer",
+    "cancel": "Cancel",
+    "publishing": "Posting...",
+    "publish": "Post"
+  },
+  "loading": "Loading...",
+  "emptyState": "No posts yet. Be the first!",
+  "post": {
+    "moreOptions": "More options",
+    "noOptions": "No options",
+    "save": "Save"
+  },
+  "actions": {
+    "delete": "Delete"
+  },
+  "comments": {
+    "loading": "Loading comments...",
+    "empty": "Be the first to comment.",
+    "replyPlaceholder": "Write a reply...",
+    "send": "Send"
+  },
+  "pagination": {
+    "loadMore": "Load more"
+  }
+}

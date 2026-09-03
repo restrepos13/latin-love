@@ -1,0 +1,40 @@
+{
+  "title": "Explorer",
+  "hero": {
+    "eyebrow": "Ton monde de connexions",
+    "title": "Trouve la personne que tu cherches,",
+    "titleHighlight": "pour la raison qui compte aujourd'hui.",
+    "subtitle": "Une seule communauté pour tomber amoureux, te faire des amis, partager des sorties ou créer des opportunités."
+  },
+  "categories": {
+    "heading": "✨ Quel genre de connexion cherches-tu aujourd'hui ?"
+  },
+  "results": {
+    "heading": "Des profils pour {{category}}",
+    "loading": "Chargement...",
+    "empty": "Il n'y a encore personne dans cette catégorie.",
+    "loadMore": "Voir plus",
+    "loadMoreLoading": "Chargement..."
+  },
+  "profileDetail": {
+    "back": "Retour",
+    "title": "Détail du profil",
+    "moreOptions": "Plus d'options",
+    "report": "Signaler",
+    "block": "Bloquer",
+    "blockConfirm": "Bloquer {{name}} ? Vous ne pourrez plus vous revoir.",
+    "loading": "Chargement du profil...",
+    "loadError": "Impossible de charger ce profil.",
+    "about": "À propos de moi",
+    "languages": "Langues",
+    "lookingFor": "Recherche",
+    "pass": "Passer",
+    "like": "J'aime"
+  },
+  "profileCard": {
+    "noPhoto": "Pas de photo",
+    "previousPhoto": "Photo précédente",
+    "nextPhoto": "Photo suivante",
+    "affinity": "Affinité {{label}} ❤️"
+  }
+}

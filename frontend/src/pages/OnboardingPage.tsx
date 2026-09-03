@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { InterestPicker } from '../components/InterestPicker'
@@ -15,6 +16,12 @@ import type { Gender, Intention, Interest, Photo, ProfileUpdateInput } from '../
 const MONTHS = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
   'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+]
+
+// Claves para traducir MONTHS vía t(`birthdate.months.${MONTH_KEYS[index]}`)
+const MONTH_KEYS = [
+  'january', 'february', 'march', 'april', 'may', 'june',
+  'july', 'august', 'september', 'october', 'november', 'december',
 ]
 
 // Debe coincidir con los límites que valida backend/src/modules/profile/storage.ts
@@ -112,6 +119,7 @@ function ProfilePreviewCard({
   tags: string[]
   bio: string
 }) {
+  const { t } = useTranslation('onboarding')
   const [photoIndex, setPhotoIndex] = useState(0)
   const photo = photos[photoIndex]
 
@@ -120,7 +128,7 @@ function ProfilePreviewCard({
       {photo ? (
         <img src={photo.url} alt={name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
       ) : (
-        <div className="flex h-full w-full items-center justify-center text-gray-400">Sin foto</div>
+        <div className="flex h-full w-full items-center justify-center text-gray-400">{t('profilePreview.noPhoto')}</div>
       )}
 
       {photos.length > 1 && (
@@ -154,7 +162,9 @@ function ProfilePreviewCard({
       <div className="absolute right-0 bottom-0 left-0 bg-gradient-to-t from-black/80 to-transparent p-4 text-white">
         <h2 className="truncate text-lg font-bold">{name}</h2>
         {locationLabel && <p className="text-sm text-white/80">{locationLabel}</p>}
-        {languagesLabel && <p className="text-sm text-white/80">Idiomas: {languagesLabel}</p>}
+        {languagesLabel && (
+          <p className="text-sm text-white/80">{t('profilePreview.languagesLabel', { languages: languagesLabel })}</p>
+        )}
         {tags.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-1">
             {tags.map((tag) => (
@@ -173,6 +183,7 @@ function ProfilePreviewCard({
 type Step = 'name' | 'birthdate' | 'location' | 'about' | 'goals' | 'languages' | 'photos' | 'bio' | 'rest' | 'done'
 
 export function OnboardingPage() {
+  const { t } = useTranslation('onboarding')
   const navigate = useNavigate()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -212,7 +223,7 @@ export function OnboardingPage() {
     if (step !== 'location' || country) return
 
     if (!navigator.geolocation) {
-      setLocationNotice('Tu navegador no soporta geolocalización — búscala abajo.')
+      setLocationNotice(t('location.noGeolocation'))
       return
     }
 
@@ -232,13 +243,13 @@ export function OnboardingPage() {
           }
           if (data.city) setDetectedCity(data.city)
         } catch {
-          setLocationNotice('No pudimos detectar tu ubicación automáticamente, búscala abajo.')
+          setLocationNotice(t('location.detectFailed'))
         } finally {
           setIsLocating(false)
         }
       },
       () => {
-        setLocationNotice('No pudimos detectar tu ubicación automáticamente, búscala abajo.')
+        setLocationNotice(t('location.detectFailed'))
         setIsLocating(false)
       },
     )
@@ -254,11 +265,11 @@ export function OnboardingPage() {
 
   async function uploadPhotoFile(file: File) {
     if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {
-      setError('Solo se permiten fotos JPG o PNG.')
+      setError(t('photos.errors.invalidType'))
       return
     }
     if (file.size > MAX_PHOTO_SIZE_BYTES) {
-      setError('La foto no puede pesar más de 10 MB.')
+      setError(t('photos.errors.tooLarge'))
       return
     }
 
@@ -272,7 +283,7 @@ export function OnboardingPage() {
       })
       setPhotos((current) => [...current, data])
     } catch {
-      setError('No se pudo subir la foto.')
+      setError(t('photos.errors.uploadFailed'))
     } finally {
       setIsUploading(false)
     }
@@ -296,7 +307,7 @@ export function OnboardingPage() {
     try {
       await api.delete(`/profile/photos/${photoId}`)
     } catch {
-      setError('No se pudo eliminar la foto.')
+      setError(t('photos.errors.deleteFailed'))
     }
   }
 
@@ -308,7 +319,7 @@ export function OnboardingPage() {
     // fechas imposible y Descubrir se queda sin mostrar perfiles para
     // siempre, sin ningún aviso de por qué — mejor cortarlo acá.
     if (minAge > maxAge) {
-      setError('La edad mínima no puede ser mayor que la edad máxima.')
+      setError(t('done.errors.minAgeGreaterThanMax'))
       return
     }
 
@@ -341,7 +352,7 @@ export function OnboardingPage() {
       await api.put('/profile/me', payload)
       navigate('/discover')
     } catch {
-      setError('No se pudo guardar tu perfil. Intenta de nuevo.')
+      setError(t('done.errors.saveFailed'))
     } finally {
       setIsSubmitting(false)
     }
@@ -359,14 +370,14 @@ export function OnboardingPage() {
     const isRealDate =
       date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day
     if (!isRealDate) {
-      setBirthdateError('Ingresa una fecha válida.')
+      setBirthdateError(t('birthdate.errors.invalidDate'))
       return
     }
 
     const today = new Date()
     const minBirthdate = new Date(today.getFullYear() - 18, today.getMonth(), today.getDate())
     if (date > minBirthdate) {
-      setBirthdateError('Debes tener al menos 18 años para usar Latin-love.com.')
+      setBirthdateError(t('birthdate.errors.tooYoung'))
       return
     }
 
@@ -476,9 +487,9 @@ export function OnboardingPage() {
           {step === 'name' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-                ¿Como te llamas?
+                {t('name.title')}
               </h1>
-              <p className="mt-3 text-gray-700">Este será el nombre que aparecerá en tu perfil.</p>
+              <p className="mt-3 text-gray-700">{t('name.subtitle')}</p>
 
               <form
                 onSubmit={(event) => {
@@ -487,35 +498,35 @@ export function OnboardingPage() {
                 }}
                 className="mt-8 max-w-sm"
               >
-                <label className="block text-sm font-medium text-gray-700">Nombre completo</label>
+                <label className="block text-sm font-medium text-gray-700">{t('name.label')}</label>
                 <input
                   required
                   value={name}
                   onChange={(event) => setName(event.target.value)}
-                  placeholder="Escribe tu nombre"
+                  placeholder={t('name.placeholder')}
                   className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-brand-500 focus:outline-none"
                 />
                 <button
                   type="submit"
                   className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700"
                 >
-                  Continuar
+                  {t('common.continue')}
                 </button>
               </form>
             </>
           ) : step === 'birthdate' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-                ¿Cuándo naciste?
+                {t('birthdate.title')}
               </h1>
               <p className="mt-3 text-gray-700">
-                Tu edad aparecerá en tu perfil, pero tu fecha de nacimiento nunca será pública.
+                {t('birthdate.subtitle')}
               </p>
 
               <form onSubmit={handleBirthdateSubmit} className="mt-8 max-w-sm">
                 <div className="grid grid-cols-3 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">Día</label>
+                    <label className="block text-sm font-medium text-gray-700">{t('birthdate.day')}</label>
                     <input
                       required
                       type="number"
@@ -523,12 +534,12 @@ export function OnboardingPage() {
                       max={31}
                       value={birthDay}
                       onChange={(event) => setBirthDay(event.target.value)}
-                      placeholder="00"
+                      placeholder={t('birthdate.dayPlaceholder')}
                       className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-3 focus:border-brand-500 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">Mes</label>
+                    <label className="block text-sm font-medium text-gray-700">{t('birthdate.month')}</label>
                     <select
                       required
                       value={birthMonth}
@@ -536,17 +547,17 @@ export function OnboardingPage() {
                       className="mt-1 w-full rounded-lg border border-gray-300 px-2 py-3 focus:border-brand-500 focus:outline-none"
                     >
                       <option value="" disabled>
-                        Seleccionar
+                        {t('birthdate.selectMonth')}
                       </option>
                       {MONTHS.map((label, index) => (
                         <option key={label} value={index + 1}>
-                          {label}
+                          {t(`birthdate.months.${MONTH_KEYS[index]}`)}
                         </option>
                       ))}
                     </select>
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700">Año</label>
+                    <label className="block text-sm font-medium text-gray-700">{t('birthdate.year')}</label>
                     <input
                       required
                       type="number"
@@ -554,7 +565,7 @@ export function OnboardingPage() {
                       max={new Date().getFullYear()}
                       value={birthYear}
                       onChange={(event) => setBirthYear(event.target.value)}
-                      placeholder="00"
+                      placeholder={t('birthdate.yearPlaceholder')}
                       className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-3 focus:border-brand-500 focus:outline-none"
                     />
                   </div>
@@ -566,17 +577,17 @@ export function OnboardingPage() {
                   type="submit"
                   className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700"
                 >
-                  Continuar
+                  {t('common.continue')}
                 </button>
               </form>
             </>
           ) : step === 'location' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-                ¿Desde dónde estás?
+                {t('location.title')}
               </h1>
               <p className="mt-3 text-center text-gray-700">
-                Queremos ayudarte a descubrir personas de todo el mundo.
+                {t('location.subtitle')}
               </p>
 
               <form onSubmit={handleLocationSubmit} className="mx-auto mt-8 max-w-sm">
@@ -591,7 +602,7 @@ export function OnboardingPage() {
                       setCountryQuery(event.target.value)
                       setCountry(null)
                     }}
-                    placeholder={isLocating ? 'Detectando tu ubicación...' : 'Busca tu país'}
+                    placeholder={isLocating ? t('location.detecting') : t('location.searchPlaceholder')}
                     className="w-full rounded-lg border border-gray-300 py-3 pl-10 pr-4 focus:border-brand-500 focus:outline-none"
                   />
                   {!country && countryQuery.trim() && (
@@ -611,7 +622,7 @@ export function OnboardingPage() {
                         </li>
                       ))}
                       {searchCountries(countryQuery).length === 0 && (
-                        <li className="px-4 py-2 text-sm text-gray-400">Ningún país coincide.</li>
+                        <li className="px-4 py-2 text-sm text-gray-400">{t('location.noMatch')}</li>
                       )}
                     </ul>
                   )}
@@ -624,49 +635,49 @@ export function OnboardingPage() {
                   disabled={!country}
                   className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
-                  Continuar
+                  {t('common.continue')}
                 </button>
               </form>
             </>
           ) : step === 'about' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-                Cuéntanos un poco sobre ti.
+                {t('about.title')}
               </h1>
 
               <form onSubmit={handleAboutSubmit} className="mt-8 max-w-sm">
-                <p className="text-sm font-bold text-gray-900">Soy</p>
+                <p className="text-sm font-bold text-gray-900">{t('about.iAm')}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <PillButton label="Mujer" active={gender === 'FEMALE'} onClick={() => setGender('FEMALE')} />
-                  <PillButton label="Hombre" active={gender === 'MALE'} onClick={() => setGender('MALE')} />
-                  <PillButton label="Trans" active={gender === 'TRANS'} onClick={() => setGender('TRANS')} />
-                  <PillButton label="Otro" active={gender === 'OTHER'} onClick={() => setGender('OTHER')} />
+                  <PillButton label={t('about.genders.female')} active={gender === 'FEMALE'} onClick={() => setGender('FEMALE')} />
+                  <PillButton label={t('about.genders.male')} active={gender === 'MALE'} onClick={() => setGender('MALE')} />
+                  <PillButton label={t('about.genders.trans')} active={gender === 'TRANS'} onClick={() => setGender('TRANS')} />
+                  <PillButton label={t('about.genders.other')} active={gender === 'OTHER'} onClick={() => setGender('OTHER')} />
                 </div>
 
-                <p className="mt-6 text-sm font-bold text-gray-900">Estoy interesado/a en</p>
+                <p className="mt-6 text-sm font-bold text-gray-900">{t('about.interestedIn')}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <PillButton
-                    label="Mujer"
+                    label={t('about.genders.female')}
                     active={preferredGenders.length === 1 && preferredGenders[0] === 'FEMALE'}
                     onClick={() => setPreferredGenders(['FEMALE'])}
                   />
                   <PillButton
-                    label="Hombre"
+                    label={t('about.genders.male')}
                     active={preferredGenders.length === 1 && preferredGenders[0] === 'MALE'}
                     onClick={() => setPreferredGenders(['MALE'])}
                   />
                   <PillButton
-                    label="Trans"
+                    label={t('about.genders.trans')}
                     active={preferredGenders.length === 1 && preferredGenders[0] === 'TRANS'}
                     onClick={() => setPreferredGenders(['TRANS'])}
                   />
                   <PillButton
-                    label="Otro"
+                    label={t('about.genders.other')}
                     active={preferredGenders.length === 1 && preferredGenders[0] === 'OTHER'}
                     onClick={() => setPreferredGenders(['OTHER'])}
                   />
                   <PillButton
-                    label="Todos"
+                    label={t('about.genders.all')}
                     active={preferredGenders.length === 4}
                     onClick={() => setPreferredGenders(['MALE', 'FEMALE', 'TRANS', 'OTHER'])}
                   />
@@ -677,17 +688,17 @@ export function OnboardingPage() {
                   disabled={!gender || preferredGenders.length === 0}
                   className="mt-8 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
-                  Continuar
+                  {t('common.continue')}
                 </button>
               </form>
             </>
           ) : step === 'goals' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-                ¿Qué te gustaría encontrar?
+                {t('goals.title')}
               </h1>
               <p className="mt-3 text-gray-700">
-                Cuéntanos qué tipo de conexión estás buscando. Puedes elegir más de una.
+                {t('goals.subtitle')}
               </p>
 
               <form onSubmit={handleGoalsSubmit} className="mt-8">
@@ -709,21 +720,21 @@ export function OnboardingPage() {
                   disabled={intentions.length === 0}
                   className="mt-8 w-full max-w-sm rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
-                  Continuar
+                  {t('common.continue')}
                 </button>
               </form>
             </>
           ) : step === 'languages' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-                ¿Qué idiomas hablas?
+                {t('languages.title')}
               </h1>
               <p className="mt-3 text-gray-700">
-                No importa si tú y tu match hablan idiomas diferentes.
+                {t('languages.subtitle')}
               </p>
 
               <form onSubmit={handleLanguagesSubmit} className="mt-8 max-w-sm">
-                <label className="block text-sm font-medium text-gray-700">Idioma principal</label>
+                <label className="block text-sm font-medium text-gray-700">{t('languages.primaryLabel')}</label>
                 <select
                   required
                   value={primaryLanguage}
@@ -735,7 +746,7 @@ export function OnboardingPage() {
                   className="mt-1 w-full rounded-lg border border-gray-300 px-4 py-3 focus:border-brand-500 focus:outline-none"
                 >
                   <option value="" disabled>
-                    Selecciona tu idioma principal
+                    {t('languages.primaryPlaceholder')}
                   </option>
                   {LANGUAGES.map((language) => (
                     <option key={language.code} value={language.code}>
@@ -744,7 +755,7 @@ export function OnboardingPage() {
                   ))}
                 </select>
 
-                <p className="mt-6 text-sm font-bold text-gray-900">Otros idiomas</p>
+                <p className="mt-6 text-sm font-bold text-gray-900">{t('languages.otherLabel')}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {LANGUAGES.filter((language) => language.code !== primaryLanguage).map((language) => (
                     <PillButton
@@ -758,8 +769,8 @@ export function OnboardingPage() {
 
                 <div className="mt-6">
                   <TranslationTeaserCard
-                    title="Habla sin barreras"
-                    description="Nuestra IA puede traducir tus conversaciones en tiempo real para ayudarte a conectar con personas que hablan otro idioma."
+                    title={t('languages.teaserTitle')}
+                    description={t('languages.teaserDescription')}
                   />
                 </div>
 
@@ -768,17 +779,17 @@ export function OnboardingPage() {
                   disabled={!primaryLanguage}
                   className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
-                  Continuar
+                  {t('common.continue')}
                 </button>
               </form>
             </>
           ) : step === 'photos' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-                Muéstranos quién eres.
+                {t('photos.title')}
               </h1>
               <p className="mt-3 text-center text-gray-700">
-                Una buena foto puede ser el comienzo de una gran conversación.
+                {t('photos.subtitle')}
               </p>
 
               <form onSubmit={handlePhotosSubmit} className="mx-auto mt-8 max-w-sm">
@@ -816,9 +827,9 @@ export function OnboardingPage() {
                     +
                   </span>
                   <p className="mt-4 text-sm font-bold text-gray-900">
-                    {isUploading ? 'Subiendo...' : 'Arrastra tu foto o haz clic para elegirla'}
+                    {isUploading ? t('photos.uploading') : t('photos.dropInstructions')}
                   </p>
-                  <p className="mt-1 text-xs text-gray-500">JPG o PNG, hasta 10 MB.</p>
+                  <p className="mt-1 text-xs text-gray-500">{t('photos.formatHint')}</p>
                 </button>
                 <input
                   ref={fileInputRef}
@@ -828,12 +839,12 @@ export function OnboardingPage() {
                   className="hidden"
                 />
 
-                <p className="mt-6 text-sm font-bold text-gray-900">Recomendaciones</p>
+                <p className="mt-6 text-sm font-bold text-gray-900">{t('photos.recommendationsTitle')}</p>
                 <ul className="mt-2 list-none space-y-1 text-sm text-gray-600">
-                  <li>Adjunta unas 5 fotografías</li>
-                  <li>Tu rostro debe verse claramente.</li>
-                  <li>Evita fotos demasiado oscuras.</li>
-                  <li>Puedes agregar más fotos después.</li>
+                  <li>{t('photos.recommendations.count')}</li>
+                  <li>{t('photos.recommendations.faceVisible')}</li>
+                  <li>{t('photos.recommendations.avoidDark')}</li>
+                  <li>{t('photos.recommendations.addMoreLater')}</li>
                 </ul>
 
                 {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
@@ -843,17 +854,17 @@ export function OnboardingPage() {
                   disabled={photos.length === 0 || isUploading}
                   className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
-                  Continuar
+                  {t('common.continue')}
                 </button>
               </form>
             </>
           ) : step === 'bio' ? (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-                Cuéntanos algo sobre ti.
+                {t('bio.title')}
               </h1>
               <p className="mt-3 text-center text-gray-700">
-                Comparte algo que ayude a iniciar una conversación.
+                {t('bio.subtitle')}
               </p>
 
               <form onSubmit={handleBioSubmit} className="mx-auto mt-8 max-w-sm">
@@ -861,7 +872,7 @@ export function OnboardingPage() {
                   value={bio}
                   onChange={(event) => setBio(event.target.value)}
                   rows={4}
-                  placeholder="Déjanos una descripción que las demás personas puedan ver y conocer algo de ti ..."
+                  placeholder={t('bio.placeholder')}
                   className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm focus:border-brand-500 focus:outline-none"
                 />
 
@@ -870,18 +881,17 @@ export function OnboardingPage() {
                   disabled={isExtracting}
                   className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
-                  {isExtracting ? 'Analizando tu descripción...' : 'Continuar'}
+                  {isExtracting ? t('bio.analyzing') : t('common.continue')}
                 </button>
               </form>
             </>
           ) : (
             <>
               <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl">
-                ¡Ya estás listo para conectar 💕!
+                {t('done.title')}
               </h1>
               <p className="mt-3 text-center text-gray-700">
-                Tu perfil está listo. Ahora podemos empezar a descubrir personas que podrían
-                interesarte.
+                {t('done.subtitle')}
               </p>
 
               <form onSubmit={handleSubmit} className="mx-auto mt-8 max-w-sm">
@@ -912,10 +922,10 @@ export function OnboardingPage() {
                   disabled={isSubmitting}
                   className="mt-6 w-full rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
-                  {isSubmitting ? 'Guardando...' : 'Descubrir personas'}
+                  {isSubmitting ? t('done.saving') : t('done.submit')}
                 </button>
                 <p className="mt-3 text-center text-xs text-gray-400 italic">
-                  Te mostraremos personas con intereses en común, no promesas de compatibilidad.
+                  {t('done.disclaimer')}
                 </p>
               </form>
             </>
@@ -932,12 +942,12 @@ export function OnboardingPage() {
       </Link>
       <BackButton onClick={goBack} />
 
-      <h1 className="mt-8 text-2xl font-extrabold text-brand-600">Completa tu perfil</h1>
-      <p className="mt-1 text-gray-500">Esta información nos ayuda a encontrar tus mejores matches.</p>
+      <h1 className="mt-8 text-2xl font-extrabold text-brand-600">{t('rest.title')}</h1>
+      <p className="mt-1 text-gray-500">{t('rest.subtitle')}</p>
 
       <form onSubmit={handleRestSubmit} className="mt-6 flex flex-col gap-5">
         <div>
-          <label className="block text-sm font-medium text-gray-700">Tus gustos</label>
+          <label className="block text-sm font-medium text-gray-700">{t('rest.interestsLabel')}</label>
           <div className="mt-1">
             <InterestPicker
               interestIds={interestIds}
@@ -952,7 +962,7 @@ export function OnboardingPage() {
 
         <div className="grid grid-cols-3 gap-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Edad mín.</label>
+            <label className="block text-sm font-medium text-gray-700">{t('rest.minAgeLabel')}</label>
             <input
               type="number"
               min={18}
@@ -962,7 +972,7 @@ export function OnboardingPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Edad máx.</label>
+            <label className="block text-sm font-medium text-gray-700">{t('rest.maxAgeLabel')}</label>
             <input
               type="number"
               min={18}
@@ -972,7 +982,7 @@ export function OnboardingPage() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Distancia (km)</label>
+            <label className="block text-sm font-medium text-gray-700">{t('rest.distanceLabel')}</label>
             <input
               type="number"
               min={1}
@@ -987,7 +997,7 @@ export function OnboardingPage() {
           type="submit"
           className="rounded-lg bg-brand-500 px-4 py-3 font-semibold text-white hover:bg-brand-600"
         >
-          Continuar
+          {t('common.continue')}
         </button>
       </form>
     </div>
