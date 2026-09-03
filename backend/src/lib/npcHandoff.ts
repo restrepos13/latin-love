@@ -19,7 +19,7 @@ import { env } from "../config/env";
  */
 export async function enqueueHandoffIfNeeded(
   relationship: Pick<NpcRelationship, "id" | "npcUserId" | "realUserId">,
-  npcProfile: Pick<NpcProfile, "contactPhone" | "archetype">,
+  npcProfile: Pick<NpcProfile, "contactPhone" | "archetype" | "saraCharacterCode">,
   match: Pick<Match, "id">
 ): Promise<void> {
   try {
@@ -44,7 +44,11 @@ export async function enqueueHandoffIfNeeded(
     // existe). Cuando llegue el endpoint real, el adaptador que lo llame vive
     // en npcHandoffScheduler.ts, sin tocar cómo se arma esto.
     const payload = {
-      npc: { name: npcProfileRow?.name ?? null, archetype: npcProfile.archetype ?? null },
+      npc: {
+        name: npcProfileRow?.name ?? null,
+        archetype: npcProfile.archetype ?? null,
+        characterCode: npcProfile.saraCharacterCode ?? null,
+      },
       realUser: {
         id: relationship.realUserId,
         name: realProfile?.name ?? null,
@@ -83,7 +87,7 @@ export async function enqueueHandoffIfNeeded(
 // nos protege de un campo movido/renombrado por error entre las dos mitades
 // de este archivo.
 interface StoredHandoffPayload {
-  npc?: { name?: string | null; archetype?: string | null } | null;
+  npc?: { name?: string | null; archetype?: string | null; characterCode?: string | null } | null;
   realUser?: {
     id?: string | null;
     name?: string | null;
@@ -167,7 +171,12 @@ export function buildHandoffContract(
     ...(options?.test ? { test: true as const } : {}),
     created_at: handoff.createdAt.toISOString(),
     externalUserId: handoff.realUserId,
-    characterCode: handoff.npcUserId,
+    // El código de 8 dígitos que Sara asigna por personaje (ver
+    // NpcProfile.saraCharacterCode) — nunca handoff.npcUserId (nuestro cuid
+    // interno, que Sara ya rechazó una vez con "characterCode debe ser 8
+    // dígitos"). Vacío si el personaje todavía no tiene código asignado: eso
+    // debe fallar la entrega con un error claro, no adivinar un valor.
+    characterCode: payload.npc?.characterCode ?? "",
     npc: {
       external_id: handoff.npcUserId,
       name: payload.npc?.name ?? null,

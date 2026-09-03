@@ -157,6 +157,7 @@ const EMPTY_DRAFT: NpcDraft = {
   matchBehavior: 'FEATURED_MATCH',
   contactPhone: '',
   phoneTrustThreshold: 50,
+  saraCharacterCode: '',
 }
 
 function detailToDraft(detail: NpcDetail): NpcDraft {

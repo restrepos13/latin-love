@@ -139,6 +139,7 @@ function toNpcDetail(npcUser: NpcUserFull) {
     matchBehavior: npcUser.npcProfile?.matchBehavior ?? "DECORATIVE_REJECT",
     contactPhone: npcUser.npcProfile?.contactPhone ?? "",
     phoneTrustThreshold: npcUser.npcProfile?.phoneTrustThreshold ?? 50,
+    saraCharacterCode: npcUser.npcProfile?.saraCharacterCode ?? "",
     updatedAt: npcUser.npcProfile?.updatedAt ?? null,
   };
 }
@@ -950,6 +951,7 @@ router.post(
             // un número vacío que canSharePhone tendría que interpretar.
             contactPhone: input.contactPhone || null,
             phoneTrustThreshold: input.phoneTrustThreshold,
+            saraCharacterCode: input.saraCharacterCode || null,
           },
         },
       },
@@ -1018,6 +1020,7 @@ router.put(
           matchBehavior: input.matchBehavior,
           contactPhone: input.contactPhone || null,
           phoneTrustThreshold: input.phoneTrustThreshold,
+          saraCharacterCode: input.saraCharacterCode || null,
         },
       }),
     ]);

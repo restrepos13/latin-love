@@ -155,6 +155,20 @@ export function BehaviorTab({ draft, update }: TabProps) {
             presión. Si aún no llega al umbral y se lo piden, esquiva el tema con naturalidad.
           </p>
         </Field>
+
+        <Field label="Código de personaje en Sara">
+          <input
+            value={draft.saraCharacterCode}
+            onChange={(event) => update('saraCharacterCode', event.target.value)}
+            placeholder="47218306"
+            maxLength={8}
+            className={`${inputClass} mt-1`}
+          />
+          <p className="mt-1 text-xs text-gray-400">
+            Los 8 dígitos que el equipo de Sara le asigna a este personaje. Sin esto, el traspaso
+            de conversación de este personaje (cuando comparte su número) nunca puede entregarse.
+          </p>
+        </Field>
       </Section>
     </div>
   )

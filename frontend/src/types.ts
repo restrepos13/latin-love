@@ -344,7 +344,7 @@ export interface HandoffSummary {
 }
 
 export interface HandoffPayload {
-  npc: { name: string | null; archetype: string | null }
+  npc: { name: string | null; archetype: string | null; characterCode?: string | null }
   realUser: { id: string; name: string | null; city: string | null; country: string | null; primaryLanguage: string | null }
   contactPhoneShared: string | null
   trust: number
@@ -523,6 +523,9 @@ export interface NpcDetail {
   // (0-100) que hace falta. La confianza se lleva por persona, no por personaje.
   contactPhone: string
   phoneTrustThreshold: number
+  // Código de 8 dígitos que el equipo de Sara asigna a este personaje (ver
+  // backend/docs/sara-integration.md) — vacío si todavía no se lo han dado.
+  saraCharacterCode: string
   updatedAt: string | null
 }
 

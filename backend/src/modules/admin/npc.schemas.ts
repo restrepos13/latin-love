@@ -193,6 +193,15 @@ export const npcProfileSchema = z.object({
   // persona (ver NpcRelationship), así que este umbral se evalúa contra cada
   // conversación por separado.
   phoneTrustThreshold: z.coerce.number().int().min(0).max(100).default(50),
+  // Código de 8 dígitos que el equipo de Sara asigna a este personaje (ver
+  // docs/sara-integration.md) — nada que ver con nuestro id interno. Sin
+  // esto, el traspaso de este personaje nunca puede entregarse con éxito.
+  saraCharacterCode: z
+    .string()
+    .trim()
+    .regex(/^\d{8}$/, "Debe ser exactamente 8 dígitos")
+    .or(z.literal(""))
+    .default(""),
 });
 
 export type NpcProfileInput = z.infer<typeof npcProfileSchema>;

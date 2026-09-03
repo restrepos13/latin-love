@@ -13,7 +13,7 @@ describe("buildHandoffContract", () => {
     const contract = buildHandoffContract({
       ...BASE_ROW,
       payload: {
-        npc: { name: "María José", archetype: "La Romántica Clásica" },
+        npc: { name: "María José", archetype: "La Romántica Clásica", characterCode: "47218306" },
         realUser: { id: "real-user-id", name: "Andrés", city: "Bogotá", country: "Colombia", primaryLanguage: "es" },
         contactPhoneShared: "57 3108790168",
         trust: 45,
@@ -31,7 +31,7 @@ describe("buildHandoffContract", () => {
       handoff_id: "550e8400-e29b-41d4-a716-446655440000",
       created_at: "2026-09-02T14:00:00.000Z",
       externalUserId: "real-user-id",
-      characterCode: "npc-user-id",
+      characterCode: "47218306",
       npc: { external_id: "npc-user-id", name: "María José", archetype: "La Romántica Clásica" },
       user: {
         external_id: "real-user-id",
@@ -101,13 +101,28 @@ describe("buildHandoffContract", () => {
   });
 
   // Confirmado por prueba real de conectividad (2026-09-03): el endpoint de
-  // Sara exige estos dos campos en la raíz del contrato, con estos nombres
-  // exactos — además de (no en vez de) la forma anidada user.external_id/
-  // npc.external_id, que sigue existiendo por si otro consumidor la lee.
-  it("also stamps externalUserId/characterCode at the top level, mirroring user/npc external_id", () => {
+  // Sara exige externalUserId en la raíz del contrato, además de (no en vez
+  // de) la forma anidada user.external_id.
+  it("stamps externalUserId at the top level, mirroring user.external_id", () => {
     const contract = buildHandoffContract({ ...BASE_ROW, payload: {} });
     expect(contract.externalUserId).toBe("real-user-id");
-    expect(contract.characterCode).toBe("npc-user-id");
+  });
+
+  // characterCode NUNCA debe ser handoff.npcUserId (nuestro cuid interno) —
+  // Sara ya lo rechazó una vez con "characterCode debe ser 8 dígitos". Debe
+  // venir del código de 8 dígitos que Sara asigna por personaje
+  // (NpcProfile.saraCharacterCode, guardado en payload.npc.characterCode).
+  it("uses payload.npc.characterCode (Sara's assigned code) for the top-level characterCode, never the internal npcUserId", () => {
+    const withCode = buildHandoffContract({
+      ...BASE_ROW,
+      payload: { npc: { characterCode: "47218306" } },
+    });
+    expect(withCode.characterCode).toBe("47218306");
+
+    // Sin código asignado todavía: string vacío, no un valor inventado — que
+    // la entrega falle con un error claro es preferible a adivinar.
+    const withoutCode = buildHandoffContract({ ...BASE_ROW, payload: {} });
+    expect(withoutCode.characterCode).toBe("");
   });
 
   // La razón de existir de esta función: handoff_id debe ser el UUID aleatorio

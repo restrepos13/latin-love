@@ -40,6 +40,8 @@ export function HandoffsPage() {
   const [detailsById, setDetailsById] = useState<Record<string, HandoffDetail>>({})
   const [retryingId, setRetryingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [testingId, setTestingId] = useState<string | null>(null)
+  const [testResultById, setTestResultById] = useState<Record<string, { ok: boolean; message: string }>>({})
 
   function load() {
     setIsLoading(true)
@@ -70,6 +72,39 @@ export function HandoffsPage() {
         setError('No se pudo cargar el detalle de este traspaso.')
         setExpandedId(null)
       }
+    }
+  }
+
+  // A pedido del equipo de Sara, para probar la conexión sin esperar a que
+  // un personaje comparta su número de verdad — manda el mismo contrato,
+  // marcado "test": true, al webhook ya configurado. No toca el status/
+  // attempts/sentAt de la fila real (ver comentario en el endpoint).
+  async function sendTest(id: string) {
+    setTestingId(id)
+    setTestResultById((current) => {
+      const { [id]: _removed, ...rest } = current
+      return rest
+    })
+    try {
+      const { data } = await api.post<{ ok: true; conversationCode: string | null }>(
+        `/admin/handoffs/${id}/send-test`,
+      )
+      setTestResultById((current) => ({
+        ...current,
+        [id]: {
+          ok: true,
+          message: data.conversationCode
+            ? `Sara respondió OK — conversationCode: ${data.conversationCode}`
+            : 'Sara respondió OK (sin conversationCode en el body).',
+        },
+      }))
+    } catch (err) {
+      const message =
+        (err as { response?: { data?: { message?: string } } }).response?.data?.message ??
+        'No se pudo enviar la prueba.'
+      setTestResultById((current) => ({ ...current, [id]: { ok: false, message } }))
+    } finally {
+      setTestingId(null)
     }
   }
 
@@ -153,17 +188,37 @@ export function HandoffsPage() {
                     </p>
                     {handoff.error && <p className="mt-1 text-xs text-red-500">{handoff.error}</p>}
                   </div>
-                  {handoff.status === 'FAILED' && (
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    {handoff.status === 'FAILED' && (
+                      <button
+                        type="button"
+                        onClick={() => retry(handoff.id)}
+                        disabled={retryingId === handoff.id}
+                        className="text-xs font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50"
+                      >
+                        {retryingId === handoff.id ? 'Reintentando...' : 'Reintentar'}
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => retry(handoff.id)}
-                      disabled={retryingId === handoff.id}
-                      className="shrink-0 text-xs font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50"
+                      onClick={() => sendTest(handoff.id)}
+                      disabled={testingId === handoff.id}
+                      className="text-xs font-semibold text-gray-500 hover:text-gray-700 disabled:opacity-50"
                     >
-                      {retryingId === handoff.id ? 'Reintentando...' : 'Reintentar'}
+                      {testingId === handoff.id ? 'Enviando prueba...' : 'Enviar prueba'}
                     </button>
-                  )}
+                  </div>
                 </div>
+
+                {testResultById[handoff.id] && (
+                  <p
+                    className={`mt-2 text-xs ${
+                      testResultById[handoff.id].ok ? 'text-green-700' : 'text-red-600'
+                    }`}
+                  >
+                    {testResultById[handoff.id].message}
+                  </p>
+                )}
 
                 <button
                   type="button"

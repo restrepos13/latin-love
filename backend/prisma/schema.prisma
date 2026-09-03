@@ -449,6 +449,13 @@ model NpcProfile {
   // Confianza mínima (0-100) para estar dispuesto a darlo. Configurable por
   // personaje: uno reservado puede exigir 80 y otro más abierto 40.
   phoneTrustThreshold Int @default(50)
+  // Código de 8 dígitos que el equipo de Sara asigna a este personaje de su
+  // lado (ver docs/sara-integration.md) — nada que ver con nuestro `userId`
+  // interno (cuid). Sara lo exige como "characterCode" en la raíz del
+  // contrato de traspaso; sin este valor, el traspaso de este personaje
+  // nunca puede entregarse con éxito. Lo dan ellos, uno por personaje, no
+  // algo que generemos nosotros.
+  saraCharacterCode String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
