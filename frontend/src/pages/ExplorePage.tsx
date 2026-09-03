@@ -13,11 +13,9 @@ export function ExplorePage() {
   const [response, setResponse] = useState<ExploreResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
-  const [showAll, setShowAll] = useState(false)
 
   useEffect(() => {
     setIsLoading(true)
-    setShowAll(false)
     api
       .get<ExploreResponse>('/discovery/explore', { params: { intention: selectedCategory, page: 1 } })
       .then((res) => setResponse(res.data))
@@ -90,18 +88,7 @@ export function ExplorePage() {
           </div>
 
           <div className="mt-8">
-            <div className="flex items-center justify-between">
-              <p className="text-lg font-bold text-gray-900">Personas para {selectedOption.title.toLowerCase()}</p>
-              {response && response.items.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setShowAll((current) => !current)}
-                  className="text-sm font-semibold text-brand-600 hover:text-brand-700"
-                >
-                  {showAll ? '← Ver menos' : 'Ver todas →'}
-                </button>
-              )}
-            </div>
+            <p className="text-lg font-bold text-gray-900">Personas para {selectedOption.title.toLowerCase()}</p>
 
             {isLoading && <p className="mt-4 text-gray-500">Cargando...</p>}
             {!isLoading && response?.items.length === 0 && (
@@ -110,49 +97,31 @@ export function ExplorePage() {
 
             {!isLoading && response && response.items.length > 0 && (
               <>
-                {!showAll ? (
-                  <div className="mt-4 flex gap-4 overflow-x-auto pb-2">
-                    {response.items.map((item) => (
-                      <Link key={item.id} to={`/discover/${item.id}`} className="w-40 shrink-0">
-                        <ProfileCard
-                          className="aspect-[3/4] w-40"
-                          photos={item.photos}
-                          name={item.name}
-                          locationLabel={formatLocationLabel(item.country, item.city)}
-                          tags={[]}
-                        />
-                      </Link>
-                    ))}
-                  </div>
-                ) : (
-                  <>
-                    <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                      {response.items.map((item) => (
-                        <Link key={item.id} to={`/discover/${item.id}`}>
-                          <ProfileCard
-                            className="aspect-[3/4] w-full"
-                            photos={item.photos}
-                            name={item.name}
-                            locationLabel={formatLocationLabel(item.country, item.city)}
-                            tags={item.sharedInterests.slice(0, 2)}
-                          />
-                        </Link>
-                      ))}
-                    </div>
+                <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+                  {response.items.map((item) => (
+                    <Link key={item.id} to={`/discover/${item.id}`}>
+                      <ProfileCard
+                        className="aspect-[3/4] w-full"
+                        photos={item.photos}
+                        name={item.name}
+                        locationLabel={formatLocationLabel(item.country, item.city)}
+                        tags={item.sharedInterests.slice(0, 2)}
+                      />
+                    </Link>
+                  ))}
+                </div>
 
-                    {response.hasMore && (
-                      <div className="mt-6 flex justify-center">
-                        <button
-                          type="button"
-                          onClick={handleLoadMore}
-                          disabled={isLoadingMore}
-                          className="rounded-lg border border-gray-300 px-6 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
-                        >
-                          {isLoadingMore ? 'Cargando...' : 'Cargar más'}
-                        </button>
-                      </div>
-                    )}
-                  </>
+                {response.hasMore && (
+                  <div className="mt-6 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={handleLoadMore}
+                      disabled={isLoadingMore}
+                      className="rounded-lg border border-gray-300 px-6 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+                    >
+                      {isLoadingMore ? 'Cargando...' : 'Cargar más'}
+                    </button>
+                  </div>
                 )}
               </>
             )}

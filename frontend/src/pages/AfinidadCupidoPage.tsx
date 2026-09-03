@@ -264,13 +264,13 @@ export function AfinidadCupidoPage() {
                 Todavía no tenemos recomendaciones para ti. Vuelve a intentarlo más tarde.
               </p>
             ) : (
-              <div className="mt-6 flex gap-4 overflow-x-auto pb-2">
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {recommendations.items.map((card) => {
                   const photoUrl = primaryPhotoUrl(card.photos)
                   return (
                     <div
                       key={card.id}
-                      className="w-64 shrink-0 overflow-hidden rounded-2xl bg-white shadow-sm"
+                      className="overflow-hidden rounded-2xl bg-white shadow-sm"
                     >
                       <div className="relative aspect-[4/5] w-full bg-gray-100">
                         {photoUrl ? (

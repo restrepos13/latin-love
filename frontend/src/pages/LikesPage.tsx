@@ -129,7 +129,7 @@ export function LikesPage() {
                 <div key={item.id} className="flex flex-col items-center">
                   <Link to={`/discover/${item.id}`} className="w-full">
                     <ProfileCard
-                      className="aspect-[4/3] w-full"
+                      className="aspect-[3/4] w-full"
                       photos={item.photos}
                       name={item.name}
                       locationLabel={formatLocationLabel(item.country, item.city)}

@@ -130,7 +130,7 @@ export function ProfileDetailPage() {
         {profile && (
           <>
             <ProfileCard
-              className="mt-6 aspect-[4/3] w-full"
+              className="mt-6 aspect-[3/4] w-full"
               photos={profile.photos}
               name={profile.name}
               locationLabel={formatLocationLabel(profile.country, profile.city)}

@@ -17,12 +17,12 @@ function PlusIcon() {
 // historia" (no existe esa función): es un atajo directo a tu perfil.
 export function DiscoverAvatarRow({ candidates }: { candidates: Candidate[] }) {
   return (
-    <div className="flex gap-4 overflow-x-auto pb-1">
+    <div className="flex flex-wrap gap-4">
       <Link to="/profile" className="flex w-16 shrink-0 flex-col items-center gap-1.5">
         <span className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-dashed border-gray-300 text-gray-400 hover:border-brand-400 hover:text-brand-500">
           <PlusIcon />
         </span>
-        <span className="truncate text-xs text-gray-500">Tu perfil</span>
+        <span className="w-full truncate text-center text-xs text-gray-500">Tu perfil</span>
       </Link>
 
       {candidates.slice(0, MAX_AVATARS).map((candidate) => {
@@ -40,7 +40,11 @@ export function DiscoverAvatarRow({ candidates }: { candidates: Candidate[] }) {
                 <PhotoPlaceholder tone="rose" className="h-full w-full" />
               )}
             </span>
-            <span className="truncate text-xs text-gray-600">{candidate.name}</span>
+            {/* `w-full` es lo que de verdad hace que `truncate` recorte: sin
+                esto, el span (hijo de un flex-col con items-center, que no
+                estira a sus hijos) solo mide su propio contenido y un nombre
+                largo se derramaba fuera del círculo en vez de cortarse. */}
+            <span className="w-full truncate text-center text-xs text-gray-600">{candidate.name}</span>
           </Link>
         )
       })}
