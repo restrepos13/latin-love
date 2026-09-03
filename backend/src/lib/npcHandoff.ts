@@ -120,6 +120,13 @@ export interface ConversationHandoffV1 {
   // distinguir la primera prueba end-to-end de un evento real sin necesitar
   // un ambiente de staging aparte.
   test?: true;
+  // Alias planos de npc.external_id/user.external_id — confirmado por prueba
+  // de conectividad real (2026-09-03) que el endpoint de Sara los exige en
+  // la raíz del payload con estos nombres exactos ("handoff_id,
+  // externalUserId y characterCode son obligatorios"), además de (no en vez
+  // de) la forma anidada de abajo. Mismo valor, dos rutas de acceso.
+  externalUserId: string;
+  characterCode: string;
   npc: { external_id: string; name: string | null; archetype: string | null };
   user: {
     external_id: string;
@@ -159,6 +166,8 @@ export function buildHandoffContract(
     handoff_id: handoff.externalId,
     ...(options?.test ? { test: true as const } : {}),
     created_at: handoff.createdAt.toISOString(),
+    externalUserId: handoff.realUserId,
+    characterCode: handoff.npcUserId,
     npc: {
       external_id: handoff.npcUserId,
       name: payload.npc?.name ?? null,

@@ -30,6 +30,8 @@ describe("buildHandoffContract", () => {
       version: 1,
       handoff_id: "550e8400-e29b-41d4-a716-446655440000",
       created_at: "2026-09-02T14:00:00.000Z",
+      externalUserId: "real-user-id",
+      characterCode: "npc-user-id",
       npc: { external_id: "npc-user-id", name: "María José", archetype: "La Romántica Clásica" },
       user: {
         external_id: "real-user-id",
@@ -96,6 +98,16 @@ describe("buildHandoffContract", () => {
     });
     expect(contract.user.external_id).toBe("real-user-id");
     expect(contract.npc.external_id).toBe("npc-user-id");
+  });
+
+  // Confirmado por prueba real de conectividad (2026-09-03): el endpoint de
+  // Sara exige estos dos campos en la raíz del contrato, con estos nombres
+  // exactos — además de (no en vez de) la forma anidada user.external_id/
+  // npc.external_id, que sigue existiendo por si otro consumidor la lee.
+  it("also stamps externalUserId/characterCode at the top level, mirroring user/npc external_id", () => {
+    const contract = buildHandoffContract({ ...BASE_ROW, payload: {} });
+    expect(contract.externalUserId).toBe("real-user-id");
+    expect(contract.characterCode).toBe("npc-user-id");
   });
 
   // La razón de existir de esta función: handoff_id debe ser el UUID aleatorio

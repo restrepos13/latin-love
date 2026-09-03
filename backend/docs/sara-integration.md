@@ -37,6 +37,8 @@ Sara necesita para continuar.
   "version": 1,
   "handoff_id": "550e8400-e29b-41d4-a716-446655440000",
   "created_at": "2026-09-02T14:00:00.000Z",
+  "externalUserId": "cktx8c3d0000abcd9012mnop",
+  "characterCode": "cktx7a1b0000abcd5678wxyz",
   "npc": {
     "external_id": "cktx7a1b0000abcd5678wxyz",
     "name": "María José",
@@ -74,6 +76,8 @@ Sara necesita para continuar.
 | `handoff_id` | string | UUIDv4 — 36 caracteres, formato fijo (`xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx`). |
 | `test` | `true` \| ausente | Solo presente (siempre `true`) en un envío manual de prueba — ausente en cualquier evento real. |
 | `created_at` | string | ISO 8601 (`YYYY-MM-DDTHH:mm:ss.sssZ`). |
+| `externalUserId` | string | Mismo valor que `user.external_id` — alias en la raíz del payload, agregado a pedido de Sara. |
+| `characterCode` | string | Mismo valor que `npc.external_id` — alias en la raíz del payload, agregado a pedido de Sara. |
 | `npc.external_id` | string | ID interno permanente (formato cuid, ~25 caracteres alfanuméricos). Fijo para siempre por personaje, nunca se reutiliza. |
 | `npc.name` | string \| null | Sin tope máximo forzado hoy (en la práctica, nombre real corto). |
 | `npc.archetype` | string \| null | Máximo 60 caracteres. |
