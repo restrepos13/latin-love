@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AppShell } from '../components/AppShell'
 import { MatchModal } from '../components/MatchModal'
-import { MessageRequestModal } from '../components/MessageRequestModal'
 import { api } from '../lib/api'
 import { formatSmartTime } from '../lib/time'
 import type {
@@ -39,7 +38,6 @@ export function NotificationsPage() {
   const [page, setPage] = useState(1)
 
   const [activeMatch, setActiveMatch] = useState<Match | null>(null)
-  const [messageRequestTarget, setMessageRequestTarget] = useState<{ id: string; name: string } | null>(null)
   const [pendingLikeIds, setPendingLikeIds] = useState<Set<string>>(new Set())
   const [likedBackIds, setLikedBackIds] = useState<Set<string>>(new Set())
 
@@ -88,19 +86,11 @@ export function NotificationsPage() {
     if (notification.linkPath) navigate(notification.linkPath)
   }
 
+  // Solo la usan MATCH/PENDING_MATCH: linkPath para esos tipos apunta directo
+  // al chat del match (/matches/:id), a diferencia de "Ver Perfil" que lleva
+  // al perfil de la otra persona (ver handleViewProfile).
   async function handleSendMessage(notification: AppNotification) {
     await markRead(notification)
-    if (notification.type === 'RECOMMENDATION') {
-      const candidateId = idFromLinkPath(notification.linkPath)
-      if (!candidateId) return
-      try {
-        const { data } = await api.get<{ name: string }>(`/discovery/${candidateId}`)
-        setMessageRequestTarget({ id: candidateId, name: data.name })
-      } catch {
-        /* sin nombre confiable, mejor no abrir el modal con un placeholder raro */
-      }
-      return
-    }
     if (notification.linkPath) navigate(notification.linkPath)
   }
 
@@ -216,22 +206,13 @@ export function NotificationsPage() {
                   )}
 
                   {notification.type === 'RECOMMENDATION' && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => handleViewProfile(notification)}
-                        className="rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-900"
-                      >
-                        Ver Perfil
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSendMessage(notification)}
-                        className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
-                      >
-                        Enviar Mensaje
-                      </button>
-                    </>
+                    <button
+                      type="button"
+                      onClick={() => handleViewProfile(notification)}
+                      className="rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-900"
+                    >
+                      Ver Perfil
+                    </button>
                   )}
 
                   {(notification.type === 'MESSAGE' || notification.type === 'MESSAGE_REQUEST') && (
@@ -262,13 +243,6 @@ export function NotificationsPage() {
       </main>
 
       {activeMatch && <MatchModal match={activeMatch} onClose={() => setActiveMatch(null)} />}
-      {messageRequestTarget && (
-        <MessageRequestModal
-          targetUserId={messageRequestTarget.id}
-          targetName={messageRequestTarget.name}
-          onClose={() => setMessageRequestTarget(null)}
-        />
-      )}
     </AppShell>
   )
 }

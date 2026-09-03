@@ -5,9 +5,6 @@ import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
 import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
-import { detectViolation } from "../../lib/contentFilter";
-import { emitToUser } from "../../realtime/socket";
-import { createNotification } from "../notifications/notifications.service";
 import {
   affinityFromScore,
   createMatcher,
@@ -165,88 +162,6 @@ router.get(
       .filter((id) => !matchedIds.has(id) && !blockedIds.has(id));
 
     res.json(await buildLikesResponse(pendingIds, myProfile, page, affinity));
-  })
-);
-
-const messageRequestSchema = z.object({
-  toUserId: z.string().min(1),
-  body: z.string().trim().min(1).max(2000),
-});
-
-const VIOLATION_MESSAGE: Record<"phone_number" | "banned_word", string> = {
-  phone_number: "No se permite compartir números de teléfono ni otras apps de mensajería.",
-  banned_word: "El mensaje contiene contenido no permitido.",
-};
-
-// Solo se puede iniciar esto a alguien a quien ya le diste like (coincide con que el botón
-// "Escribir mensaje" solo vive en la pestaña "Tus Likes") — crea un Match en estado PENDING
-// (no ACTIVE, para no disparar el modal "¡Es un match!" antes de que sea mutuo de verdad) y
-// el primer mensaje. Ver chat.gateway.ts para la lógica que sube el match a ACTIVE cuando
-// la otra persona responde.
-router.post(
-  "/message-request",
-  requireAuth,
-  requireRole("USER"),
-  asyncHandler(async (req, res) => {
-    const { toUserId, body } = messageRequestSchema.parse(req.body);
-    const userId = req.userId as string;
-
-    if (toUserId === userId) throw new HttpError(400, "Cannot message yourself");
-
-    const violation = await detectViolation(body);
-    if (violation) throw new HttpError(400, VIOLATION_MESSAGE[violation]);
-
-    const myLike = await prisma.swipe.findUnique({
-      where: { fromUserId_toUserId: { fromUserId: userId, toUserId } },
-    });
-    if (!myLike || myLike.action !== "LIKE") {
-      throw new HttpError(400, "Debes darle like a esta persona antes de escribirle");
-    }
-
-    // Esta ruta era la puerta por la que un bot decorativo terminaba en un chat
-    // real: el único requisito era haberle dado like, y a un bot decorativo se
-    // le puede dar like sin problema (swipes.router.ts registra el like y encola
-    // su rechazo para más tarde). Sin este chequeo se creaba un Match PENDING
-    // con un perfil que nunca debió pasar de ser decorado.
-    //
-    // Un mensaje previo al match con el bot DESTACADO tampoco tiene sentido: él
-    // decide por su cuenta cuándo hacer match (npcSwipeScheduler.ts), así que se
-    // bloquean todos los NPC por igual, no solo los decorativos.
-    const target = await prisma.user.findUnique({ where: { id: toUserId }, select: { isNpc: true } });
-    if (target?.isNpc) {
-      throw new HttpError(400, "No puedes enviarle un mensaje a este perfil todavía");
-    }
-
-    const [userAId, userBId] = [userId, toUserId].sort();
-    const existing = await prisma.match.findUnique({ where: { userAId_userBId: { userAId, userBId } } });
-    if (existing?.status === "ACTIVE") {
-      throw new HttpError(400, "Ya tienes un match con esta persona, usa el chat normal");
-    }
-
-    const match = await prisma.match.upsert({
-      where: { userAId_userBId: { userAId, userBId } },
-      create: { userAId, userBId, status: "PENDING" },
-      update: {},
-    });
-
-    const message = await prisma.message.create({
-      data: { matchId: match.id, senderId: userId, body },
-    });
-
-    emitToUser(userId, "message:new", message);
-    emitToUser(toUserId, "message:new", message);
-    emitToUser(toUserId, "match:request", { matchId: match.id });
-
-    const senderProfile = await prisma.profile.findUnique({ where: { userId }, select: { name: true } });
-    void createNotification({
-      userId: toUserId,
-      type: "MESSAGE_REQUEST",
-      title: senderProfile?.name ?? "Nuevo mensaje",
-      body,
-      linkPath: `/matches/${match.id}`,
-    });
-
-    res.status(201).json({ matchId: match.id, message });
   })
 );
 

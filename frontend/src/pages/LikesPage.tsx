@@ -5,7 +5,6 @@ import { AppShell } from '../components/AppShell'
 import { ProfileCard } from '../components/ProfileCard'
 import { CupidArrowIcon } from '../components/icons'
 import { MatchModal } from '../components/MatchModal'
-import { MessageRequestModal } from '../components/MessageRequestModal'
 import { api } from '../lib/api'
 import { formatLocationLabel } from '../lib/location'
 import { AFFINITY_LABEL } from '../lib/affinity'
@@ -32,7 +31,6 @@ export function LikesPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [activeMatch, setActiveMatch] = useState<Match | null>(null)
-  const [messageTarget, setMessageTarget] = useState<{ id: string; name: string } | null>(null)
 
   useEffect(() => {
     setIsLoading(true)
@@ -139,7 +137,7 @@ export function LikesPage() {
                     />
                   </Link>
 
-                  {tab === 'received' ? (
+                  {tab === 'received' && (
                     <div className="mt-3 flex gap-4">
                       <button
                         type="button"
@@ -158,14 +156,6 @@ export function LikesPage() {
                         <CupidArrowIcon />
                       </button>
                     </div>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setMessageTarget({ id: item.id, name: item.name })}
-                      className="mt-3 w-full rounded-full bg-brand-700 px-6 py-3 font-semibold text-white hover:bg-brand-800"
-                    >
-                      Escribir mensaje
-                    </button>
                   )}
                 </div>
               ))}
@@ -189,16 +179,6 @@ export function LikesPage() {
 
       <AnimatePresence>
         {activeMatch && <MatchModal match={activeMatch} onClose={() => setActiveMatch(null)} />}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {messageTarget && (
-          <MessageRequestModal
-            targetUserId={messageTarget.id}
-            targetName={messageTarget.name}
-            onClose={() => setMessageTarget(null)}
-          />
-        )}
       </AnimatePresence>
     </AppShell>
   )
