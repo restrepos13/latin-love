@@ -10,6 +10,15 @@ export interface CreateNotificationInput {
   title: string;
   body: string;
   linkPath?: string;
+  // false para eventos que ya tienen su propio aviso en tiempo real y su
+  // propio indicador de "sin ver" (los mensajes de chat: MatchesPage.tsx
+  // lleva su propio unreadCount por match vía el socket message:new) — antes
+  // CADA mensaje generaba además una fila en Notificaciones y un toast
+  // idéntico, duplicando la misma información. Con persist:false se sigue
+  // mandando el push si la persona está desconectada (esa sí es la única
+  // forma real de que se entere si no tiene la app abierta), pero no se
+  // guarda en la lista ni se le suma al contador de la campanita.
+  persist?: boolean;
 }
 
 // Punto único para crear una notificación: la guarda, la manda por socket en
@@ -22,17 +31,18 @@ export interface CreateNotificationInput {
 // punto de disparo la llama con `void createNotification(...)` sin más.
 export async function createNotification(input: CreateNotificationInput): Promise<void> {
   try {
-    const notification = await prisma.notification.create({
-      data: {
-        userId: input.userId,
-        type: input.type,
-        title: input.title,
-        body: input.body,
-        linkPath: input.linkPath,
-      },
-    });
-
-    emitToUser(input.userId, "notification:new", notification);
+    if (input.persist !== false) {
+      const notification = await prisma.notification.create({
+        data: {
+          userId: input.userId,
+          type: input.type,
+          title: input.title,
+          body: input.body,
+          linkPath: input.linkPath,
+        },
+      });
+      emitToUser(input.userId, "notification:new", notification);
+    }
 
     if (isUserOnline(input.userId)) return;
 

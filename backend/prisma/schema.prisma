@@ -496,6 +496,14 @@ model NpcRelationship {
   // evita darlo dos veces.
   phoneSharedAt DateTime?
 
+  // Anula replyDelayMinMs/MaxMs de NpcProfile, pero solo para ESTA pareja
+  // (npc, persona real) — para poder darle a alguien puntual una cadencia más
+  // rápida sin tocar el ritmo normal del personaje para todos los demás.
+  // Ambas o ninguna: si solo una está puesta, se ignoran las dos y se usa el
+  // valor del personaje.
+  replyDelayMinMsOverride Int?
+  replyDelayMaxMsOverride Int?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

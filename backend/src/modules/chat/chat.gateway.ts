@@ -232,6 +232,11 @@ export function registerChatHandlers(io: SocketIOServer, socket: Socket) {
         // idioma de quien escribió, sin importar la preferencia de quien lee.
         body: message.translatedBody ?? body,
         linkPath: `/matches/${match.id}`,
+        // Mensajes.tsx ya lleva su propio contador de "sin leer" por match en
+        // tiempo real (ver message:new ahí) — sin esto, cada mensaje también
+        // aparecía como una fila más en Notificaciones, duplicando la misma
+        // información con un toast idéntico cada vez.
+        persist: false,
       });
 
       if (match.status === "PENDING") {

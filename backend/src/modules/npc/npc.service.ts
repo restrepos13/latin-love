@@ -1,5 +1,5 @@
 import { Server as SocketIOServer } from "socket.io";
-import type { Match, NpcReplyKind, Prisma } from "@prisma/client";
+import type { Match, NpcProfile, NpcRelationship, NpcReplyKind, Prisma } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { userRoom } from "../../realtime/socket";
 import { generateNpcReply, splitIntoMessageFragments, type NpcReplyTurn } from "../../lib/npcReply";
@@ -70,6 +70,21 @@ const ACTIVE_WINDOW_FACTOR = 0.5;
 const INACTIVE_WINDOW_FACTOR = 1.5;
 const MIN_DELAY_FLOOR_MS = 500;
 const MAX_DELAY_FLOOR_MS = 1000;
+
+// Override puntual por pareja (npc, persona real) — ver el comentario del
+// campo en schema.prisma. Ambas o ninguna: un solo campo puesto (no debería
+// pasar nunca desde el código, pero por si acaso una edición manual deja algo
+// a medias) cae de vuelta al ritmo normal del personaje en vez de arriesgar
+// una mitad de par sin sentido (ej. min=30s con max=6000ms del default).
+export function resolveBaseReplyDelayRange(
+  npcProfile: Pick<NpcProfile, "replyDelayMinMs" | "replyDelayMaxMs">,
+  relationship: Pick<NpcRelationship, "replyDelayMinMsOverride" | "replyDelayMaxMsOverride">
+): [number, number] {
+  if (relationship.replyDelayMinMsOverride != null && relationship.replyDelayMaxMsOverride != null) {
+    return [relationship.replyDelayMinMsOverride, relationship.replyDelayMaxMsOverride];
+  }
+  return [npcProfile.replyDelayMinMs, npcProfile.replyDelayMaxMs];
+}
 
 // Cada chronotype tiene su propia ventana activa (no es simplemente "lo opuesto"
 // del otro) — un night_owl responde rápido de madrugada, un early_bird responde
@@ -155,9 +170,19 @@ export async function scheduleNpcReplyIfApplicable(
     select: { country: true },
   });
   const chronotype = readChronotype(npcProfile.lifestyle);
+  // Override puntual por pareja (npc, persona real) — ver el comentario del
+  // campo en schema.prisma. El chronotype igual se le aplica encima: es
+  // "más rápido en general para esta persona", no "instantáneo sin importar
+  // la hora".
+  const relationship = await getOrCreateRelationship(otherUserId, recipientId);
+  const hasOverride =
+    relationship.replyDelayMinMsOverride != null && relationship.replyDelayMaxMsOverride != null;
+  const [baseMinMs, baseMaxMs] = hasOverride
+    ? [relationship.replyDelayMinMsOverride as number, relationship.replyDelayMaxMsOverride as number]
+    : [npcProfile.replyDelayMinMs, npcProfile.replyDelayMaxMs];
   const [adjustedMinMs, adjustedMaxMs] = applyChronotypeAdjustment(
-    npcProfile.replyDelayMinMs,
-    npcProfile.replyDelayMaxMs,
+    baseMinMs,
+    baseMaxMs,
     chronotype,
     getHourInCountry(npcCountryProfile?.country)
   );
@@ -304,6 +329,9 @@ export async function deliverNpcReply(
     title: npcName?.name ?? "Nuevo mensaje",
     body: replyBody,
     linkPath: `/matches/${match.id}`,
+    // Mismo motivo que chat.gateway.ts: Mensajes.tsx ya muestra esto como no
+    // leído por su cuenta, no hace falta duplicarlo en Notificaciones.
+    persist: false,
   });
 
   // Si acabó de entregar su número, se deja marcado: es el punto de no retorno

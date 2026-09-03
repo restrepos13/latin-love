@@ -1,8 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { applyChronotypeAdjustment } from "./npc.service";
+import { applyChronotypeAdjustment, resolveBaseReplyDelayRange } from "./npc.service";
 
 const BASE_MIN = 2000;
 const BASE_MAX = 6000;
+
+describe("resolveBaseReplyDelayRange", () => {
+  const npcProfile = { replyDelayMinMs: BASE_MIN, replyDelayMaxMs: BASE_MAX };
+
+  it("uses the character's normal range when no override is set", () => {
+    const relationship = { replyDelayMinMsOverride: null, replyDelayMaxMsOverride: null };
+    expect(resolveBaseReplyDelayRange(npcProfile, relationship)).toEqual([BASE_MIN, BASE_MAX]);
+  });
+
+  it("uses the per-relationship override when both fields are set", () => {
+    const relationship = { replyDelayMinMsOverride: 30_000, replyDelayMaxMsOverride: 300_000 };
+    expect(resolveBaseReplyDelayRange(npcProfile, relationship)).toEqual([30_000, 300_000]);
+  });
+
+  it("falls back to the character's range if only one override field is set", () => {
+    const onlyMin = { replyDelayMinMsOverride: 30_000, replyDelayMaxMsOverride: null };
+    const onlyMax = { replyDelayMinMsOverride: null, replyDelayMaxMsOverride: 300_000 };
+    expect(resolveBaseReplyDelayRange(npcProfile, onlyMin)).toEqual([BASE_MIN, BASE_MAX]);
+    expect(resolveBaseReplyDelayRange(npcProfile, onlyMax)).toEqual([BASE_MIN, BASE_MAX]);
+  });
+});
 
 describe("applyChronotypeAdjustment", () => {
   it("leaves the range unchanged for flexible at any hour", () => {
