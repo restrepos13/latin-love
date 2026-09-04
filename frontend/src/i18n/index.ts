@@ -37,11 +37,18 @@ export const RTL_LANGUAGES: readonly SupportedLanguage[] = ['ar', 'fa', 'ur', 'h
 export const NAMESPACES = ['common', 'landing', 'auth', 'legal', 'onboarding', 'discover', 'explore', 'likes', 'matches', 'profile', 'notifications', 'community', 'settingsHub'] as const
 
 void i18n
-  // Solo mira localStorage, nunca el idioma del navegador/SO — el mercado
-  // principal es LatAm y no queremos que a alguien con el celular en inglés
-  // (muy común aunque hable español) le aparezca la app en inglés sin haberlo
-  // pedido. Default real es español (fallbackLng) hasta que la persona elija
-  // explícitamente otra cosa con el botón.
+  // Nunca mira el idioma del navegador/SO — el mercado principal es LatAm y
+  // no queremos que a alguien con el celular en inglés (muy común aunque
+  // hable español) le aparezca la app en inglés sin haberlo pedido.
+  //
+  // localStorage manda siempre que exista (una elección explícita, del
+  // selector o ya detectada antes, nunca se pisa). Sin eso, mira la cookie
+  // `latinlove-geo-lang` que deja puesta middleware.ts (ver ese archivo) con
+  // una sugerencia según el país real de quien visita — se cachea de
+  // inmediato en localStorage (ver `caches` abajo), así que esa sugerencia
+  // corre una sola vez, en la primera visita. Sin cookie ni localStorage
+  // (geolocalización no disponible, ej. en local), cae a español
+  // (fallbackLng), el default de siempre.
   .use(LanguageDetector)
   // Backend perezoso: se llama solo para namespaces/idiomas que todavía no
   // están en `resources` de abajo — español nunca pasa por acá porque ya
@@ -77,9 +84,10 @@ void i18n
     defaultNS: 'common',
     partialBundledLanguages: true,
     detection: {
-      order: ['localStorage'],
+      order: ['localStorage', 'cookie'],
       caches: ['localStorage'],
       lookupLocalStorage: 'latinlove-language',
+      lookupCookie: 'latinlove-geo-lang',
     },
     interpolation: { escapeValue: false },
     returnEmptyString: false,
