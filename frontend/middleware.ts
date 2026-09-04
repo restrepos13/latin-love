@@ -1,5 +1,5 @@
 import { geolocation, next } from '@vercel/functions'
-import { languageForCountry } from './src/lib/geoLanguageMap.ts'
+import { languageForCountry } from './src/lib/geoLanguageMap'
 
 // Corre en el edge de Vercel, antes de que la SPA cargue — es el único lugar
 // donde existe la ubicación real de quien visita (el navegador nunca la
