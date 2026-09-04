@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "اكتشف",
+    "filters": "⚙️ الفلاتر",
+    "heading": "✨ مين ممكن يعجبك النهاردة؟",
+    "subheading": "كيوبيد لقالك ناس جداد."
+  },
+  "translationTeaser": {
+    "title": "اتكلم من غير ما تقلق على اللغة.",
+    "description": "لما تعملوا ماتش، الذكاء الاصطناعي بتاعنا بيترجم الكلام فورًا."
+  },
+  "deck": {
+    "searching": "بندور على ناس...",
+    "loadError": "معرفناش نحمّل البروفايلات.",
+    "retry": "جرب تاني",
+    "empty": "مفيش بروفايلات تانية دلوقتي",
+    "passAria": "باس",
+    "likeAria": "لايك"
+  },
+  "card": {
+    "noPhoto": "مفيش صورة",
+    "prevPhoto": "الصورة اللي فاتت",
+    "nextPhoto": "الصورة اللي جاية",
+    "likeStamp": "لايك",
+    "nopeStamp": "لأ",
+    "tapHint": "دوس على الصورة عشان تشوف البروفايل كامل"
+  },
+  "avatarRow": {
+    "yourProfile": "بروفايلك"
+  },
+  "nextInQueue": {
+    "title": "الجايين بعد كده",
+    "sharedCount": "{{count}} حاجة مشتركة"
+  },
+  "whyYouSeeThis": {
+    "title": "ليه بتشوف الشخص ده؟",
+    "commonInterests": "عندكوا حاجات مشتركة",
+    "similarGoal": "بيدوروا على حاجة شبه بعض:",
+    "sharedLanguage": "بتتكلموا لغة مشتركة:",
+    "nothingInCommon": "لسه معندكوش حاجات كتير مشتركة على حسب البروفايلات، بس ده مش معناه مفيش قرب!"
+  },
+  "filters": {
+    "eyebrow": "فلاتر متقدمة",
+    "title": "اتصالك المثالي",
+    "close": "قفل",
+    "loading": "بيحمّل...",
+    "ageRange": "الفئة العمرية",
+    "gender": "النوع",
+    "lookingFor": "بدور على",
+    "selectOption": "اختار خيار",
+    "verifiedOnly": "وريني بس البروفايلات الموثقة",
+    "saving": "بيتحفظ...",
+    "submit": "شوف البروفايلات المناسبة",
+    "genders": {
+      "women": "بنات",
+      "men": "شباب",
+      "both": "الاتنين",
+      "all": "الكل"
+    },
+    "errors": {
+      "loadFailed": "معرفناش نحمّل تفضيلاتك الحالية.",
+      "saveFailed": "معرفناش نحفظ الفلاتر. جرب تاني."
+    }
+  },
+  "ageSlider": {
+    "minAge": "أصغر سن",
+    "maxAge": "أكبر سن"
+  },
+  "matchModal": {
+    "title": "ماتش!",
+    "mutualLike": "انت و {{name}} عجبتوا بعض.",
+    "you": "انت",
+    "sendMessage": "ابعت رسالة",
+    "keepExploring": "كمل استكشاف"
+  }
+}

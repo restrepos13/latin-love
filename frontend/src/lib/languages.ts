@@ -40,4 +40,12 @@ export const LANGUAGES: Language[] = [
   // (Farsi/Irán) a pedido explícito, no un dialecto fusionado.
   { code: 'prs', name: 'دری', spanishName: 'Dari', flag: '🇦🇫' },
   { code: 'pa', name: 'ਪੰਜਾਬੀ', spanishName: 'Panyabí', flag: '🇮🇳' },
+  { code: 'ru', name: 'Русский', spanishName: 'Ruso', flag: '🇷🇺' },
+  { code: 'ja', name: '日本語', spanishName: 'Japonés', flag: '🇯🇵' },
+  { code: 'ko', name: '한국어', spanishName: 'Coreano', flag: '🇰🇷' },
+  { code: 'te', name: 'తెలుగు', spanishName: 'Telugu', flag: '🇮🇳' },
+  // ISO 639-3 — árabe egipcio, deliberadamente separado de "ar" (árabe
+  // estándar) a pedido explícito: vocabulario/tono cotidiano distinto,
+  // mismo criterio que ckb/prs con sus idiomas "madre".
+  { code: 'arz', name: 'مصرى', spanishName: 'Árabe egipcio', flag: '🇪🇬' },
 ]

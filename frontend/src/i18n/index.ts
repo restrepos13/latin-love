@@ -25,14 +25,14 @@ import esNotifications from './locales/es/notifications.json'
 import esCommunity from './locales/es/community.json'
 import esSettingsHub from './locales/es/settingsHub.json'
 
-export const SUPPORTED_LANGUAGES = ['es', 'en', 'fr', 'ar', 'hi', 'fa', 'ur', 'bn', 'tr', 'id', 'he', 'ps', 'ta', 'th', 'vi', 'ckb', 'prs', 'pa'] as const
+export const SUPPORTED_LANGUAGES = ['es', 'en', 'fr', 'ar', 'hi', 'fa', 'ur', 'bn', 'tr', 'id', 'he', 'ps', 'ta', 'th', 'vi', 'ckb', 'prs', 'pa', 'ru', 'ja', 'ko', 'te', 'arz'] as const
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]
 
 // Idiomas que se leen de derecha a izquierda — controla el atributo dir del
 // documento (ver el listener languageChanged más abajo), no la traducción en
-// sí. Sorani (ckb) y Dari (prs) usan escritura árabe/persa, por eso van acá
-// aunque no tengan código ISO 639-1 propio.
-export const RTL_LANGUAGES: readonly SupportedLanguage[] = ['ar', 'fa', 'ur', 'he', 'ps', 'ckb', 'prs']
+// sí. Sorani (ckb), Dari (prs) y árabe egipcio (arz) usan escritura
+// árabe/persa, por eso van acá aunque no tengan código ISO 639-1 propio.
+export const RTL_LANGUAGES: readonly SupportedLanguage[] = ['ar', 'fa', 'ur', 'he', 'ps', 'ckb', 'prs', 'arz']
 
 export const NAMESPACES = ['common', 'landing', 'auth', 'legal', 'onboarding', 'discover', 'explore', 'likes', 'matches', 'profile', 'notifications', 'community', 'settingsHub'] as const
 

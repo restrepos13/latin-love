@@ -1,0 +1,34 @@
+{
+  "title": "المجتمع",
+  "you": "انت",
+  "composer": {
+    "newPost": "بوست جديد",
+    "placeholder": "بتفكر في إيه...",
+    "questionLabel": "سؤالك",
+    "questionPlaceholder": "عايز تسأل إيه؟",
+    "answerLabel": "ردك",
+    "answerPlaceholder": "شارك ردك",
+    "cancel": "إلغاء",
+    "publishing": "بينشر...",
+    "publish": "انشر"
+  },
+  "loading": "بيحمّل...",
+  "emptyState": "لسه مفيش بوستات. يلا كون أول واحد!",
+  "post": {
+    "moreOptions": "خيارات تانية",
+    "noOptions": "مفيش خيارات",
+    "save": "احفظ"
+  },
+  "actions": {
+    "delete": "امسح"
+  },
+  "comments": {
+    "loading": "بيحمّل الكومنتات...",
+    "empty": "كون أول واحد يكتب كومنت.",
+    "replyPlaceholder": "اكتب رد...",
+    "send": "ابعت"
+  },
+  "pagination": {
+    "loadMore": "حمّل أكتر"
+  }
+}

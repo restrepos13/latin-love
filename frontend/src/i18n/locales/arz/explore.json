@@ -1,0 +1,46 @@
+{
+  "title": "استكشف",
+  "hero": {
+    "eyebrow": "عالمك من الاتصالات",
+    "title": "لاقي الشخص اللي بتدور عليه،",
+    "titleHighlight": "لأي سبب مهم عندك دلوقتي.",
+    "subtitle": "مجتمع واحد عشان تحب، تعمل صحاب، تشارك خطط، أو تفتح فرص."
+  },
+  "categories": {
+    "heading": "✨ بتدور على أنهي نوع اتصال النهاردة؟",
+    "options": {
+      "RELATIONSHIP": { "title": "حب", "description": "مواعدة وعلاقات بنية جدية" },
+      "CASUAL": { "title": "صداقة", "description": "ناس تتكلم معاهم وتشارك" },
+      "NEW_EXPERIENCES": { "title": "خطط", "description": "أنشطة ورحلات وفعاليات" },
+      "INTERCULTURAL": { "title": "شغل", "description": "تواصل ومشاريع شغل" }
+    }
+  },
+  "results": {
+    "heading": "ناس عشان {{category}}",
+    "loading": "بيحمّل...",
+    "empty": "لسه مفيش حد في القسم ده.",
+    "loadMore": "حمّل أكتر",
+    "loadMoreLoading": "بيحمّل..."
+  },
+  "profileDetail": {
+    "back": "رجوع",
+    "title": "تفاصيل البروفايل",
+    "moreOptions": "خيارات تانية",
+    "report": "بلّغ",
+    "block": "احظر",
+    "blockConfirm": "تحظر {{name}}؟ مش هتقدروا تشوفوا بعض تاني.",
+    "loading": "بيحمّل البروفايل...",
+    "loadError": "معرفناش نحمّل البروفايل ده.",
+    "about": "عني",
+    "languages": "اللغات",
+    "lookingFor": "بيدور على إيه",
+    "pass": "باس",
+    "like": "لايك"
+  },
+  "profileCard": {
+    "noPhoto": "مفيش صورة",
+    "previousPhoto": "الصورة اللي فاتت",
+    "nextPhoto": "الصورة اللي جاية",
+    "affinity": "توافق {{label}} ❤️"
+  }
+}

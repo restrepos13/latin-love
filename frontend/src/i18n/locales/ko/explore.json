@@ -1,0 +1,46 @@
+{
+  "title": "탐색",
+  "hero": {
+    "eyebrow": "당신의 인연 세계",
+    "title": "찾고 있는 사람을,",
+    "titleHighlight": "지금 중요한 이유로 만나보세요.",
+    "subtitle": "사랑, 우정, 계획 공유, 새로운 기회까지 — 하나의 커뮤니티에서 모두 가능해요."
+  },
+  "categories": {
+    "heading": "✨ 오늘은 어떤 만남을 찾고 계세요?",
+    "options": {
+      "RELATIONSHIP": { "title": "사랑", "description": "진지한 만남과 연애" },
+      "CASUAL": { "title": "우정", "description": "대화하고 함께할 사람들" },
+      "NEW_EXPERIENCES": { "title": "계획", "description": "액티비티, 여행, 이벤트" },
+      "INTERCULTURAL": { "title": "비즈니스", "description": "인맥과 프로젝트 협업" }
+    }
+  },
+  "results": {
+    "heading": "{{category}}를 위한 사람들",
+    "loading": "불러오는 중...",
+    "empty": "아직 이 카테고리에는 아무도 없어요.",
+    "loadMore": "더 보기",
+    "loadMoreLoading": "불러오는 중..."
+  },
+  "profileDetail": {
+    "back": "뒤로",
+    "title": "프로필 상세",
+    "moreOptions": "더 보기",
+    "report": "신고",
+    "block": "차단",
+    "blockConfirm": "{{name}}님을 차단할까요? 서로 다시 볼 수 없게 돼요.",
+    "loading": "프로필을 불러오는 중...",
+    "loadError": "이 프로필을 불러오지 못했어요.",
+    "about": "소개",
+    "languages": "사용 언어",
+    "lookingFor": "찾는 것",
+    "pass": "패스",
+    "like": "좋아요"
+  },
+  "profileCard": {
+    "noPhoto": "사진 없음",
+    "previousPhoto": "이전 사진",
+    "nextPhoto": "다음 사진",
+    "affinity": "궁합 {{label}} ❤️"
+  }
+}

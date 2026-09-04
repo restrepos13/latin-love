@@ -1,0 +1,55 @@
+{
+  "common": {
+    "backToHome": "홈으로 돌아가기",
+    "lastUpdated": "마지막 업데이트: {{date}}"
+  },
+  "terms": {
+    "title": "이용약관"
+  },
+  "termsModal": {
+    "acceptCheckbox": "이용약관을 읽었으며 이에 동의합니다.",
+    "scrollPrompt": "계속하려면 끝까지 스크롤하세요",
+    "continue": "계속하기",
+    "saving": "저장하는 중...",
+    "errors": {
+      "saveFailed": "동의 내용을 저장하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요."
+    }
+  },
+  "cookies": {
+    "title": "쿠키 정책",
+    "intro": "Latin-love.com은 앱이 작동하는 데 반드시 필요한 쿠키 하나만 사용해요. 분석, 광고, 제3자 추적용 쿠키는 사용하지 않아요.",
+    "table": {
+      "cookieHeader": "쿠키",
+      "purposeHeader": "용도",
+      "durationHeader": "유효 기간",
+      "refreshTokenPurpose": "비밀번호를 다시 입력하지 않아도 로그인 상태를 유지해 줘요.",
+      "refreshTokenDuration": "7일 (내부 팀 계정은 1일)"
+    },
+    "footer": "이 쿠키는 서버 전용 읽기 전용이라 브라우저의 어떤 스크립트도 읽을 수 없고, 오직 사용자의 브라우저와 저희 서버 사이에서만 오가며 제3자와 절대 공유되지 않아요. 서비스 작동에 반드시 필요하기 때문에 로그아웃하지 않고는 비활성화할 수 없어요."
+  },
+  "privacy": {
+    "title": "개인정보 처리방침",
+    "intro": "법률 자문을 받아 개인정보 처리방침을 마무리하고 있어요. 어떤 데이터를 어떤 법적 근거로 처리하는지 정확하게 담고 싶어서, 나중에 수정해야 할 임시 문서를 올리지 않으려고 해요.",
+    "meanwhile": {
+      "title": "그동안에는",
+      "deleteAccount": {
+        "before": "언제든지",
+        "linkText": "설정",
+        "after": "에서 계정과 모든 데이터를 삭제할 수 있어요. 삭제는 즉시 이루어지며 되돌릴 수 없어요."
+      },
+      "contact": {
+        "before": "데이터 확인, 수정, 내보내기를 원하시면 이 주소로 문의해 주세요"
+      },
+      "termsLink": {
+        "before": "",
+        "linkText": "이용약관",
+        "after": "에 서비스 이용 규칙이 이미 안내되어 있어요."
+      }
+    }
+  },
+  "cookieBanner": {
+    "message": "로그인 상태를 유지하기 위해 필수 쿠키 하나를 사용해요. 추적이나 광고용 쿠키는 사용하지 않아요.",
+    "linkText": "쿠키 정책",
+    "dismiss": "확인했어요"
+  }
+}

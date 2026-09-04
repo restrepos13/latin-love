@@ -1,0 +1,56 @@
+{
+  "title": "الرسايل",
+  "pendingBadge": "لسه معلق",
+  "list": {
+    "loading": "بيحمّل...",
+    "empty": "لسه معملتش ماتشات. كمل استكشاف!"
+  },
+  "emptyState": {
+    "title": "اختار محادثة",
+    "subtitle": "اختار ماتش من القايمة عشان تشوف الرسايل هنا."
+  },
+  "conversationGone": "المحادثة دي مبقتش متاحة.",
+  "header": {
+    "back": "رجوع للرسايل",
+    "viewProfile": "شوف بروفايل {{name}}",
+    "moreOptions": "خيارات تانية",
+    "report": "بلّغ",
+    "block": "احظر",
+    "confirmBlock": "تحظر {{name}}؟ مش هتقدروا تشوفوا بعض تاني."
+  },
+  "autoTranslateBanner": {
+    "prefix": "الترجمة الأوتوماتيكية مقفولة.",
+    "linkText": "شغّلها من اللغة والترجمة",
+    "suffix": "عشان تقرا الرسايل بلغتك."
+  },
+  "chat": {
+    "reconnecting": "بيتصل تاني...",
+    "loadingOlder": "بيحمّل...",
+    "loadOlderMessages": "حمّل الرسايل الأقدم",
+    "viewTranslation": "شوف الترجمة",
+    "viewOriginal": "شوف النص الأصلي",
+    "historyLoadError": "معرفناش نحمّل الرسايل الأقدم.",
+    "retry": "جرب تاني",
+    "typing": "بيكتب...",
+    "inputPlaceholder": "اكتب رسالة...",
+    "sending": "بيتبعت...",
+    "send": "ابعت",
+    "errors": {
+      "sendTimeout": "معرفناش نتأكد إن الرسالة اتبعتت — اتأكد من النت. الرسالة لسه في صندوق الكتابة.",
+      "bannedContent": "مش مسموح تشارك أرقام تليفونات ولا تطبيقات رسايل تانية.",
+      "tooLong": "الرسالة دي طويلة قوي.",
+      "rateLimited": "بتبعت رسايل بسرعة قوي — استنى شوية ثواني.",
+      "generic": "معرفناش نبعت الرسالة."
+    }
+  },
+  "report": {
+    "submittedTitle": "البلاغ اتبعت",
+    "submittedMessage": "شكرًا، المشرف هيراجعه.",
+    "close": "قفل",
+    "title": "بلّغ عن {{name}}",
+    "placeholder": "قولنا حصل إيه...",
+    "cancel": "إلغاء",
+    "submitting": "بيتبعت...",
+    "submit": "بلّغ"
+  }
+}

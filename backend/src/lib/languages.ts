@@ -32,6 +32,13 @@ export const LANGUAGES: Language[] = [
   // (Farsi/Irán): a pedido explícito, no un dialecto fusionado.
   { code: "prs", name: "دری" },
   { code: "pa", name: "ਪੰਜਾਬੀ" },
+  { code: "ru", name: "Русский" },
+  { code: "ja", name: "日本語" },
+  { code: "ko", name: "한국어" },
+  { code: "te", name: "తెలుగు" },
+  // ISO 639-3 — árabe egipcio, separado de "ar" a pedido explícito, mismo
+  // criterio que ckb/prs.
+  { code: "arz", name: "مصرى" },
 ];
 
 const LANGUAGE_CODES = new Set(LANGUAGES.map((l) => l.code));

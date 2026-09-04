@@ -1,0 +1,34 @@
+{
+  "title": "Сообщество",
+  "you": "Ты",
+  "composer": {
+    "newPost": "Новая публикация",
+    "placeholder": "О чём ты думаешь...",
+    "questionLabel": "Твой вопрос",
+    "questionPlaceholder": "Что ты хочешь спросить?",
+    "answerLabel": "Твой ответ",
+    "answerPlaceholder": "Поделись своим ответом",
+    "cancel": "Отмена",
+    "publishing": "Публикуем...",
+    "publish": "Опубликовать"
+  },
+  "loading": "Загружаем...",
+  "emptyState": "Пока нет публикаций. Стань первым!",
+  "post": {
+    "moreOptions": "Ещё варианты",
+    "noOptions": "Нет доступных действий",
+    "save": "Сохранить"
+  },
+  "actions": {
+    "delete": "Удалить"
+  },
+  "comments": {
+    "loading": "Загружаем комментарии...",
+    "empty": "Стань первым, кто оставит комментарий.",
+    "replyPlaceholder": "Напиши ответ...",
+    "send": "Отправить"
+  },
+  "pagination": {
+    "loadMore": "Показать ещё"
+  }
+}

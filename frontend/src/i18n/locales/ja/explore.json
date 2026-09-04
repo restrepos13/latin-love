@@ -1,0 +1,46 @@
+{
+  "title": "探す",
+  "hero": {
+    "eyebrow": "あなたのつながりの世界",
+    "title": "探している人を見つけよう、",
+    "titleHighlight": "今日、大切な理由で。",
+    "subtitle": "恋をする、友達を作る、予定をシェアする、チャンスを生み出す — すべてがひとつのコミュニティで。"
+  },
+  "categories": {
+    "heading": "✨ 今日はどんなつながりを探していますか?",
+    "options": {
+      "RELATIONSHIP": { "title": "恋愛", "description": "真剣な出会いと交際" },
+      "CASUAL": { "title": "友情", "description": "話したり、時間を共有できる人" },
+      "NEW_EXPERIENCES": { "title": "予定", "description": "アクティビティ、旅行、イベント" },
+      "INTERCULTURAL": { "title": "ビジネス", "description": "人脈やビジネスプロジェクト" }
+    }
+  },
+  "results": {
+    "heading": "{{category}}のための人たち",
+    "loading": "読み込み中...",
+    "empty": "このカテゴリーにはまだ誰もいません。",
+    "loadMore": "もっと見る",
+    "loadMoreLoading": "読み込み中..."
+  },
+  "profileDetail": {
+    "back": "戻る",
+    "title": "プロフィール詳細",
+    "moreOptions": "その他のオプション",
+    "report": "通報",
+    "block": "ブロック",
+    "blockConfirm": "{{name}}さんをブロックしますか?お互いに表示されなくなります。",
+    "loading": "プロフィールを読み込み中...",
+    "loadError": "このプロフィールを読み込めませんでした。",
+    "about": "自己紹介",
+    "languages": "言語",
+    "lookingFor": "探しているもの",
+    "pass": "パス",
+    "like": "いいね"
+  },
+  "profileCard": {
+    "noPhoto": "写真なし",
+    "previousPhoto": "前の写真",
+    "nextPhoto": "次の写真",
+    "affinity": "相性 {{label}} ❤️"
+  }
+}

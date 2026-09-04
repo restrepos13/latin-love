@@ -1,0 +1,75 @@
+{
+  "loading": "ప్రొఫైల్ లోడ్ అవుతోంది...",
+  "back": "వెనక్కి",
+  "genders": {
+    "female": "ఆడ",
+    "male": "మగ",
+    "trans": "ట్రాన్స్",
+    "other": "వేరే"
+  },
+  "orientations": {
+    "heterosexual": "హెటిరోసెక్సువల్",
+    "homosexual": "హోమోసెక్సువల్",
+    "bisexual": "బైసెక్సువల్",
+    "other": "వేరే"
+  },
+  "completeness": {
+    "onePhotoMore": "100%కు చేరుకోవడానికి ఇంకో ఫోటో యాడ్ చెయ్యి.",
+    "morePhotos": "100%కు చేరుకోవడానికి ఇంకో {{count}} ఫోటోలు యాడ్ చెయ్యి.",
+    "bio": "100%కు చేరుకోవడానికి నీ గురించి ఏదైనా రాయి.",
+    "interests": "100%కు చేరుకోవడానికి నీ ఇష్టాలు యాడ్ చెయ్యి.",
+    "language": "100%కు చేరుకోవడానికి నీ ప్రధాన లాంగ్వేజ్ చెప్పు.",
+    "intentions": "100%కు చేరుకోవడానికి నువ్వు ఏం వెతుకుతున్నావో చెప్పు.",
+    "city": "100%కు చేరుకోవడానికి నీ సిటీ యాడ్ చెయ్యి."
+  },
+  "errors": {
+    "loadFailed": "నీ ప్రొఫైల్ లోడ్ కాలేదు.",
+    "geolocationUnsupported": "నీ బ్రౌజర్ జియోలొకేషన్‌ను సపోర్ట్ చేయదు.",
+    "locationFailed": "నీ లొకేషన్ తీసుకోలేకపోయాం (దాని లేకుండా కూడా కంటిన్యూ చేయొచ్చు).",
+    "photoUploadFailed": "ఫోటో అప్‌లోడ్ కాలేదు.",
+    "photoDeleteFailed": "ఫోటో డిలీట్ కాలేదు.",
+    "photoNoFaceWarning": "ఈ ఫోటోలో క్లియర్‌గా ఒక ముఖం కనిపించలేదు, కానీ దీన్ని అలాగే సేవ్ చేశాం.",
+    "ageRange": "మినిమమ్ ఏజ్ మ్యాక్సిమమ్ ఏజ్ కంటే ఎక్కువగా ఉండకూడదు.",
+    "saveFailed": "నీ ప్రొఫైల్ సేవ్ కాలేదు."
+  },
+  "edit": {
+    "title": "ప్రొఫైల్ ఎడిట్ చెయ్యి",
+    "photosLabel": "ఫోటోలు",
+    "addPhotoButton": "+ ఫోటో",
+    "nameLabel": "పేరు",
+    "birthdateLabel": "పుట్టిన తేదీ",
+    "genderLabel": "జెండర్",
+    "orientationLabel": "సెక్సువల్ ఓరియంటేషన్ (ఆప్షనల్)",
+    "orientationPreferNotToSay": "చెప్పకూడదు అనుకుంటున్నాను",
+    "bioLabel": "బయో",
+    "interestsLabel": "నీ ఇష్టాలు",
+    "preferredGendersLabel": "నాకు వీళ్లపై ఇంట్రెస్ట్ ఉంది",
+    "intentionsLabel": "నువ్వు ఏం వెతుకుతున్నావు",
+    "primaryLanguageLabel": "ప్రధాన లాంగ్వేజ్",
+    "primaryLanguageUnspecified": "చెప్పలేదు",
+    "otherLanguagesLabel": "వేరే లాంగ్వేజ్‌లు",
+    "minAgeLabel": "మిన్. ఏజ్",
+    "maxAgeLabel": "మ్యాక్స్. ఏజ్",
+    "distanceLabel": "దూరం (కిమీ)",
+    "locationReady": "లొకేషన్ రెడీ ✓",
+    "updateLocation": "నా లొకేషన్ అప్‌డేట్ చెయ్యి",
+    "saving": "సేవ్ చేస్తోంది...",
+    "save": "మార్పులు సేవ్ చెయ్యి"
+  },
+  "view": {
+    "title": "ప్రొఫైల్",
+    "savedNotice": "ప్రొఫైల్ సేవ్ అయ్యింది.",
+    "previousPhoto": "మునుపటి ఫోటో",
+    "nextPhoto": "తర్వాతి ఫోటో",
+    "editProfile": "ప్రొఫైల్ ఎడిట్ చెయ్యి",
+    "ageSuffix": " – {{age}} ఏళ్లు",
+    "completePercent": "{{percent}}% పూర్తయింది",
+    "photosCount": "ఫోటోలు · {{total}}లో {{count}}",
+    "deletePhoto": "ఫోటో డిలీట్ చెయ్యి",
+    "addPhoto": "ఫోటో యాడ్ చెయ్యి",
+    "aboutMe": "నా గురించి",
+    "myInterests": "నా ఇష్టాలు",
+    "languages": "లాంగ్వేజ్‌లు",
+    "whatTheyWant": "వాళ్లు ఏం వెతుకుతున్నారు"
+  }
+}

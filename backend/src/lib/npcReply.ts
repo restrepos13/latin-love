@@ -124,6 +124,22 @@ async function generateForTier(
   return generateNpcChatReply(modelId, fullSystemPrompt, history, meta);
 }
 
+// Última red de seguridad contra la raya larga/guion doble: CHAT_FORMAT_RULES
+// ya se lo prohíbe al modelo, pero una instrucción negativa en el prompt
+// nunca es una garantía del 100% — un modelo de lenguaje se la salta de vez
+// en cuando (confirmado en vivo). Esto lo reemplaza de forma determinística
+// en vez de confiar solo en que el modelo obedezca. Se elige coma (la
+// primera alternativa que el propio prompt sugiere) porque en la inmensa
+// mayoría de los casos el guion está uniendo dos ideas de la misma oración,
+// que es exactamente lo que una coma hace de forma natural.
+function stripEmDashes(text: string): string {
+  return text
+    .replace(/\s*[—–]\s*/g, ", ")
+    .replace(/\s+-{2,}\s*/g, ", ")
+    .replace(/,\s*,/g, ",")
+    .replace(/,(\s*[.!?])/g, "$1");
+}
+
 export async function generateNpcReply(input: GenerateNpcReplyInput): Promise<string> {
   const decision = applyModelOverrides(
     await classifyMessageComplexity(lastUserMessage(input.history), input.history)
@@ -158,7 +174,7 @@ export async function generateNpcReply(input: GenerateNpcReplyInput): Promise<st
     // caer a la plantilla (si no, un rechazo en Sol saltaría directo a la
     // plantilla en vez de darle su oportunidad a Sonnet/Haiku).
     if (aiReply && !(await detectViolation(aiReply, { allowedPhone: input.allowedPhone }))) {
-      return aiReply;
+      return stripEmDashes(aiReply);
     }
   }
 

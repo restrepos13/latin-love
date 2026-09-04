@@ -1,0 +1,145 @@
+{
+  "nav": {
+    "login": "ログイン",
+    "register": "新規登録"
+  },
+  "hero": {
+    "titlePart1": "次の出会いは、",
+    "titlePart2": "世界の反対側にあるかもしれない。",
+    "subtitle": "ラテンアメリカの人々と出会い、共通の趣味を見つけ、リアルタイム翻訳AIのおかげで言葉の壁を気にせず話せます。",
+    "cta": "つながりを始めよう",
+    "features": {
+      "realProfiles": "本物のプロフィール",
+      "commonInterests": "共通の趣味",
+      "aiTranslation": "AI翻訳"
+    },
+    "flags": {
+      "costaRica": "コスタリカ",
+      "egypt": "エジプト"
+    }
+  },
+  "tags": {
+    "music": "音楽",
+    "photography": "写真",
+    "art": "アート",
+    "design": "デザイン",
+    "travel": "旅行",
+    "romanticDinner": "ロマンチックディナー",
+    "movies": "映画",
+    "pets": "ペット",
+    "football": "サッカー",
+    "books": "本",
+    "gaming": "ゲーム"
+  },
+  "locations": {
+    "cairoEgypt": "エジプト・カイロ",
+    "sanJoseCostaRica": "コスタリカ・サンホセ"
+  },
+  "affinity": {
+    "title": {
+      "line1": "マッチ、その先へ。",
+      "linePrefix": "ひとつの",
+      "highlight": "つながり"
+    },
+    "subtitle": "私たちのアルゴリズムがあなたの興味・好み・相性を分析して、本当に共通点のある人を見つけるお手伝いをします。",
+    "interests": {
+      "music": "音楽",
+      "travel": "旅行",
+      "romanticDinner": "ロマンチックディナー",
+      "movies": "映画",
+      "pets": "ペット",
+      "football": "サッカー",
+      "books": "本",
+      "gaming": "ゲーム"
+    },
+    "badge": {
+      "veryHigh": "非常に高い",
+      "commonInterests": "共通の趣味8個"
+    }
+  },
+  "howItWorks": {
+    "title": "使い方は?",
+    "subtitle": {
+      "line1": "共通点があれば、つながるのはもっと簡単。",
+      "line2": "Latin-loveが本当のつながりを見つける手助けをする方法です。"
+    },
+    "steps": {
+      "createProfile": {
+        "title": "1. プロフィールを作ろう",
+        "description": "あなたが誰で、何が好きで、何を求めているか教えてください。"
+      },
+      "discoverPeople": {
+        "title": "2. 人を見つけよう",
+        "description": "同じ興味を持つラテンアメリカの人たちのプロフィールをチェックしよう。"
+      },
+      "findMatch": {
+        "title": "3. マッチを見つけよう",
+        "description": "私たちのシステムが相性を分析して、ぴったりのつながりを見せてくれます。"
+      },
+      "startChat": {
+        "title": "4. 会話を始めよう",
+        "description": "マッチしたらチャットを開いて、その特別な人のことを知っていこう。"
+      },
+      "noBarriers": {
+        "title": "5. 言葉の壁なく話そう",
+        "description": "AIがメッセージをリアルタイムで翻訳するから、言語が違っても気にせず通じ合えます。"
+      }
+    },
+    "profiles": {
+      "mohamed": {
+        "bio": "こんにちは、28歳でパイロットをしています。よくラテンアメリカに行くので、ラテン系の女性と知り合いたいです…"
+      }
+    },
+    "chatMockup": {
+      "aiTranslated": "AI翻訳済み"
+    }
+  },
+  "stories": {
+    "title": {
+      "line1": "誰かと出会おう。",
+      "line2": "新しい世界を見つけよう。"
+    },
+    "subtitle": "経験をシェアして、新しい文化を知り、思いもしなかった共通点を見つけよう。",
+    "cta": "今すぐ参加する",
+    "tagline": "違う物語、本物のつながり。"
+  },
+  "translationFeature": {
+    "title": {
+      "line1": "二つの言語。",
+      "line2": "ひとつの会話。"
+    },
+    "subtitle": "Latin-loveに内蔵されたAIがメッセージをリアルタイムで翻訳するので、自然に、本音で話せます。",
+    "bullets": {
+      "instantTranslation": "チャット内で瞬時に翻訳。",
+      "contextAndTone": "文脈とニュアンスもそのまま。",
+      "moreHuman": "もっと自然に、もっと人間らしく。"
+    },
+    "cta": "この機能について知る",
+    "conversation": {
+      "travel": "いつか行ってみたい場所はある?",
+      "food": "好きな食べ物は何?",
+      "keepTalking": "このまま話し続けたい?"
+    }
+  },
+  "trust": {
+    "eyebrow": "あなたの安全が私たちの最優先事項",
+    "title": "安心してつながろう",
+    "subtitle": "自分の体験をコントロールできて、いつでも安心していられるよう、ツールと仕組みを整えています。",
+    "features": {
+      "verifiedProfiles": "認証済みプロフィール",
+      "privacyProtected": "プライバシー保護",
+      "blockAndReport": "ブロック&通報",
+      "moderation247": "24時間365日のモデレーション"
+    }
+  },
+  "footer": {
+    "tagline": "世界中の人々をつなげます。",
+    "links": {
+      "terms": "利用規約",
+      "privacy": "プライバシーポリシー",
+      "cookies": "Cookieポリシー",
+      "claimAccount": "アカウントを取り戻す"
+    },
+    "copyright": "© {{year}} Latin-love.com すべての権利を保有します。"
+  }
+}

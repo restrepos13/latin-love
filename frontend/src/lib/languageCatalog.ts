@@ -62,6 +62,7 @@ export const LANGUAGE_CATALOG: CatalogLanguage[] = [
   { nativeName: 'پښتو', code: 'ps', spanishName: 'Pastún' },
   { nativeName: 'کوردیی ناوەندی', code: 'ckb', spanishName: 'Kurdo (Sorani)' },
   { nativeName: 'العربية', code: 'ar', spanishName: 'Árabe' },
+  { nativeName: 'مصرى', code: 'arz', spanishName: 'Árabe egipcio' },
   { nativeName: 'עברית', code: 'he', spanishName: 'Hebreo' },
   { nativeName: 'हिन्दी', code: 'hi', spanishName: 'Hindi' },
   { nativeName: 'বাংলা', code: 'bn', spanishName: 'Bengalí' },

@@ -1,0 +1,75 @@
+{
+  "loading": "プロフィールを読み込み中...",
+  "back": "戻る",
+  "genders": {
+    "female": "女性",
+    "male": "男性",
+    "trans": "トランスジェンダー",
+    "other": "その他"
+  },
+  "orientations": {
+    "heterosexual": "異性愛",
+    "homosexual": "同性愛",
+    "bisexual": "バイセクシュアル",
+    "other": "その他"
+  },
+  "completeness": {
+    "onePhotoMore": "写真をもう1枚追加すると100%になります。",
+    "morePhotos": "写真をあと{{count}}枚追加すると100%になります。",
+    "bio": "自己紹介を書くと100%になります。",
+    "interests": "好きなものを追加すると100%になります。",
+    "language": "第一言語を教えてくれると100%になります。",
+    "intentions": "何を探しているか教えてくれると100%になります。",
+    "city": "お住まいの都市を追加すると100%になります。"
+  },
+  "errors": {
+    "loadFailed": "プロフィールを読み込めませんでした。",
+    "geolocationUnsupported": "お使いのブラウザは位置情報に対応していません。",
+    "locationFailed": "位置情報を取得できませんでした(位置情報なしでも続行できます)。",
+    "photoUploadFailed": "写真をアップロードできませんでした。",
+    "photoDeleteFailed": "写真を削除できませんでした。",
+    "photoNoFaceWarning": "この写真では顔がはっきり検出できませんでしたが、そのまま保存しました。",
+    "ageRange": "最小年齢は最大年齢より大きくできません。",
+    "saveFailed": "プロフィールを保存できませんでした。"
+  },
+  "edit": {
+    "title": "プロフィールを編集",
+    "photosLabel": "写真",
+    "addPhotoButton": "+ 写真",
+    "nameLabel": "名前",
+    "birthdateLabel": "生年月日",
+    "genderLabel": "性別",
+    "orientationLabel": "性的指向(任意)",
+    "orientationPreferNotToSay": "答えたくない",
+    "bioLabel": "自己紹介",
+    "interestsLabel": "あなたの好み",
+    "preferredGendersLabel": "興味がある相手",
+    "intentionsLabel": "探しているもの",
+    "primaryLanguageLabel": "第一言語",
+    "primaryLanguageUnspecified": "未設定",
+    "otherLanguagesLabel": "その他の言語",
+    "minAgeLabel": "最小年齢",
+    "maxAgeLabel": "最大年齢",
+    "distanceLabel": "距離 (km)",
+    "locationReady": "位置情報の準備完了 ✓",
+    "updateLocation": "位置情報を更新する",
+    "saving": "保存中...",
+    "save": "変更を保存"
+  },
+  "view": {
+    "title": "プロフィール",
+    "savedNotice": "プロフィールを保存しました。",
+    "previousPhoto": "前の写真",
+    "nextPhoto": "次の写真",
+    "editProfile": "プロフィールを編集",
+    "ageSuffix": " – {{age}}歳",
+    "completePercent": "{{percent}}% 完了",
+    "photosCount": "写真 · {{total}}枚中{{count}}枚",
+    "deletePhoto": "写真を削除",
+    "addPhoto": "写真を追加",
+    "aboutMe": "自己紹介",
+    "myInterests": "私の好み",
+    "languages": "言語",
+    "whatTheyWant": "探しているもの"
+  }
+}

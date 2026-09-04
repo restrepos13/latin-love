@@ -1,0 +1,30 @@
+{
+  "title": "いいね",
+  "tabs": {
+    "received": {
+      "button": "いいねをくれた人",
+      "heading": "❤️ あなたに興味がある人",
+      "countSuffix": "人があなたにいいねしました"
+    },
+    "sent": {
+      "button": "あなたのいいね",
+      "heading": "❤️ 気になる人",
+      "countSuffix": "人にいいねしました"
+    },
+    "archived": {
+      "button": "アーカイブ済み",
+      "heading": "📁 マッチしなかった人",
+      "countSuffix": "件のいいねがマッチしませんでした"
+    }
+  },
+  "filterPlaceholder": "相性で絞り込む",
+  "loading": "読み込み中...",
+  "empty": "ここにはまだ誰もいません。",
+  "notMatched": "マッチしませんでした",
+  "cardCaption": "写真をタップしてプロフィール全体を見る",
+  "actions": {
+    "pass": "パス",
+    "like": "いいね"
+  },
+  "loadMore": "もっと見る"
+}

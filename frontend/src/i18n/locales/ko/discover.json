@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "둘러보기",
+    "filters": "⚙️ 필터",
+    "heading": "✨ 오늘은 누가 마음에 들까요?",
+    "subheading": "큐피드가 당신을 위해 새로운 사람들을 찾았어요."
+  },
+  "translationTeaser": {
+    "title": "언어 걱정 없이 대화하세요.",
+    "description": "매치가 되면 저희 AI가 대화를 실시간으로 번역해 드려요."
+  },
+  "deck": {
+    "searching": "사람들을 찾는 중...",
+    "loadError": "프로필을 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "empty": "지금은 더 이상 보여드릴 프로필이 없어요",
+    "passAria": "패스",
+    "likeAria": "좋아요"
+  },
+  "card": {
+    "noPhoto": "사진 없음",
+    "prevPhoto": "이전 사진",
+    "nextPhoto": "다음 사진",
+    "likeStamp": "LIKE",
+    "nopeStamp": "NOPE",
+    "tapHint": "사진을 눌러 전체 프로필을 확인하세요"
+  },
+  "avatarRow": {
+    "yourProfile": "내 프로필"
+  },
+  "nextInQueue": {
+    "title": "다음 순서",
+    "sharedCount": "공통점 {{count}}개"
+  },
+  "whyYouSeeThis": {
+    "title": "왜 이 사람이 보이나요?",
+    "commonInterests": "공통 관심사가 있어요",
+    "similarGoal": "비슷한 만남을 찾고 있어요:",
+    "sharedLanguage": "함께 쓸 수 있는 언어가 있어요:",
+    "nothingInCommon": "아직 프로필상으로는 공통점이 많지 않지만, 그렇다고 잘 안 맞는다는 뜻은 아니에요!"
+  },
+  "filters": {
+    "eyebrow": "고급 필터",
+    "title": "당신에게 딱 맞는 인연",
+    "close": "닫기",
+    "loading": "불러오는 중...",
+    "ageRange": "나이 범위",
+    "gender": "성별",
+    "lookingFor": "찾는 상대",
+    "selectOption": "옵션을 선택하세요",
+    "verifiedOnly": "인증된 프로필만 보기",
+    "saving": "저장하는 중...",
+    "submit": "조건에 맞는 프로필 보기",
+    "genders": {
+      "women": "여성",
+      "men": "남성",
+      "both": "둘 다",
+      "all": "전체"
+    },
+    "errors": {
+      "loadFailed": "현재 설정을 불러오지 못했어요.",
+      "saveFailed": "필터를 저장하지 못했어요. 다시 시도해 주세요."
+    }
+  },
+  "ageSlider": {
+    "minAge": "최소 나이",
+    "maxAge": "최대 나이"
+  },
+  "matchModal": {
+    "title": "매치됐어요!",
+    "mutualLike": "회원님과 {{name}}님이 서로 좋아요를 눌렀어요.",
+    "you": "나",
+    "sendMessage": "메시지 보내기",
+    "keepExploring": "계속 둘러보기"
+  }
+}

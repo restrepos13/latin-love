@@ -1,0 +1,75 @@
+{
+  "loading": "بيحمّل البروفايل...",
+  "back": "رجوع",
+  "genders": {
+    "female": "بنت",
+    "male": "ولد",
+    "trans": "ترانس",
+    "other": "تاني"
+  },
+  "orientations": {
+    "heterosexual": "مغاير",
+    "homosexual": "مثلي",
+    "bisexual": "ثنائي الميول",
+    "other": "تاني"
+  },
+  "completeness": {
+    "onePhotoMore": "ضيف صورة كمان عشان توصل لـ 100%.",
+    "morePhotos": "ضيف {{count}} صور كمان عشان توصل لـ 100%.",
+    "bio": "اكتب حاجة عن نفسك عشان توصل لـ 100%.",
+    "interests": "ضيف اهتماماتك عشان توصل لـ 100%.",
+    "language": "قولنا لغتك الأساسية عشان توصل لـ 100%.",
+    "intentions": "قولنا بتدور على إيه عشان توصل لـ 100%.",
+    "city": "ضيف مدينتك عشان توصل لـ 100%."
+  },
+  "errors": {
+    "loadFailed": "معرفناش نحمّل بروفايلك.",
+    "geolocationUnsupported": "متصفحك مش بيدعم تحديد الموقع.",
+    "locationFailed": "معرفناش نجيب موقعك (تقدر تكمل من غيره).",
+    "photoUploadFailed": "معرفناش نرفع الصورة.",
+    "photoDeleteFailed": "معرفناش نمسح الصورة.",
+    "photoNoFaceWarning": "معرفناش نلاقي وش واضح في الصورة دي، بس حفظناها زي ما هي.",
+    "ageRange": "السن الأصغر ما ينفعش يكون أكبر من السن الأكبر.",
+    "saveFailed": "معرفناش نحفظ بروفايلك."
+  },
+  "edit": {
+    "title": "عدّل البروفايل",
+    "photosLabel": "الصور",
+    "addPhotoButton": "+ صورة",
+    "nameLabel": "الاسم",
+    "birthdateLabel": "تاريخ الميلاد",
+    "genderLabel": "النوع",
+    "orientationLabel": "الميول الجنسية (اختياري)",
+    "orientationPreferNotToSay": "مفضّلش أقول",
+    "bioLabel": "البايو",
+    "interestsLabel": "اهتماماتك",
+    "preferredGendersLabel": "مهتم بـ",
+    "intentionsLabel": "بتدور على إيه",
+    "primaryLanguageLabel": "اللغة الأساسية",
+    "primaryLanguageUnspecified": "مش محدد",
+    "otherLanguagesLabel": "لغات تانية",
+    "minAgeLabel": "أصغر سن",
+    "maxAgeLabel": "أكبر سن",
+    "distanceLabel": "المسافة (كم)",
+    "locationReady": "الموقع جاهز ✓",
+    "updateLocation": "حدّث موقعي",
+    "saving": "بيتحفظ...",
+    "save": "احفظ التغييرات"
+  },
+  "view": {
+    "title": "البروفايل",
+    "savedNotice": "البروفايل اتحفظ.",
+    "previousPhoto": "الصورة اللي فاتت",
+    "nextPhoto": "الصورة اللي جاية",
+    "editProfile": "عدّل البروفايل",
+    "ageSuffix": " – {{age}} سنة",
+    "completePercent": "{{percent}}% مكتمل",
+    "photosCount": "الصور · {{count}} من {{total}}",
+    "deletePhoto": "امسح الصورة",
+    "addPhoto": "ضيف صورة",
+    "aboutMe": "عني",
+    "myInterests": "اهتماماتي",
+    "languages": "اللغات",
+    "whatTheyWant": "بيدور على إيه"
+  }
+}

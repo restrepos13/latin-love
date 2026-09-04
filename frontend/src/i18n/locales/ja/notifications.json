@@ -1,0 +1,57 @@
+{
+  "page": {
+    "title": "通知",
+    "markAllRead": "すべて既読にする",
+    "loading": "読み込み中...",
+    "empty": "まだ通知はありません。",
+    "seeMore": "もっと見る"
+  },
+  "types": {
+    "like": {
+      "header": "新しいいいね",
+      "tagline": "あなたに興味がある人がいます",
+      "body": "{{name}}さんがあなたにいいねしました。",
+      "bodyGeneric": "誰かがあなたにいいねしました。"
+    },
+    "match": {
+      "header": "マッチしました!",
+      "tagline": "マッチです!",
+      "body": "{{name}}さんとマッチしました。"
+    },
+    "pendingMatch": {
+      "header": "保留中のマッチ",
+      "tagline": "マッチがあなたを待っています",
+      "body": "{{name}}さんもあなたのことが気になっています。最初の一歩を踏み出しましょう!",
+      "fallbackName": "あなたのマッチ"
+    },
+    "recommendation": {
+      "header": "新しいおすすめ",
+      "tagline": "共通点がたくさんあります",
+      "body": "あなたと{{name}}さんは{{count}}個の興味を共有しています。会話のきっかけになるかもしれません。"
+    },
+    "message": {
+      "header": "新しいメッセージ",
+      "tagline": "メッセージが届きました"
+    },
+    "messageRequest": {
+      "header": "あなたと知り合いたい人がいます",
+      "tagline": "誰かが先にメッセージを送りました"
+    },
+    "missedLike": {
+      "header": "見逃したいいね",
+      "tagline": "パスした相手があなたを気に入っていました",
+      "body": "{{name}}さんは、あなたがパスする前にいいねを送っていました。",
+      "bodyGeneric": "パスした相手が、以前あなたにいいねしていました。",
+      "npcBody": "{{name}}さんをパスしましたが、すでにあなたに興味を持っていました。",
+      "npcBodyGeneric": "パスした相手は、すでにあなたに興味を持っていました。"
+    }
+  },
+  "actions": {
+    "viewProfile": "プロフィールを見る",
+    "sendMessage": "メッセージを送る",
+    "reply": "返信する",
+    "returnLike": "いいねを返す",
+    "sending": "送信中...",
+    "likedBack": "いいねを返しました ✓"
+  }
+}

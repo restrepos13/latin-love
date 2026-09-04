@@ -1,0 +1,56 @@
+{
+  "title": "메시지",
+  "pendingBadge": "대기 중",
+  "list": {
+    "loading": "불러오는 중...",
+    "empty": "아직 매치가 없어요. 계속 둘러보세요!"
+  },
+  "emptyState": {
+    "title": "대화를 선택하세요",
+    "subtitle": "목록에서 매치를 선택하면 여기에서 메시지를 볼 수 있어요."
+  },
+  "conversationGone": "이 대화는 더 이상 이용할 수 없어요.",
+  "header": {
+    "back": "메시지 목록으로 돌아가기",
+    "viewProfile": "{{name}}님의 프로필 보기",
+    "moreOptions": "더 보기",
+    "report": "신고",
+    "block": "차단",
+    "confirmBlock": "{{name}}님을 차단할까요? 서로 다시 볼 수 없게 돼요."
+  },
+  "autoTranslateBanner": {
+    "prefix": "자동 번역이 꺼져 있어요.",
+    "linkText": "언어 및 번역에서 켜기",
+    "suffix": "메시지를 내 언어로 읽으려면요."
+  },
+  "chat": {
+    "reconnecting": "다시 연결하는 중...",
+    "loadingOlder": "불러오는 중...",
+    "loadOlderMessages": "이전 메시지 불러오기",
+    "viewTranslation": "번역 보기",
+    "viewOriginal": "원문 보기",
+    "historyLoadError": "이전 메시지를 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "typing": "입력 중...",
+    "inputPlaceholder": "메시지를 입력하세요...",
+    "sending": "보내는 중...",
+    "send": "보내기",
+    "errors": {
+      "sendTimeout": "전송 확인이 안 됐어요 — 연결 상태를 확인해 주세요. 메시지는 입력창에 그대로 남아 있어요.",
+      "bannedContent": "전화번호나 다른 메신저 앱 공유는 허용되지 않아요.",
+      "tooLong": "메시지가 너무 길어요.",
+      "rateLimited": "메시지를 너무 빨리 보내고 있어요 — 잠시 후 다시 시도해 주세요.",
+      "generic": "메시지를 보내지 못했어요."
+    }
+  },
+  "report": {
+    "submittedTitle": "신고가 접수됐어요",
+    "submittedMessage": "감사합니다, 운영자가 확인할 예정이에요.",
+    "close": "닫기",
+    "title": "{{name}}님 신고하기",
+    "placeholder": "무슨 일이 있었는지 알려주세요...",
+    "cancel": "취소",
+    "submitting": "보내는 중...",
+    "submit": "신고하기"
+  }
+}

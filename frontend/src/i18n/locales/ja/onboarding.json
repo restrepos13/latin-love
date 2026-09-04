@@ -1,0 +1,125 @@
+{
+  "common": {
+    "continue": "続ける"
+  },
+  "profilePreview": {
+    "noPhoto": "写真なし",
+    "languagesLabel": "言語: {{languages}}"
+  },
+  "name": {
+    "title": "お名前は?",
+    "subtitle": "これがプロフィールに表示される名前になります。",
+    "label": "フルネーム",
+    "placeholder": "名前を入力してください"
+  },
+  "birthdate": {
+    "title": "生年月日は?",
+    "subtitle": "年齢はプロフィールに表示されますが、生年月日が公開されることはありません。",
+    "day": "日",
+    "dayPlaceholder": "00",
+    "month": "月",
+    "selectMonth": "選択してください",
+    "year": "年",
+    "yearPlaceholder": "00",
+    "months": {
+      "january": "1月",
+      "february": "2月",
+      "march": "3月",
+      "april": "4月",
+      "may": "5月",
+      "june": "6月",
+      "july": "7月",
+      "august": "8月",
+      "september": "9月",
+      "october": "10月",
+      "november": "11月",
+      "december": "12月"
+    },
+    "errors": {
+      "invalidDate": "有効な日付を入力してください。",
+      "tooYoung": "Latin-love.comを利用するには18歳以上である必要があります。"
+    }
+  },
+  "location": {
+    "title": "どこにお住まいですか?",
+    "subtitle": "世界中の人々と出会えるようにお手伝いします。",
+    "detecting": "位置情報を検出中...",
+    "searchPlaceholder": "国を検索",
+    "noMatch": "該当する国がありません。",
+    "noGeolocation": "お使いのブラウザは位置情報に対応していません — 下から検索してください。",
+    "detectFailed": "位置情報を自動で検出できませんでした。下から検索してください。"
+  },
+  "about": {
+    "title": "少し自己紹介をしてください。",
+    "iAm": "自分は",
+    "interestedIn": "興味があるのは",
+    "genders": {
+      "female": "女性",
+      "male": "男性",
+      "trans": "トランスジェンダー",
+      "other": "その他",
+      "all": "すべて"
+    }
+  },
+  "goals": {
+    "title": "どんな出会いを見つけたいですか?",
+    "subtitle": "求めているつながりのタイプを教えてください。複数選択できます。"
+  },
+  "languages": {
+    "title": "話せる言語は?",
+    "subtitle": "あなたとお相手が違う言語を話していても大丈夫です。",
+    "primaryLabel": "第一言語",
+    "primaryPlaceholder": "第一言語を選択してください",
+    "otherLabel": "その他の言語",
+    "teaserTitle": "言葉の壁なく話そう",
+    "teaserDescription": "私たちのAIが会話をリアルタイムで翻訳するので、違う言語を話す人ともつながれます。"
+  },
+  "photos": {
+    "title": "あなたらしさを見せてください。",
+    "subtitle": "素敵な写真が、素晴らしい会話のきっかけになるかもしれません。",
+    "uploading": "アップロード中...",
+    "dropInstructions": "写真をドラッグするか、クリックして選択してください",
+    "formatHint": "JPGまたはPNG、10MBまで。",
+    "recommendationsTitle": "おすすめ",
+    "recommendations": {
+      "count": "写真を5枚ほど追加しましょう",
+      "faceVisible": "顔がはっきり見える写真にしましょう。",
+      "avoidDark": "暗すぎる写真は避けましょう。",
+      "addMoreLater": "写真は後からでも追加できます。"
+    },
+    "errors": {
+      "invalidType": "JPGまたはPNG形式の写真のみアップロードできます。",
+      "tooLarge": "写真は10MBを超えることはできません。",
+      "uploadFailed": "写真をアップロードできませんでした。",
+      "deleteFailed": "写真を削除できませんでした。"
+    },
+    "warnings": {
+      "noFaceDetected": "この写真では顔がはっきり検出できませんでしたが、そのまま保存しました。"
+    }
+  },
+  "bio": {
+    "title": "自己紹介を書いてください。",
+    "subtitle": "会話のきっかけになるようなことをシェアしましょう。",
+    "placeholder": "他の人があなたのことを知れるような自己紹介を書いてみましょう…",
+    "analyzing": "自己紹介を分析中..."
+  },
+  "done": {
+    "title": "これでつながる準備は完了です 💕!",
+    "subtitle": "プロフィールの準備ができました。あなたに合いそうな人を見つけていきましょう。",
+    "saving": "保存中...",
+    "submit": "人を見つける",
+    "disclaimer": "共通の興味を持つ人をご紹介しますが、相性を保証するものではありません。",
+    "errors": {
+      "minAgeGreaterThanMax": "最小年齢は最大年齢より大きくできません。",
+      "saveFailed": "プロフィールを保存できませんでした。もう一度お試しください。"
+    }
+  },
+  "rest": {
+    "title": "プロフィールを完成させましょう",
+    "subtitle": "この情報は、あなたに最適なマッチを見つけるのに役立ちます。",
+    "interestsLabel": "あなたの好み",
+    "minAgeLabel": "最小年齢",
+    "maxAgeLabel": "最大年齢",
+    "distanceLabel": "距離 (km)"
+  }
+}

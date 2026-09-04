@@ -74,6 +74,15 @@ export async function getOrCreateRelationship(
   });
 }
 
+// La confianza se calcula solo por CONTENIDO de la charla (reciprocidad,
+// cuánto comparte, que fluya), sin ningún componente de tiempo real — así que
+// una sola sesión larga y genuinamente cálida (nada insistente ni forzado)
+// puede cruzar el umbral en minutos. Confirmado en vivo con una prueba real:
+// ~8 intercambios normales entre dos personas bastaron. Este piso evita que
+// el número salga el mismo día sin importar qué tan bien vaya la charla —
+// la relación necesita sentirse construida en varios días, no solo "buena".
+const MIN_HOURS_BEFORE_PHONE_SHARE = 36;
+
 /**
  * ¿Puede el personaje entregar su número a esta persona?
  *
@@ -83,13 +92,16 @@ export async function getOrCreateRelationship(
  * auditar y trivial de manipular con un mensaje insistente.
  */
 export function canSharePhone(
-  relationship: Pick<NpcRelationship, "trust" | "phoneSharedAt">,
+  relationship: Pick<NpcRelationship, "trust" | "phoneSharedAt" | "createdAt">,
   npcProfile: { contactPhone: string | null; phoneTrustThreshold: number }
 ): boolean {
   if (!npcProfile.contactPhone) return false;
   // Ya se entregó: se puede repetir sin volver a evaluar nada.
   if (relationship.phoneSharedAt) return true;
-  return relationship.trust >= npcProfile.phoneTrustThreshold;
+  if (relationship.trust < npcProfile.phoneTrustThreshold) return false;
+
+  const hoursSinceStart = (Date.now() - relationship.createdAt.getTime()) / (60 * 60 * 1000);
+  return hoursSinceStart >= MIN_HOURS_BEFORE_PHONE_SHARE;
 }
 
 /**

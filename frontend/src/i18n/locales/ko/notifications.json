@@ -1,0 +1,57 @@
+{
+  "page": {
+    "title": "알림",
+    "markAllRead": "모두 읽음으로 표시",
+    "loading": "불러오는 중...",
+    "empty": "아직 알림이 없어요.",
+    "seeMore": "더 보기"
+  },
+  "types": {
+    "like": {
+      "header": "새로운 좋아요",
+      "tagline": "누군가 당신에게 관심이 있어요",
+      "body": "{{name}}님이 좋아요를 눌렀어요.",
+      "bodyGeneric": "누군가 좋아요를 눌렀어요."
+    },
+    "match": {
+      "header": "매치됐어요!",
+      "tagline": "매치 성공!",
+      "body": "{{name}}님과 매치됐어요."
+    },
+    "pendingMatch": {
+      "header": "대기 중인 매치",
+      "tagline": "매치 상대가 기다리고 있어요",
+      "body": "{{name}}님도 당신을 알고 싶어해요. 먼저 다가가 보세요!",
+      "fallbackName": "매치 상대"
+    },
+    "recommendation": {
+      "header": "새로운 추천",
+      "tagline": "공통점이 많아요",
+      "body": "당신과 {{name}}님은 관심사 {{count}}개를 공유하고 있어요. 대화를 시작하기 좋은 상대예요."
+    },
+    "message": {
+      "header": "새 메시지",
+      "tagline": "메시지가 도착했어요"
+    },
+    "messageRequest": {
+      "header": "당신을 알고 싶어해요",
+      "tagline": "누군가 먼저 메시지를 보냈어요"
+    },
+    "missedLike": {
+      "header": "놓친 매치",
+      "tagline": "거절했던 사람이 당신을 좋아했어요",
+      "body": "{{name}}님은 당신이 거절하기 전에 이미 좋아요를 눌렀었어요.",
+      "bodyGeneric": "거절했던 누군가가 이미 당신에게 좋아요를 눌렀었어요.",
+      "npcBody": "{{name}}님을 거절했지만, 이미 당신에게 관심이 있었어요.",
+      "npcBodyGeneric": "이미 당신에게 관심이 있던 사람을 거절했어요."
+    }
+  },
+  "actions": {
+    "viewProfile": "프로필 보기",
+    "sendMessage": "메시지 보내기",
+    "reply": "답장하기",
+    "returnLike": "좋아요 답하기",
+    "sending": "보내는 중...",
+    "likedBack": "좋아요를 답했어요 ✓"
+  }
+}

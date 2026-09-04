@@ -26,7 +26,7 @@ function labelFor(lang: SupportedLanguage): string {
 // guardarlo en localStorage y de actualizar dir="rtl"/"ltr" en <html> (ver
 // i18n/index.ts) para la próxima visita.
 //
-// <select> nativo a propósito, no una lista custom: con 18 idiomas (varios en
+// <select> nativo a propósito, no una lista custom: con 23 idiomas (varios en
 // scripts no latinos) un listbox hecho a mano tendría que reinventar
 // teclado/lector de pantalla/orden RTL — el <select> del navegador ya lo hace
 // bien en los tres, y el contenedor de afuera mantiene el look de píldora que

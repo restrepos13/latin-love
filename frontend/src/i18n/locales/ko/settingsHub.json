@@ -1,0 +1,465 @@
+{
+  "settings": {
+    "title": "설정",
+    "push": {
+      "title": "알림",
+      "description": "매치가 되거나, 새 메시지가 오거나, 누군가 좋아요를 누르면 브라우저 알림을 받아보세요 — 탭을 닫아둬도 괜찮아요.",
+      "unsupported": "브라우저가 푸시 알림을 지원하지 않아요.",
+      "deniedByBrowser": "이 사이트의 알림을 차단하셨어요 — 알림을 받으려면 브라우저 설정에서 활성화해 주세요.",
+      "checking": "확인하는 중...",
+      "activated": "✓ 알림이 활성화됐어요",
+      "disable": "비활성화",
+      "partiallyGranted": "권한은 허용됐지만 완전히 활성화되지 않았어요 — 다시 시도해 주세요.",
+      "activating": "활성화하는 중...",
+      "retry": "다시 시도",
+      "enable": "알림 활성화",
+      "errors": {
+        "permissionDenied": "활성화하지 못했어요 — 브라우저의 알림 권한을 확인해 주세요.",
+        "generic": "알림을 활성화하지 못했어요. 다시 시도해 주세요."
+      }
+    },
+    "phone": {
+      "title": "WhatsApp 번호",
+      "description": "이메일 외에 WhatsApp으로도 중요한 알림을 받을 수 있어요.",
+      "comingSoon": "곧 제공될 예정이에요. 아직 SMS로 인증 코드를 보낼 수 없어요.",
+      "noneAdded": "아직 등록된 번호가 없어요",
+      "change": "변경",
+      "add": "추가",
+      "placeholder": "+57 300 123 4567",
+      "sending": "보내는 중...",
+      "sendCode": "코드 보내기",
+      "cancel": "취소",
+      "codeSentTo": "{{phone}}(으)로 6자리 코드를 보냈어요.",
+      "devCode": "(개발용) 코드는 {{code}}예요.",
+      "verifying": "확인하는 중...",
+      "verify": "확인",
+      "errors": {
+        "sendFailed": "코드를 보내지 못했어요. 번호를 확인하고 다시 시도해 주세요.",
+        "invalidCode": "코드가 올바르지 않거나 만료됐어요. 다시 시도해 주세요."
+      }
+    },
+    "account": {
+      "title": "계정",
+      "email": "이메일",
+      "memberSince": "가입일"
+    },
+    "deleteAccount": {
+      "title": "계정 삭제",
+      "description": "프로필, 사진, 매치, 대화 내용이 모두 삭제돼요. 즉시 처리되며 되돌릴 수 없어요.",
+      "confirmPassword": "계속하려면 비밀번호를 확인해 주세요",
+      "deleting": "삭제하는 중...",
+      "confirm": "네, 완전히 삭제할게요",
+      "cancel": "취소",
+      "errors": {
+        "generic": "계정을 삭제하지 못했어요. 다시 시도해 주세요."
+      }
+    }
+  },
+  "advancedFeatures": {
+    "title": "고급 기능",
+    "hero": {
+      "eyebrow": "Latin Love의 또 다른 매력",
+      "title": "큐피드가 함께하고, 선택은 당신이",
+      "description": "이해하기 쉬운 추천, 진솔한 대화, 더 나은 만남을 위한 도구들이에요."
+    },
+    "comingSoon": {
+      "title": "곧 만나요",
+      "body": "{{feature}}은(는) 아직 준비 중이에요."
+    },
+    "items": {
+      "cupidoIa": {
+        "title": "큐피드 AI",
+        "description": "인연을 분석하고 진솔하게 대화할 수 있도록 도와드려요."
+      },
+      "afinidadCupido": {
+        "title": "큐피드 궁합",
+        "description": "가치관, 관심사, 계획에서 통하는 부분을 찾아보세요."
+      },
+      "planearCita": {
+        "title": "데이트 계획하기",
+        "description": "장소를 찾고 안전한 만남 기능을 켜보세요."
+      },
+      "conectaSinFiltros": {
+        "title": "필터 없이 연결하기",
+        "description": "사진 없이 나누는 3분 대화."
+      },
+      "idiomasTraduccion": {
+        "title": "언어 및 번역",
+        "description": "상대방의 언어로 자동으로 대화해요."
+      },
+      "seguridadVerificacion": {
+        "title": "보안 및 인증",
+        "description": "신원을 보호하고 프로필을 인증하세요."
+      },
+      "privacidadViajes": {
+        "title": "개인정보 및 여행",
+        "description": "노출 범위를 조절하거나 다른 도시를 둘러보세요."
+      }
+    }
+  },
+  "languages": {
+    "back": "뒤로",
+    "title": "언어 및 번역",
+    "hero": {
+      "eyebrow": "Latin Love Translate",
+      "titleLine1": "각자 자기 언어로",
+      "titleLine2": "편하게 대화해요.",
+      "description": "메시지를 복사하거나 채팅을 벗어나지 않고도 대화가 서로에게 번역되어 보여요. 원문은 언제든지 확인할 수 있어요."
+    },
+    "experience": {
+      "heading": "나의 언어 경험",
+      "appLanguage": {
+        "title": "Latin Love 언어",
+        "subtitle": "메뉴, 버튼, 알림",
+        "spanishOption": "스페인어"
+      },
+      "autoTranslate": {
+        "title": "메시지 자동 번역",
+        "subtitle": "상대방의 언어를 자동으로 감지해요"
+      },
+      "showOriginal": {
+        "title": "항상 원문 표시",
+        "subtitle": "번역된 메시지 아래에 표시돼요",
+        "toggleLabel": "항상 원문 메시지 표시"
+      },
+      "autoTranslateOffNotice": "자동 번역이 꺼져 있어요: 상대방이 쓴 그대로의 메시지를 받게 돼요."
+    },
+    "loading": "불러오는 중...",
+    "demo": {
+      "heading": "대화가 이렇게 이루어져요",
+      "speaker": "Amira",
+      "speaksLabel": "아랍어 사용",
+      "sent": "مرحباً خوسيه! سعيدة بلقائك. هل الموسيقى جزء مهم من حياتك؟",
+      "sentCaption": "아랍어에서 자동으로 번역됨",
+      "received": "안녕하세요, José! 만나서 반가워요. 음악이 삶에서 중요한 부분인가요?",
+      "receivedCaption": "한국어로 자동 번역됨",
+      "sentLabel": "보낸 메시지",
+      "receivedLabel": "받은 메시지",
+      "footnote": "각자 선택한 언어로 대화를 볼 수 있어요."
+    },
+    "available": {
+      "heading": "지원 언어",
+      "countSummary": "전체 {{total}}개 언어 중 {{active}}개 활성화됨",
+      "receiveIn": "내 메시지를 {{language}}(으)로 받기",
+      "comingSoonTitle": "{{language}} — 곧 지원 예정",
+      "footnote": "색이 있는 언어는 이미 대화가 번역돼요. 나머지는 인터페이스에 준비되어 있고 순차적으로 활성화될 예정이에요."
+    },
+    "toasts": {
+      "saveFailed": {
+        "title": "저장하지 못했어요",
+        "body": "다시 시도해 주세요."
+      },
+      "comingSoon": {
+        "title": "곧 만나요",
+        "body": "{{language}}은(는) 아직 이용할 수 없어요. 지금은 활성화된 언어 중에서 선택해 주세요."
+      },
+      "appLanguageComingSoon": {
+        "title": "곧 만나요",
+        "body": "지금은 Latin Love의 메뉴와 버튼이 스페인어로만 제공돼요."
+      }
+    }
+  },
+  "privacyTravel": {
+    "back": "뒤로",
+    "title": "개인정보 및 여행",
+    "subtitle": "노출 범위를 조절하거나 다른 도시를 둘러보세요.",
+    "loading": "불러오는 중...",
+    "visibility": {
+      "heading": "프로필 노출",
+      "label": "둘러보기와 탐색에 표시하기",
+      "hint": "끄면 새로운 사람들에게 노출되지 않지만, 기존 매치와 대화는 그대로 유지돼요.",
+      "hiddenNotice": "프로필이 숨겨져 있어요. 이 상태에서는 새로운 사람들에게 노출되지 않아요."
+    },
+    "travel": {
+      "heading": "여행 모드",
+      "description": "도착 전에 다른 도시의 프로필을 둘러볼 수 있어요. 거리 계산 기준만 바뀔 뿐 실제 위치는 변경되지 않아요.",
+      "exploringFromHere": "지금 이곳을 기준으로 둘러보고 있어요.",
+      "returnToMyLocation": "내 위치로 돌아가기",
+      "searchPlaceholder": "도시를 검색하세요...",
+      "searching": "검색하는 중...",
+      "noMatches": "일치하는 도시가 없어요."
+    },
+    "toasts": {
+      "visibilityOn": {
+        "title": "프로필 노출됨",
+        "body": "다시 둘러보기와 탐색에 표시돼요."
+      },
+      "visibilityOff": {
+        "title": "프로필 숨김",
+        "body": "새로운 사람들에게 더 이상 노출되지 않아요. 채팅은 그대로 유지돼요."
+      },
+      "saveFailed": {
+        "title": "저장하지 못했어요",
+        "body": "다시 시도해 주세요."
+      },
+      "travelOn": {
+        "title": "여행 모드 켜짐",
+        "body": "이제 {{city}}를 기준으로 둘러보고 있어요."
+      },
+      "travelActivateFailed": {
+        "title": "활성화하지 못했어요",
+        "body": "다시 시도해 주세요."
+      },
+      "travelOff": {
+        "title": "여행 모드 꺼짐",
+        "body": "실제 위치로 돌아왔어요."
+      },
+      "travelDeactivateFailed": {
+        "title": "비활성화하지 못했어요",
+        "body": "다시 시도해 주세요."
+      }
+    }
+  },
+  "security": {
+    "back": "뒤로",
+    "title": "보안 및 인증",
+    "hero": {
+      "eyebrow": "보안 센터",
+      "title": "당신의 안심이 최우선이에요",
+      "description": "신원을 보호하고, 믿고 대화하고, 더 안전하게 만날 수 있는 도구예요.",
+      "completeVerification": "인증 완료하기",
+      "status": {
+        "verified": "인증된 계정",
+        "pending": "인증 대기 중",
+        "verifiedDetail": "제공되는 모든 인증 단계를 완료했어요.",
+        "pendingDetail": "{{remaining}}을(를) 완료하면 상대방에게 더 큰 신뢰를 줄 수 있어요.",
+        "remainingOne": "남은 한 단계",
+        "remainingMany": "남은 {{count}}개 단계"
+      }
+    },
+    "levels": {
+      "heading": "나의 인증 단계",
+      "email": {
+        "title": "이메일 인증 완료",
+        "subtitle": "계정과 연락처가 확인됐어요"
+      },
+      "phone": {
+        "title": "전화번호 인증",
+        "subtitleDone": "SMS로 번호가 확인됐어요",
+        "subtitleTodo": "본인 번호가 맞는지 확인해 주세요"
+      },
+      "selfie": {
+        "title": "셀카 인증",
+        "subtitleDone": "사진 속 인물이 본인임을 확인했어요",
+        "subtitleTodo": "사진 속 인물이 본인인지 확인해 주세요"
+      },
+      "id": {
+        "title": "신분증",
+        "subtitleDone": "최고 수준의 신뢰도, 확인 완료",
+        "subtitleTodo": "최고 수준의 신뢰도"
+      },
+      "verify": "인증하기",
+      "verifying": "인증하는 중...",
+      "verified": "인증 완료"
+    },
+    "actions": {
+      "safeDate": {
+        "title": "안전한 만남",
+        "description": "만나기 전에 장소, 시간, 믿을 수 있는 연락처를 공유하세요.",
+        "action": "만남 설정하기",
+        "comingSoonName": "안전한 만남"
+      },
+      "reportBlock": {
+        "title": "신고 또는 차단",
+        "description": "누가 연락할 수 있는지 관리하세요. 신고 내용은 비공개로 처리돼요.",
+        "viewBlocked": "차단 목록 보기",
+        "hideList": "목록 숨기기"
+      },
+      "safetyTips": {
+        "title": "안전 수칙",
+        "description": "가짜 프로필을 알아보고 민감한 정보 공유를 피하세요.",
+        "readGuide": "가이드 읽기",
+        "closeGuide": "가이드 닫기"
+      }
+    },
+    "blocked": {
+      "heading": "차단한 사람들",
+      "description": "서로 메시지를 보내거나 프로필을 볼 수 없어요.",
+      "loading": "불러오는 중...",
+      "empty": "차단한 사람이 없어요.",
+      "unblock": "차단 해제",
+      "unblocking": "차단 해제하는 중...",
+      "howToFootnote": "누군가를 신고하거나 차단하려면 그 사람의 프로필이나 대화를 열고 옵션 메뉴를 이용하세요."
+    },
+    "tips": {
+      "heading": "안전 수칙",
+      "items": {
+        "rushing": {
+          "title": "서두르는 태도를 조심하세요",
+          "body": "다른 앱으로 옮기자고 하거나, 돈을 요구하거나, 바로 만나자고 조르는 사람은 대개 다른 목적이 있어요. 진짜 상대는 당신의 속도를 존중해요."
+        },
+        "money": {
+          "title": "절대 돈을 보내지 마세요",
+          "body": "대출이든, \"급한 사정\"이든, 투자든 다 마찬가지예요. 데이팅 앱에서 가장 흔한 사기 수법이고, 항상 그럴듯한 이야기로 시작돼요."
+        },
+        "data": {
+          "title": "개인정보를 지키세요",
+          "body": "집 주소, 직장, 신분증, 비밀번호는 채팅에서 알려주지 마세요. 정상적인 상대라면 당신을 알아가는 데 그런 정보가 필요 없어요."
+        },
+        "photos": {
+          "title": "사진을 꼼꼼히 살펴보세요",
+          "body": "모든 사진이 전문 화보처럼 보이거나 서로 어울리지 않는다면 의심해 보세요. 즉석에서 찍은 사진을 요청해 보면 많은 것이 분명해져요."
+        },
+        "firstDate": {
+          "title": "첫 만남은 공개된 장소에서",
+          "body": "사람이 많은 장소, 자가 이동 수단, 그리고 당신이 어디에서 언제 돌아오는지 아는 사람을 준비해 두세요."
+        }
+      }
+    },
+    "assistance": {
+      "heading": "도움 요청 모드",
+      "description": "무슨 일이 있는지 알려주세요 — 이 메시지는 다른 사용자가 아닌 저희 팀에게 직접 전달돼요.",
+      "empty": "아직 작성한 내용이 없어요. 무슨 일이 있었는지 알려주세요.",
+      "placeholder": "무슨 일이 있는지 알려주세요...",
+      "send": "보내기",
+      "sendFailed": {
+        "title": "보내지 못했어요",
+        "body": "다시 시도해 주세요."
+      }
+    },
+    "assistanceBanner": {
+      "question": "불편한 상황에 처해 있나요?",
+      "subtext": "알려주시면 저희가 직접 답변드릴게요.",
+      "request": "도움 요청하기",
+      "close": "닫기"
+    },
+    "toasts": {
+      "alreadyVerified": {
+        "title": "이미 인증됐어요",
+        "body": "계정을 만들 때 이메일을 확인했어요."
+      },
+      "comingSoon": {
+        "title": "곧 만나요",
+        "body": "{{what}}은(는) 아직 준비 중이에요."
+      },
+      "unblocked": {
+        "title": "차단 해제됨",
+        "body": "이제 그 사람이 다시 보일 수 있어요."
+      },
+      "unblockFailed": {
+        "title": "차단을 해제하지 못했어요",
+        "body": "다시 시도해 주세요."
+      },
+      "selfieVerified": "셀카 인증 완료",
+      "selfieNotVerified": "인증하지 못했어요",
+      "idVerified": "신분증 인증 완료",
+      "idNotVerified": "인증하지 못했어요",
+      "verifyFailed": {
+        "title": "인증하지 못했어요",
+        "body": "다시 시도해 주세요."
+      }
+    }
+  },
+  "cupidoIa": {
+    "back": "뒤로",
+    "title": "큐피드 AI",
+    "matchToAnalyze": "분석할 매치",
+    "pendingSuffix": " (대기 중)",
+    "howCanIHelp": "무엇을 도와드릴까요?",
+    "modes": {
+      "flechazo": "첫인상 분석하기",
+      "profile": "프로필 개선하기",
+      "openers": "대화 시작하기"
+    },
+    "needsMatch": "매치가 필요해요",
+    "adviceHeading": "큐피드 AI의 조언",
+    "chooseMode": "왼쪽에서 모드를 선택하면 맞춤 조언을 받을 수 있어요.",
+    "errors": {
+      "needsMatch": "이 모드는 매치가 있어야 이용할 수 있어요. 둘러보기에서 계속 사람들을 찾아 매치를 만들어 보세요.",
+      "unavailable": "지금은 큐피드 AI를 이용할 수 없어요. 나중에 다시 시도해 주세요.",
+      "expandFailed": "이 조언을 자세히 볼 수 없었어요."
+    },
+    "thinking": "큐피드가 생각하는 중...",
+    "expanding": "자세히 보는 중...",
+    "expandTip": "조언 자세히 보기",
+    "useMessage": "이 메시지 사용하기",
+    "regenerating": "다른 답변을 생각하는 중...",
+    "tryAnother": "↻ 다른 답변 받기"
+  },
+  "afinidadCupido": {
+    "back": "뒤로",
+    "title": "큐피드 궁합",
+    "questionProgress": "질문 {{current}} / {{total}}",
+    "calculating": "궁합을 계산하는 중...",
+    "errors": {
+      "calculationFailed": "궁합을 계산하지 못했어요. 다시 시도해 주세요."
+    },
+    "retry": "다시 시도",
+    "questions": {
+      "seekingType": {
+        "question": "Latin Love에서 무엇을 찾고 계세요?",
+        "options": {
+          "seria": "진지한 관계",
+          "casual": "만나서 어떻게 될지 지켜보기",
+          "amistad": "새로운 친구"
+        }
+      },
+      "idealWeekend": {
+        "question": "이상적인 주말은 어떤 모습인가요?",
+        "options": {
+          "aventura": "모험과 자연",
+          "cena": "저녁 식사와 대화",
+          "casa": "집에서 영화 보며 휴식"
+        }
+      },
+      "partnerValue": {
+        "question": "파트너에게서 가장 중요하게 생각하는 건 무엇인가요?",
+        "options": {
+          "lealtad": "신뢰",
+          "humor": "유머 감각",
+          "ambicion": "도전 정신"
+        }
+      },
+      "wantsKids": {
+        "question": "아이를 가지고 싶으세요?",
+        "options": {
+          "si": "네",
+          "no": "아니요",
+          "quizas": "아직 잘 모르겠어요"
+        }
+      }
+    },
+    "results": {
+      "heading": "당신과 잘 맞는 사람들을 찾았어요!",
+      "description": "당신의 답변을 바탕으로 큐피드가 가장 잘 맞는다고 생각하는 사람들이에요.",
+      "noRecommendations": "아직 추천드릴 사람이 없어요. 나중에 다시 시도해 주세요.",
+      "noPhoto": "사진 없음",
+      "featured": "⭐ 추천",
+      "reject": "거절",
+      "like": "좋아요",
+      "badge": {
+        "veryHigh": "궁합 매우 높음",
+        "high": "궁합 높음",
+        "medium": "궁합 보통",
+        "low": "궁합 낮음"
+      }
+    },
+    "toasts": {
+      "matched": {
+        "title": "매치됐어요!",
+        "body": "{{name}}님과 매치됐어요."
+      },
+      "liked": {
+        "title": "좋아요를 보냈어요",
+        "body": "{{name}}님에게 좋아요를 눌렀어요."
+      },
+      "likeFailed": {
+        "title": "좋아요를 보내지 못했어요",
+        "body": "나중에 다시 시도해 주세요."
+      },
+      "rejectFailed": {
+        "title": "거절하지 못했어요",
+        "body": "나중에 다시 시도해 주세요."
+      }
+    }
+  },
+  "eventsComingSoon": {
+    "eyebrow": "곧 만나요",
+    "title": "이벤트",
+    "description": "직접 만날 수 있는 모임과 계획을 준비하고 있어요. 곧 여기에서 확인하실 수 있을 거예요.",
+    "backToDiscover": "둘러보기로 돌아가기"
+  },
+  "upcomingEvent": {
+    "eyebrow": "다가오는 이벤트"
+  }
+}

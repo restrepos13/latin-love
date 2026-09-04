@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "見つける",
+    "filters": "⚙️ フィルター",
+    "heading": "✨ 今日、気になる人は?",
+    "subheading": "キューピッドが新しい出会いを見つけました。"
+  },
+  "translationTeaser": {
+    "title": "言語を気にせず話そう。",
+    "description": "マッチしたら、AIがリアルタイムで会話を翻訳します。"
+  },
+  "deck": {
+    "searching": "人を探しています...",
+    "loadError": "プロフィールを読み込めませんでした。",
+    "retry": "再試行",
+    "empty": "今のところ表示できるプロフィールがありません",
+    "passAria": "パス",
+    "likeAria": "いいね"
+  },
+  "card": {
+    "noPhoto": "写真なし",
+    "prevPhoto": "前の写真",
+    "nextPhoto": "次の写真",
+    "likeStamp": "LIKE",
+    "nopeStamp": "NOPE",
+    "tapHint": "写真をタップしてプロフィール全体を見る"
+  },
+  "avatarRow": {
+    "yourProfile": "あなたのプロフィール"
+  },
+  "nextInQueue": {
+    "title": "次に表示される人",
+    "sharedCount": "共通点 {{count}}個"
+  },
+  "whyYouSeeThis": {
+    "title": "なぜこの人が表示されているの?",
+    "commonInterests": "共通点があります",
+    "similarGoal": "似たようなことを探しています:",
+    "sharedLanguage": "共通の言語を話します:",
+    "nothingInCommon": "プロフィール上ではまだ共通点があまり見つかりませんが、それでもつながりが生まれないとは限りません!"
+  },
+  "filters": {
+    "eyebrow": "詳細フィルター",
+    "title": "理想のつながり",
+    "close": "閉じる",
+    "loading": "読み込み中...",
+    "ageRange": "年齢の範囲",
+    "gender": "性別",
+    "lookingFor": "探している相手",
+    "selectOption": "選択してください",
+    "verifiedOnly": "認証済みプロフィールのみ表示",
+    "saving": "保存中...",
+    "submit": "条件に合うプロフィールを見る",
+    "genders": {
+      "women": "女性",
+      "men": "男性",
+      "both": "両方",
+      "all": "すべて"
+    },
+    "errors": {
+      "loadFailed": "現在の設定を読み込めませんでした。",
+      "saveFailed": "フィルターを保存できませんでした。もう一度お試しください。"
+    }
+  },
+  "ageSlider": {
+    "minAge": "最小年齢",
+    "maxAge": "最大年齢"
+  },
+  "matchModal": {
+    "title": "マッチしました!",
+    "mutualLike": "あなたと{{name}}さんが、お互いにいいねを送り合いました。",
+    "you": "あなた",
+    "sendMessage": "メッセージを送る",
+    "keepExploring": "さらに探す"
+  }
+}

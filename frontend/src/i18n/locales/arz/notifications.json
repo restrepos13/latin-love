@@ -1,0 +1,57 @@
+{
+  "page": {
+    "title": "الإشعارات",
+    "markAllRead": "علّم الكل مقروء",
+    "loading": "بيحمّل...",
+    "empty": "لسه معندكش إشعارات.",
+    "seeMore": "شوف أكتر"
+  },
+  "types": {
+    "like": {
+      "header": "لايك جديد",
+      "tagline": "حد مهتم بيك",
+      "body": "{{name}} عملك لايك.",
+      "bodyGeneric": "حد عملك لايك."
+    },
+    "match": {
+      "header": "عندك ماتش!",
+      "tagline": "ماتش!",
+      "body": "عملت ماتش مع {{name}}."
+    },
+    "pendingMatch": {
+      "header": "ماتش معلق",
+      "tagline": "الماتش بتاعك مستنيك",
+      "body": "{{name}} كمان عايز يتعرف عليك. اخطي الخطوة الأولى!",
+      "fallbackName": "الماتش بتاعك"
+    },
+    "recommendation": {
+      "header": "توصية جديدة",
+      "tagline": "بينكوا حاجات كتير مشتركة",
+      "body": "انت و {{name}} عندكوا {{count}} اهتمامات مشتركة. ممكن تبقى بداية كلام حلوة."
+    },
+    "message": {
+      "header": "رسالة جديدة",
+      "tagline": "حد كتبلك"
+    },
+    "messageRequest": {
+      "header": "عايز يتعرف عليك",
+      "tagline": "حد كتبلك الأول"
+    },
+    "missedLike": {
+      "header": "ماتش فايتك",
+      "tagline": "كان عاجبك حد انت رفضته",
+      "body": "{{name}} كان عملك لايك قبل ما ترفضه.",
+      "bodyGeneric": "حد رفضته كان عملك لايك.",
+      "npcBody": "رفضت {{name}}، بس هو كان مهتم بيك خلاص.",
+      "npcBodyGeneric": "رفضت حد كان مهتم بيك خلاص."
+    }
+  },
+  "actions": {
+    "viewProfile": "شوف البروفايل",
+    "sendMessage": "ابعت رسالة",
+    "reply": "رد",
+    "returnLike": "رجّع اللايك",
+    "sending": "بيتبعت...",
+    "likedBack": "اللايك اترجع ✓"
+  }
+}

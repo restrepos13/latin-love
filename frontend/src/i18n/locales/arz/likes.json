@@ -1,0 +1,30 @@
+{
+  "title": "لايكات",
+  "tabs": {
+    "received": {
+      "button": "حد عملك لايك",
+      "heading": "❤️ ناس مهتمة بيك",
+      "countSuffix": "ناس عملولك لايك"
+    },
+    "sent": {
+      "button": "لايكاتك",
+      "heading": "❤️ ناس معجبك بيهم",
+      "countSuffix": "ناس عجبوك"
+    },
+    "archived": {
+      "button": "المؤرشف",
+      "heading": "📁 مش متبادل",
+      "countSuffix": "لايكات ما اترجعتلكش"
+    }
+  },
+  "filterPlaceholder": "فلتر حسب التوافق",
+  "loading": "بيحمّل...",
+  "empty": "لسه مفيش حد هنا.",
+  "notMatched": "ملهاش رد",
+  "cardCaption": "دوس على الصورة عشان تشوف البروفايل كامل",
+  "actions": {
+    "pass": "باس",
+    "like": "لايك"
+  },
+  "loadMore": "حمّل أكتر"
+}

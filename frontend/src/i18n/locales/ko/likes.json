@@ -1,0 +1,30 @@
+{
+  "title": "좋아요",
+  "tabs": {
+    "received": {
+      "button": "받은 좋아요",
+      "heading": "❤️ 나에게 관심 있는 사람들",
+      "countSuffix": "명이 좋아요를 눌렀어요"
+    },
+    "sent": {
+      "button": "내가 보낸 좋아요",
+      "heading": "❤️ 내가 관심 있는 사람들",
+      "countSuffix": "명에게 좋아요를 눌렀어요"
+    },
+    "archived": {
+      "button": "보관함",
+      "heading": "📁 매치되지 않은 좋아요",
+      "countSuffix": "개의 좋아요가 매치되지 않았어요"
+    }
+  },
+  "filterPlaceholder": "궁합으로 필터링",
+  "loading": "불러오는 중...",
+  "empty": "아직 여기에 아무도 없어요.",
+  "notMatched": "매치되지 않았어요",
+  "cardCaption": "사진을 눌러 전체 프로필을 확인하세요",
+  "actions": {
+    "pass": "패스",
+    "like": "좋아요"
+  },
+  "loadMore": "더 보기"
+}

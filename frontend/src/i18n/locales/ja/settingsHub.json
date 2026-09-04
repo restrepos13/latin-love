@@ -1,0 +1,465 @@
+{
+  "settings": {
+    "title": "設定",
+    "push": {
+      "title": "通知",
+      "description": "マッチ、新しいメッセージ、いいねがあったときに、タブを閉じていてもブラウザで通知を受け取れます。",
+      "unsupported": "お使いのブラウザはプッシュ通知に対応していません。",
+      "deniedByBrowser": "このサイトの通知をブロックしています — 通知を受け取りたい場合はブラウザの設定から有効にしてください。",
+      "checking": "確認中...",
+      "activated": "✓ 通知が有効になりました",
+      "disable": "無効にする",
+      "partiallyGranted": "許可はいただきましたが、完全には有効化されませんでした — もう一度お試しください。",
+      "activating": "有効化中...",
+      "retry": "再試行",
+      "enable": "通知を有効にする",
+      "errors": {
+        "permissionDenied": "有効化できませんでした — ブラウザの通知の権限設定を確認してください。",
+        "generic": "通知を有効化できませんでした。もう一度お試しください。"
+      }
+    },
+    "phone": {
+      "title": "WhatsApp番号",
+      "description": "メールに加えて、重要なお知らせをWhatsAppでも受け取るために使用します。",
+      "comingSoon": "近日公開予定です。現在、SMSでの確認コード送信はまだできません。",
+      "noneAdded": "まだ番号が登録されていません",
+      "change": "変更",
+      "add": "追加",
+      "placeholder": "+57 300 123 4567",
+      "sending": "送信中...",
+      "sendCode": "コードを送信",
+      "cancel": "キャンセル",
+      "codeSentTo": "{{phone}}宛に6桁のコードを送信しました。",
+      "devCode": "(開発環境のみ) コードは{{code}}です。",
+      "verifying": "確認中...",
+      "verify": "確認",
+      "errors": {
+        "sendFailed": "コードを送信できませんでした。番号を確認してもう一度お試しください。",
+        "invalidCode": "コードが無効か期限切れです。もう一度お試しください。"
+      }
+    },
+    "account": {
+      "title": "アカウント",
+      "email": "メールアドレス",
+      "memberSince": "登録日"
+    },
+    "deleteAccount": {
+      "title": "アカウントを削除",
+      "description": "プロフィール、写真、マッチ、会話がすべて削除されます。即時に実行され、元に戻すことはできません。",
+      "confirmPassword": "続けるにはパスワードを確認してください",
+      "deleting": "削除中...",
+      "confirm": "はい、完全に削除します",
+      "cancel": "キャンセル",
+      "errors": {
+        "generic": "アカウントを削除できませんでした。もう一度お試しください。"
+      }
+    }
+  },
+  "advancedFeatures": {
+    "title": "高度な機能",
+    "hero": {
+      "eyebrow": "Latin Loveのその先へ",
+      "title": "キューピッドが寄り添う、決めるのはあなた",
+      "description": "説明できるおすすめ、本音の会話、もっと良いつながりのためのツール。"
+    },
+    "comingSoon": {
+      "title": "近日公開",
+      "body": "{{feature}}は現在準備中です。"
+    },
+    "items": {
+      "cupidoIa": {
+        "title": "キューピッドAI",
+        "description": "つながりを分析して、本音で話せるようサポートします。"
+      },
+      "afinidadCupido": {
+        "title": "キューピッド相性診断",
+        "description": "共通の価値観、興味、やりたいことを見つけよう。"
+      },
+      "planearCita": {
+        "title": "デートを計画する",
+        "description": "場所を見つけて、安全なデート機能を有効にします。"
+      },
+      "conectaSinFiltros": {
+        "title": "フィルターなしでつながる",
+        "description": "写真なしの3分間の会話。"
+      },
+      "idiomasTraduccion": {
+        "title": "言語と翻訳",
+        "description": "相手の言語で自動的に会話できます。"
+      },
+      "seguridadVerificacion": {
+        "title": "セキュリティと認証",
+        "description": "本人確認をしてプロフィールを保護しましょう。"
+      },
+      "privacidadViajes": {
+        "title": "プライバシーと旅行",
+        "description": "表示のオン・オフや、別の都市を探索できます。"
+      }
+    }
+  },
+  "languages": {
+    "back": "戻る",
+    "title": "言語と翻訳",
+    "hero": {
+      "eyebrow": "Latin Love Translate",
+      "titleLine1": "誰もが自分の言語で",
+      "titleLine2": "書き込める。",
+      "description": "会話はお互いのために翻訳されて表示され、テキストをコピーしたりチャットを離れたりする必要はありません。元のメッセージはいつでも確認できます。"
+    },
+    "experience": {
+      "heading": "あなたの言語体験",
+      "appLanguage": {
+        "title": "Latin Loveの表示言語",
+        "subtitle": "メニュー、ボタン、通知",
+        "spanishOption": "スペイン語"
+      },
+      "autoTranslate": {
+        "title": "メッセージを自動翻訳する",
+        "subtitle": "相手の言語を自動で検出します"
+      },
+      "showOriginal": {
+        "title": "常に原文を表示する",
+        "subtitle": "翻訳されたメッセージの下に表示",
+        "toggleLabel": "常に元のメッセージを表示する"
+      },
+      "autoTranslateOffNotice": "自動翻訳はオフになっています。相手が書いたそのままのメッセージが届きます。"
+    },
+    "loading": "読み込み中...",
+    "demo": {
+      "heading": "会話の仕組みはこうです",
+      "speaker": "Amira",
+      "speaksLabel": "アラビア語を話します",
+      "sent": "مرحباً خوسيه! سعيدة بلقائك. هل الموسيقى جزء مهم من حياتك؟",
+      "sentCaption": "アラビア語から自動翻訳",
+      "received": "こんにちは、ホセさん!お会いできて嬉しいです。音楽はあなたの人生にとって大切なものですか?",
+      "receivedCaption": "日本語に自動翻訳",
+      "sentLabel": "送信したメッセージ",
+      "receivedLabel": "受信したメッセージ",
+      "footnote": "それぞれが選んだ言語で会話を読むことができます。"
+    },
+    "available": {
+      "heading": "利用可能な言語",
+      "countSummary": "{{total}}言語のうち{{active}}言語が有効",
+      "receiveIn": "{{language}}でメッセージを受け取る",
+      "comingSoonTitle": "{{language}} — 近日公開",
+      "footnote": "色付きで表示されている言語はすでに会話を翻訳しています。それ以外の言語もインターフェースの準備はできており、今後順次有効化していきます。"
+    },
+    "toasts": {
+      "saveFailed": {
+        "title": "保存できませんでした",
+        "body": "もう一度お試しください。"
+      },
+      "comingSoon": {
+        "title": "近日公開",
+        "body": "{{language}}はまだご利用いただけません。現在は有効な言語からお選びください。"
+      },
+      "appLanguageComingSoon": {
+        "title": "近日公開",
+        "body": "現在、Latin Loveのメニューとボタンはスペイン語のみに対応しています。"
+      }
+    }
+  },
+  "privacyTravel": {
+    "back": "戻る",
+    "title": "プライバシーと旅行",
+    "subtitle": "表示のオン・オフや、別の都市を探索できます。",
+    "loading": "読み込み中...",
+    "visibility": {
+      "heading": "プロフィールの表示設定",
+      "label": "「見つける」「探す」に表示する",
+      "hint": "オフにすると新しい人には表示されなくなりますが、既存のマッチや会話はそのまま利用できます。",
+      "hiddenNotice": "プロフィールは非表示になっています。この状態が続く限り、新しい人には表示されません。"
+    },
+    "travel": {
+      "heading": "旅行モード",
+      "description": "現地に着く前に、別の都市のプロフィールを探索できます。表示される距離の基準地点が変わるだけで、実際の位置情報は変更されません。",
+      "exploringFromHere": "現在ここから探索しています。",
+      "returnToMyLocation": "自分の位置情報に戻る",
+      "searchPlaceholder": "都市を検索...",
+      "searching": "検索中...",
+      "noMatches": "該当する都市がありません。"
+    },
+    "toasts": {
+      "visibilityOn": {
+        "title": "プロフィールを表示中",
+        "body": "再び「見つける」「探す」に表示されるようになりました。"
+      },
+      "visibilityOff": {
+        "title": "プロフィールを非表示中",
+        "body": "新しい人には表示されなくなりました。チャットはそのまま利用できます。"
+      },
+      "saveFailed": {
+        "title": "保存できませんでした",
+        "body": "もう一度お試しください。"
+      },
+      "travelOn": {
+        "title": "旅行モードが有効です",
+        "body": "現在{{city}}から探索しています。"
+      },
+      "travelActivateFailed": {
+        "title": "有効化できませんでした",
+        "body": "もう一度お試しください。"
+      },
+      "travelOff": {
+        "title": "旅行モードを無効にしました",
+        "body": "実際の位置情報に戻りました。"
+      },
+      "travelDeactivateFailed": {
+        "title": "無効化できませんでした",
+        "body": "もう一度お試しください。"
+      }
+    }
+  },
+  "security": {
+    "back": "戻る",
+    "title": "セキュリティと認証",
+    "hero": {
+      "eyebrow": "セキュリティセンター",
+      "title": "あなたの安心が第一です",
+      "description": "本人確認を守り、安心して会話し、より安全にデートするためのツールです。",
+      "completeVerification": "認証を完了する",
+      "status": {
+        "verified": "認証済みアカウント",
+        "pending": "認証が保留中です",
+        "verifiedDetail": "利用可能なすべての認証レベルを完了しました。",
+        "pendingDetail": "メッセージを送ってくる相手により安心してもらうために{{remaining}}を完了しましょう。",
+        "remainingOne": "残り1つのレベル",
+        "remainingMany": "残り{{count}}つのレベル"
+      }
+    },
+    "levels": {
+      "heading": "あなたの認証レベル",
+      "email": {
+        "title": "メール確認済み",
+        "subtitle": "アカウントと連絡先を確認済み"
+      },
+      "phone": {
+        "title": "電話番号確認済み",
+        "subtitleDone": "SMSで番号を確認済み",
+        "subtitleTodo": "番号が本人のものか確認しましょう"
+      },
+      "selfie": {
+        "title": "セルフィー確認済み",
+        "subtitleDone": "写真に写っているのがご本人であることを確認しました",
+        "subtitleTodo": "写真に写っているのがご本人であることを確認しましょう"
+      },
+      "id": {
+        "title": "本人確認書類",
+        "subtitleDone": "最高レベルの信頼性を確認済みです",
+        "subtitleTodo": "最高レベルの信頼性"
+      },
+      "verify": "確認する",
+      "verifying": "確認中...",
+      "verified": "確認済み"
+    },
+    "actions": {
+      "safeDate": {
+        "title": "安全なデート",
+        "description": "会う前に、場所・時間・信頼できる連絡先をシェアしましょう。",
+        "action": "デートを設定",
+        "comingSoonName": "安全なデート機能"
+      },
+      "reportBlock": {
+        "title": "通報またはブロック",
+        "description": "誰があなたに連絡できるかを管理できます。通報の内容は非公開です。",
+        "viewBlocked": "ブロック済みを見る",
+        "hideList": "リストを隠す"
+      },
+      "safetyTips": {
+        "title": "安全に関するアドバイス",
+        "description": "偽のプロフィールを見分け、個人情報を不用意にシェアしないようにしましょう。",
+        "readGuide": "ガイドを読む",
+        "closeGuide": "ガイドを閉じる"
+      }
+    },
+    "blocked": {
+      "heading": "ブロックした人",
+      "description": "お互いにメッセージも表示もされなくなります。",
+      "loading": "読み込み中...",
+      "empty": "まだ誰もブロックしていません。",
+      "unblock": "ブロック解除",
+      "unblocking": "ブロック解除中...",
+      "howToFootnote": "誰かを通報またはブロックするには、そのプロフィールか会話を開いて、オプションメニューを使ってください。"
+    },
+    "tips": {
+      "heading": "安全に関するアドバイス",
+      "items": {
+        "rushing": {
+          "title": "急かされたら注意",
+          "body": "他のアプリへの移動、お金の要求、すぐに会おうとする人には、たいてい理由があります。本物の相手なら、あなたのペースに合わせてくれます。"
+        },
+        "money": {
+          "title": "絶対にお金を送らないで",
+          "body": "貸し付けも、「緊急事態」も、投資話も同じです。デートアプリで最も多い詐欺で、たいてい信じてしまいそうな話から始まります。"
+        },
+        "data": {
+          "title": "個人情報を守ろう",
+          "body": "住所、勤務先、身分証明書、パスワードなどをチャットで送ってはいけません。正当な相手なら、あなたと知り合うためにそれらは必要ありません。"
+        },
+        "photos": {
+          "title": "写真をよく確認しよう",
+          "body": "すべての写真がプロ撮影のようだったり、写真同士で印象が違ったりする場合は注意しましょう。その場で撮った自然な写真を頼んでみると、はっきりわかることが多いです。"
+        },
+        "firstDate": {
+          "title": "最初のデートは人が多い場所で",
+          "body": "人通りの多い場所、自分の交通手段、そしてあなたがどこにいて何時に戻るかを知っている人を用意しましょう。"
+        }
+      }
+    },
+    "assistance": {
+      "heading": "サポートモード",
+      "description": "何が起きているか教えてください — このメッセージは他のユーザーではなく、直接運営チームに届きます。",
+      "empty": "まだ何も書かれていません。何があったか教えてください。",
+      "placeholder": "何が起きているか書いてください...",
+      "send": "送信",
+      "sendFailed": {
+        "title": "送信できませんでした",
+        "body": "もう一度お試しください。"
+      }
+    },
+    "assistanceBanner": {
+      "question": "気まずい状況になっていますか?",
+      "subtext": "教えていただければ、直接お返事します。",
+      "request": "サポートを依頼",
+      "close": "閉じる"
+    },
+    "toasts": {
+      "alreadyVerified": {
+        "title": "確認済みです",
+        "body": "アカウント作成時にメールアドレスを確認済みです。"
+      },
+      "comingSoon": {
+        "title": "近日公開",
+        "body": "{{what}}は現在準備中です。"
+      },
+      "unblocked": {
+        "title": "ブロックを解除しました",
+        "body": "その人が再びあなたに表示されるようになります。"
+      },
+      "unblockFailed": {
+        "title": "ブロックを解除できませんでした",
+        "body": "もう一度お試しください。"
+      },
+      "selfieVerified": "セルフィーを確認しました",
+      "selfieNotVerified": "確認できませんでした",
+      "idVerified": "本人確認書類を確認しました",
+      "idNotVerified": "確認できませんでした",
+      "verifyFailed": {
+        "title": "確認できませんでした",
+        "body": "もう一度お試しください。"
+      }
+    }
+  },
+  "cupidoIa": {
+    "back": "戻る",
+    "title": "キューピッドAI",
+    "matchToAnalyze": "分析するマッチ",
+    "pendingSuffix": "(保留中)",
+    "howCanIHelp": "どのようにお手伝いしましょうか?",
+    "modes": {
+      "flechazo": "ときめきを分析する",
+      "profile": "プロフィールを改善する",
+      "openers": "会話を始める"
+    },
+    "needsMatch": "マッチが必要です",
+    "adviceHeading": "キューピッドAIからのアドバイス",
+    "chooseMode": "左側からモードを選ぶと、あなたに合わせたアドバイスがもらえます。",
+    "errors": {
+      "needsMatch": "このモードを使うには、まずマッチが必要です。「見つける」で人を探し続けて、マッチを見つけましょう。",
+      "unavailable": "キューピッドAIは現在ご利用いただけません。しばらくしてからもう一度お試しください。",
+      "expandFailed": "このアドバイスを詳しく見ることができませんでした。"
+    },
+    "thinking": "キューピッドが考え中...",
+    "expanding": "詳しく見ています...",
+    "expandTip": "アドバイスを詳しく見る",
+    "useMessage": "このメッセージを使う",
+    "regenerating": "別の案を考え中...",
+    "tryAnother": "↻ 別の案をちょうだい"
+  },
+  "afinidadCupido": {
+    "back": "戻る",
+    "title": "キューピッド相性診断",
+    "questionProgress": "質問 {{current}} / {{total}}",
+    "calculating": "相性を計算中...",
+    "errors": {
+      "calculationFailed": "相性を計算できませんでした。もう一度お試しください。"
+    },
+    "retry": "再試行",
+    "questions": {
+      "seekingType": {
+        "question": "Latin Loveで何を探していますか?",
+        "options": {
+          "seria": "真剣な関係",
+          "casual": "知り合ってどうなるか見てみる",
+          "amistad": "新しい友達"
+        }
+      },
+      "idealWeekend": {
+        "question": "理想の週末はどんな感じですか?",
+        "options": {
+          "aventura": "冒険と自然",
+          "cena": "ディナーと会話",
+          "casa": "家でのんびり映画鑑賞"
+        }
+      },
+      "partnerValue": {
+        "question": "パートナーに何を一番大切にしますか?",
+        "options": {
+          "lealtad": "誠実さ",
+          "humor": "ユーモアのセンス",
+          "ambicion": "向上心"
+        }
+      },
+      "wantsKids": {
+        "question": "子どもが欲しいですか?",
+        "options": {
+          "si": "はい",
+          "no": "いいえ",
+          "quizas": "たぶん"
+        }
+      }
+    },
+    "results": {
+      "heading": "あなたに合う人が見つかりました!",
+      "description": "あなたの回答をもとに、キューピッドが最も相性が良いと考える人たちです。",
+      "noRecommendations": "まだおすすめできる人がいません。また後で試してみてください。",
+      "noPhoto": "写真なし",
+      "featured": "⭐ 注目",
+      "reject": "興味なし",
+      "like": "いいね",
+      "badge": {
+        "veryHigh": "相性:非常に高い",
+        "high": "相性:高い",
+        "medium": "相性:普通",
+        "low": "相性:低い"
+      }
+    },
+    "toasts": {
+      "matched": {
+        "title": "マッチしました!",
+        "body": "{{name}}さんとマッチしました。"
+      },
+      "liked": {
+        "title": "いいねを送りました",
+        "body": "{{name}}さんにいいねしました。"
+      },
+      "likeFailed": {
+        "title": "いいねを送信できませんでした",
+        "body": "しばらくしてからもう一度お試しください。"
+      },
+      "rejectFailed": {
+        "title": "興味なしにできませんでした",
+        "body": "しばらくしてからもう一度お試しください。"
+      }
+    }
+  },
+  "eventsComingSoon": {
+    "eyebrow": "近日公開",
+    "title": "イベント",
+    "description": "実際に会える機会やイベントを準備しています。もうすぐここで見られるようになります。",
+    "backToDiscover": "「見つける」に戻る"
+  },
+  "upcomingEvent": {
+    "eyebrow": "あなたへのおすすめ"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "loading": "프로필을 불러오는 중...",
+  "back": "뒤로",
+  "genders": {
+    "female": "여성",
+    "male": "남성",
+    "trans": "트랜스젠더",
+    "other": "기타"
+  },
+  "orientations": {
+    "heterosexual": "이성애자",
+    "homosexual": "동성애자",
+    "bisexual": "양성애자",
+    "other": "기타"
+  },
+  "completeness": {
+    "onePhotoMore": "사진을 1장 더 추가하면 100%가 돼요.",
+    "morePhotos": "사진을 {{count}}장 더 추가하면 100%가 돼요.",
+    "bio": "자기소개를 작성하면 100%가 돼요.",
+    "interests": "관심사를 추가하면 100%가 돼요.",
+    "language": "주 사용 언어를 알려주시면 100%가 돼요.",
+    "intentions": "찾고 있는 것을 알려주시면 100%가 돼요.",
+    "city": "거주 도시를 추가하면 100%가 돼요."
+  },
+  "errors": {
+    "loadFailed": "프로필을 불러오지 못했어요.",
+    "geolocationUnsupported": "브라우저가 위치 정보를 지원하지 않아요.",
+    "locationFailed": "위치 정보를 가져오지 못했어요 (위치 정보 없이도 계속할 수 있어요).",
+    "photoUploadFailed": "사진을 업로드하지 못했어요.",
+    "photoDeleteFailed": "사진을 삭제하지 못했어요.",
+    "photoNoFaceWarning": "이 사진에서 얼굴을 뚜렷하게 인식하지 못했지만 그래도 저장했어요.",
+    "ageRange": "최소 나이는 최대 나이보다 클 수 없어요.",
+    "saveFailed": "프로필을 저장하지 못했어요."
+  },
+  "edit": {
+    "title": "프로필 수정",
+    "photosLabel": "사진",
+    "addPhotoButton": "+ 사진",
+    "nameLabel": "이름",
+    "birthdateLabel": "생년월일",
+    "genderLabel": "성별",
+    "orientationLabel": "성적 지향 (선택)",
+    "orientationPreferNotToSay": "밝히고 싶지 않음",
+    "bioLabel": "자기소개",
+    "interestsLabel": "관심사",
+    "preferredGendersLabel": "관심 있는 성별",
+    "intentionsLabel": "찾고 있는 것",
+    "primaryLanguageLabel": "주 사용 언어",
+    "primaryLanguageUnspecified": "미설정",
+    "otherLanguagesLabel": "그 외 사용 언어",
+    "minAgeLabel": "최소 나이",
+    "maxAgeLabel": "최대 나이",
+    "distanceLabel": "거리 (km)",
+    "locationReady": "위치 설정 완료 ✓",
+    "updateLocation": "위치 업데이트하기",
+    "saving": "저장하는 중...",
+    "save": "변경사항 저장"
+  },
+  "view": {
+    "title": "프로필",
+    "savedNotice": "프로필이 저장됐어요.",
+    "previousPhoto": "이전 사진",
+    "nextPhoto": "다음 사진",
+    "editProfile": "프로필 수정",
+    "ageSuffix": " – {{age}}세",
+    "completePercent": "{{percent}}% 완료",
+    "photosCount": "사진 · {{total}}장 중 {{count}}장",
+    "deletePhoto": "사진 삭제",
+    "addPhoto": "사진 추가",
+    "aboutMe": "소개",
+    "myInterests": "내 관심사",
+    "languages": "사용 언어",
+    "whatTheyWant": "찾는 것"
+  }
+}

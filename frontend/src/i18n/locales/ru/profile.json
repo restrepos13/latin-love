@@ -1,0 +1,75 @@
+{
+  "loading": "Загружаем анкету...",
+  "back": "Назад",
+  "genders": {
+    "female": "Женщина",
+    "male": "Мужчина",
+    "trans": "Трансгендер",
+    "other": "Другое"
+  },
+  "orientations": {
+    "heterosexual": "Гетеросексуал(ка)",
+    "homosexual": "Гомосексуал(ка)",
+    "bisexual": "Бисексуал(ка)",
+    "other": "Другое"
+  },
+  "completeness": {
+    "onePhotoMore": "Добавь ещё одно фото, чтобы заполнить анкету на 100%.",
+    "morePhotos": "Добавь ещё {{count}} фото, чтобы заполнить анкету на 100%.",
+    "bio": "Напиши что-нибудь о себе, чтобы заполнить анкету на 100%.",
+    "interests": "Добавь свои интересы, чтобы заполнить анкету на 100%.",
+    "language": "Укажи свой основной язык, чтобы заполнить анкету на 100%.",
+    "intentions": "Расскажи, что ты ищешь, чтобы заполнить анкету на 100%.",
+    "city": "Добавь свой город, чтобы заполнить анкету на 100%."
+  },
+  "errors": {
+    "loadFailed": "Не удалось загрузить твою анкету.",
+    "geolocationUnsupported": "Твой браузер не поддерживает геолокацию.",
+    "locationFailed": "Не удалось определить твоё местоположение (можешь продолжить без него).",
+    "photoUploadFailed": "Не удалось загрузить фото.",
+    "photoDeleteFailed": "Не удалось удалить фото.",
+    "photoNoFaceWarning": "Мы не смогли чётко распознать лицо на этом фото, но всё равно сохранили его.",
+    "ageRange": "Минимальный возраст не может быть больше максимального.",
+    "saveFailed": "Не удалось сохранить твою анкету."
+  },
+  "edit": {
+    "title": "Редактировать анкету",
+    "photosLabel": "Фото",
+    "addPhotoButton": "+ Фото",
+    "nameLabel": "Имя",
+    "birthdateLabel": "Дата рождения",
+    "genderLabel": "Пол",
+    "orientationLabel": "Сексуальная ориентация (необязательно)",
+    "orientationPreferNotToSay": "Предпочитаю не указывать",
+    "bioLabel": "О себе",
+    "interestsLabel": "Твои интересы",
+    "preferredGendersLabel": "Меня интересуют",
+    "intentionsLabel": "Что ты ищешь",
+    "primaryLanguageLabel": "Основной язык",
+    "primaryLanguageUnspecified": "Не указано",
+    "otherLanguagesLabel": "Другие языки",
+    "minAgeLabel": "Мин. возраст",
+    "maxAgeLabel": "Макс. возраст",
+    "distanceLabel": "Расстояние (км)",
+    "locationReady": "Местоположение готово ✓",
+    "updateLocation": "Обновить моё местоположение",
+    "saving": "Сохраняем...",
+    "save": "Сохранить изменения"
+  },
+  "view": {
+    "title": "Профиль",
+    "savedNotice": "Анкета сохранена.",
+    "previousPhoto": "Предыдущее фото",
+    "nextPhoto": "Следующее фото",
+    "editProfile": "Редактировать анкету",
+    "ageSuffix": " – {{age}} лет",
+    "completePercent": "Заполнено на {{percent}}%",
+    "photosCount": "Фото · {{count}} из {{total}}",
+    "deletePhoto": "Удалить фото",
+    "addPhoto": "Добавить фото",
+    "aboutMe": "Обо мне",
+    "myInterests": "Мои интересы",
+    "languages": "Языки",
+    "whatTheyWant": "Что ищет"
+  }
+}

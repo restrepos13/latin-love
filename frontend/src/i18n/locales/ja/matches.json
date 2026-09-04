@@ -1,0 +1,56 @@
+{
+  "title": "メッセージ",
+  "pendingBadge": "保留中",
+  "list": {
+    "loading": "読み込み中...",
+    "empty": "まだマッチがありません。探し続けましょう!"
+  },
+  "emptyState": {
+    "title": "会話を選んでください",
+    "subtitle": "リストからマッチを選ぶと、ここにメッセージが表示されます。"
+  },
+  "conversationGone": "この会話はもう利用できません。",
+  "header": {
+    "back": "メッセージに戻る",
+    "viewProfile": "{{name}}さんのプロフィールを見る",
+    "moreOptions": "その他のオプション",
+    "report": "通報",
+    "block": "ブロック",
+    "confirmBlock": "{{name}}さんをブロックしますか?お互いに表示されなくなります。"
+  },
+  "autoTranslateBanner": {
+    "prefix": "自動翻訳が無効になっています。",
+    "linkText": "言語と翻訳で有効にする",
+    "suffix": "と、メッセージをあなたの言語で読めます。"
+  },
+  "chat": {
+    "reconnecting": "再接続中...",
+    "loadingOlder": "読み込み中...",
+    "loadOlderMessages": "以前のメッセージを読み込む",
+    "viewTranslation": "翻訳を見る",
+    "viewOriginal": "原文を見る",
+    "historyLoadError": "以前のメッセージを読み込めませんでした。",
+    "retry": "再試行",
+    "typing": "入力中...",
+    "inputPlaceholder": "メッセージを入力...",
+    "sending": "送信中...",
+    "send": "送信",
+    "errors": {
+      "sendTimeout": "送信を確認できませんでした — 接続を確認してください。メッセージは入力欄に残っています。",
+      "bannedContent": "電話番号や他のメッセージアプリの共有は許可されていません。",
+      "tooLong": "そのメッセージは長すぎます。",
+      "rateLimited": "メッセージの送信が速すぎます — 少し待ってから送信してください。",
+      "generic": "メッセージを送信できませんでした。"
+    }
+  },
+  "report": {
+    "submittedTitle": "通報を送信しました",
+    "submittedMessage": "ありがとうございます。モデレーターが確認します。",
+    "close": "閉じる",
+    "title": "{{name}}さんを通報",
+    "placeholder": "何があったか教えてください...",
+    "cancel": "キャンセル",
+    "submitting": "送信中...",
+    "submit": "通報する"
+  }
+}

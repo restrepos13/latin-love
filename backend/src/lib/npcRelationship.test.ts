@@ -40,22 +40,45 @@ describe("clampLevel", () => {
 
 describe("canSharePhone", () => {
   const profile = { contactPhone: "3001234567", phoneTrustThreshold: 50 };
+  // Muy anterior al piso de 36h — aísla estas pruebas del umbral de tiempo,
+  // que se prueba aparte más abajo.
+  const wellPastFloor = new Date("2020-01-01");
+  const justNow = new Date();
 
-  it("exige alcanzar el umbral", () => {
-    expect(canSharePhone({ trust: 49, phoneSharedAt: null }, profile)).toBe(false);
-    expect(canSharePhone({ trust: 50, phoneSharedAt: null }, profile)).toBe(true);
+  it("exige alcanzar el umbral de confianza", () => {
+    expect(canSharePhone({ trust: 49, phoneSharedAt: null, createdAt: wellPastFloor }, profile)).toBe(false);
+    expect(canSharePhone({ trust: 50, phoneSharedAt: null, createdAt: wellPastFloor }, profile)).toBe(true);
   });
 
   it("no da número si el personaje no tiene uno configurado", () => {
     expect(
-      canSharePhone({ trust: 100, phoneSharedAt: null }, { contactPhone: null, phoneTrustThreshold: 50 })
+      canSharePhone(
+        { trust: 100, phoneSharedAt: null, createdAt: wellPastFloor },
+        { contactPhone: null, phoneTrustThreshold: 50 }
+      )
     ).toBe(false);
   });
 
   // Una vez entregado no se reevalúa: si la confianza bajara después, negar un
   // número que la persona ya tiene sería absurdo.
   it("sigue permitido si ya se entregó, aunque la confianza baje", () => {
-    expect(canSharePhone({ trust: 5, phoneSharedAt: new Date("2026-08-31") }, profile)).toBe(true);
+    expect(
+      canSharePhone({ trust: 5, phoneSharedAt: new Date("2026-08-31"), createdAt: justNow }, profile)
+    ).toBe(true);
+  });
+
+  // La confianza se calcula solo por contenido de la charla, sin componente de
+  // tiempo — una sola sesión larga y cálida puede cruzar el umbral en minutos
+  // (confirmado en vivo). Este piso evita que el número salga el mismo día sin
+  // importar qué tan bien vaya la charla.
+  it("exige un piso de 36 horas reales aunque la confianza ya alcance el umbral", () => {
+    expect(canSharePhone({ trust: 100, phoneSharedAt: null, createdAt: justNow }, profile)).toBe(false);
+
+    const past36h = new Date(Date.now() - 37 * 60 * 60 * 1000);
+    expect(canSharePhone({ trust: 100, phoneSharedAt: null, createdAt: past36h }, profile)).toBe(true);
+
+    const past35h = new Date(Date.now() - 35 * 60 * 60 * 1000);
+    expect(canSharePhone({ trust: 100, phoneSharedAt: null, createdAt: past35h }, profile)).toBe(false);
   });
 });
 
