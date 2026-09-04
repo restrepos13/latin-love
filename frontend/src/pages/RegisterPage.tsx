@@ -11,6 +11,7 @@ import { BackButton } from '../components/BackButton'
 import { OtpInputs } from '../components/OtpInputs'
 import { TermsModal } from '../components/TermsModal'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
+import { trackMetaPixelEvent } from '../lib/metaPixel'
 
 type Step = 'choose' | 'age' | 'underage' | 'email' | 'phone' | 'sent'
 type PendingMethod = 'email' | 'phone' | null
@@ -165,6 +166,10 @@ export function RegisterPage() {
     setIsVerifying(true)
     try {
       await verifyOtp(registeredEmail, otpDigits.join(''))
+      // Evento estándar de Meta — se dispara acá y no al llenar el
+      // formulario de registro porque hasta este punto la cuenta no existe
+      // de verdad (sin correo verificado no se puede ni iniciar sesión).
+      trackMetaPixelEvent('CompleteRegistration')
       setShowTerms(true)
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined

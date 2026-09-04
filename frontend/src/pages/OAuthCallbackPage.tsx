@@ -5,6 +5,7 @@ import { AnimatePresence } from 'framer-motion'
 import { useAuthStore } from '../stores/authStore'
 import { resolvePostAuthPath } from '../lib/postAuthRedirect'
 import { TermsModal } from '../components/TermsModal'
+import { trackMetaPixelEvent } from '../lib/metaPixel'
 
 export function OAuthCallbackPage() {
   const { t } = useTranslation('auth')
@@ -24,6 +25,9 @@ export function OAuthCallbackPage() {
     // isNew solo viene en true cuando esta cuenta se acaba de crear en este
     // mismo login con Google — un usuario que ya existía no lo ve otra vez.
     if (searchParams.get('isNew') === 'true') {
+      // Cuenta nueva de verdad — con Google el correo ya viene verificado,
+      // así que este es el punto equivalente al de RegisterPage.tsx.
+      trackMetaPixelEvent('CompleteRegistration')
       setShowTerms(true)
       return
     }
