@@ -19,7 +19,9 @@ import {
   travelSettingsSchema,
   upsertProfileSchema,
 } from "./profile.schemas";
-import { deletePhotoFile, resolvePhotoUrl, resolvePhotos, toPublicPhotoUrl, uploadPhoto } from "./storage";
+import { deletePhotoFile, resizeForUpload, resolvePhotoUrl, resolvePhotos, toPublicPhotoUrl, uploadPhoto } from "./storage";
+import { looksLikeItHasNoFace } from "../../lib/faceDetection";
+import { getBooleanSetting } from "../../lib/settings";
 
 const router = Router();
 
@@ -253,7 +255,15 @@ router.post(
     if (!req.file) throw new HttpError(400, "Missing photo file");
     const userId = req.userId as string;
 
-    const url = await resolvePhotoUrl(req.file);
+    // Aviso, no bloqueo: se revisa sobre la misma versión redimensionada que
+    // se va a guardar (no el original, que puede pesar más de lo que
+    // Rekognition acepta inline). El interruptor en Configuración existe
+    // para cuando esta validación no haga falta — apagado, ni se llama.
+    const [url, faceCheckEnabled] = await Promise.all([
+      resolvePhotoUrl(req.file),
+      getBooleanSetting("photo_face_check_enabled"),
+    ]);
+    const noFaceDetected = faceCheckEnabled && (await looksLikeItHasNoFace(await resizeForUpload(req.file.buffer)));
     const existingCount = await prisma.photo.count({ where: { userId } });
 
     const photo = await prisma.photo.create({
@@ -272,7 +282,7 @@ router.post(
       });
     }
 
-    res.status(201).json({ ...photo, url: await toPublicPhotoUrl(photo.url) });
+    res.status(201).json({ ...photo, url: await toPublicPhotoUrl(photo.url), noFaceDetected });
   })
 );
 

@@ -83,7 +83,7 @@ export function uploadPhoto(req: Request, res: Response, next: NextFunction) {
 // tire su propio error crudo: un archivo que dice ser JPEG/PNG por MIME type
 // pero viene corrupto o truncado terminaba en el 500 genérico en vez de un
 // mensaje claro de "sube otra foto".
-async function resizeForUpload(buffer: Buffer): Promise<Buffer> {
+export async function resizeForUpload(buffer: Buffer): Promise<Buffer> {
   try {
     return await sharp(buffer)
       .rotate()

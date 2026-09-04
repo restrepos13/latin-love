@@ -66,6 +66,15 @@ export const SETTINGS: SettingDefinition[] = [
     defaultValue: "false",
   },
   {
+    key: "photo_face_check_enabled",
+    type: "boolean",
+    group: "Funciones",
+    label: "Avisar si una foto no muestra un rostro",
+    description:
+      "Al subir una foto (onboarding o perfil), avisa sin bloquear cuando no se detecta un rostro — la foto se guarda igual. Requiere credenciales de AWS ya configuradas (las mismas de S3/Bedrock). Apágalo si no hace falta pedir esta validación.",
+    defaultValue: "true",
+  },
+  {
     key: "maintenance_mode",
     type: "boolean",
     group: "Operación",

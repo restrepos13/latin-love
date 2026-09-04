@@ -28,6 +28,7 @@
     "locationFailed": "Lokasimu gagal diambil (kamu bisa lanjut tanpa itu).",
     "photoUploadFailed": "Foto gagal diunggah.",
     "photoDeleteFailed": "Foto gagal dihapus.",
+    "photoNoFaceWarning": "Kami tidak mendeteksi wajah yang jelas di foto ini, tapi tetap menyimpannya.",
     "ageRange": "Usia minimum tidak boleh lebih besar dari usia maksimum.",
     "saveFailed": "Profilmu gagal disimpan."
   },

@@ -92,6 +92,9 @@
       "tooLarge": "La photo ne peut pas dépasser 10 Mo.",
       "uploadFailed": "Impossible d'envoyer la photo.",
       "deleteFailed": "Impossible de supprimer la photo."
+    },
+    "warnings": {
+      "noFaceDetected": "Nous n'avons pas détecté de visage net sur cette photo, mais nous l'avons enregistrée quand même."
     }
   },
   "bio": {

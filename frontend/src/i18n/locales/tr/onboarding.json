@@ -92,6 +92,9 @@
       "tooLarge": "Fotoğraf 10 MB'dan büyük olamaz.",
       "uploadFailed": "Fotoğraf yüklenemedi.",
       "deleteFailed": "Fotoğraf silinemedi."
+    },
+    "warnings": {
+      "noFaceDetected": "Bu fotoğrafta net bir yüz tespit edemedik ama yine de kaydettik."
     }
   },
   "bio": {

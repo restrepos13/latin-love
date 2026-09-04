@@ -92,6 +92,9 @@
       "tooLarge": "La foto no puede pesar más de 10 MB.",
       "uploadFailed": "No se pudo subir la foto.",
       "deleteFailed": "No se pudo eliminar la foto."
+    },
+    "warnings": {
+      "noFaceDetected": "No detectamos un rostro claro en esta foto, pero la guardamos igual."
     }
   },
   "bio": {

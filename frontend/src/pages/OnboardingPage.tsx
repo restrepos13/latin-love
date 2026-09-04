@@ -218,6 +218,7 @@ export function OnboardingPage() {
   const [isDraggingOver, setIsDraggingOver] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [photoWarning, setPhotoWarning] = useState<string | null>(null)
 
   useEffect(() => {
     if (step !== 'location' || country) return
@@ -275,13 +276,15 @@ export function OnboardingPage() {
 
     setIsUploading(true)
     setError(null)
+    setPhotoWarning(null)
     try {
       const formData = new FormData()
       formData.append('photo', file)
-      const { data } = await api.post<Photo>('/profile/photos', formData, {
+      const { data } = await api.post<Photo & { noFaceDetected?: boolean }>('/profile/photos', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       })
       setPhotos((current) => [...current, data])
+      if (data.noFaceDetected) setPhotoWarning(t('photos.warnings.noFaceDetected'))
     } catch {
       setError(t('photos.errors.uploadFailed'))
     } finally {
@@ -848,6 +851,7 @@ export function OnboardingPage() {
                 </ul>
 
                 {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
+                {photoWarning && <p className="mt-3 text-sm text-amber-600">{photoWarning}</p>}
 
                 <button
                   type="submit"

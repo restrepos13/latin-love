@@ -28,6 +28,7 @@
     "locationFailed": "We couldn't get your location (you can continue without it).",
     "photoUploadFailed": "We couldn't upload the photo.",
     "photoDeleteFailed": "We couldn't delete the photo.",
+    "photoNoFaceWarning": "We didn't detect a clear face in this photo, but we saved it anyway.",
     "ageRange": "Minimum age can't be greater than maximum age.",
     "saveFailed": "We couldn't save your profile."
   },

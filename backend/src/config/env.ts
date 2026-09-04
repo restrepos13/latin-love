@@ -150,6 +150,10 @@ export const s3Enabled = Boolean(
   env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY && env.AWS_REGION && env.S3_BUCKET_NAME
 );
 
+// Mismas credenciales que s3Enabled, sin bucket propio — Rekognition no
+// almacena nada, solo analiza el buffer que ya se manda en la request.
+export const faceDetectionEnabled = Boolean(env.AWS_ACCESS_KEY_ID && env.AWS_SECRET_ACCESS_KEY && env.AWS_REGION);
+
 // Sin esta credencial configurada, GET /integrations/sara/handoffs/:id
 // rechaza TODO con 503 en vez de aceptar sin validar — un secreto ausente
 // nunca puede equivaler a "endpoint abierto" (mismo criterio que

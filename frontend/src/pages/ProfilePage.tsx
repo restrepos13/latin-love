@@ -141,6 +141,7 @@ export function ProfilePage() {
   const [isUploading, setIsUploading] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [photoWarning, setPhotoWarning] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
 
   useEffect(() => {
@@ -224,13 +225,15 @@ export function ProfilePage() {
     if (!file) return
     setIsUploading(true)
     setError(null)
+    setPhotoWarning(null)
     try {
       const formData = new FormData()
       formData.append('photo', file)
-      const { data } = await api.post<Photo>('/profile/photos', formData, {
+      const { data } = await api.post<Photo & { noFaceDetected?: boolean }>('/profile/photos', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       })
       setPhotos((current) => [...current, data])
+      if (data.noFaceDetected) setPhotoWarning(t('errors.photoNoFaceWarning'))
     } catch {
       setError(t('errors.photoUploadFailed'))
     } finally {
@@ -543,6 +546,7 @@ export function ProfilePage() {
             </div>
 
             {error && <p className="text-sm text-red-500">{error}</p>}
+            {photoWarning && <p className="text-sm text-amber-600">{photoWarning}</p>}
 
             <button
               type="submit"

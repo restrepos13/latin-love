@@ -28,6 +28,7 @@
     "locationFailed": "Impossible d'obtenir ta position (tu peux continuer sans elle).",
     "photoUploadFailed": "Impossible d'envoyer la photo.",
     "photoDeleteFailed": "Impossible de supprimer la photo.",
+    "photoNoFaceWarning": "Nous n'avons pas détecté de visage net sur cette photo, mais nous l'avons enregistrée quand même.",
     "ageRange": "L'âge minimum ne peut pas être supérieur à l'âge maximum.",
     "saveFailed": "Impossible d'enregistrer ton profil."
   },

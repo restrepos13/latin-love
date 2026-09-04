@@ -28,6 +28,7 @@
     "locationFailed": "Konumun alınamadı (onsuz devam edebilirsin).",
     "photoUploadFailed": "Fotoğraf yüklenemedi.",
     "photoDeleteFailed": "Fotoğraf silinemedi.",
+    "photoNoFaceWarning": "Bu fotoğrafta net bir yüz tespit edemedik ama yine de kaydettik.",
     "ageRange": "Minimum yaş, maksimum yaştan büyük olamaz.",
     "saveFailed": "Profilin kaydedilemedi."
   },

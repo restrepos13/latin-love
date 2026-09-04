@@ -28,6 +28,7 @@
     "locationFailed": "Không thể lấy vị trí của bạn (bạn có thể tiếp tục mà không cần nó).",
     "photoUploadFailed": "Không thể tải ảnh lên.",
     "photoDeleteFailed": "Không thể xóa ảnh.",
+    "photoNoFaceWarning": "Chúng tôi không nhận diện được khuôn mặt rõ ràng trong ảnh này, nhưng vẫn lưu lại ảnh.",
     "ageRange": "Độ tuổi tối thiểu không được lớn hơn độ tuổi tối đa.",
     "saveFailed": "Không thể lưu hồ sơ của bạn."
   },

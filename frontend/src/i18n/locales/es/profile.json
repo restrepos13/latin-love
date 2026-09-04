@@ -28,6 +28,7 @@
     "locationFailed": "No se pudo obtener tu ubicación (puedes continuar sin ella).",
     "photoUploadFailed": "No se pudo subir la foto.",
     "photoDeleteFailed": "No se pudo eliminar la foto.",
+    "photoNoFaceWarning": "No detectamos un rostro claro en esta foto, pero la guardamos igual.",
     "ageRange": "La edad mínima no puede ser mayor que la edad máxima.",
     "saveFailed": "No se pudo guardar tu perfil."
   },

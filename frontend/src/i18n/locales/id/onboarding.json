@@ -92,6 +92,9 @@
       "tooLarge": "Ukuran foto tidak boleh lebih dari 10 MB.",
       "uploadFailed": "Foto gagal diunggah.",
       "deleteFailed": "Foto gagal dihapus."
+    },
+    "warnings": {
+      "noFaceDetected": "Kami tidak mendeteksi wajah yang jelas di foto ini, tapi tetap menyimpannya."
     }
   },
   "bio": {

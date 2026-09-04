@@ -418,47 +418,64 @@ router.put(
 // panel: había que entrar a la base de datos a mano.
 // ---------------------------------------------------------------------------
 
+const PAGE_SIZE = 20;
+
 const userSearchSchema = z.object({
-  q: z.string().trim().min(2).max(120),
+  q: z.string().trim().min(1).max(120).optional(),
+  page: z.coerce.number().int().min(1).default(1),
 });
 
+// Sin `q` se navega el directorio completo, paginado — antes esta ruta era
+// solo un buscador (la página quedaba en blanco hasta escribir algo), que
+// tenía sentido para "resolverle un problema puntual a alguien" pero se
+// sentía roto como pantalla de "Cuentas" en general.
 router.get(
   "/users",
   requireAuth,
   requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
-    const { q } = userSearchSchema.parse(req.query);
+    const { q, page } = userSearchSchema.parse(req.query);
 
-    const PAGE_SIZE = 20;
-    // Pide uno de más para saber si hay más sin un segundo count() — el
-    // resultado 21 se descarta, solo importa si existió.
-    const rows = await prisma.user.findMany({
-      where: {
-        // Se busca por correo y por nombre de perfil: el equipo de soporte
-        // recibe tanto "no me llega el correo a x@y.com" como "la cuenta de
-        // Mariana no puede entrar".
-        OR: [
-          { email: { contains: q, mode: "insensitive" } },
-          { profile: { name: { contains: q, mode: "insensitive" } } },
-        ],
-      },
-      orderBy: { createdAt: "desc" },
-      take: PAGE_SIZE + 1,
-      select: {
-        id: true,
-        email: true,
-        role: true,
-        emailVerified: true,
-        phone: true,
-        suspendedAt: true,
-        createdAt: true,
-        isNpc: true,
-        profile: { select: { name: true, country: true, city: true } },
-      },
-    });
+    // "Cuentas" es gente real que entra a la app — los personajes (María
+    // José, los de ambiente) tienen su propia sección (Personaje destacado /
+    // Perfiles de ambiente) y no deberían mezclarse acá ni contar para la
+    // paginación.
+    const where: Prisma.UserWhereInput = {
+      isNpc: false,
+      ...(q
+        ? {
+            // Se busca por correo y por nombre de perfil: el equipo de soporte
+            // recibe tanto "no me llega el correo a x@y.com" como "la cuenta de
+            // Mariana no puede entrar".
+            OR: [
+              { email: { contains: q, mode: "insensitive" } },
+              { profile: { name: { contains: q, mode: "insensitive" } } },
+            ],
+          }
+        : {}),
+    };
 
-    const hasMore = rows.length > PAGE_SIZE;
-    res.json({ users: rows.slice(0, PAGE_SIZE), hasMore });
+    const [rows, total] = await Promise.all([
+      prisma.user.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * PAGE_SIZE,
+        take: PAGE_SIZE,
+        select: {
+          id: true,
+          email: true,
+          role: true,
+          emailVerified: true,
+          phone: true,
+          suspendedAt: true,
+          createdAt: true,
+          profile: { select: { name: true, country: true, city: true } },
+        },
+      }),
+      prisma.user.count({ where }),
+    ]);
+
+    res.json({ users: rows, page, pageSize: PAGE_SIZE, total });
   })
 );
 

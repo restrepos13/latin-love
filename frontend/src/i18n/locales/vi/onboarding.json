@@ -92,6 +92,9 @@
       "tooLarge": "Ảnh không được vượt quá 10 MB.",
       "uploadFailed": "Không thể tải ảnh lên.",
       "deleteFailed": "Không thể xóa ảnh."
+    },
+    "warnings": {
+      "noFaceDetected": "Chúng tôi không nhận diện được khuôn mặt rõ ràng trong ảnh này, nhưng vẫn lưu lại ảnh."
     }
   },
   "bio": {

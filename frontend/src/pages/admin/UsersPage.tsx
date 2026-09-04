@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { isAxiosError } from 'axios'
 import { Link } from 'react-router-dom'
 import { AdminShell } from '../../components/admin/AdminShell'
@@ -13,7 +13,6 @@ interface AdminUser {
   phone: string | null
   suspendedAt: string | null
   createdAt: string
-  isNpc: boolean
   profile: { name: string; country: string | null; city: string | null } | null
 }
 
@@ -166,14 +165,46 @@ function NpcConversationPanel({ state }: { state: NpcConversation[] | 'loading' 
 
 export function UsersPage() {
   const [query, setQuery] = useState('')
+  const [activeQuery, setActiveQuery] = useState('')
   const [results, setResults] = useState<AdminUser[] | null>(null)
-  const [hasMore, setHasMore] = useState(false)
+  const [page, setPage] = useState(1)
+  const [total, setTotal] = useState(0)
   const [isSearching, setIsSearching] = useState(false)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [conversations, setConversations] = useState<Record<string, NpcConversation[] | 'loading' | 'error'>>({})
+
+  const PAGE_SIZE = 20
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+
+  // El directorio se carga solo al entrar (página 1, sin filtro) — antes la
+  // pantalla se quedaba completamente vacía hasta que alguien escribía algo,
+  // lo que se sentía roto para una sección llamada "Cuentas".
+  async function load(targetPage: number, q: string) {
+    setIsSearching(true)
+    setError(null)
+    setNotice(null)
+    try {
+      const { data } = await api.get<{ users: AdminUser[]; page: number; total: number }>('/admin/users', {
+        params: { page: targetPage, q: q || undefined },
+      })
+      setResults(data.users)
+      setPage(data.page)
+      setTotal(data.total)
+    } catch (err) {
+      const message = isAxiosError(err) ? err.response?.data?.message : undefined
+      setError(message ?? 'No se pudo cargar las cuentas.')
+    } finally {
+      setIsSearching(false)
+    }
+  }
+
+  useEffect(() => {
+    void load(1, '')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   async function toggleConversation(userId: string) {
     if (expandedId === userId) {
@@ -194,24 +225,16 @@ export function UsersPage() {
 
   async function search(event: FormEvent) {
     event.preventDefault()
+    if (isSearching) return
     const q = query.trim()
-    if (q.length < 2 || isSearching) return
+    setActiveQuery(q)
+    await load(1, q)
+  }
 
-    setIsSearching(true)
-    setError(null)
-    setNotice(null)
-    try {
-      const { data } = await api.get<{ users: AdminUser[]; hasMore: boolean }>('/admin/users', {
-        params: { q },
-      })
-      setResults(data.users)
-      setHasMore(data.hasMore)
-    } catch (err) {
-      const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      setError(message ?? 'No se pudo buscar.')
-    } finally {
-      setIsSearching(false)
-    }
+  function clearSearch() {
+    setQuery('')
+    setActiveQuery('')
+    void load(1, '')
   }
 
   // Cada acción actualiza la fila en memoria en vez de repetir la búsqueda:
@@ -241,7 +264,7 @@ export function UsersPage() {
       <main className="mx-auto w-full max-w-4xl px-5 py-7">
         <PageHeader
           title="Cuentas"
-          description="Busca a alguien por su correo o su nombre para revisar el estado de su cuenta y resolver un problema sin tocar la base de datos."
+          description="Todas las cuentas de la app, más recientes primero. Busca por correo o nombre para encontrar una en particular."
         />
 
         <form onSubmit={search} className="mt-6 flex flex-wrap gap-2">
@@ -253,11 +276,20 @@ export function UsersPage() {
           />
           <button
             type="submit"
-            disabled={query.trim().length < 2 || isSearching}
+            disabled={!query.trim() || isSearching}
             className="rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
           >
             {isSearching ? 'Buscando...' : 'Buscar'}
           </button>
+          {activeQuery && (
+            <button
+              type="button"
+              onClick={clearSearch}
+              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-50"
+            >
+              Ver todas
+            </button>
+          )}
         </form>
 
         {error && <p className="mt-3 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
@@ -266,27 +298,20 @@ export function UsersPage() {
         )}
 
         <div className="mt-4 flex flex-col gap-3">
-          {results === null && (
+          {results === null && isSearching && (
             <Card>
-              <EmptyState
-                icon="🔎"
-                title="Busca una cuenta"
-                hint="Escribe al menos dos caracteres del correo o del nombre."
-              />
+              <EmptyState icon="⏳" title="Cargando cuentas..." />
             </Card>
           )}
 
           {results?.length === 0 && (
             <Card>
-              <EmptyState icon="🫥" title="Ninguna cuenta coincide" hint="Revisa cómo está escrito." />
+              {activeQuery ? (
+                <EmptyState icon="🫥" title="Ninguna cuenta coincide" hint="Revisa cómo está escrito." />
+              ) : (
+                <EmptyState icon="🫥" title="Todavía no hay cuentas registradas" />
+              )}
             </Card>
-          )}
-
-          {hasMore && (
-            <p className="rounded-lg bg-amber-50 px-4 py-2 text-sm text-amber-800">
-              Hay más de {results?.length} resultados — solo se muestran los primeros {results?.length}.
-              Afina la búsqueda para encontrar la cuenta exacta.
-            </p>
           )}
 
           {results?.map((user) => {
@@ -302,7 +327,6 @@ export function UsersPage() {
                     <p className="truncate text-sm text-gray-500">{user.email}</p>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-1.5">
-                    {user.isNpc && <Badge tone="muted">Personaje</Badge>}
                     {isSuspended && <Badge tone="muted">Suspendida</Badge>}
                     <Badge tone={user.emailVerified ? 'done' : 'pending'}>
                       {user.emailVerified ? 'Correo verificado' : 'Correo sin verificar'}
@@ -386,15 +410,13 @@ export function UsersPage() {
                   >
                     {isSuspended ? 'Reactivar cuenta' : 'Suspender cuenta'}
                   </button>
-                  {!user.isNpc && (
-                    <button
-                      type="button"
-                      onClick={() => void toggleConversation(user.id)}
-                      className="text-sm font-semibold text-gray-600 hover:text-gray-800"
-                    >
-                      {expandedId === user.id ? 'Ocultar conversación con el bot' : 'Ver conversación con el bot'}
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => void toggleConversation(user.id)}
+                    className="text-sm font-semibold text-gray-600 hover:text-gray-800"
+                  >
+                    {expandedId === user.id ? 'Ocultar conversación con el bot' : 'Ver conversación con el bot'}
+                  </button>
                   <Link
                     to={`/admin/users/${user.id}/activity`}
                     className="text-sm font-semibold text-gray-600 hover:text-gray-800"
@@ -408,6 +430,35 @@ export function UsersPage() {
             )
           })}
         </div>
+
+        {results !== null && results.length > 0 && (
+          <div className="mt-4 flex items-center justify-between gap-3 text-sm">
+            <span className="text-gray-500">
+              {total === 0 ? 'Sin cuentas' : `${(page - 1) * PAGE_SIZE + 1}–${Math.min(page * PAGE_SIZE, total)} de ${total}`}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={page <= 1 || isSearching}
+                onClick={() => void load(page - 1, activeQuery)}
+                className="rounded-lg border border-gray-300 px-3 py-1.5 font-semibold text-gray-600 hover:bg-gray-50 disabled:opacity-40"
+              >
+                ← Anterior
+              </button>
+              <span className="text-gray-500">
+                Página {page} de {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={page >= totalPages || isSearching}
+                onClick={() => void load(page + 1, activeQuery)}
+                className="rounded-lg border border-gray-300 px-3 py-1.5 font-semibold text-gray-600 hover:bg-gray-50 disabled:opacity-40"
+              >
+                Siguiente →
+              </button>
+            </div>
+          </div>
+        )}
       </main>
     </AdminShell>
   )
