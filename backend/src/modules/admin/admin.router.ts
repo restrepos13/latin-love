@@ -2,7 +2,7 @@ import crypto from "crypto";
 import { Router } from "express";
 import { z } from "zod";
 import rateLimit from "express-rate-limit";
-import type { User, Profile, NpcProfile, Interest, Prisma } from "@prisma/client";
+import type { User, Profile, NpcProfile, Interest, Prisma, Role } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
@@ -37,6 +37,9 @@ import { uploadPhoto, resolvePhotoUrl, toPublicPhotoUrl, deletePhotoFile } from 
 import { getAllSettings, writeSetting, getStringSetting } from "../../lib/settings";
 import { SETTINGS, SETTINGS_BY_KEY, normalizeSettingValue } from "../../lib/settingsCatalog";
 import { buildHandoffContract, deliverHandoffContract } from "../../lib/npcHandoff";
+import { recordAuditLog, AUDIT_ACTIONS } from "../../lib/auditLog";
+import { getAnalyticsOverview } from "../../lib/analytics";
+import { getUserActivityTimeline } from "../../lib/userActivity";
 
 const router = Router();
 
@@ -175,17 +178,106 @@ router.get(
   })
 );
 
+// ---------------------------------------------------------------------------
+// Log de auditoría — quién hizo qué acción sensible y cuándo (ver
+// recordAuditLog en lib/auditLog.ts, llamado desde cada ruta mutante de este
+// archivo y de campaigns.router.ts). Solo DEV: el contenido incluye emails de
+// staff y detalle de acciones de moderación reales.
+// ---------------------------------------------------------------------------
+
+const AUDIT_LOG_PAGE_SIZE = 50;
+
+const auditLogQuerySchema = z.object({
+  page: z.coerce.number().int().positive().default(1),
+  action: z.string().trim().min(1).optional(),
+  actorEmail: z.string().trim().min(1).optional(),
+  targetType: z.string().trim().min(1).optional(),
+  from: z.coerce.date().optional(),
+  to: z.coerce.date().optional(),
+});
+
+router.get(
+  "/audit-log",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const { page, action, actorEmail, targetType, from, to } = auditLogQuerySchema.parse(req.query);
+    const start = (page - 1) * AUDIT_LOG_PAGE_SIZE;
+
+    const where: Prisma.AdminAuditLogWhereInput = {
+      ...(action ? { action } : {}),
+      ...(actorEmail ? { actorEmail: { contains: actorEmail, mode: "insensitive" } } : {}),
+      ...(targetType ? { targetType } : {}),
+      ...(from || to ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } } : {}),
+    };
+
+    const [items, total, distinctActions] = await Promise.all([
+      prisma.adminAuditLog.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip: start,
+        take: AUDIT_LOG_PAGE_SIZE,
+      }),
+      prisma.adminAuditLog.count({ where }),
+      // Para poblar el filtro de "acción" en el panel sin hardcodear la lista
+      // ahí — si se agrega una AUDIT_ACTIONS nueva, aparece sola apenas se usa.
+      prisma.adminAuditLog.findMany({ distinct: ["action"], select: { action: true }, orderBy: { action: "asc" } }),
+    ]);
+
+    res.json({
+      items,
+      total,
+      page,
+      pageSize: AUDIT_LOG_PAGE_SIZE,
+      hasMore: start + AUDIT_LOG_PAGE_SIZE < total,
+      availableActions: distinctActions.map((row) => row.action),
+    });
+  })
+);
+
+// ---------------------------------------------------------------------------
+// Dashboard de comportamiento — métricas agregadas de personas reales
+// (nunca de bots): registros, onboarding, swipes, matches, mensajes,
+// usuarios activos y retención por cohorte. Ver lib/analytics.ts.
+// ---------------------------------------------------------------------------
+
+const analyticsQuerySchema = z.object({
+  days: z.coerce.number().int().min(7).max(90).default(30),
+});
+
+router.get(
+  "/analytics/overview",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const { days } = analyticsQuerySchema.parse(req.query);
+    res.json(await getAnalyticsOverview(days));
+  })
+);
+
 router.post(
   "/reports/:id/resolve",
   requireAuth,
   requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
-    const existing = await prisma.report.findUnique({ where: { id: req.params.id } });
+    const existing = await prisma.report.findUnique({
+      where: { id: req.params.id },
+      include: { targetUser: { select: { email: true } } },
+    });
     if (!existing) throw new HttpError(404, "Report not found");
 
     const report = await prisma.report.update({
       where: { id: existing.id },
       data: { status: "REVIEWED" },
+    });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.REPORT_RESOLVE,
+      targetType: "Report",
+      targetId: existing.id,
+      targetLabel: `reporte sobre ${existing.targetUser.email}`,
+      metadata: { before: existing.status, after: "REVIEWED", reason: existing.reason },
     });
     res.json(report);
   })
@@ -214,6 +306,14 @@ router.post(
       where: { id: target.id },
       data: { suspendedAt: new Date() },
     });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.USER_SUSPEND,
+      targetType: "User",
+      targetId: target.id,
+      targetLabel: target.email,
+    });
     res.json({ id: user.id, email: user.email, suspendedAt: user.suspendedAt });
   })
 );
@@ -223,12 +323,23 @@ router.post(
   requireAuth,
   requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
-    const existing = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    const existing = await prisma.user.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, email: true },
+    });
     if (!existing) throw new HttpError(404, "User not found");
 
     const user = await prisma.user.update({
       where: { id: existing.id },
       data: { suspendedAt: null },
+    });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.USER_UNSUSPEND,
+      targetType: "User",
+      targetId: existing.id,
+      targetLabel: existing.email,
     });
     res.json({ id: user.id, email: user.email, suspendedAt: user.suspendedAt });
   })
@@ -278,8 +389,20 @@ router.put(
       normalized.push({ key, value });
     }
 
+    const previousValuesByKey = new Map((await getAllSettings()).map((row) => [row.key, row.value]));
+
     for (const { key, value } of normalized) {
       await writeSetting(key, value, actor?.email ?? null);
+      void recordAuditLog({
+        actorId: req.userId as string,
+        actorRole: req.userRole as Role,
+        actorEmail: actor?.email,
+        action: AUDIT_ACTIONS.SETTING_UPDATE,
+        targetType: "Setting",
+        targetId: key,
+        targetLabel: SETTINGS_BY_KEY.get(key)?.label ?? key,
+        metadata: { before: previousValuesByKey.get(key) ?? null, after: value },
+      });
     }
 
     res.json({ definitions: SETTINGS, values: await getAllSettings() });
@@ -349,7 +472,7 @@ router.post(
   asyncHandler(async (req, res) => {
     const target = await prisma.user.findUnique({
       where: { id: req.params.id },
-      select: { id: true, emailVerified: true },
+      select: { id: true, email: true, emailVerified: true },
     });
     if (!target) throw new HttpError(404, "User not found");
     if (target.emailVerified) {
@@ -361,6 +484,14 @@ router.post(
       where: { id: target.id },
       data: { emailVerified: true, emailVerificationCode: null, emailVerificationExpiresAt: null },
       select: { id: true, emailVerified: true },
+    });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.USER_VERIFY_EMAIL,
+      targetType: "User",
+      targetId: target.id,
+      targetLabel: target.email,
     });
     res.json(user);
   })
@@ -374,13 +505,24 @@ router.post(
   requireAuth,
   requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
-    const target = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    const target = await prisma.user.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, email: true },
+    });
     if (!target) throw new HttpError(404, "User not found");
 
     const user = await prisma.user.update({
       where: { id: target.id },
       data: { tokenVersion: { increment: 1 } },
       select: { id: true, tokenVersion: true },
+    });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.USER_FORCE_LOGOUT,
+      targetType: "User",
+      targetId: target.id,
+      targetLabel: target.email,
     });
     res.json(user);
   })
@@ -451,6 +593,34 @@ router.get(
   })
 );
 
+// Ficha de actividad — todo lo que una cuenta hizo (o le hicieron) en un solo
+// lugar, para soporte/moderación. ADMIN también puede verla (a diferencia de
+// npc-conversations arriba, que expone resúmenes/estado interno de la IA y
+// se queda DEV-only) — esto es historial de acciones normales de la app.
+router.get(
+  "/users/:id/activity",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const user = await prisma.user.findUnique({
+      where: { id: req.params.id },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        isNpc: true,
+        emailVerified: true,
+        suspendedAt: true,
+        createdAt: true,
+        profile: { select: { name: true, country: true, city: true } },
+      },
+    });
+    if (!user) throw new HttpError(404, "User not found");
+    const activity = await getUserActivityTimeline(user.id);
+    res.json({ user, ...activity });
+  })
+);
+
 const errorsQuerySchema = z.object({
   // Por defecto solo lo activo — Resueltos/Ignorados no compiten por
   // atención salvo que se pidan explícitamente.
@@ -510,9 +680,21 @@ router.patch(
     const { status } = z
       .object({ status: z.enum(["OPEN", "INVESTIGATING", "RESOLVED", "IGNORED"]) })
       .parse(req.body);
-    const existing = await prisma.errorLog.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    const existing = await prisma.errorLog.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, message: true, status: true },
+    });
     if (!existing) throw new HttpError(404, "Error not found");
     const error = await prisma.errorLog.update({ where: { id: existing.id }, data: { status } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.ERROR_STATUS_UPDATE,
+      targetType: "ErrorLog",
+      targetId: existing.id,
+      targetLabel: existing.message.slice(0, 140),
+      metadata: { before: existing.status, after: status },
+    });
     res.json(error);
   })
 );
@@ -522,7 +704,15 @@ router.delete(
   requireAuth,
   requireRole("DEV"),
   asyncHandler(async (req, res) => {
-    await prisma.errorLog.delete({ where: { id: req.params.id } });
+    const deleted = await prisma.errorLog.delete({ where: { id: req.params.id } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.ERROR_DELETE,
+      targetType: "ErrorLog",
+      targetId: deleted.id,
+      targetLabel: deleted.message.slice(0, 140),
+    });
     res.status(204).send();
   })
 );
@@ -602,13 +792,24 @@ router.post(
   requireAuth,
   requireRole("DEV"),
   asyncHandler(async (req, res) => {
-    const existing = await prisma.npcHandoff.findUnique({ where: { id: req.params.id }, select: { status: true } });
+    const existing = await prisma.npcHandoff.findUnique({
+      where: { id: req.params.id },
+      select: { status: true, externalId: true },
+    });
     if (!existing) throw new HttpError(404, "Handoff not found");
     if (existing.status !== "FAILED") throw new HttpError(400, "Solo se puede reintentar un traspaso fallido");
 
     const handoff = await prisma.npcHandoff.update({
       where: { id: req.params.id },
       data: { status: "PENDING", attempts: 0, error: null, claimedAt: null },
+    });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.HANDOFF_RETRY,
+      targetType: "NpcHandoff",
+      targetId: req.params.id,
+      targetLabel: existing.externalId,
     });
     res.json(handoff);
   })
@@ -704,13 +905,25 @@ router.post(
   requireRole("DEV"),
   asyncHandler(async (req, res) => {
     const { body } = z.object({ body: z.string().trim().min(1).max(2000) }).parse(req.body);
-    const thread = await prisma.supportThread.findUnique({ where: { id: req.params.id } });
+    const thread = await prisma.supportThread.findUnique({
+      where: { id: req.params.id },
+      include: { user: { select: { email: true } } },
+    });
     if (!thread) throw new HttpError(404, "Thread not found");
 
     const message = await prisma.supportMessage.create({
       data: { threadId: thread.id, fromUser: false, body },
     });
     await prisma.supportThread.update({ where: { id: thread.id }, data: { updatedAt: new Date() } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.SUPPORT_REPLY,
+      targetType: "SupportThread",
+      targetId: thread.id,
+      targetLabel: thread.user.email,
+      metadata: { body: body.slice(0, 300) },
+    });
 
     res.status(201).json(message);
   })
@@ -722,9 +935,21 @@ router.post(
   requireRole("DEV"),
   asyncHandler(async (req, res) => {
     const { status } = z.object({ status: z.enum(["OPEN", "RESOLVED"]) }).parse(req.body);
-    const existing = await prisma.supportThread.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    const existing = await prisma.supportThread.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, status: true, user: { select: { email: true } } },
+    });
     if (!existing) throw new HttpError(404, "Thread not found");
     const thread = await prisma.supportThread.update({ where: { id: existing.id }, data: { status } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.SUPPORT_STATUS_UPDATE,
+      targetType: "SupportThread",
+      targetId: existing.id,
+      targetLabel: existing.user.email,
+      metadata: { before: existing.status, after: status },
+    });
     res.json(thread);
   })
 );
@@ -957,6 +1182,15 @@ router.post(
       },
       include: { profile: { include: { interests: true } }, npcProfile: true },
     });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.NPC_CREATE,
+      targetType: "User",
+      targetId: npcUser.id,
+      targetLabel: input.name,
+      metadata: { archetype: input.archetype, matchBehavior: input.matchBehavior },
+    });
 
     res.status(201).json(toNpcDetail(npcUser));
   })
@@ -967,7 +1201,13 @@ router.put(
   requireAuth,
   requireRole("DEV"),
   asyncHandler(async (req, res) => {
-    const existing = await prisma.user.findUnique({ where: { id: req.params.id } });
+    const existing = await prisma.user.findUnique({
+      where: { id: req.params.id },
+      include: {
+        profile: { select: { name: true } },
+        npcProfile: { select: { active: true, matchBehavior: true } },
+      },
+    });
     if (!existing || !existing.isNpc) throw new HttpError(404, "Personaje no encontrado");
 
     const input = npcProfileSchema.parse(req.body);
@@ -1029,6 +1269,18 @@ router.put(
       where: { id: existing.id },
       include: { profile: { include: { interests: true } }, npcProfile: true },
     });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.NPC_UPDATE,
+      targetType: "User",
+      targetId: existing.id,
+      targetLabel: input.name,
+      metadata: {
+        before: { name: existing.profile?.name, active: existing.npcProfile?.active, matchBehavior: existing.npcProfile?.matchBehavior },
+        after: { name: input.name, active: input.active, matchBehavior: input.matchBehavior },
+      },
+    });
 
     res.json(toNpcDetail(npcUser));
   })
@@ -1045,10 +1297,22 @@ router.patch(
   requireRole("DEV"),
   asyncHandler(async (req, res) => {
     const { active } = z.object({ active: z.boolean() }).parse(req.body);
-    const existing = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true, isNpc: true } });
+    const existing = await prisma.user.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, isNpc: true, profile: { select: { name: true } }, npcProfile: { select: { active: true } } },
+    });
     if (!existing || !existing.isNpc) throw new HttpError(404, "Personaje no encontrado");
 
     const npcProfile = await prisma.npcProfile.update({ where: { userId: existing.id }, data: { active } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.NPC_ACTIVE_TOGGLE,
+      targetType: "User",
+      targetId: existing.id,
+      targetLabel: existing.profile?.name ?? existing.id,
+      metadata: { before: existing.npcProfile?.active, after: active },
+    });
     res.json({ active: npcProfile.active });
   })
 );
@@ -1058,12 +1322,23 @@ router.delete(
   requireAuth,
   requireRole("DEV"),
   asyncHandler(async (req, res) => {
-    const existing = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true, isNpc: true } });
+    const existing = await prisma.user.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, isNpc: true, profile: { select: { name: true } } },
+    });
     if (!existing || !existing.isNpc) throw new HttpError(404, "Personaje no encontrado");
 
     // Cascade en User -> Profile/NpcProfile/Photo/Swipe/NpcSwipeQueue ya está
     // declarado en el schema (onDelete: Cascade) — borrar el User alcanza.
     await prisma.user.delete({ where: { id: existing.id } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.NPC_DELETE,
+      targetType: "User",
+      targetId: existing.id,
+      targetLabel: existing.profile?.name ?? existing.id,
+    });
     res.status(204).send();
   })
 );
@@ -1097,7 +1372,10 @@ router.post(
   requireRole("DEV"),
   uploadPhoto,
   asyncHandler(async (req, res) => {
-    const npcUser = await prisma.user.findUnique({ where: { id: req.params.id }, select: { id: true, isNpc: true } });
+    const npcUser = await prisma.user.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, isNpc: true, profile: { select: { name: true } } },
+    });
     if (!npcUser || !npcUser.isNpc) throw new HttpError(404, "Personaje no encontrado");
     if (!req.file) throw new HttpError(400, "Missing photo file");
 
@@ -1115,6 +1393,14 @@ router.post(
         data: { isPrimary: false },
       });
     }
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.NPC_PHOTO_ADD,
+      targetType: "User",
+      targetId: userId,
+      targetLabel: npcUser.profile?.name ?? userId,
+    });
 
     res.status(201).json({ ...photo, url: await toPublicPhotoUrl(photo.url) });
   })
@@ -1129,6 +1415,14 @@ router.delete(
     if (!photo || photo.userId !== req.params.id) throw new HttpError(404, "Photo not found");
 
     await prisma.photo.delete({ where: { id: photo.id } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.NPC_PHOTO_DELETE,
+      targetType: "User",
+      targetId: photo.userId,
+      targetLabel: photo.userId,
+    });
     await deletePhotoFile(photo.url);
 
     if (photo.isPrimary) {
@@ -1401,6 +1695,14 @@ router.post(
     const existing = await prisma.bannedWord.findUnique({ where: { term } });
     if (existing) throw new HttpError(409, "Term already banned");
     const bannedWord = await prisma.bannedWord.create({ data: { term } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.BANNED_WORD_CREATE,
+      targetType: "BannedWord",
+      targetId: bannedWord.id,
+      targetLabel: bannedWord.term,
+    });
     res.status(201).json(bannedWord);
   })
 );
@@ -1410,7 +1712,15 @@ router.delete(
   requireAuth,
   requireRole("DEV"),
   asyncHandler(async (req, res) => {
-    await prisma.bannedWord.delete({ where: { id: req.params.id } });
+    const deleted = await prisma.bannedWord.delete({ where: { id: req.params.id } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.BANNED_WORD_DELETE,
+      targetType: "BannedWord",
+      targetId: deleted.id,
+      targetLabel: deleted.term,
+    });
     res.status(204).send();
   })
 );
@@ -1437,6 +1747,14 @@ router.post(
   asyncHandler(async (req, res) => {
     const input = eventInputSchema.parse(req.body);
     const event = await prisma.event.create({ data: { ...input, createdByUserId: req.userId as string } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.EVENT_CREATE,
+      targetType: "Event",
+      targetId: event.id,
+      targetLabel: event.title,
+    });
     res.status(201).json(event);
   })
 );
@@ -1450,6 +1768,15 @@ router.put(
     if (!existing) throw new HttpError(404, "Evento no encontrado");
     const input = eventInputSchema.parse(req.body);
     const event = await prisma.event.update({ where: { id: existing.id }, data: input });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.EVENT_UPDATE,
+      targetType: "Event",
+      targetId: existing.id,
+      targetLabel: input.title,
+      metadata: { before: existing, after: input },
+    });
     res.json(event);
   })
 );
@@ -1459,7 +1786,15 @@ router.delete(
   requireAuth,
   requireRole("DEV"),
   asyncHandler(async (req, res) => {
-    await prisma.event.delete({ where: { id: req.params.id } });
+    const deleted = await prisma.event.delete({ where: { id: req.params.id } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.EVENT_DELETE,
+      targetType: "Event",
+      targetId: deleted.id,
+      targetLabel: deleted.title,
+    });
     res.status(204).send();
   })
 );
@@ -1518,6 +1853,15 @@ router.post(
     // ya puede iniciar sesión — se sube el rol directo y se avisa por correo.
     if (existingUser) {
       await prisma.user.update({ where: { id: existingUser.id }, data: { role } });
+      void recordAuditLog({
+        actorId: req.userId as string,
+        actorRole: req.userRole as Role,
+        action: AUDIT_ACTIONS.STAFF_ROLE_CHANGE,
+        targetType: "User",
+        targetId: existingUser.id,
+        targetLabel: email,
+        metadata: { before: existingUser.role, after: role, via: "invite" },
+      });
       const emailResult = await sendStaffRoleChangedEmail(email, role).catch((err) => {
         console.error("sendStaffRoleChangedEmail failed", err);
         return { sent: false };
@@ -1548,6 +1892,15 @@ router.post(
         acceptedAt: null,
       },
     });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.STAFF_INVITE,
+      targetType: "StaffInvite",
+      targetId: email,
+      targetLabel: email,
+      metadata: { role },
+    });
 
     const inviteUrl = `${env.FRONTEND_URL}/staff-invite/${token}`;
     const emailResult = await sendStaffInviteEmail(email, role, inviteUrl).catch((err) => {
@@ -1564,9 +1917,17 @@ router.delete(
   requireAuth,
   requireRole("DEV"),
   asyncHandler(async (req, res) => {
-    const existing = await prisma.staffInvite.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    const existing = await prisma.staffInvite.findUnique({ where: { id: req.params.id }, select: { id: true, email: true } });
     if (!existing) throw new HttpError(404, "Invitación no encontrada");
     await prisma.staffInvite.delete({ where: { id: existing.id } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.STAFF_INVITE_REVOKE,
+      targetType: "StaffInvite",
+      targetId: existing.id,
+      targetLabel: existing.email,
+    });
     res.status(204).send();
   })
 );
@@ -1590,6 +1951,15 @@ router.patch(
     }
 
     await prisma.user.update({ where: { id: target.id }, data: { role } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.STAFF_ROLE_CHANGE,
+      targetType: "User",
+      targetId: target.id,
+      targetLabel: target.email,
+      metadata: { before: target.role, after: role },
+    });
 
     // Solo se avisa por correo si sigue siendo staff — bajar a alguien a
     // USER es más una acción de "quitar acceso" que algo que amerite un
@@ -1616,7 +1986,7 @@ router.delete(
       throw new HttpError(400, "No puedes eliminar tu propia cuenta desde acá.");
     }
 
-    const target = await prisma.user.findUnique({ where: { id: req.params.userId }, select: { id: true, role: true } });
+    const target = await prisma.user.findUnique({ where: { id: req.params.userId }, select: { id: true, email: true, role: true } });
     if (!target) throw new HttpError(404, "Cuenta no encontrada");
 
     const currentDevCount = await prisma.user.count({ where: { role: "DEV" } });
@@ -1625,6 +1995,15 @@ router.delete(
     }
 
     await prisma.user.delete({ where: { id: target.id } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.STAFF_REMOVE,
+      targetType: "User",
+      targetId: target.id,
+      targetLabel: target.email,
+      metadata: { role: target.role },
+    });
     res.status(204).send();
   })
 );

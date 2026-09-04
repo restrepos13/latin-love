@@ -81,12 +81,13 @@ export function passwordResetCodeEmail(code: string): string {
 
 const ROLE_LABEL: Record<string, string> = { DEV: "DEV", ADMIN: "ADMIN" };
 
-// Layout hermano de codeEmailLayout — un botón en vez de un código, para las
-// dos únicas transaccionales de staff (invitación, cambio de rol). Separado
-// de campaignEmail: esa lleva pie de "darse de baja" (no aplica acá, esto no
-// es marketing) y su contrato pide bodyParagraphs/unsubscribeUrl que no
-// tienen sentido para un correo operativo de una sola persona invitada.
-function staffEmailLayout(opts: { heading: string; body: string; ctaLabel?: string; ctaUrl?: string }): string {
+// Layout hermano de codeEmailLayout — un botón en vez de un código, para
+// transaccionales de una sola persona (invitación de staff, cambio de rol,
+// primer match). Separado de campaignEmail: esa lleva pie de "darse de baja"
+// (no aplica acá, esto no es marketing) y su contrato pide
+// bodyParagraphs/unsubscribeUrl que no tienen sentido para un correo
+// operativo puntual.
+function transactionalEmailLayout(opts: { heading: string; body: string; ctaLabel?: string; ctaUrl?: string }): string {
   const year = new Date().getFullYear();
   const ctaHtml =
     opts.ctaLabel && opts.ctaUrl
@@ -129,7 +130,7 @@ function staffEmailLayout(opts: { heading: string; body: string; ctaLabel?: stri
 }
 
 export function staffInviteEmail(role: "DEV" | "ADMIN", inviteUrl: string): string {
-  return staffEmailLayout({
+  return transactionalEmailLayout({
     heading: `Te invitaron al equipo de Latin-love.com`,
     body: `Te dieron acceso de <strong>${ROLE_LABEL[role]}</strong> al panel interno. Este link vence en 7 días y solo funciona una vez — elige tu contraseña para activar la cuenta.`,
     ctaLabel: "Configurar mi cuenta",
@@ -138,9 +139,22 @@ export function staffInviteEmail(role: "DEV" | "ADMIN", inviteUrl: string): stri
 }
 
 export function staffRoleChangedEmail(role: "DEV" | "ADMIN"): string {
-  return staffEmailLayout({
+  return transactionalEmailLayout({
     heading: "Tu acceso en Latin-love.com cambió",
     body: `Tu cuenta ahora tiene acceso de <strong>${ROLE_LABEL[role]}</strong> al panel interno. Si no esperabas este cambio, avísale a tu equipo.`,
+  });
+}
+
+// Se manda cuando un personaje destacado (ver NpcMatchBehavior) le devuelve
+// el match a una persona real — ver npcSwipeScheduler.ts. Deliberadamente
+// genérico: el mismo correo que mandaría cualquier app de citas por un match
+// nuevo, sin ninguna pista de que del otro lado hay un personaje.
+export function firstMatchEmail(matchName: string, chatUrl: string): string {
+  return transactionalEmailLayout({
+    heading: "¡Hiciste tu primer match! 💕",
+    body: `Hiciste match con <strong>${matchName}</strong>. Nunca sabes a dónde puede llevar una buena conversación. Habla con ella ahora.`,
+    ctaLabel: "Hablar con ella ahora",
+    ctaUrl: chatUrl,
   });
 }
 

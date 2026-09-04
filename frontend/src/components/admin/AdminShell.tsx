@@ -30,6 +30,7 @@ const NAV_GROUPS: AdminNavGroup[] = [
     title: 'Moderación',
     items: [
       { to: '/admin', icon: '📊', label: 'Resumen' },
+      { to: '/admin/analytics', icon: '📈', label: 'Analíticas' },
       { to: '/admin/reports', icon: '🚩', label: 'Reportes' },
       { to: '/admin/support', icon: '🆘', label: 'Modo de asistencia', restricted: true },
       { to: '/admin/users', icon: '🧑', label: 'Cuentas' },
@@ -56,6 +57,7 @@ const NAV_GROUPS: AdminNavGroup[] = [
     title: 'Sistema',
     items: [
       { to: '/admin/staff', icon: '🔑', label: 'Cuentas de equipo', restricted: true },
+      { to: '/admin/audit-log', icon: '📜', label: 'Auditoría', restricted: true },
       { to: '/admin/settings', icon: '⚙️', label: 'Configuración', restricted: true },
       { to: '/admin/audit', icon: '🩺', label: 'Diagnóstico con IA', restricted: true },
       { to: '/admin/ai-usage', icon: '💳', label: 'Gasto de IA', restricted: true },

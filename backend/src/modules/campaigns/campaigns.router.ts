@@ -13,6 +13,8 @@ import { sendWhatsappTemplate } from "../../lib/twilio";
 import { campaignEmail } from "../../lib/emailTemplates";
 import { signUnsubscribeToken } from "../../lib/unsubscribeToken";
 import { emailTemplateInputSchema, campaignEmailGenerateRequestSchema, createCampaignSchema } from "./campaigns.schemas";
+import { recordAuditLog, AUDIT_ACTIONS } from "../../lib/auditLog";
+import type { Role } from "@prisma/client";
 
 const router = Router();
 
@@ -55,6 +57,14 @@ router.post(
   asyncHandler(async (req, res) => {
     const input = emailTemplateInputSchema.parse(req.body);
     const template = await prisma.emailTemplate.create({ data: input });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.TEMPLATE_CREATE,
+      targetType: "EmailTemplate",
+      targetId: template.id,
+      targetLabel: template.name,
+    });
     res.status(201).json(template);
   })
 );
@@ -64,10 +74,19 @@ router.put(
   requireAuth,
   requireRole("DEV"),
   asyncHandler(async (req, res) => {
-    const existing = await prisma.emailTemplate.findUnique({ where: { id: req.params.id }, select: { id: true } });
+    const existing = await prisma.emailTemplate.findUnique({ where: { id: req.params.id }, select: { id: true, name: true } });
     if (!existing) throw new HttpError(404, "Template not found");
     const input = emailTemplateInputSchema.parse(req.body);
     const template = await prisma.emailTemplate.update({ where: { id: existing.id }, data: input });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.TEMPLATE_UPDATE,
+      targetType: "EmailTemplate",
+      targetId: existing.id,
+      targetLabel: input.name,
+      metadata: { before: existing.name, after: input.name },
+    });
     res.json(template);
   })
 );
@@ -77,7 +96,15 @@ router.delete(
   requireAuth,
   requireRole("DEV"),
   asyncHandler(async (req, res) => {
-    await prisma.emailTemplate.delete({ where: { id: req.params.id } });
+    const deleted = await prisma.emailTemplate.delete({ where: { id: req.params.id } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.TEMPLATE_DELETE,
+      targetType: "EmailTemplate",
+      targetId: deleted.id,
+      targetLabel: deleted.name,
+    });
     res.status(204).send();
   })
 );
@@ -165,6 +192,15 @@ router.post(
         createdByUserId: req.userId as string,
       },
     });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.CAMPAIGN_CREATE,
+      targetType: "Campaign",
+      targetId: campaign.id,
+      targetLabel: campaign.name,
+      metadata: { channel: campaign.channel },
+    });
     res.status(201).json(campaign);
   })
 );
@@ -221,6 +257,15 @@ router.post(
       }),
       prisma.campaign.update({ where: { id: campaign.id }, data: { status: "SENDING", startedAt: new Date() } }),
     ]);
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.CAMPAIGN_START,
+      targetType: "Campaign",
+      targetId: campaign.id,
+      targetLabel: campaign.name,
+      metadata: { recipientCount: eligibleUsers.length },
+    });
 
     res.status(204).send();
   })
@@ -231,10 +276,18 @@ router.post(
   requireAuth,
   requireRole("DEV"),
   asyncHandler(async (req, res) => {
-    const campaign = await prisma.campaign.findUnique({ where: { id: req.params.id }, select: { id: true, status: true } });
+    const campaign = await prisma.campaign.findUnique({ where: { id: req.params.id }, select: { id: true, name: true, status: true } });
     if (!campaign) throw new HttpError(404, "Campaign not found");
     if (campaign.status !== "SENDING") throw new HttpError(400, "Solo se puede cancelar una campaña en envío");
     await prisma.campaign.update({ where: { id: campaign.id }, data: { status: "CANCELED" } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.CAMPAIGN_CANCEL,
+      targetType: "Campaign",
+      targetId: campaign.id,
+      targetLabel: campaign.name,
+    });
     res.status(204).send();
   })
 );

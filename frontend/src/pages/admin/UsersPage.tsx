@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { isAxiosError } from 'axios'
+import { Link } from 'react-router-dom'
 import { AdminShell } from '../../components/admin/AdminShell'
 import { Badge, Card, EmptyState, PageHeader } from '../../components/admin/ui'
 import { api } from '../../lib/api'
@@ -394,6 +395,12 @@ export function UsersPage() {
                       {expandedId === user.id ? 'Ocultar conversación con el bot' : 'Ver conversación con el bot'}
                     </button>
                   )}
+                  <Link
+                    to={`/admin/users/${user.id}/activity`}
+                    className="text-sm font-semibold text-gray-600 hover:text-gray-800"
+                  >
+                    Ver ficha de actividad →
+                  </Link>
                 </div>
 
                 {expandedId === user.id && <NpcConversationPanel state={conversations[user.id] ?? 'loading'} />}

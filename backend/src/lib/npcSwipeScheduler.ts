@@ -3,6 +3,8 @@ import { notifyMatchActivated } from "../modules/discovery/matchEvents";
 import { scheduleNpcReplyIfApplicable } from "../modules/npc/npc.service";
 import { createNotification } from "../modules/notifications/notifications.service";
 import { reportError } from "./reportError";
+import { sendFirstMatchEmail } from "./mailer";
+import { env } from "../config/env";
 
 // Mismo patrón que campaignSender.ts (Postgres, sin cola/Redis) — timer único
 // por proceso, setTimeout recursivo (nunca setInterval): el siguiente tick
@@ -102,6 +104,22 @@ async function resolveRow(row: ClaimedRow): Promise<void> {
       // se encola con el mismo retardo que cualquier respuesta, así que no llega
       // en el mismo segundo del match.
       await scheduleNpcReplyIfApplicable(match, row.npcUserId, "OPENER");
+
+      // Correo de "primer match" — deliberadamente genérico (ver firstMatchEmail
+      // en emailTemplates.ts, no revela que del otro lado hay un personaje).
+      // Nunca deja que una falla de envío tumbe la fila: el match y el saludo
+      // ya se entregaron, perder el correo no debe reencolar todo esto para
+      // reintento (el próximo tick vería wasAlreadyActive=true y no lo reintentaría).
+      const [npcProfile, realUser] = await Promise.all([
+        prisma.profile.findUnique({ where: { userId: row.npcUserId }, select: { name: true } }),
+        prisma.user.findUnique({ where: { id: row.realUserId }, select: { email: true } }),
+      ]);
+      if (npcProfile?.name && realUser?.email) {
+        const chatUrl = `${env.FRONTEND_URL}/matches/${match.id}`;
+        await sendFirstMatchEmail(realUser.email, npcProfile.name, chatUrl).catch((err) => {
+          console.error("sendFirstMatchEmail failed", err);
+        });
+      }
     }
   }
 

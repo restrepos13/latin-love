@@ -787,3 +787,77 @@ export interface CupidoRecommendationsResponse {
   items: CupidoRecommendationCard[]
   total: number
 }
+
+export interface AuditLogEntry {
+  id: string
+  actorId: string
+  actorEmail: string
+  actorRole: 'USER' | 'ADMIN' | 'DEV'
+  action: string
+  targetType: string | null
+  targetId: string | null
+  targetLabel: string | null
+  metadata: Record<string, unknown> | null
+  createdAt: string
+}
+
+export interface AuditLogResponse {
+  items: AuditLogEntry[]
+  total: number
+  page: number
+  pageSize: number
+  hasMore: boolean
+  availableActions: string[]
+}
+
+export interface AnalyticsOverview {
+  windowDays: number
+  signups: { total: number; byDay: { date: string; count: number }[] }
+  onboarding: { completedProfiles: number; totalRegistered: number; rate: number | null }
+  swipes: { total: number; likes: number; passes: number; byDay: { date: string; likes: number; passes: number }[] }
+  matches: { total: number; byDay: { date: string; count: number }[] }
+  messages: { total: number; byDay: { date: string; count: number }[] }
+  activeUsers: { dau: number; wau: number; mau: number }
+  retention: {
+    d1: { cohortSize: number; retained: number; rate: number | null }
+    d7: { cohortSize: number; retained: number; rate: number | null }
+    d30: { cohortSize: number; retained: number; rate: number | null }
+  }
+  community: { questions: number; comments: number; likes: number }
+}
+
+export interface UserActivityTimelineItem {
+  type: string
+  at: string
+  summary: string
+  metadata?: Record<string, unknown>
+}
+
+export interface UserActivityResponse {
+  user: {
+    id: string
+    email: string
+    role: 'USER' | 'ADMIN' | 'DEV'
+    isNpc: boolean
+    emailVerified: boolean
+    suspendedAt: string | null
+    createdAt: string
+    profile: { name: string; country: string | null; city: string | null } | null
+  }
+  counts: {
+    swipesSent: number
+    likesSent: number
+    swipesReceived: number
+    likesReceived: number
+    matches: number
+    messagesSent: number
+    reportsMade: number
+    reportsReceived: number
+    blocksMade: number
+    blocksReceived: number
+    communityQuestions: number
+    communityComments: number
+    communityLikes: number
+  }
+  timeline: UserActivityTimelineItem[]
+}

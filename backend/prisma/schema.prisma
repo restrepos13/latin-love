@@ -674,6 +674,43 @@ model StaffInvite {
   @@index([status])
 }
 
+// Registro de "quién hizo qué" para toda acción sensible del panel de
+// admin/DEV (suspender, cambiar rol, editar/borrar un personaje, resolver un
+// reporte, etc.) — antes no existía ningún rastro de esto más allá de
+// updatedAt en cada tabla, que se pisa en cada escritura y no dice quién.
+//
+// Deliberadamente SIN relación con User (ni actorId ni, cuando aplica,
+// targetId apuntan con @relation/onDelete): el registro tiene que sobrevivir
+// a que se borre la cuenta que hizo la acción o la que la recibió — actorEmail
+// queda congelado en el momento de la acción para que el historial siga
+// siendo legible aunque esa cuenta ya no exista.
+model AdminAuditLog {
+  id          String   @id @default(cuid())
+  actorId     String
+  actorEmail  String
+  actorRole   Role
+  // Slug fijo tipo "user.suspend", "npc.update" — ver AUDIT_ACTIONS en
+  // backend/src/lib/auditLog.ts, la única fuente de verdad de qué valores
+  // existen (evita typos silenciosos que romperían el filtro por acción).
+  action      String
+  // targetType/targetId identifican el registro afectado (ej. "User"/su id);
+  // targetLabel es una copia legible congelada en el momento (ej. el email o
+  // nombre en ese momento) para no depender de un join que puede fallar si
+  // el registro objetivo ya no existe (ej. una cuenta borrada).
+  targetType  String?
+  targetId    String?
+  targetLabel String?
+  // Detalle libre por acción — típicamente { before, after } con los campos
+  // que de verdad cambiaron, nunca el payload completo del request.
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([actorId])
+  @@index([targetType, targetId])
+  @@index([action])
+  @@index([createdAt])
+}
+
 // Contenido guardado estructurado (no HTML ya armado) — igual que
 // Campaign.content, así "crear campaña desde esta plantilla" es una copia
 // directa de campos, y el HTML final (con el link de "darse de baja" de cada

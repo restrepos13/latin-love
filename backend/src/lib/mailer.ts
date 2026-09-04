@@ -1,6 +1,12 @@
 import { Resend } from "resend";
 import { env, resendEnabled, devCodesExposed } from "../config/env";
-import { verificationCodeEmail, passwordResetCodeEmail, staffInviteEmail, staffRoleChangedEmail } from "./emailTemplates";
+import {
+  verificationCodeEmail,
+  passwordResetCodeEmail,
+  staffInviteEmail,
+  staffRoleChangedEmail,
+  firstMatchEmail,
+} from "./emailTemplates";
 
 const resend = resendEnabled ? new Resend(env.RESEND_API_KEY) : undefined;
 
@@ -129,6 +135,24 @@ export async function sendStaffRoleChangedEmail(email: string, role: "DEV" | "AD
     to: email,
     subject: "Tu acceso en Latin-love.com cambió",
     html: staffRoleChangedEmail(role),
+  });
+  return { sent: true };
+}
+
+// No atrapa el error de Resend hacia arriba (a diferencia de las funciones de
+// arriba, que sí lo tragan) — igual criterio que sendCampaignEmail: quien
+// llama (npcSwipeScheduler.ts) ya está dentro de su propio try/catch y no
+// debe dejar que un envío fallido tumbe el resto del tick.
+export async function sendFirstMatchEmail(email: string, matchName: string, chatUrl: string): Promise<{ sent: boolean }> {
+  if (!resendEnabled || !resend) {
+    console.log(`[dev email] First match email for ${email}: matched with ${matchName}, ${chatUrl}`);
+    return { sent: false };
+  }
+
+  await sendOrThrow({
+    to: email,
+    subject: "¡Hiciste tu primer match! 💕",
+    html: firstMatchEmail(matchName, chatUrl),
   });
   return { sent: true };
 }

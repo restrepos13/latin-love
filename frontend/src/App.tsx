@@ -39,6 +39,9 @@ import { ReportsPage } from './pages/admin/ReportsPage'
 import { NpcsPage } from './pages/admin/NpcsPage'
 import { BannedWordsPage } from './pages/admin/BannedWordsPage'
 import { UsersPage } from './pages/admin/UsersPage'
+import { UserActivityPage } from './pages/admin/UserActivityPage'
+import { AnalyticsPage } from './pages/admin/AnalyticsPage'
+import { AuditLogPage } from './pages/admin/AuditLogPage'
 import { SystemSettingsPage } from './pages/admin/SystemSettingsPage'
 import { PrivacyTravelPage } from './pages/PrivacyTravelPage'
 import { SecurityPage } from './pages/SecurityPage'
@@ -292,6 +295,36 @@ export default function App() {
             <ProtectedRoute>
               <RequireRole roles={['ADMIN', 'DEV']}>
                 <UsersPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/users/:id/activity"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['ADMIN', 'DEV']}>
+                <UserActivityPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/analytics"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['ADMIN', 'DEV']}>
+                <AnalyticsPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/audit-log"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['DEV']}>
+                <AuditLogPage />
               </RequireRole>
             </ProtectedRoute>
           }
