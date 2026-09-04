@@ -11,6 +11,7 @@ import { StaffLoginPage } from './pages/StaffLoginPage'
 import { OAuthCallbackPage } from './pages/OAuthCallbackPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
 import { AcceptStaffInvitePage } from './pages/AcceptStaffInvitePage'
+import { ClaimAccountPage } from './pages/ClaimAccountPage'
 import { OnboardingPage } from './pages/OnboardingPage'
 import { DiscoverPage } from './pages/DiscoverPage'
 import { ExplorePage } from './pages/ExplorePage'
@@ -42,6 +43,7 @@ import { UsersPage } from './pages/admin/UsersPage'
 import { UserActivityPage } from './pages/admin/UserActivityPage'
 import { AnalyticsPage } from './pages/admin/AnalyticsPage'
 import { AuditLogPage } from './pages/admin/AuditLogPage'
+import { AccountClaimsPage } from './pages/admin/AccountClaimsPage'
 import { SystemSettingsPage } from './pages/admin/SystemSettingsPage'
 import { PrivacyTravelPage } from './pages/PrivacyTravelPage'
 import { SecurityPage } from './pages/SecurityPage'
@@ -78,6 +80,7 @@ export default function App() {
         <Route path="/oauth-callback" element={<OAuthCallbackPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/staff-invite/:token" element={<AcceptStaffInvitePage />} />
+        <Route path="/reclamar-cuenta" element={<ClaimAccountPage />} />
 
         <Route
           path="/onboarding"
@@ -325,6 +328,16 @@ export default function App() {
             <ProtectedRoute>
               <RequireRole roles={['DEV']}>
                 <AuditLogPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/account-claims"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['ADMIN', 'DEV']}>
+                <AccountClaimsPage />
               </RequireRole>
             </ProtectedRoute>
           }

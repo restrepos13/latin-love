@@ -712,3 +712,38 @@ export async function generateOpenAiOnBedrockChatReply(
     return null;
   }
 }
+
+const SUGGEST_ACCOUNT_CLAIM_REPLY_SYSTEM_PROMPT = `Eres un agente de soporte de Latin-love.com. Un admin/dev está por rechazar la reclamación de una cuenta eliminada y necesita un motivo breve, profesional y empático para explicarle a esa persona por qué no se restauró su cuenta y que sus datos ya se borraron.
+
+Con base en el mensaje de la reclamación, escribe un motivo de rechazo en español, cercano pero profesional, de máximo 400 caracteres. No inventes hechos que no estén en el mensaje — si el mensaje no da una razón clara para rechazar, escribe algo genérico tipo "revisamos tu caso y no encontramos motivo para revertir la decisión original". Responde solo con el texto del motivo, sin comillas ni prefijos.`;
+
+// Sugerencia editable, no una respuesta final — el admin/dev siempre la lee
+// y la ajusta antes de mandarla (ver accountClaimRejectedEmail). Devuelve
+// null en cualquier falla, nunca lanza: el botón "Sugerir con IA" es un
+// atajo opcional, no un paso obligatorio del flujo de rechazo.
+export async function suggestAccountClaimReply(claimMessage: string): Promise<string | null> {
+  if (!client) return null;
+
+  try {
+    const command = new InvokeModelCommand({
+      modelId: env.BEDROCK_MODEL_ID,
+      contentType: "application/json",
+      accept: "application/json",
+      body: JSON.stringify({
+        anthropic_version: "bedrock-2023-05-31",
+        max_tokens: 300,
+        system: SUGGEST_ACCOUNT_CLAIM_REPLY_SYSTEM_PROMPT,
+        messages: [{ role: "user", content: `Mensaje de la reclamación:\n"${claimMessage}"` }],
+      }),
+    });
+
+    const response = await client.send(command);
+    const payload = JSON.parse(new TextDecoder().decode(response.body));
+    void recordAiUsage("account_claim_suggest_reply", env.BEDROCK_MODEL_ID as string, payload.usage);
+    const text: string = payload.content?.[0]?.text?.trim() ?? "";
+    return text.length > 0 ? text.slice(0, 400) : null;
+  } catch (err) {
+    console.error("suggestAccountClaimReply failed", err);
+    return null;
+  }
+}

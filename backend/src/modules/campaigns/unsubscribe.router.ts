@@ -43,7 +43,7 @@ router.get(
 
     await prisma.user.update({
       where: { id: user.id },
-      data: { marketingOptOut: true },
+      data: { marketingOptOut: true, marketingOptOutAt: new Date() },
     });
 
     return res.send(page("Listo", "Ya no vas a recibir más correos de campañas de Latin-love.com."));

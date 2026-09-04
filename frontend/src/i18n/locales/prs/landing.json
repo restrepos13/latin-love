@@ -137,7 +137,8 @@
     "links": {
       "terms": "شرایط و قوانین",
       "privacy": "پالیسی حریم خصوصی",
-      "cookies": "پالیسی کوکی"
+      "cookies": "پالیسی کوکی",
+      "claimAccount": "بازیابی حساب من"
     },
     "copyright": "© {{year}} Latin-love.com. تمام حقوق محفوظ است."
   }

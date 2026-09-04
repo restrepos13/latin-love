@@ -10,7 +10,14 @@ import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
 import { bedrockEnabled, imageGenEnabled, env } from "../../config/env";
 import { staffInviteRequestSchema, staffRoleChangeSchema } from "./staff.schemas";
-import { sendStaffInviteEmail, sendStaffRoleChangedEmail } from "../../lib/mailer";
+import {
+  sendStaffInviteEmail,
+  sendStaffRoleChangedEmail,
+  sendAccountDeletedEmail,
+  sendAccountClaimAcceptedEmail,
+  sendAccountClaimRejectedEmail,
+} from "../../lib/mailer";
+import { suggestAccountClaimReply } from "../../lib/bedrock";
 import { wouldRemoveLastDev } from "../../lib/staffGuard";
 import { suggestNpcTraits, suggestDecorativeBotProfile, auditChatReply, type AuditChatTurn } from "../../lib/bedrock";
 import {
@@ -345,6 +352,166 @@ router.post(
   })
 );
 
+// Borrado "entre comillas": no toca ninguna fila de datos todavía, solo
+// marca pendingDeletionAt y tumba la sesión activa (mismo criterio que
+// force-logout). El borrado real de sus datos lo hace
+// accountDeletionScheduler.ts a los 30 días, o antes si rechazan una
+// reclamación — ver las rutas de account-claims más abajo.
+router.post(
+  "/users/:id/delete-account",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const target = await prisma.user.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, email: true, role: true, pendingDeletionAt: true },
+    });
+    if (!target) throw new HttpError(404, "User not found");
+    if (target.role !== "USER") throw new HttpError(400, "Solo se pueden eliminar cuentas de usuario");
+    if (target.pendingDeletionAt) throw new HttpError(400, "Esta cuenta ya está en proceso de borrado");
+
+    const user = await prisma.user.update({
+      where: { id: target.id },
+      data: { pendingDeletionAt: new Date(), tokenVersion: { increment: 1 } },
+    });
+    await sendAccountDeletedEmail(target.email, `${env.FRONTEND_URL}/reclamar-cuenta`).catch((err) => {
+      console.error("sendAccountDeletedEmail failed", err);
+    });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.USER_DELETE,
+      targetType: "User",
+      targetId: target.id,
+      targetLabel: target.email,
+    });
+    res.json({ id: user.id, email: user.email, pendingDeletionAt: user.pendingDeletionAt });
+  })
+);
+
+// ---------------------------------------------------------------------------
+// Reclamaciones de cuenta — ver POST público /account-claims
+// (accountClaims.router.ts, sin login) y accountDeletionScheduler.ts (borrado
+// definitivo a los 30 días si nunca llega una reclamación).
+// ---------------------------------------------------------------------------
+
+const claimStatusQuerySchema = z.object({
+  status: z.enum(["PENDING", "ACCEPTED", "REJECTED"]).optional(),
+});
+
+router.get(
+  "/account-claims",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const { status } = claimStatusQuerySchema.parse(req.query);
+    const claims = await prisma.accountClaim.findMany({
+      where: status ? { status } : {},
+      orderBy: { createdAt: "desc" },
+      take: 200,
+    });
+    res.json(claims);
+  })
+);
+
+router.post(
+  "/account-claims/:id/suggest-reply",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    if (!bedrockEnabled) {
+      throw new HttpError(503, "El asistente de IA no está configurado en este entorno.", "BEDROCK_DISABLED");
+    }
+    const claim = await prisma.accountClaim.findUnique({ where: { id: req.params.id }, select: { message: true } });
+    if (!claim) throw new HttpError(404, "Claim not found");
+
+    const suggestion = await suggestAccountClaimReply(claim.message);
+    if (!suggestion) throw new HttpError(502, "No se pudo generar una sugerencia, intenta de nuevo.", "BEDROCK_CALL_FAILED");
+    res.json({ suggestion });
+  })
+);
+
+router.post(
+  "/account-claims/:id/accept",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const claim = await prisma.accountClaim.findUnique({ where: { id: req.params.id } });
+    if (!claim) throw new HttpError(404, "Claim not found");
+    if (claim.status !== "PENDING") throw new HttpError(400, "Esta reclamación ya fue resuelta");
+    if (!claim.userId) throw new HttpError(400, "Esta reclamación no está ligada a ninguna cuenta — no hay qué restaurar");
+
+    const user = await prisma.user.findUnique({ where: { id: claim.userId }, select: { id: true, email: true, pendingDeletionAt: true } });
+    if (!user || !user.pendingDeletionAt) {
+      throw new HttpError(400, "Esa cuenta ya no está pendiente de borrado (¿se venció el plazo o ya se resolvió?)");
+    }
+
+    await prisma.user.update({ where: { id: user.id }, data: { pendingDeletionAt: null } });
+    await prisma.accountClaim.update({
+      where: { id: claim.id },
+      data: { status: "ACCEPTED", reviewedByUserId: req.userId as string, reviewedAt: new Date() },
+    });
+    await sendAccountClaimAcceptedEmail(user.email).catch((err) => {
+      console.error("sendAccountClaimAcceptedEmail failed", err);
+    });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.ACCOUNT_CLAIM_ACCEPT,
+      targetType: "AccountClaim",
+      targetId: claim.id,
+      targetLabel: claim.email,
+    });
+    res.status(204).send();
+  })
+);
+
+const rejectClaimSchema = z.object({
+  reason: z.string().trim().min(1).max(1000),
+});
+
+router.post(
+  "/account-claims/:id/reject",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const { reason } = rejectClaimSchema.parse(req.body);
+    const claim = await prisma.accountClaim.findUnique({ where: { id: req.params.id } });
+    if (!claim) throw new HttpError(404, "Claim not found");
+    if (claim.status !== "PENDING") throw new HttpError(400, "Esta reclamación ya fue resuelta");
+
+    // Rechazar es lo que de verdad dispara el borrado definitivo — no hace
+    // falta esperar a que se cumplan los 30 días si ya se decidió que no hay
+    // vuelta atrás (accountDeletionScheduler.ts nunca la habría tocado
+    // mientras la reclamación siguiera PENDING).
+    if (claim.userId) {
+      const user = await prisma.user.findUnique({ where: { id: claim.userId }, select: { id: true, email: true, photos: { select: { url: true } } } });
+      if (user) {
+        await Promise.all(user.photos.map((photo) => deletePhotoFile(photo.url)));
+        await sendAccountClaimRejectedEmail(user.email, reason).catch((err) => {
+          console.error("sendAccountClaimRejectedEmail failed", err);
+        });
+        await prisma.user.delete({ where: { id: user.id } });
+      }
+    }
+
+    await prisma.accountClaim.update({
+      where: { id: claim.id },
+      data: { status: "REJECTED", rejectionReason: reason, reviewedByUserId: req.userId as string, reviewedAt: new Date() },
+    });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.ACCOUNT_CLAIM_REJECT,
+      targetType: "AccountClaim",
+      targetId: claim.id,
+      targetLabel: claim.email,
+      metadata: { reason },
+    });
+    res.status(204).send();
+  })
+);
+
 // ---------------------------------------------------------------------------
 // Configuración en caliente. Cambiar un modelo de IA, un tope de gasto o un
 // interruptor deja de exigir SSH + editar .env + reiniciar el proceso.
@@ -423,6 +590,7 @@ const PAGE_SIZE = 20;
 const userSearchSchema = z.object({
   q: z.string().trim().min(1).max(120).optional(),
   page: z.coerce.number().int().min(1).default(1),
+  optOut: z.coerce.boolean().optional(),
 });
 
 // Sin `q` se navega el directorio completo, paginado — antes esta ruta era
@@ -434,14 +602,16 @@ router.get(
   requireAuth,
   requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
-    const { q, page } = userSearchSchema.parse(req.query);
+    const { q, page, optOut } = userSearchSchema.parse(req.query);
 
-    // "Cuentas" es gente real que entra a la app — los personajes (María
-    // José, los de ambiente) tienen su propia sección (Personaje destacado /
-    // Perfiles de ambiente) y no deberían mezclarse acá ni contar para la
-    // paginación.
+    // "Cuentas" es gente real que entra a la app — ni personajes (María
+    // José, los de ambiente) ni cuentas de equipo (ADMIN/DEV, que ya tienen
+    // su propia sección en "Cuentas de equipo") deberían mezclarse acá ni
+    // contar para la paginación.
     const where: Prisma.UserWhereInput = {
       isNpc: false,
+      role: "USER",
+      ...(optOut ? { marketingOptOut: true } : {}),
       ...(q
         ? {
             // Se busca por correo y por nombre de perfil: el equipo de soporte
@@ -468,6 +638,9 @@ router.get(
           emailVerified: true,
           phone: true,
           suspendedAt: true,
+          pendingDeletionAt: true,
+          marketingOptOut: true,
+          marketingOptOutAt: true,
           createdAt: true,
           profile: { select: { name: true, country: true, city: true } },
         },

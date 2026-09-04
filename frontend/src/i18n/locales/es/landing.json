@@ -137,7 +137,8 @@
     "links": {
       "terms": "Términos y condiciones",
       "privacy": "Política de privacidad",
-      "cookies": "Política de cookies"
+      "cookies": "Política de cookies",
+      "claimAccount": "Reclamar mi cuenta"
     },
     "copyright": "© {{year}} Latin-love.com. Todos los derechos reservados."
   }

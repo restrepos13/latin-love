@@ -34,6 +34,7 @@ const NAV_GROUPS: AdminNavGroup[] = [
       { to: '/admin/reports', icon: '🚩', label: 'Reportes' },
       { to: '/admin/support', icon: '🆘', label: 'Modo de asistencia', restricted: true },
       { to: '/admin/users', icon: '🧑', label: 'Cuentas' },
+      { to: '/admin/account-claims', icon: '📨', label: 'Reclamaciones de cuenta' },
       { to: '/admin/banned-words', icon: '🚫', label: 'Palabras prohibidas', restricted: true },
     ],
   },

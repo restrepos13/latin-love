@@ -12,6 +12,9 @@ interface AdminUser {
   emailVerified: boolean
   phone: string | null
   suspendedAt: string | null
+  pendingDeletionAt: string | null
+  marketingOptOut: boolean
+  marketingOptOutAt: string | null
   createdAt: string
   profile: { name: string; country: string | null; city: string | null } | null
 }
@@ -175,6 +178,7 @@ export function UsersPage() {
   const [notice, setNotice] = useState<string | null>(null)
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [conversations, setConversations] = useState<Record<string, NpcConversation[] | 'loading' | 'error'>>({})
+  const [optOutOnly, setOptOutOnly] = useState(false)
 
   const PAGE_SIZE = 20
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
@@ -182,13 +186,13 @@ export function UsersPage() {
   // El directorio se carga solo al entrar (página 1, sin filtro) — antes la
   // pantalla se quedaba completamente vacía hasta que alguien escribía algo,
   // lo que se sentía roto para una sección llamada "Cuentas".
-  async function load(targetPage: number, q: string) {
+  async function load(targetPage: number, q: string, optOut = optOutOnly) {
     setIsSearching(true)
     setError(null)
     setNotice(null)
     try {
       const { data } = await api.get<{ users: AdminUser[]; page: number; total: number }>('/admin/users', {
-        params: { page: targetPage, q: q || undefined },
+        params: { page: targetPage, q: q || undefined, optOut: optOut || undefined },
       })
       setResults(data.users)
       setPage(data.page)
@@ -205,6 +209,12 @@ export function UsersPage() {
     void load(1, '')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  function toggleOptOutFilter() {
+    const next = !optOutOnly
+    setOptOutOnly(next)
+    void load(1, activeQuery, next)
+  }
 
   async function toggleConversation(userId: string) {
     if (expandedId === userId) {
@@ -292,6 +302,11 @@ export function UsersPage() {
           )}
         </form>
 
+        <label className="mt-2 flex items-center gap-1.5 text-sm text-gray-600">
+          <input type="checkbox" checked={optOutOnly} onChange={toggleOptOutFilter} />
+          Solo cuentas desuscritas de correos
+        </label>
+
         {error && <p className="mt-3 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
         {notice && (
           <p className="mt-3 rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-800">{notice}</p>
@@ -317,6 +332,7 @@ export function UsersPage() {
           {results?.map((user) => {
             const isBusy = busyId === user.id
             const isSuspended = Boolean(user.suspendedAt)
+            const isPendingDeletion = Boolean(user.pendingDeletionAt)
             return (
               <Card key={user.id}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -327,7 +343,9 @@ export function UsersPage() {
                     <p className="truncate text-sm text-gray-500">{user.email}</p>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-1.5">
+                    {isPendingDeletion && <Badge tone="pending">Pendiente de borrado</Badge>}
                     {isSuspended && <Badge tone="muted">Suspendida</Badge>}
+                    {user.marketingOptOut && <Badge tone="muted">Desuscrita de correos</Badge>}
                     <Badge tone={user.emailVerified ? 'done' : 'pending'}>
                       {user.emailVerified ? 'Correo verificado' : 'Correo sin verificar'}
                     </Badge>
@@ -410,6 +428,23 @@ export function UsersPage() {
                   >
                     {isSuspended ? 'Reactivar cuenta' : 'Suspender cuenta'}
                   </button>
+                  {!isPendingDeletion && (
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() =>
+                        void act(
+                          user,
+                          'delete-account',
+                          { pendingDeletionAt: new Date().toISOString() },
+                          `¿Eliminar la cuenta de ${user.email}? Se le avisa por correo y tiene 30 días para reclamarla antes de que sus datos se borren para siempre.`,
+                        )
+                      }
+                      className="text-sm font-semibold text-red-700 hover:text-red-800 disabled:opacity-50"
+                    >
+                      Eliminar cuenta
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => void toggleConversation(user.id)}

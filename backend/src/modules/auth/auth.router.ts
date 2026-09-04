@@ -177,6 +177,7 @@ router.post(
       throw new HttpError(403, "Email not verified", "EMAIL_NOT_VERIFIED");
     }
     if (user!.suspendedAt) throw new HttpError(403, "Account suspended");
+    if (user!.pendingDeletionAt) throw new HttpError(403, "Account pending deletion", "ACCOUNT_PENDING_DELETION");
 
     await clearFailedLogins(user!.id);
 
@@ -252,6 +253,7 @@ router.post(
     const user = await prisma.user.findUnique({ where: { id: payload.userId } });
     if (!user) throw new HttpError(401, "Invalid or expired refresh token");
     if (user.suspendedAt) throw new HttpError(403, "Account suspended");
+    if (user.pendingDeletionAt) throw new HttpError(403, "Account pending deletion", "ACCOUNT_PENDING_DELETION");
     // Un logout o un reset de contraseña incrementan tokenVersion — un refresh
     // token firmado antes de eso (por ejemplo uno robado que el atacante todavía
     // conserve) deja de servir de inmediato en vez de seguir siendo válido hasta
@@ -320,6 +322,7 @@ router.post(
       throw new HttpError(400, "Invalid or expired code");
     }
     if (user.suspendedAt) throw new HttpError(403, "Account suspended");
+    if (user.pendingDeletionAt) throw new HttpError(403, "Account pending deletion", "ACCOUNT_PENDING_DELETION");
 
     await prisma.user.update({
       where: { id: user.id },
@@ -371,7 +374,7 @@ router.post(
     // Google no tiene passwordHash que resetear) y no suspendidas — de todos
     // modos /reset-password rechaza a una cuenta suspendida al final, esto
     // solo evita mandarle un código que nunca podrá usar.
-    if (user?.passwordHash && !user.suspendedAt) {
+    if (user?.passwordHash && !user.suspendedAt && !user.pendingDeletionAt) {
       const passwordResetCode = generateOtpCode();
       const passwordResetExpiresAt = new Date(Date.now() + OTP_TTL_MS);
       await prisma.user.update({
@@ -413,6 +416,7 @@ router.post(
       throw new HttpError(400, "Invalid or expired code");
     }
     if (user.suspendedAt) throw new HttpError(403, "Account suspended");
+    if (user.pendingDeletionAt) throw new HttpError(403, "Account pending deletion", "ACCOUNT_PENDING_DELETION");
 
     const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
     // tokenVersion sube acá también — si alguien más tenía un refresh token válido
@@ -493,10 +497,14 @@ router.get(
       id: string;
       role: "USER" | "ADMIN" | "DEV";
       suspendedAt: Date | null;
+      pendingDeletionAt: Date | null;
       tokenVersion: number;
     };
     if (user.suspendedAt) {
       return res.redirect(`${env.FRONTEND_URL}/login?error=suspended`);
+    }
+    if (user.pendingDeletionAt) {
+      return res.redirect(`${env.FRONTEND_URL}/login?error=pending_deletion`);
     }
     const accessToken = signAccessToken(user.id, user.role);
     const refreshToken = signRefreshToken(user.id, user.tokenVersion);

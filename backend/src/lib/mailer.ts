@@ -6,6 +6,9 @@ import {
   staffInviteEmail,
   staffRoleChangedEmail,
   firstMatchEmail,
+  accountDeletedEmail,
+  accountClaimAcceptedEmail,
+  accountClaimRejectedEmail,
 } from "./emailTemplates";
 
 const resend = resendEnabled ? new Resend(env.RESEND_API_KEY) : undefined;
@@ -21,7 +24,7 @@ const devCodeExposureAllowed = !resendEnabled && devCodesExposed;
 // exitoso — y como el login exige emailVerified, eso encierra fuera de la
 // cuenta a todos los usuarios nuevos sin ninguna señal en los logs.
 async function sendOrThrow(payload: {
-  to: string;
+  to: string | string[];
   subject: string;
   html: string;
 }): Promise<void> {
@@ -155,4 +158,61 @@ export async function sendFirstMatchEmail(email: string, matchName: string, chat
     html: firstMatchEmail(matchName, chatUrl),
   });
   return { sent: true };
+}
+
+export async function sendAccountDeletedEmail(email: string, claimUrl: string): Promise<{ sent: boolean }> {
+  if (!resendEnabled || !resend) {
+    console.log(`[dev email] Account deleted for ${email}: ${claimUrl}`);
+    return { sent: false };
+  }
+  await sendOrThrow({
+    to: email,
+    subject: "Tu cuenta en Latin-love.com fue eliminada",
+    html: accountDeletedEmail(claimUrl),
+  });
+  return { sent: true };
+}
+
+export async function sendAccountClaimAcceptedEmail(email: string): Promise<{ sent: boolean }> {
+  if (!resendEnabled || !resend) {
+    console.log(`[dev email] Account claim accepted for ${email}`);
+    return { sent: false };
+  }
+  await sendOrThrow({
+    to: email,
+    subject: "Tu cuenta fue restaurada",
+    html: accountClaimAcceptedEmail(),
+  });
+  return { sent: true };
+}
+
+export async function sendAccountClaimRejectedEmail(email: string, reason: string): Promise<{ sent: boolean }> {
+  if (!resendEnabled || !resend) {
+    console.log(`[dev email] Account claim rejected for ${email}: ${reason}`);
+    return { sent: false };
+  }
+  await sendOrThrow({
+    to: email,
+    subject: "Tu cuenta y tus datos fueron eliminados",
+    html: accountClaimRejectedEmail(reason),
+  });
+  return { sent: true };
+}
+
+// Un solo envío con todo el staff en "to" (se ven entre ellos) — son
+// compañeros de equipo avisándose de lo mismo, no destinatarios externos que
+// necesiten privacidad entre sí. Nunca lanza: es un aviso de cortesía, la
+// reclamación ya quedó guardada en la base pase lo que pase con el correo.
+export async function sendStaffBroadcastEmail(emails: string[], subject: string, html: string): Promise<{ sent: boolean }> {
+  if (!resendEnabled || !resend) {
+    console.log(`[dev email] Staff broadcast to ${emails.join(", ")}: ${subject}`);
+    return { sent: false };
+  }
+  try {
+    await sendOrThrow({ to: emails, subject, html });
+    return { sent: true };
+  } catch (err) {
+    console.error("sendStaffBroadcastEmail failed", err);
+    return { sent: false };
+  }
 }

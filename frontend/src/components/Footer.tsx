@@ -44,6 +44,7 @@ const LINKS: { key: string; to: string }[] = [
   { key: 'terms', to: '/terms' },
   { key: 'privacy', to: '/privacy' },
   { key: 'cookies', to: '/cookies' },
+  { key: 'claimAccount', to: '/reclamar-cuenta' },
 ]
 
 export function Footer() {

@@ -128,6 +128,14 @@ model User {
   role                       Role      @default(USER)
   isNpc                      Boolean   @default(false)
   suspendedAt                DateTime?
+  // Puesto por un admin/dev desde Cuentas (borrado "entre comillas": la
+  // persona no puede entrar desde este momento, pero el borrado real de sus
+  // datos espera 30 días por si manda una reclamación — ver AccountClaim y
+  // accountDeletionScheduler.ts). Distinto de suspendedAt a propósito: una
+  // suspensión es disciplinaria y la revierte un admin directamente:
+  // aceptar una reclamación no debe reactivar por accidente una cuenta que
+  // además esté suspendida por otra razón.
+  pendingDeletionAt          DateTime?
   // Verificado por SMS desde Configuración (ver phone.router.ts) — null hasta
   // que el usuario lo confirma, no se toca en el registro (ese paso sigue
   // siendo un placeholder aparte). pendingPhone/código/expiración son del
@@ -138,6 +146,9 @@ model User {
   phoneVerificationExpiresAt DateTime?
   phoneVerificationAttempts  Int       @default(0)
   marketingOptOut            Boolean   @default(false)
+  // Cuándo, no solo si — para poder mapear el ritmo de bajas en el panel,
+  // no solo el total acumulado. Null hasta el primer clic en "darse de baja".
+  marketingOptOutAt          DateTime?
   // Selfie e ID nunca se guardan (ver identityVerification.ts) — se procesan
   // contra IA en el momento y se descartan. Esto es lo único que persiste:
   // que en algún momento pasó la comparación.
@@ -709,6 +720,36 @@ model AdminAuditLog {
   @@index([targetType, targetId])
   @@index([action])
   @@index([createdAt])
+}
+
+enum AccountClaimStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+// Reclamación pública (sin login — la persona ya no puede entrar) de una
+// cuenta que un admin/dev marcó para borrado. Sin relación a User a
+// propósito, igual que AdminAuditLog: tiene que sobrevivir al borrado
+// definitivo de esa cuenta (el caso "se rechazó" termina borrando al
+// usuario, y el registro de la reclamación debe quedar como historial).
+// userId es best-effort (se resuelve por email al momento de la reclamación
+// contra cuentas con pendingDeletionAt activo) — puede quedar null si no
+// hubo coincidencia, para que igual quede visible en el panel.
+model AccountClaim {
+  id               String             @id @default(cuid())
+  name             String
+  email            String
+  message          String
+  status           AccountClaimStatus @default(PENDING)
+  userId           String?
+  rejectionReason  String?
+  reviewedByUserId String?
+  reviewedAt       DateTime?
+  createdAt        DateTime           @default(now())
+
+  @@index([status])
+  @@index([email])
 }
 
 // Contenido guardado estructurado (no HTML ya armado) — igual que

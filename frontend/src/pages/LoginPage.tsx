@@ -86,6 +86,7 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [needsVerification, setNeedsVerification] = useState(false)
+  const [accountPendingDeletion, setAccountPendingDeletion] = useState(false)
   const [resendStatus, setResendStatus] = useState<string | null>(null)
   const [googleNotice, setGoogleNotice] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -94,6 +95,7 @@ export function LoginPage() {
     event.preventDefault()
     setError(null)
     setNeedsVerification(false)
+    setAccountPendingDeletion(false)
     setResendStatus(null)
     setIsSubmitting(true)
     try {
@@ -108,6 +110,8 @@ export function LoginPage() {
       if (code === 'EMAIL_NOT_VERIFIED') {
         setNeedsVerification(true)
         setError(t('login.errors.emailNotVerified'))
+      } else if (code === 'ACCOUNT_PENDING_DELETION') {
+        setAccountPendingDeletion(true)
       } else if (message === 'Account suspended') {
         setError(t('login.errors.accountSuspended'))
       } else if (typeof message === 'string' && message.startsWith('Too many failed attempts')) {
@@ -204,6 +208,14 @@ export function LoginPage() {
               </div>
 
               {error && <p className="text-sm text-red-500">{error}</p>}
+              {accountPendingDeletion && (
+                <p className="text-sm text-red-500">
+                  {t('login.errors.accountPendingDeletion')}{' '}
+                  <Link to="/reclamar-cuenta" className="font-semibold text-brand-600 underline">
+                    {t('login.errors.claimAccountLink')}
+                  </Link>
+                </p>
+              )}
               {needsVerification && (
                 <button
                   type="button"

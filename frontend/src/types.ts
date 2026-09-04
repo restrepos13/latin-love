@@ -298,6 +298,21 @@ export interface CampaignPreview {
   variables?: Record<string, string>
 }
 
+export type AccountClaimStatus = 'PENDING' | 'ACCEPTED' | 'REJECTED'
+
+export interface AccountClaim {
+  id: string
+  name: string
+  email: string
+  message: string
+  status: AccountClaimStatus
+  userId: string | null
+  rejectionReason: string | null
+  reviewedByUserId: string | null
+  reviewedAt: string | null
+  createdAt: string
+}
+
 export interface ErrorLogSummary {
   id: string
   message: string

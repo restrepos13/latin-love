@@ -137,7 +137,8 @@
     "links": {
       "terms": "Điều khoản và điều kiện",
       "privacy": "Chính sách quyền riêng tư",
-      "cookies": "Chính sách cookie"
+      "cookies": "Chính sách cookie",
+      "claimAccount": "Yêu cầu lại tài khoản của tôi"
     },
     "copyright": "© {{year}} Latin-love.com. Bảo lưu mọi quyền."
   }

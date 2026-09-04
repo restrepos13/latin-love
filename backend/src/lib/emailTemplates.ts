@@ -87,7 +87,7 @@ const ROLE_LABEL: Record<string, string> = { DEV: "DEV", ADMIN: "ADMIN" };
 // (no aplica acá, esto no es marketing) y su contrato pide
 // bodyParagraphs/unsubscribeUrl que no tienen sentido para un correo
 // operativo puntual.
-function transactionalEmailLayout(opts: { heading: string; body: string; ctaLabel?: string; ctaUrl?: string }): string {
+export function transactionalEmailLayout(opts: { heading: string; body: string; ctaLabel?: string; ctaUrl?: string }): string {
   const year = new Date().getFullYear();
   const ctaHtml =
     opts.ctaLabel && opts.ctaUrl
@@ -155,6 +155,32 @@ export function firstMatchEmail(matchName: string, chatUrl: string): string {
     body: `Hiciste match con <strong>${matchName}</strong>. Nunca sabes a dónde puede llevar una buena conversación. Habla con ella ahora.`,
     ctaLabel: "Hablar con ella ahora",
     ctaUrl: chatUrl,
+  });
+}
+
+// Las tres siguientes son el ciclo completo de "borrado con reclamación" —
+// ver accountDeletionScheduler.ts y admin.router.ts (rutas de account-claims).
+// Ninguna lleva pie de "darse de baja": son estado de cuenta, no marketing.
+export function accountDeletedEmail(claimUrl: string): string {
+  return transactionalEmailLayout({
+    heading: "Tu cuenta en Latin-love.com fue eliminada",
+    body: `Un miembro de nuestro equipo eliminó tu cuenta. Si crees que fue un error, tienes <strong>30 días</strong> para reclamarla — después de eso, tus datos se borran para siempre y no hay vuelta atrás.`,
+    ctaLabel: "Reclamar mi cuenta",
+    ctaUrl: claimUrl,
+  });
+}
+
+export function accountClaimAcceptedEmail(): string {
+  return transactionalEmailLayout({
+    heading: "Tu cuenta fue restaurada",
+    body: `Revisamos tu reclamación y restauramos tu cuenta por completo. Ya puedes volver a iniciar sesión con tu correo y contraseña de siempre.`,
+  });
+}
+
+export function accountClaimRejectedEmail(reason: string): string {
+  return transactionalEmailLayout({
+    heading: "Tu cuenta y tus datos fueron eliminados",
+    body: `Revisamos tu reclamación y decidimos no restaurar tu cuenta. Todos tus datos (perfil, fotos, conversaciones) ya se borraron de forma permanente.<br><br><strong>Motivo:</strong> ${reason}`,
   });
 }
 

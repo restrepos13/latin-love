@@ -137,7 +137,8 @@
     "links": {
       "terms": "شرایط و ضوابط",
       "privacy": "سیاست حریم خصوصی",
-      "cookies": "سیاست کوکی‌ها"
+      "cookies": "سیاست کوکی‌ها",
+      "claimAccount": "بازپس‌گیری حساب من"
     },
     "copyright": "© {{year}} Latin-love.com. تمام حقوق محفوظ است."
   }

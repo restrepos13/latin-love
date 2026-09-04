@@ -29,6 +29,7 @@ import communityRouter from "./modules/community/community.router";
 import cupidoIaRouter from "./modules/cupidoIa/cupidoIa.router";
 import settingsRouter from "./modules/settings/settings.router";
 import saraIntegrationRouter from "./modules/integrations/sara.router";
+import accountClaimsRouter from "./modules/accountClaims/accountClaims.router";
 import { maintenanceMode } from "./middleware/maintenanceMode";
 
 const generalLimiter = rateLimit({
@@ -106,6 +107,8 @@ export function createApp() {
   // Sin auth a propósito — quien hace clic en el link de un correo no tiene
   // una sesión iniciada en el navegador que lo abre.
   app.use(unsubscribeRouter);
+  // Tampoco requiere sesión — quien reclama justo perdió acceso a la suya.
+  app.use(accountClaimsRouter);
 
   app.use(errorHandler);
 
