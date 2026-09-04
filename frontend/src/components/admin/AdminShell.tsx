@@ -41,7 +41,7 @@ const NAV_GROUPS: AdminNavGroup[] = [
     title: 'Contenido',
     items: [
       { to: '/admin/events', icon: '📅', label: 'Eventos' },
-      { to: '/admin/campaigns', icon: '📣', label: 'Campañas', restricted: true },
+      { to: '/admin/campaigns', icon: '📣', label: 'Campañas' },
     ],
   },
   {

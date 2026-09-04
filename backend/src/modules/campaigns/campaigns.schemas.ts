@@ -36,10 +36,26 @@ export const campaignEmailGenerateResponseSchema = z.object({
 
 export type CampaignEmailGenerateResult = z.infer<typeof campaignEmailGenerateResponseSchema>;
 
+// Todos los filtros son opcionales y se combinan con AND — ausente = sin
+// restricción en esa dimensión. `undefined` en vez de un objeto vacío
+// significa "todos los usuarios elegibles", el comportamiento de siempre.
+export const audienceFilterSchema = z.object({
+  genders: z.array(z.enum(["MALE", "FEMALE", "TRANS", "OTHER"])).min(1).optional(),
+  minMatches: z.coerce.number().int().min(0).optional(),
+  maxMatches: z.coerce.number().int().min(0).optional(),
+  npcUserId: z.string().optional(),
+});
+
+export const audienceCountRequestSchema = z.object({
+  channel: z.enum(["EMAIL", "WHATSAPP"]),
+  audience: audienceFilterSchema.optional(),
+});
+
 export const createCampaignSchema = z.object({
   name: z.string().trim().min(1).max(120),
   channel: z.enum(["EMAIL", "WHATSAPP"]),
   sendRatePerMinute: z.coerce.number().int().positive().max(600).default(60),
+  audience: audienceFilterSchema.optional(),
   // EMAIL
   templateId: z.string().optional(),
   subject: z.string().trim().min(1).max(150).optional(),

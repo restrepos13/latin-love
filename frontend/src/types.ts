@@ -262,12 +262,20 @@ export interface EmailTemplate {
   updatedAt: string
 }
 
+export interface AudienceFilter {
+  genders?: Gender[]
+  minMatches?: number
+  maxMatches?: number
+  npcUserId?: string
+}
+
 export interface Campaign {
   id: string
   name: string
   channel: CampaignChannel
   status: CampaignStatus
   subject: string | null
+  audience: AudienceFilter | null
   sendRatePerMinute: number
   createdAt: string
   startedAt: string | null

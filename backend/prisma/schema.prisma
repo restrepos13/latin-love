@@ -742,6 +742,13 @@ model Campaign {
   subject           String? // solo EMAIL
   // EMAIL: {bodyHtml: string}. WHATSAPP: {templateSid: string, variables: Record<string,string>}
   content           Json
+  // Filtros de segmentación (género, rango de matches, conversó con un NPC
+  // puntual). null = todos los usuarios elegibles, igual que el
+  // comportamiento de siempre. Se guarda al crear la campaña — igual que
+  // `content`, no tiene endpoint de edición — y se vuelve a evaluar en
+  // /:id/start (nunca en la creación), por la misma razón de la foto tomada
+  // al iniciar: no le manda nada a alguien que cambió de estado después.
+  audience          Json?
   sendRatePerMinute Int             @default(60)
   createdByUserId   String
   createdAt         DateTime        @default(now())

@@ -433,7 +433,7 @@ export default function App() {
           path="/admin/campaigns"
           element={
             <ProtectedRoute>
-              <RequireRole roles={['DEV']}>
+              <RequireRole roles={['ADMIN', 'DEV']}>
                 <CampaignsPage />
               </RequireRole>
             </ProtectedRoute>

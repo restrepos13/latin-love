@@ -12,8 +12,14 @@ import { sendCampaignEmail } from "../../lib/mailer";
 import { sendWhatsappTemplate } from "../../lib/twilio";
 import { campaignEmail } from "../../lib/emailTemplates";
 import { signUnsubscribeToken } from "../../lib/unsubscribeToken";
-import { emailTemplateInputSchema, campaignEmailGenerateRequestSchema, createCampaignSchema } from "./campaigns.schemas";
+import {
+  emailTemplateInputSchema,
+  campaignEmailGenerateRequestSchema,
+  createCampaignSchema,
+  audienceCountRequestSchema,
+} from "./campaigns.schemas";
 import { recordAuditLog, AUDIT_ACTIONS } from "../../lib/auditLog";
+import { resolveAudienceUserIds, countAudience, type AudienceFilter } from "../../lib/campaignAudience";
 import type { Role } from "@prisma/client";
 
 const router = Router();
@@ -43,7 +49,7 @@ interface WhatsappContent {
 router.get(
   "/templates",
   requireAuth,
-  requireRole("DEV"),
+  requireRole("ADMIN", "DEV"),
   asyncHandler(async (_req, res) => {
     const templates = await prisma.emailTemplate.findMany({ orderBy: { createdAt: "desc" } });
     res.json(templates);
@@ -53,7 +59,7 @@ router.get(
 router.post(
   "/templates",
   requireAuth,
-  requireRole("DEV"),
+  requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
     const input = emailTemplateInputSchema.parse(req.body);
     const template = await prisma.emailTemplate.create({ data: input });
@@ -72,7 +78,7 @@ router.post(
 router.put(
   "/templates/:id",
   requireAuth,
-  requireRole("DEV"),
+  requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
     const existing = await prisma.emailTemplate.findUnique({ where: { id: req.params.id }, select: { id: true, name: true } });
     if (!existing) throw new HttpError(404, "Template not found");
@@ -94,7 +100,7 @@ router.put(
 router.delete(
   "/templates/:id",
   requireAuth,
-  requireRole("DEV"),
+  requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
     const deleted = await prisma.emailTemplate.delete({ where: { id: req.params.id } });
     void recordAuditLog({
@@ -115,7 +121,7 @@ router.delete(
 router.post(
   "/templates/generate",
   requireAuth,
-  requireRole("DEV"),
+  requireRole("ADMIN", "DEV"),
   campaignBedrockLimiter,
   asyncHandler(async (req, res) => {
     if (!bedrockEnabled) {
@@ -128,10 +134,23 @@ router.post(
   })
 );
 
+// Sin campaña todavía — para que el formulario de creación muestre "≈N
+// personas" mientras el admin todavía está ajustando los filtros.
+router.post(
+  "/audience/count",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const { channel, audience } = audienceCountRequestSchema.parse(req.body);
+    const count = await countAudience(channel, audience);
+    res.json({ count });
+  })
+);
+
 router.get(
   "/",
   requireAuth,
-  requireRole("DEV"),
+  requireRole("ADMIN", "DEV"),
   asyncHandler(async (_req, res) => {
     const campaigns = await prisma.campaign.findMany({ orderBy: { createdAt: "desc" }, take: 100 });
     const counts = await prisma.campaignRecipient.groupBy({
@@ -152,7 +171,7 @@ router.get(
 router.post(
   "/",
   requireAuth,
-  requireRole("DEV"),
+  requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
     const input = createCampaignSchema.parse(req.body);
 
@@ -188,6 +207,7 @@ router.post(
         channel: input.channel,
         subject,
         content: content as unknown as Prisma.InputJsonValue,
+        audience: input.audience ? (input.audience as unknown as Prisma.InputJsonValue) : undefined,
         sendRatePerMinute: input.sendRatePerMinute,
         createdByUserId: req.userId as string,
       },
@@ -199,7 +219,7 @@ router.post(
       targetType: "Campaign",
       targetId: campaign.id,
       targetLabel: campaign.name,
-      metadata: { channel: campaign.channel },
+      metadata: { channel: campaign.channel, audience: input.audience ?? "all" },
     });
     res.status(201).json(campaign);
   })
@@ -208,7 +228,7 @@ router.post(
 router.get(
   "/:id",
   requireAuth,
-  requireRole("DEV"),
+  requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
     const campaign = await prisma.campaign.findUnique({ where: { id: req.params.id } });
     if (!campaign) throw new HttpError(404, "Campaign not found");
@@ -230,7 +250,7 @@ router.get(
 router.post(
   "/:id/start",
   requireAuth,
-  requireRole("DEV"),
+  requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
     const campaign = await prisma.campaign.findUnique({ where: { id: req.params.id } });
     if (!campaign) throw new HttpError(404, "Campaign not found");
@@ -239,20 +259,14 @@ router.post(
       throw new HttpError(503, "Twilio no está configurado en este entorno.", "TWILIO_DISABLED");
     }
 
-    const eligibleUsers = await prisma.user.findMany({
-      where:
-        campaign.channel === "EMAIL"
-          ? { role: "USER", isNpc: false, suspendedAt: null, emailVerified: true, marketingOptOut: false }
-          : { role: "USER", isNpc: false, suspendedAt: null, marketingOptOut: false, phone: { not: null } },
-      select: { id: true },
-    });
-    if (eligibleUsers.length === 0) {
+    const eligibleUserIds = await resolveAudienceUserIds(campaign.channel, campaign.audience as AudienceFilter | null);
+    if (eligibleUserIds.length === 0) {
       throw new HttpError(400, "No hay destinatarios elegibles para esta campaña todavía.");
     }
 
     await prisma.$transaction([
       prisma.campaignRecipient.createMany({
-        data: eligibleUsers.map((u) => ({ campaignId: campaign.id, userId: u.id })),
+        data: eligibleUserIds.map((id) => ({ campaignId: campaign.id, userId: id })),
         skipDuplicates: true,
       }),
       prisma.campaign.update({ where: { id: campaign.id }, data: { status: "SENDING", startedAt: new Date() } }),
@@ -264,7 +278,7 @@ router.post(
       targetType: "Campaign",
       targetId: campaign.id,
       targetLabel: campaign.name,
-      metadata: { recipientCount: eligibleUsers.length },
+      metadata: { recipientCount: eligibleUserIds.length },
     });
 
     res.status(204).send();
@@ -274,7 +288,7 @@ router.post(
 router.post(
   "/:id/cancel",
   requireAuth,
-  requireRole("DEV"),
+  requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
     const campaign = await prisma.campaign.findUnique({ where: { id: req.params.id }, select: { id: true, name: true, status: true } });
     if (!campaign) throw new HttpError(404, "Campaign not found");
@@ -295,7 +309,7 @@ router.post(
 router.post(
   "/:id/preview",
   requireAuth,
-  requireRole("DEV"),
+  requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
     const campaign = await prisma.campaign.findUnique({ where: { id: req.params.id } });
     if (!campaign) throw new HttpError(404, "Campaign not found");
@@ -313,7 +327,7 @@ router.post(
 router.post(
   "/:id/send-test",
   requireAuth,
-  requireRole("DEV"),
+  requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
     const campaign = await prisma.campaign.findUnique({ where: { id: req.params.id } });
     if (!campaign) throw new HttpError(404, "Campaign not found");

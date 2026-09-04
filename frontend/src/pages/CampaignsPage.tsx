@@ -4,11 +4,14 @@ import { isAxiosError } from 'axios'
 import { AdminShell } from '../components/admin/AdminShell'
 import { api } from '../lib/api'
 import type {
+  AudienceFilter,
   Campaign,
   CampaignChannel,
   CampaignEmailGenerateResult,
   CampaignPreview,
   EmailTemplate,
+  Gender,
+  NpcSummary,
   RecipientStatus,
   TemplateCategory,
 } from '../types'
@@ -19,6 +22,23 @@ const CATEGORY_LABELS: Record<TemplateCategory, string> = {
   REMINDER: 'Recordatorio',
   PLATFORM_UPDATE: 'Cambio en la plataforma',
   OTHER: 'Otro',
+}
+
+const GENDER_LABELS: Record<Gender, string> = {
+  MALE: 'Hombres',
+  FEMALE: 'Mujeres',
+  TRANS: 'Trans',
+  OTHER: 'Otro',
+}
+
+function describeAudience(audience: AudienceFilter | null, npcNameById: Map<string, string>): string {
+  if (!audience) return 'Todos los usuarios'
+  const parts: string[] = []
+  if (audience.genders?.length) parts.push(audience.genders.map((g) => GENDER_LABELS[g]).join('/'))
+  if (audience.minMatches !== undefined) parts.push(`${audience.minMatches}+ matches`)
+  if (audience.maxMatches !== undefined) parts.push(`hasta ${audience.maxMatches} matches`)
+  if (audience.npcUserId) parts.push(`habló con ${npcNameById.get(audience.npcUserId) ?? 'un personaje'}`)
+  return parts.length ? parts.join(' · ') : 'Todos los usuarios'
 }
 
 const STATUS_BADGE: Record<Campaign['status'], string> = {
@@ -73,6 +93,31 @@ export function CampaignsPage() {
   const [whatsappVariablesText, setWhatsappVariablesText] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  const [npcs, setNpcs] = useState<NpcSummary[]>([])
+  const [audienceMode, setAudienceMode] = useState<'all' | 'segment'>('all')
+  const [audienceGenders, setAudienceGenders] = useState<Gender[]>([])
+  const [minMatches, setMinMatches] = useState('')
+  const [maxMatches, setMaxMatches] = useState('')
+  const [npcUserId, setNpcUserId] = useState('')
+  const [audienceCount, setAudienceCount] = useState<number | 'loading' | null>(null)
+
+  const npcNameById = new Map(npcs.map((n) => [n.id, n.name ?? n.email]))
+  const featuredNpcs = npcs.filter((n) => n.matchBehavior === 'FEATURED_MATCH')
+
+  function currentAudience(): AudienceFilter | undefined {
+    if (audienceMode === 'all') return undefined
+    const audience: AudienceFilter = {}
+    if (audienceGenders.length) audience.genders = audienceGenders
+    if (minMatches.trim()) audience.minMatches = Number(minMatches)
+    if (maxMatches.trim()) audience.maxMatches = Number(maxMatches)
+    if (npcUserId) audience.npcUserId = npcUserId
+    return audience
+  }
+
+  function toggleGender(gender: Gender) {
+    setAudienceGenders((current) => (current.includes(gender) ? current.filter((g) => g !== gender) : [...current, gender]))
+  }
+
   const [aiDescription, setAiDescription] = useState('')
   const [aiCategory, setAiCategory] = useState<TemplateCategory>('ANNOUNCEMENT')
   const [isGenerating, setIsGenerating] = useState(false)
@@ -82,10 +127,15 @@ export function CampaignsPage() {
 
   function load() {
     setIsLoading(true)
-    Promise.all([api.get<EmailTemplate[]>('/admin/campaigns/templates'), api.get<Campaign[]>('/admin/campaigns')])
-      .then(([templatesRes, campaignsRes]) => {
+    Promise.all([
+      api.get<EmailTemplate[]>('/admin/campaigns/templates'),
+      api.get<Campaign[]>('/admin/campaigns'),
+      api.get<NpcSummary[]>('/admin/npcs'),
+    ])
+      .then(([templatesRes, campaignsRes, npcsRes]) => {
         setTemplates(templatesRes.data)
         setCampaigns(campaignsRes.data)
+        setNpcs(npcsRes.data)
       })
       .catch(() => setError('No se pudieron cargar las campañas.'))
       .finally(() => setIsLoading(false))
@@ -94,6 +144,23 @@ export function CampaignsPage() {
   useEffect(() => {
     load()
   }, [])
+
+  // Recalcula "a cuánta gente le llega" mientras el admin todavía está
+  // ajustando los filtros, antes de guardar nada — igual criterio de
+  // debounce que el resto del panel para no disparar una consulta por tecla.
+  useEffect(() => {
+    if (!showForm) return
+    const audience = currentAudience()
+    setAudienceCount('loading')
+    const timer = setTimeout(() => {
+      api
+        .post<{ count: number }>('/admin/campaigns/audience/count', { channel, audience })
+        .then(({ data }) => setAudienceCount(data.count))
+        .catch(() => setAudienceCount(null))
+    }, 400)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showForm, channel, audienceMode, audienceGenders, minMatches, maxMatches, npcUserId])
 
   function applyTemplate(id: string) {
     setTemplateId(id)
@@ -133,12 +200,14 @@ export function CampaignsPage() {
     setError(null)
     setIsSubmitting(true)
     try {
+      const audience = currentAudience()
       const body =
         channel === 'EMAIL'
           ? {
               name,
               channel,
               sendRatePerMinute,
+              audience,
               subject,
               heading,
               bodyParagraphs: bodyText.split('\n\n').map((p) => p.trim()).filter(Boolean),
@@ -149,6 +218,7 @@ export function CampaignsPage() {
               name,
               channel,
               sendRatePerMinute,
+              audience,
               whatsappTemplateSid,
               whatsappVariables: parseVariables(whatsappVariablesText),
             }
@@ -163,6 +233,11 @@ export function CampaignsPage() {
       setCtaUrl('')
       setWhatsappTemplateSid('')
       setWhatsappVariablesText('')
+      setAudienceMode('all')
+      setAudienceGenders([])
+      setMinMatches('')
+      setMaxMatches('')
+      setNpcUserId('')
       load()
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
@@ -274,6 +349,91 @@ export function CampaignsPage() {
                 title="Envíos por minuto"
                 className="w-28 rounded-lg border border-gray-300 px-3 py-2 text-sm"
               />
+            </div>
+
+            <div className="mt-4 rounded-lg border border-gray-200 p-3">
+              <p className="text-xs font-semibold text-gray-500">Audiencia</p>
+              <div className="mt-2 flex gap-4">
+                <label className="flex items-center gap-1.5 text-sm text-gray-700">
+                  <input
+                    type="radio"
+                    checked={audienceMode === 'all'}
+                    onChange={() => setAudienceMode('all')}
+                  />
+                  Todos los usuarios
+                </label>
+                <label className="flex items-center gap-1.5 text-sm text-gray-700">
+                  <input
+                    type="radio"
+                    checked={audienceMode === 'segment'}
+                    onChange={() => setAudienceMode('segment')}
+                  />
+                  Segmentar
+                </label>
+              </div>
+
+              {audienceMode === 'segment' && (
+                <div className="mt-3 flex flex-col gap-3">
+                  <div>
+                    <p className="text-xs text-gray-500">Género</p>
+                    <div className="mt-1 flex flex-wrap gap-3">
+                      {(Object.keys(GENDER_LABELS) as Gender[]).map((gender) => (
+                        <label key={gender} className="flex items-center gap-1.5 text-sm text-gray-700">
+                          <input
+                            type="checkbox"
+                            checked={audienceGenders.includes(gender)}
+                            onChange={() => toggleGender(gender)}
+                          />
+                          {GENDER_LABELS[gender]}
+                        </label>
+                      ))}
+                    </div>
+                    <p className="mt-0.5 text-xs text-gray-400">Ninguno marcado = cualquier género.</p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-gray-500">Matches</span>
+                    <input
+                      type="number"
+                      min={0}
+                      placeholder="mínimo"
+                      value={minMatches}
+                      onChange={(e) => setMinMatches(e.target.value)}
+                      className="w-24 rounded-lg border border-gray-300 px-2 py-1.5 text-sm"
+                    />
+                    <span className="text-xs text-gray-400">a</span>
+                    <input
+                      type="number"
+                      min={0}
+                      placeholder="máximo"
+                      value={maxMatches}
+                      onChange={(e) => setMaxMatches(e.target.value)}
+                      className="w-24 rounded-lg border border-gray-300 px-2 py-1.5 text-sm"
+                    />
+                  </div>
+
+                  <div>
+                    <select
+                      value={npcUserId}
+                      onChange={(e) => setNpcUserId(e.target.value)}
+                      className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                    >
+                      <option value="">Sin filtrar por personaje</option>
+                      {featuredNpcs.map((npc) => (
+                        <option key={npc.id} value={npc.id}>
+                          Habló con {npc.name ?? npc.email}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              <p className="mt-3 text-sm font-semibold text-brand-600">
+                {audienceCount === 'loading' && 'Calculando destinatarios...'}
+                {audienceCount !== 'loading' && audienceCount !== null && `≈ ${audienceCount} personas recibirán este envío`}
+                {audienceCount === null && 'No se pudo calcular la audiencia.'}
+              </p>
             </div>
 
             {channel === 'EMAIL' ? (
@@ -407,6 +567,7 @@ export function CampaignsPage() {
                   <p className="mt-0.5 text-xs text-gray-400">
                     {STATUS_LABEL[c.status]} · {c.sendRatePerMinute}/min · creada {new Date(c.createdAt).toLocaleString()}
                   </p>
+                  <p className="mt-0.5 text-xs text-gray-400">🎯 {describeAudience(c.audience, npcNameById)}</p>
                 </div>
                 <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[c.status]}`}>
                   {STATUS_LABEL[c.status]}
