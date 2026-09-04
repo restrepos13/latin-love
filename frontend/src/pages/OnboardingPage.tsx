@@ -84,7 +84,7 @@ function IntentionCard({
     <button
       type="button"
       onClick={onClick}
-      className={`flex flex-col rounded-xl border p-4 text-left transition ${
+      className={`flex flex-col rounded-xl border p-4 text-start transition ${
         active ? 'border-brand-600' : 'border-gray-300 hover:border-gray-400'
       }`}
     >
@@ -606,7 +606,7 @@ export function OnboardingPage() {
                     className="w-full rounded-lg border border-gray-300 py-3 pl-10 pr-4 focus:border-brand-500 focus:outline-none"
                   />
                   {!country && countryQuery.trim() && (
-                    <ul className="absolute z-10 mt-1 w-full rounded-lg border border-gray-200 bg-white py-1 text-left shadow-lg">
+                    <ul className="absolute z-10 mt-1 w-full rounded-lg border border-gray-200 bg-white py-1 text-start shadow-lg">
                       {searchCountries(countryQuery).map((candidate) => (
                         <li key={candidate.code}>
                           <button
@@ -615,7 +615,7 @@ export function OnboardingPage() {
                               setCountry(candidate)
                               setCountryQuery(candidate.name)
                             }}
-                            className="w-full px-4 py-2 text-left text-sm hover:bg-brand-50"
+                            className="w-full px-4 py-2 text-start text-sm hover:bg-brand-50"
                           >
                             {candidate.name}
                           </button>

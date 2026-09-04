@@ -1,0 +1,46 @@
+{
+  "title": "एक्सप्लोर",
+  "hero": {
+    "eyebrow": "आपकी कनेक्शन्स की दुनिया",
+    "title": "उस इंसान को ढूंढें जिसे आप ढूंढ रहे हैं,",
+    "titleHighlight": "आज जो वजह मायने रखती है उसके लिए।",
+    "subtitle": "प्यार पाने, दोस्त बनाने, प्लान शेयर करने या नए मौके बनाने के लिए एक ही कम्युनिटी।"
+  },
+  "categories": {
+    "heading": "✨ आज आप किस तरह का कनेक्शन ढूंढ रहे हैं?",
+    "options": {
+      "RELATIONSHIP": { "title": "प्यार", "description": "गंभीर इरादे वाली डेट्स और रिलेशनशिप" },
+      "CASUAL": { "title": "दोस्ती", "description": "बात करने और शेयर करने के लिए लोग" },
+      "NEW_EXPERIENCES": { "title": "प्लान्स", "description": "एक्टिविटीज़, ट्रैवल और इवेंट्स" },
+      "INTERCULTURAL": { "title": "बिज़नेस", "description": "प्रोफेशनल कॉन्टैक्ट्स और प्रोजेक्ट्स" }
+    }
+  },
+  "results": {
+    "heading": "{{category}} के लिए लोग",
+    "loading": "लोड हो रहा है...",
+    "empty": "इस कैटेगरी में अभी तक कोई नहीं है।",
+    "loadMore": "और लोड करें",
+    "loadMoreLoading": "लोड हो रहा है..."
+  },
+  "profileDetail": {
+    "back": "वापस",
+    "title": "प्रोफाइल डिटेल",
+    "moreOptions": "और ऑप्शन",
+    "report": "रिपोर्ट करें",
+    "block": "ब्लॉक करें",
+    "blockConfirm": "{{name}} को ब्लॉक करें? आप दोबारा एक-दूसरे को नहीं देख पाएंगे।",
+    "loading": "प्रोफाइल लोड हो रही है...",
+    "loadError": "यह प्रोफाइल लोड नहीं हो पाई।",
+    "about": "मेरे बारे में",
+    "languages": "भाषाएं",
+    "lookingFor": "क्या ढूंढ रहे हैं",
+    "pass": "Pass",
+    "like": "Like"
+  },
+  "profileCard": {
+    "noPhoto": "कोई फोटो नहीं",
+    "previousPhoto": "पिछली फोटो",
+    "nextPhoto": "अगली फोटो",
+    "affinity": "अफिनिटी {{label}} ❤️"
+  }
+}

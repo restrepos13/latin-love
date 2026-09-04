@@ -9,19 +9,25 @@
   "types": {
     "like": {
       "header": "Nouveau Like",
-      "tagline": "Quelqu'un s'intéresse à toi"
+      "tagline": "Quelqu'un s'intéresse à toi",
+      "body": "{{name}} t'a liké.",
+      "bodyGeneric": "Quelqu'un t'a liké."
     },
     "match": {
       "header": "T'as un Match !",
-      "tagline": "C'est un match !"
+      "tagline": "C'est un match !",
+      "body": "T'as matché avec {{name}}."
     },
     "pendingMatch": {
       "header": "Match en attente",
-      "tagline": "Ton match attend"
+      "tagline": "Ton match attend",
+      "body": "{{name}} veut aussi te rencontrer. Fais le premier pas !",
+      "fallbackName": "Ton match"
     },
     "recommendation": {
       "header": "Nouvelle recommandation",
-      "tagline": "Vous avez beaucoup en commun"
+      "tagline": "Vous avez beaucoup en commun",
+      "body": "Toi et {{name}} avez {{count}} centres d'intérêt en commun. Un bon sujet pour démarrer la conversation."
     },
     "message": {
       "header": "Nouveau message",
@@ -33,7 +39,11 @@
     },
     "missedLike": {
       "header": "Match manqué",
-      "tagline": "Tu plaisais à quelqu'un que tu avais rejeté"
+      "tagline": "Tu plaisais à quelqu'un que tu avais rejeté",
+      "body": "{{name}} t'avait déjà liké avant que tu ne le/la rejettes.",
+      "bodyGeneric": "Quelqu'un que tu as rejeté t'avait déjà liké.",
+      "npcBody": "T'as rejeté {{name}}, qui s'intéressait déjà à toi.",
+      "npcBodyGeneric": "T'as rejeté quelqu'un qui s'intéressait déjà à toi."
     }
   },
   "actions": {

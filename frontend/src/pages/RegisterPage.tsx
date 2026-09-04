@@ -268,7 +268,7 @@ export function RegisterPage() {
               {resendStatus && <p className="mt-2 text-sm text-gray-500">{resendStatus}</p>}
 
               {pendingMethod === 'email' && devVerificationCode && (
-                <div className="mx-auto mt-8 max-w-sm rounded-lg border border-dashed border-gray-300 p-3 text-left">
+                <div className="mx-auto mt-8 max-w-sm rounded-lg border border-dashed border-gray-300 p-3 text-start">
                   <p className="text-xs text-gray-400">
                     {t('register.verify.devCode.prefix')}{' '}
                     <strong>{devVerificationCode}</strong>.
@@ -290,7 +290,7 @@ export function RegisterPage() {
               </h1>
               <p className="mt-3 text-gray-700">{t('register.phone.subtitle')}</p>
 
-              <form onSubmit={handlePhoneSubmit} className="mx-auto mt-8 max-w-sm text-left">
+              <form onSubmit={handlePhoneSubmit} className="mx-auto mt-8 max-w-sm text-start">
                 <label className="block text-sm font-medium text-gray-700">{t('register.phone.label')}</label>
                 <input
                   required

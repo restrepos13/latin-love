@@ -1,0 +1,74 @@
+{
+  "loading": "در حال بارگذاری پروفایل...",
+  "back": "بازگشت",
+  "genders": {
+    "female": "زن",
+    "male": "مرد",
+    "trans": "ترانس",
+    "other": "دیگر"
+  },
+  "orientations": {
+    "heterosexual": "دگرجنس‌گرا",
+    "homosexual": "همجنس‌گرا",
+    "bisexual": "دوجنس‌گرا",
+    "other": "دیگر"
+  },
+  "completeness": {
+    "onePhotoMore": "یک عکس دیگر اضافه کن تا به ۱۰۰٪ برسی.",
+    "morePhotos": "{{count}} عکس دیگر اضافه کن تا به ۱۰۰٪ برسی.",
+    "bio": "چیزی درباره خودت بنویس تا به ۱۰۰٪ برسی.",
+    "interests": "علاقه‌های خود را اضافه کن تا به ۱۰۰٪ برسی.",
+    "language": "زبان اصلی خود را به ما بگو تا به ۱۰۰٪ برسی.",
+    "intentions": "به ما بگو دنبال چه استی تا به ۱۰۰٪ برسی.",
+    "city": "شهر خود را اضافه کن تا به ۱۰۰٪ برسی."
+  },
+  "errors": {
+    "loadFailed": "پروفایل تو بارگذاری نشد.",
+    "geolocationUnsupported": "براوزر تو از موقعیت‌یابی پشتیبانی نمی‌کند.",
+    "locationFailed": "موقعیت تو پیدا نشد (می‌توانی بدون آن دوام بدهی).",
+    "photoUploadFailed": "عکس بارگذاری نشد.",
+    "photoDeleteFailed": "عکس پاک نشد.",
+    "ageRange": "سن حداقل نمی‌تواند از سن حداکثر بیشتر باشد.",
+    "saveFailed": "پروفایل تو ذخیره نشد."
+  },
+  "edit": {
+    "title": "ویرایش پروفایل",
+    "photosLabel": "عکس‌ها",
+    "addPhotoButton": "+ عکس",
+    "nameLabel": "نام",
+    "birthdateLabel": "تاریخ تولد",
+    "genderLabel": "جنسیت",
+    "orientationLabel": "گرایش جنسی (اختیاری)",
+    "orientationPreferNotToSay": "ترجیح می‌دهم نگویم",
+    "bioLabel": "بایو",
+    "interestsLabel": "علاقه‌های تو",
+    "preferredGendersLabel": "علاقه‌مندم به",
+    "intentionsLabel": "دنبال چه استی",
+    "primaryLanguageLabel": "زبان اصلی",
+    "primaryLanguageUnspecified": "مشخص نشده",
+    "otherLanguagesLabel": "زبان‌های دیگر",
+    "minAgeLabel": "سن حداقل",
+    "maxAgeLabel": "سن حداکثر",
+    "distanceLabel": "فاصله (کیلومتر)",
+    "locationReady": "موقعیت آماده است ✓",
+    "updateLocation": "موقعیت خود را تازه کن",
+    "saving": "در حال ذخیره...",
+    "save": "ذخیره تغییرات"
+  },
+  "view": {
+    "title": "پروفایل",
+    "savedNotice": "پروفایل ذخیره شد.",
+    "previousPhoto": "عکس قبلی",
+    "nextPhoto": "عکس بعدی",
+    "editProfile": "ویرایش پروفایل",
+    "ageSuffix": " – {{age}} ساله",
+    "completePercent": "{{percent}}٪ کامل",
+    "photosCount": "عکس‌ها · {{count}} از {{total}}",
+    "deletePhoto": "پاک کردن عکس",
+    "addPhoto": "اضافه کردن عکس",
+    "aboutMe": "درباره من",
+    "myInterests": "علاقه‌های من",
+    "languages": "زبان‌ها",
+    "whatTheyWant": "دنبال چه است"
+  }
+}

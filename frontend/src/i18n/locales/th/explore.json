@@ -1,0 +1,46 @@
+{
+  "title": "สำรวจ",
+  "hero": {
+    "eyebrow": "โลกแห่งการเชื่อมต่อของคุณ",
+    "title": "ค้นหาคนที่คุณตามหา",
+    "titleHighlight": "ด้วยเหตุผลที่สำคัญสำหรับวันนี้",
+    "subtitle": "คอมมูนิตี้เดียวสำหรับตกหลุมรัก หาเพื่อน แบ่งปันแผนการ หรือสร้างโอกาส"
+  },
+  "categories": {
+    "heading": "✨ วันนี้คุณกำลังมองหาการเชื่อมต่อแบบไหน?",
+    "options": {
+      "RELATIONSHIP": { "title": "ความรัก", "description": "เดตและความสัมพันธ์ที่จริงจัง" },
+      "CASUAL": { "title": "มิตรภาพ", "description": "คนสำหรับพูดคุยและแบ่งปันเรื่องราว" },
+      "NEW_EXPERIENCES": { "title": "แผนกิจกรรม", "description": "กิจกรรม ทริป และอีเวนต์ต่าง ๆ" },
+      "INTERCULTURAL": { "title": "ธุรกิจ", "description": "คอนแทคและโปรเจกต์ทางธุรกิจ" }
+    }
+  },
+  "results": {
+    "heading": "คนสำหรับ {{category}}",
+    "loading": "กำลังโหลด...",
+    "empty": "ยังไม่มีใครอยู่ในหมวดนี้",
+    "loadMore": "โหลดเพิ่มเติม",
+    "loadMoreLoading": "กำลังโหลด..."
+  },
+  "profileDetail": {
+    "back": "ย้อนกลับ",
+    "title": "รายละเอียดโปรไฟล์",
+    "moreOptions": "ตัวเลือกเพิ่มเติม",
+    "report": "รายงาน",
+    "block": "บล็อก",
+    "blockConfirm": "บล็อก {{name}} ใช่ไหม? จะไม่สามารถเห็นกันได้อีก",
+    "loading": "กำลังโหลดโปรไฟล์...",
+    "loadError": "โหลดโปรไฟล์นี้ไม่สำเร็จ",
+    "about": "เกี่ยวกับฉัน",
+    "languages": "ภาษา",
+    "lookingFor": "กำลังมองหา",
+    "pass": "Pass",
+    "like": "Like"
+  },
+  "profileCard": {
+    "noPhoto": "ไม่มีรูปภาพ",
+    "previousPhoto": "รูปก่อนหน้า",
+    "nextPhoto": "รูปถัดไป",
+    "affinity": "ความเข้ากันได้ {{label}} ❤️"
+  }
+}

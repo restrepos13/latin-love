@@ -1,0 +1,34 @@
+{
+  "title": "কমিউনিটি",
+  "you": "তুমি",
+  "composer": {
+    "newPost": "নতুন পোস্ট",
+    "placeholder": "তুমি কী নিয়ে ভাবছো...",
+    "questionLabel": "তোমার প্রশ্ন",
+    "questionPlaceholder": "তুমি কী জিজ্ঞেস করতে চাও?",
+    "answerLabel": "তোমার উত্তর",
+    "answerPlaceholder": "তোমার নিজের উত্তর শেয়ার করো",
+    "cancel": "বাতিল করো",
+    "publishing": "প্রকাশ হচ্ছে...",
+    "publish": "প্রকাশ করো"
+  },
+  "loading": "লোড হচ্ছে...",
+  "emptyState": "এখনো কোনো পোস্ট নেই। প্রথম হও!",
+  "post": {
+    "moreOptions": "আরও অপশন",
+    "noOptions": "কোনো অপশন নেই",
+    "save": "সংরক্ষণ করো"
+  },
+  "actions": {
+    "delete": "মুছে ফেলো"
+  },
+  "comments": {
+    "loading": "মন্তব্য লোড হচ্ছে...",
+    "empty": "প্রথম মন্তব্য করো।",
+    "replyPlaceholder": "একটা উত্তর লিখো...",
+    "send": "পাঠাও"
+  },
+  "pagination": {
+    "loadMore": "আরও লোড করো"
+  }
+}

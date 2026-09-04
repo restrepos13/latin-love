@@ -196,30 +196,30 @@ model User {
 }
 
 model Profile {
-  userId           String      @id
-  user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  name             String
-  birthdate        DateTime
-  gender           Gender
-  orientation      Orientation?
-  bio              String?
-  country          String?
-  city             String?
-  lat              Float?
-  lng              Float?
-  preferredGenders String[]
-  minAge           Int         @default(18)
-  maxAge           Int         @default(99)
-  maxDistanceKm    Int         @default(50)
-  interests        Interest[]
-  customTags       String[]
-  intentions       Intention[]
-  primaryLanguage  String?
-  otherLanguages   String[]
+  userId                    String       @id
+  user                      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name                      String
+  birthdate                 DateTime
+  gender                    Gender
+  orientation               Orientation?
+  bio                       String?
+  country                   String?
+  city                      String?
+  lat                       Float?
+  lng                       Float?
+  preferredGenders          String[]
+  minAge                    Int          @default(18)
+  maxAge                    Int          @default(99)
+  maxDistanceKm             Int          @default(50)
+  interests                 Interest[]
+  customTags                String[]
+  intentions                Intention[]
+  primaryLanguage           String?
+  otherLanguages            String[]
   // Filtro de "Filtros avanzados" en Descubrir — cuando está activo,
   // /discovery/next solo trae candidatos con User.emailVerified true (ese
   // campo vive en User, no acá, por eso el join en discovery.router.ts).
-  requireVerifiedMatches Boolean @default(false)
+  requireVerifiedMatches    Boolean      @default(false)
   // Último tick de engagementNudges.ts que revisó a este usuario para la
   // notificación de "Nueva recomendación" — permite ciclar por todo el
   // roster sin recalcular a quien ya se revisó hace poco.
@@ -294,12 +294,12 @@ model Swipe {
 }
 
 model Match {
-  id          String      @id @default(cuid())
-  userAId     String
-  userBId     String
-  createdAt   DateTime    @default(now())
-  unmatchedAt DateTime?
-  status      MatchStatus @default(ACTIVE)
+  id                      String      @id @default(cuid())
+  userAId                 String
+  userBId                 String
+  createdAt               DateTime    @default(now())
+  unmatchedAt             DateTime?
+  status                  MatchStatus @default(ACTIVE)
   // Se pone la primera (y única) vez que engagementNudges.ts avisa a un
   // match sin mensajes que "dé el primer paso" — evita re-avisar el mismo
   // match en cada tick.
@@ -320,12 +320,12 @@ model Match {
 }
 
 model Message {
-  id        String    @id @default(cuid())
-  matchId   String
-  senderId  String
-  body      String
-  createdAt DateTime  @default(now())
-  readAt    DateTime?
+  id             String    @id @default(cuid())
+  matchId        String
+  senderId       String
+  body           String
+  createdAt      DateTime  @default(now())
+  readAt         DateTime?
   // Traducción al idioma del destinatario, calculada una sola vez al enviar
   // el mensaje (no bajo demanda) — null cuando emisor y receptor comparten
   // idioma (Profile.primaryLanguage), o cuando la traducción falló. Nunca
@@ -445,17 +445,17 @@ model NpcProfile {
   // Número que el personaje entrega cuando confía lo suficiente (ver
   // NpcRelationship.trust). Vive por personaje y no como ajuste global porque
   // va a haber varios bots maestros y cada uno necesita el suyo.
-  contactPhone String?
+  contactPhone        String?
   // Confianza mínima (0-100) para estar dispuesto a darlo. Configurable por
   // personaje: uno reservado puede exigir 80 y otro más abierto 40.
-  phoneTrustThreshold Int @default(50)
+  phoneTrustThreshold Int     @default(50)
   // Código de 8 dígitos que el equipo de Sara asigna a este personaje de su
   // lado (ver docs/sara-integration.md) — nada que ver con nuestro `userId`
   // interno (cuid). Sara lo exige como "characterCode" en la raíz del
   // contrato de traspaso; sin este valor, el traspaso de este personaje
   // nunca puede entregarse con éxito. Lo dan ellos, uno por personaje, no
   // algo que generemos nosotros.
-  saraCharacterCode String?
+  saraCharacterCode   String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -480,7 +480,7 @@ model NpcRelationship {
   // en cada mensaje: es la misma llamada de IA que lee la conversación, así
   // que sale gratis. Pueden BAJAR — si solo subieran serían un contador de
   // mensajes disfrazado.
-  trust    Int @default(0)  // gobierna la entrega del número
+  trust    Int @default(0) // gobierna la entrega del número
   interest Int @default(50) // cuánto le interesa esa persona: iniciativa y largo de respuesta
   comfort  Int @default(50) // cercanía: cuánta confianza se toma al hablar
 
@@ -536,7 +536,7 @@ enum NpcHandoffStatus {
 // de NpcReplyQueue: acá el registro ES el historial que se ve en el panel de
 // admin, no solo una cola de trabajo transitoria.
 model NpcHandoff {
-  id             String           @id @default(cuid())
+  id                   String           @id @default(cuid())
   // Lo que de verdad viaja hacia afuera como "handoff_id" (ver
   // buildHandoffContract en npcHandoff.ts) — nunca `id`. Un cuid trae
   // timestamp + contador + huella del proceso codificados adentro; un UUIDv4
@@ -546,28 +546,28 @@ model NpcHandoff {
   // que usa el panel de DEV internamente (GET /admin/handoffs) — separar los
   // dos evita que una necesidad interna (una PK barata de indexar) y una
   // externa (un token que no se pueda adivinar) compitan por el mismo campo.
-  externalId     String           @unique @default(uuid())
-  relationshipId String           @unique
-  matchId        String
-  npcUserId      String
-  realUserId     String
-  status         NpcHandoffStatus @default(PENDING)
+  externalId           String           @unique @default(uuid())
+  relationshipId       String           @unique
+  matchId              String
+  npcUserId            String
+  realUserId           String
+  status               NpcHandoffStatus @default(PENDING)
   // Foto del contexto al momento de compartir el número — se arma una sola
   // vez al encolar, así lo que se ve en el panel es exactamente lo que se
   // manda (o se mandó), sin importar que la relación siga cambiando después.
-  payload        Json
-  attempts       Int              @default(0)
-  claimedAt      DateTime?        @db.Timestamptz
+  payload              Json
+  attempts             Int              @default(0)
+  claimedAt            DateTime?        @db.Timestamptz
   // Sara puede responder 409 "handoff_in_progress" (dos reintentos
   // simultáneos mientras todavía está creando la conversación) con un header
   // Retry-After — esto guarda desde cuándo la fila vuelve a ser candidata
   // para el siguiente intento. Null = candidata de inmediato en el próximo
   // tick, el comportamiento de siempre (Sara no mandó Retry-After, o nunca
   // falló). No reemplaza `claimedAt` (que solo dura mientras SENDING).
-  nextAttemptAt  DateTime?        @db.Timestamptz
-  sentAt         DateTime?
-  error          String?
-  createdAt      DateTime         @default(now())
+  nextAttemptAt        DateTime?        @db.Timestamptz
+  sentAt               DateTime?
+  error                String?
+  createdAt            DateTime         @default(now())
   // Lo que Sara devuelve en el body de su respuesta al procesar el handoff —
   // referencia suya a la sesión/conversación que crearon a partir de esto.
   // Null hasta que la entrega tenga éxito; si su respuesta no trae el campo,
@@ -735,14 +735,24 @@ model CampaignRecipient {
 }
 
 model Notification {
-  id        String           @id @default(cuid())
-  userId    String
-  type      NotificationType
-  title     String
-  body      String
-  linkPath  String?
-  read      Boolean          @default(false)
-  createdAt DateTime         @default(now())
+  id         String           @id @default(cuid())
+  userId     String
+  type       NotificationType
+  title      String
+  body       String
+  linkPath   String?
+  read       Boolean          @default(false)
+  // Cuando la notificación viene de una plantilla con nombre/variable (ver
+  // notificationTemplates.ts) — null para las de contenido literal real
+  // (MESSAGE: el texto de un mensaje de verdad, que nunca debe traducirse).
+  // `title`/`body` de arriba quedan como el render en el idioma de quien
+  // recibe (Profile.primaryLanguage) — para uso en push y como respaldo. El
+  // frontend, cuando bodyKey no es null, vuelve a renderizar con estas dos
+  // columnas en el idioma de UI actualmente elegido (que puede no coincidir
+  // con primaryLanguage) en vez de mostrar `body` tal cual.
+  bodyKey    String?
+  bodyParams Json?
+  createdAt  DateTime         @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -940,33 +950,36 @@ model CommunityQuestion {
 }
 
 model CommunityLike {
-  id         String   @id @default(cuid())
+  id         String            @id @default(cuid())
   questionId String
   userId     String
-  createdAt  DateTime @default(now())
+  createdAt  DateTime          @default(now())
   question   CommunityQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
   user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([questionId, userId])
 }
 
 model CommunitySave {
-  id         String   @id @default(cuid())
+  id         String            @id @default(cuid())
   questionId String
   userId     String
-  createdAt  DateTime @default(now())
+  createdAt  DateTime          @default(now())
   question   CommunityQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
   user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([questionId, userId])
 }
 
 model CommunityComment {
-  id         String   @id @default(cuid())
+  id         String            @id @default(cuid())
   questionId String
   authorId   String
   body       String
-  createdAt  DateTime @default(now())
+  createdAt  DateTime          @default(now())
   question   CommunityQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
   author     User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
   @@index([questionId, createdAt])
 }
 

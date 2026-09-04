@@ -1,0 +1,34 @@
+{
+  "title": "ਭਾਈਚਾਰਾ",
+  "you": "ਤੁਸੀਂ",
+  "composer": {
+    "newPost": "ਨਵੀਂ ਪੋਸਟ",
+    "placeholder": "ਤੁਸੀਂ ਕੀ ਸੋਚ ਰਹੇ ਹੋ...",
+    "questionLabel": "ਤੁਹਾਡਾ ਸਵਾਲ",
+    "questionPlaceholder": "ਤੁਸੀਂ ਕੀ ਪੁੱਛਣਾ ਚਾਹੁੰਦੇ ਹੋ?",
+    "answerLabel": "ਤੁਹਾਡਾ ਜਵਾਬ",
+    "answerPlaceholder": "ਆਪਣਾ ਜਵਾਬ ਸਾਂਝਾ ਕਰੋ",
+    "cancel": "ਰੱਦ ਕਰੋ",
+    "publishing": "ਪ੍ਰਕਾਸ਼ਿਤ ਹੋ ਰਿਹਾ ਹੈ...",
+    "publish": "ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ"
+  },
+  "loading": "ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...",
+  "emptyState": "ਅਜੇ ਕੋਈ ਪੋਸਟ ਨਹੀਂ ਹੈ। ਪਹਿਲੇ ਬਣੋ!",
+  "post": {
+    "moreOptions": "ਹੋਰ ਵਿਕਲਪ",
+    "noOptions": "ਕੋਈ ਵਿਕਲਪ ਨਹੀਂ",
+    "save": "ਸੇਵ ਕਰੋ"
+  },
+  "actions": {
+    "delete": "ਮਿਟਾਓ"
+  },
+  "comments": {
+    "loading": "ਟਿੱਪਣੀਆਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ...",
+    "empty": "ਟਿੱਪਣੀ ਕਰਨ ਵਾਲੇ ਪਹਿਲੇ ਬਣੋ।",
+    "replyPlaceholder": "ਇੱਕ ਜਵਾਬ ਲਿਖੋ...",
+    "send": "ਭੇਜੋ"
+  },
+  "pagination": {
+    "loadMore": "ਹੋਰ ਲੋਡ ਕਰੋ"
+  }
+}

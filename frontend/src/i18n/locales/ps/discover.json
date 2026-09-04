@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "کشف",
+    "filters": "⚙️ فلټرونه",
+    "heading": "✨ نن به تاسو له چا خوند واخلئ؟",
+    "subheading": "کیوپیډ ستاسو لپاره نوي خلک وموندل."
+  },
+  "translationTeaser": {
+    "title": "پرته له ژبې اندېښنې وغږیږئ.",
+    "description": "کله چې میچ وشي، زموږ AI خبرې اترې په ریښتیني وخت کې ژباړي."
+  },
+  "deck": {
+    "searching": "خلک لټول کیږي...",
+    "loadError": "موږ ونه شوای کولی پروفایلونه بار کړو.",
+    "retry": "بیا هڅه وکړئ",
+    "empty": "تر اوسه نور پروفایلونه نشته",
+    "passAria": "پرېږده",
+    "likeAria": "لایک"
+  },
+  "card": {
+    "noPhoto": "هیڅ عکس نشته",
+    "prevPhoto": "پخوانی عکس",
+    "nextPhoto": "راتلونکی عکس",
+    "likeStamp": "لایک",
+    "nopeStamp": "نه",
+    "tapHint": "د بشپړ پروفایل لیدو لپاره عکس ټک کړئ"
+  },
+  "avatarRow": {
+    "yourProfile": "ستاسو پروفایل"
+  },
+  "nextInQueue": {
+    "title": "راتلونکي په صف کې",
+    "sharedCount": "{{count}} ګډ شیان"
+  },
+  "whyYouSeeThis": {
+    "title": "ولې تاسو دا کس وینئ؟",
+    "commonInterests": "دوی ګډ شیان لري",
+    "similarGoal": "دوی ورته شی لټوي:",
+    "sharedLanguage": "دوی یوه ګډه ژبه وایي:",
+    "nothingInCommon": "د دوی د پروفایلونو له مخې تر اوسه ډېر ګډ شی نشته، خو دا معنی نه لري چې اړیکه نشته!"
+  },
+  "filters": {
+    "eyebrow": "پرمختللي فلټرونه",
+    "title": "ستاسو غوره اړیکه",
+    "close": "بندول",
+    "loading": "بار کیږي...",
+    "ageRange": "د عمر لړۍ",
+    "gender": "جنس",
+    "lookingFor": "زه لټوم",
+    "selectOption": "یوه ونډه غوره کړئ",
+    "verifiedOnly": "یوازې تایید شوي پروفایلونه وښایاست",
+    "saving": "خوندي کیږي...",
+    "submit": "برابر پروفایلونه وګورئ",
+    "genders": {
+      "women": "ښځې",
+      "men": "سړي",
+      "both": "دواړه",
+      "all": "ټول"
+    },
+    "errors": {
+      "loadFailed": "ستاسو اوسنۍ غوره توبونه بار نه شول.",
+      "saveFailed": "فلټرونه خوندي نه شول. بیا هڅه وکړئ."
+    }
+  },
+  "ageSlider": {
+    "minAge": "لږ عمر",
+    "maxAge": "ډېر عمر"
+  },
+  "matchModal": {
+    "title": "دا میچ دی!",
+    "mutualLike": "تاسو او {{name}} یو بل خوښ کړئ.",
+    "you": "تاسو",
+    "sendMessage": "پیغام ولېږئ",
+    "keepExploring": "پلټنې ته دوام ورکړئ"
+  }
+}

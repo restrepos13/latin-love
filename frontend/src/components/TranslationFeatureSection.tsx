@@ -47,7 +47,7 @@ function ChatBubbleRow({ side, text, time, rtl }: Bubble) {
       <p dir={rtl ? 'rtl' : undefined} className="text-sm text-gray-800">
         {text}
       </p>
-      <p className="mt-0.5 text-right text-[10px] text-gray-400">{time}</p>
+      <p className="mt-0.5 text-end text-[10px] text-gray-400">{time}</p>
     </div>
   )
 

@@ -62,10 +62,11 @@ async function resolveRow(row: ClaimedRow): Promise<void> {
     void createNotification({
       userId: row.realUserId,
       type: "MISSED_LIKE",
-      title: "Fechazo perdido",
-      body: npcProfile?.name
-        ? `Rechazaste a ${npcProfile.name}, pero ya se había interesado en ti.`
-        : "Rechazaste a alguien que ya se había interesado en ti.",
+      template: {
+        key: "missedLike",
+        variant: npcProfile?.name ? "npc" : "npcGeneric",
+        params: npcProfile?.name ? { name: npcProfile.name } : {},
+      },
       linkPath: `/discover/${row.npcUserId}`,
     });
     await prisma.npcSwipeQueue.delete({ where: { id: row.id } }).catch(() => {});

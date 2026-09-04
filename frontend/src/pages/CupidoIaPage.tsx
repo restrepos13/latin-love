@@ -129,7 +129,7 @@ export function CupidoIaPage() {
             aria-label={t('cupidoIa.back')}
             className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50"
           >
-            ←
+            <span className="inline-block rtl:rotate-180">←</span>
           </Link>
           <h1 className="text-3xl font-extrabold text-gray-900">{t('cupidoIa.title')}</h1>
         </div>
@@ -171,7 +171,7 @@ export function CupidoIaPage() {
                   key={option.key}
                   type="button"
                   onClick={() => handleModeClick(option.key)}
-                  className={`w-full rounded-xl border px-4 py-3 text-left text-sm font-semibold transition ${
+                  className={`w-full rounded-xl border px-4 py-3 text-start text-sm font-semibold transition ${
                     activeMode === option.key
                       ? 'border-brand-500 bg-brand-50 text-brand-700'
                       : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'

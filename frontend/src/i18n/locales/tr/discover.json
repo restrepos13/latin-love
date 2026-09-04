@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "Keşfet",
+    "filters": "⚙️ Filtreler",
+    "heading": "✨ Bugün kimden hoşlanabilirsin?",
+    "subheading": "Cupido senin için yeni insanlar buldu."
+  },
+  "translationTeaser": {
+    "title": "Dil konusunda endişelenmeden konuş.",
+    "description": "Eşleştiğinizde yapay zekamız sohbeti gerçek zamanlı çevirir."
+  },
+  "deck": {
+    "searching": "İnsanlar aranıyor...",
+    "loadError": "Profilleri yükleyemedik.",
+    "retry": "Tekrar dene",
+    "empty": "Şu an için başka profil yok",
+    "passAria": "Geç",
+    "likeAria": "Beğen"
+  },
+  "card": {
+    "noPhoto": "Fotoğraf yok",
+    "prevPhoto": "Önceki fotoğraf",
+    "nextPhoto": "Sonraki fotoğraf",
+    "likeStamp": "BEĞENDİM",
+    "nopeStamp": "GEÇ",
+    "tapHint": "Profilin tamamını görmek için fotoğrafa dokun"
+  },
+  "avatarRow": {
+    "yourProfile": "Profilin"
+  },
+  "nextInQueue": {
+    "title": "Sırada bekleyenler",
+    "sharedCount": "{{count}} Ortak şey"
+  },
+  "whyYouSeeThis": {
+    "title": "Bu kişiyi neden görüyorsun?",
+    "commonInterests": "Ortak yönleri var",
+    "similarGoal": "Benzer bir şey arıyorlar:",
+    "sharedLanguage": "Ortak bir dil konuşuyorlar:",
+    "nothingInCommon": "Profillerine göre henüz çok ortak yönünüz yok, ama bu bir bağlantı kuramayacağınız anlamına gelmez!"
+  },
+  "filters": {
+    "eyebrow": "Gelişmiş filtreler",
+    "title": "İdeal bağlantın",
+    "close": "Kapat",
+    "loading": "Yükleniyor...",
+    "ageRange": "Yaş aralığı",
+    "gender": "Cinsiyet",
+    "lookingFor": "Aradığım",
+    "selectOption": "Bir seçenek belirle",
+    "verifiedOnly": "Yalnızca doğrulanmış profilleri göster",
+    "saving": "Kaydediliyor...",
+    "submit": "Uyumlu profilleri gör",
+    "genders": {
+      "women": "Kadınlar",
+      "men": "Erkekler",
+      "both": "İkisi de",
+      "all": "Herkes"
+    },
+    "errors": {
+      "loadFailed": "Mevcut tercihlerin yüklenemedi.",
+      "saveFailed": "Filtreler kaydedilemedi. Tekrar dene."
+    }
+  },
+  "ageSlider": {
+    "minAge": "Minimum yaş",
+    "maxAge": "Maksimum yaş"
+  },
+  "matchModal": {
+    "title": "Eşleştiniz!",
+    "mutualLike": "Sen ve {{name}} birbirinizi beğendiniz.",
+    "you": "Sen",
+    "sendMessage": "Mesaj gönder",
+    "keepExploring": "Keşfetmeye devam et"
+  }
+}

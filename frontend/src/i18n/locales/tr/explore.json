@@ -1,0 +1,46 @@
+{
+  "title": "Gözat",
+  "hero": {
+    "eyebrow": "Bağlantılar dünyan",
+    "title": "Aradığın kişiyi bul,",
+    "titleHighlight": "bugün önemli olan sebep her ne ise.",
+    "subtitle": "Aşık olmak, arkadaş edinmek, planlar paylaşmak veya fırsatlar yaratmak için tek bir topluluk."
+  },
+  "categories": {
+    "heading": "✨ Bugün ne tür bir bağlantı arıyorsun?",
+    "options": {
+      "RELATIONSHIP": { "title": "Aşk", "description": "Niyetli buluşmalar ve ilişkiler" },
+      "CASUAL": { "title": "Arkadaşlık", "description": "Sohbet edip paylaşacağın insanlar" },
+      "NEW_EXPERIENCES": { "title": "Planlar", "description": "Etkinlikler, geziler ve organizasyonlar" },
+      "INTERCULTURAL": { "title": "İş", "description": "Profesyonel bağlantılar ve projeler" }
+    }
+  },
+  "results": {
+    "heading": "{{category}} için insanlar",
+    "loading": "Yükleniyor...",
+    "empty": "Bu kategoride henüz kimse yok.",
+    "loadMore": "Daha fazla yükle",
+    "loadMoreLoading": "Yükleniyor..."
+  },
+  "profileDetail": {
+    "back": "Geri",
+    "title": "Profil Detayı",
+    "moreOptions": "Daha fazla seçenek",
+    "report": "Şikayet et",
+    "block": "Engelle",
+    "blockConfirm": "{{name}} engellensin mi? Bir daha birbirinizi göremezsiniz.",
+    "loading": "Profil yükleniyor...",
+    "loadError": "Bu profil yüklenemedi.",
+    "about": "Hakkımda",
+    "languages": "Diller",
+    "lookingFor": "Ne arıyor",
+    "pass": "Geç",
+    "like": "Beğen"
+  },
+  "profileCard": {
+    "noPhoto": "Fotoğraf yok",
+    "previousPhoto": "Önceki fotoğraf",
+    "nextPhoto": "Sonraki fotoğraf",
+    "affinity": "{{label}} Uyum ❤️"
+  }
+}

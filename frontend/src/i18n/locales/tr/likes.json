@@ -1,0 +1,30 @@
+{
+  "title": "Beğeniler",
+  "tabs": {
+    "received": {
+      "button": "Seni Beğenenler",
+      "heading": "❤️ Seninle ilgilenen kişiler",
+      "countSuffix": "kişi seni beğendi"
+    },
+    "sent": {
+      "button": "Beğenilerin",
+      "heading": "❤️ İlgini çeken kişiler",
+      "countSuffix": "kişiden hoşlandın"
+    },
+    "archived": {
+      "button": "Arşivlenenler",
+      "heading": "📁 Karşılıksız kalanlar",
+      "countSuffix": "beğeni karşılıksız kaldı"
+    }
+  },
+  "filterPlaceholder": "Uyuma göre filtrele",
+  "loading": "Yükleniyor...",
+  "empty": "Burada henüz kimse yok.",
+  "notMatched": "Karşılıksız kaldı",
+  "cardCaption": "Profilin tamamını görmek için fotoğrafa dokun",
+  "actions": {
+    "pass": "Geç",
+    "like": "Beğen"
+  },
+  "loadMore": "Daha fazla yükle"
+}

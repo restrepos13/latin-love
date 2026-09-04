@@ -63,6 +63,11 @@ export function BrandMark({ className = '', variant = 'default' }: BrandMarkProp
   return (
     <span
       aria-label="Latin-love.com"
+      // dir="ltr" fijo: bajo un documento RTL, el flex de los tres trozos de
+      // abajo (texto/glifo/texto) invierte su orden visual como cualquier
+      // otro `inline-flex` — un wordmark de marca no debe reordenarse nunca,
+      // sin importar el idioma activo.
+      dir="ltr"
       // whitespace-nowrap: el logo se partía en dos líneas en pantallas
       // estrechas ("l" caía sola debajo) y se solapaba con los botones de la
       // cabecera. Los tres trozos —texto, glifo, texto— son items flex

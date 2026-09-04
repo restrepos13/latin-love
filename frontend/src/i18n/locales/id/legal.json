@@ -1,0 +1,55 @@
+{
+  "common": {
+    "backToHome": "Kembali ke beranda",
+    "lastUpdated": "Terakhir diperbarui: {{date}}"
+  },
+  "terms": {
+    "title": "Syarat dan Ketentuan"
+  },
+  "termsModal": {
+    "acceptCheckbox": "Saya telah membaca dan menyetujui Syarat dan Ketentuan.",
+    "scrollPrompt": "Gulir sampai akhir untuk melanjutkan",
+    "continue": "Lanjutkan",
+    "saving": "Menyimpan...",
+    "errors": {
+      "saveFailed": "Persetujuanmu gagal disimpan. Periksa koneksimu dan coba lagi."
+    }
+  },
+  "cookies": {
+    "title": "Kebijakan Cookie",
+    "intro": "Latin-love.com hanya menggunakan satu cookie, yang benar-benar diperlukan agar aplikasi berfungsi. Kami tidak menggunakan cookie analitik, iklan, atau pelacakan pihak ketiga.",
+    "table": {
+      "cookieHeader": "Cookie",
+      "purposeHeader": "Untuk apa",
+      "durationHeader": "Durasi",
+      "refreshTokenPurpose": "Menjaga sesimu tetap aktif tanpa harus memasukkan kata sandi lagi.",
+      "refreshTokenDuration": "7 hari (1 hari untuk akun tim internal)"
+    },
+    "footer": "Cookie ini hanya bisa dibaca oleh server (tidak bisa dibaca oleh script apa pun di browsermu) dan hanya berpindah antara browsermu dan server kami sendiri — tidak pernah dibagikan ke pihak ketiga. Karena benar-benar diperlukan agar layanan berfungsi, cookie ini tidak bisa dinonaktifkan tanpa keluar dari sesimu."
+  },
+  "privacy": {
+    "title": "Kebijakan Privasi",
+    "intro": "Kami sedang menyelesaikan penyusunan Kebijakan Privasi bersama tim hukum sebelum mempublikasikannya. Kami ingin memastikan kebijakan ini menjelaskan dengan tepat data apa yang kami proses dan atas dasar hukum apa, bukan mempublikasikan teks sementara yang nantinya harus kami perbaiki.",
+    "meanwhile": {
+      "title": "Sementara itu",
+      "deleteAccount": {
+        "before": "Kamu bisa menghapus akun dan semua datamu kapan saja, dari",
+        "linkText": "Pengaturan",
+        "after": ". Penghapusan dilakukan langsung dan tidak bisa dibatalkan."
+      },
+      "contact": {
+        "before": "Untuk menanyakan, memperbaiki, atau mengekspor datamu, hubungi kami di"
+      },
+      "termsLink": {
+        "before": "Baca",
+        "linkText": "Syarat dan Ketentuan",
+        "after": "untuk melihat aturan penggunaan layanan ini."
+      }
+    }
+  },
+  "cookieBanner": {
+    "message": "Kami menggunakan satu cookie penting untuk menjaga sesimu tetap aktif. Kami tidak menggunakan cookie pelacakan atau iklan.",
+    "linkText": "Kebijakan cookie",
+    "dismiss": "Mengerti"
+  }
+}

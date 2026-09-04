@@ -1,0 +1,55 @@
+{
+  "common": {
+    "backToHome": "Ana sayfaya dön",
+    "lastUpdated": "Son güncelleme: {{date}}"
+  },
+  "terms": {
+    "title": "Şartlar ve Koşullar"
+  },
+  "termsModal": {
+    "acceptCheckbox": "Şartlar ve Koşullar'ı okudum ve kabul ediyorum.",
+    "scrollPrompt": "Devam etmek için sona kadar kaydır",
+    "continue": "Devam et",
+    "saving": "Kaydediliyor...",
+    "errors": {
+      "saveFailed": "Onayın kaydedilemedi. Bağlantını kontrol edip tekrar dene."
+    }
+  },
+  "cookies": {
+    "title": "Çerez Politikası",
+    "intro": "Latin-love.com, uygulamanın çalışması için kesinlikle gerekli olan tek bir çerez kullanır. Analitik, reklam veya üçüncü taraf takip çerezi kullanmıyoruz.",
+    "table": {
+      "cookieHeader": "Çerez",
+      "purposeHeader": "Ne işe yarar",
+      "durationHeader": "Süre",
+      "refreshTokenPurpose": "Şifreni tekrar yazmana gerek kalmadan oturumunu açık tutar.",
+      "refreshTokenDuration": "7 gün (dahili ekip hesapları için 1 gün)"
+    },
+    "footer": "Bu çerez sunucu için salt okunurdur (tarayıcındaki hiçbir betik tarafından okunamaz) ve yalnızca tarayıcın ile kendi sunucumuz arasında dolaşır — asla üçüncü taraflarla paylaşılmaz. Hizmetin çalışması için kesinlikle gerekli olduğundan, oturumunu kapatmadan devre dışı bırakılamaz."
+  },
+  "privacy": {
+    "title": "Gizlilik Politikası",
+    "intro": "Gizlilik Politikamızı yayınlamadan önce hukuki danışmanlıkla hazırlama işini bitiriyoruz. Hangi verileri hangi hukuki temelle işlediğimizi tam olarak anlatmasını istiyoruz; daha sonra düzeltmek zorunda kalacağımız geçici bir metin yayınlamak istemiyoruz.",
+    "meanwhile": {
+      "title": "Bu arada",
+      "deleteAccount": {
+        "before": "Hesabını ve tüm verilerini istediğin an, şuradan silebilirsin:",
+        "linkText": "Ayarlar",
+        "after": ". Silme işlemi anında ve geri alınamaz şekilde gerçekleşir."
+      },
+      "contact": {
+        "before": "Verilerinle ilgili sorman, düzeltmen veya dışa aktarman gerekirse bize şuradan yaz:"
+      },
+      "termsLink": {
+        "before": "",
+        "linkText": "Şartlar ve Koşullar",
+        "after": "sayfası hizmetin kullanım kurallarını zaten anlatıyor."
+      }
+    }
+  },
+  "cookieBanner": {
+    "message": "Oturumunu açık tutmak için gerekli bir çerez kullanıyoruz. Takip veya reklam çerezi kullanmıyoruz.",
+    "linkText": "Çerez politikası",
+    "dismiss": "Anladım"
+  }
+}

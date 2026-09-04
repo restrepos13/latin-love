@@ -1,0 +1,465 @@
+{
+  "settings": {
+    "title": "Pengaturan",
+    "push": {
+      "title": "Notifikasi",
+      "description": "Dapatkan pemberitahuan di browsermu saat kamu mendapat match, pesan baru, atau ada yang memberimu like — bahkan saat tab tertutup.",
+      "unsupported": "Browsermu tidak mendukung notifikasi push.",
+      "deniedByBrowser": "Kamu memblokir notifikasi untuk situs ini — aktifkan lewat pengaturan browsermu jika ingin menerimanya.",
+      "checking": "Memeriksa...",
+      "activated": "✓ Notifikasi aktif",
+      "disable": "Nonaktifkan",
+      "partiallyGranted": "Kamu memberikan izin, tapi belum sepenuhnya aktif — coba lagi.",
+      "activating": "Mengaktifkan...",
+      "retry": "Coba lagi",
+      "enable": "Aktifkan notifikasi",
+      "errors": {
+        "permissionDenied": "Gagal diaktifkan — periksa izin notifikasi di browsermu.",
+        "generic": "Notifikasi gagal diaktifkan. Coba lagi."
+      }
+    },
+    "phone": {
+      "title": "Nomor WhatsApp",
+      "description": "Gunakan untuk menerima pemberitahuan penting lewat WhatsApp, selain lewat email.",
+      "comingSoon": "Segera hadir. Kami belum bisa mengirim kode verifikasi lewat SMS.",
+      "noneAdded": "Kamu belum menambahkan nomor",
+      "change": "Ubah",
+      "add": "Tambah",
+      "placeholder": "+57 300 123 4567",
+      "sending": "Mengirim...",
+      "sendCode": "Kirim kode",
+      "cancel": "Batal",
+      "codeSentTo": "Kami mengirim kode 6 digit ke {{phone}}.",
+      "devCode": "(Khusus pengembangan) Kodemu adalah {{code}}.",
+      "verifying": "Memverifikasi...",
+      "verify": "Verifikasi",
+      "errors": {
+        "sendFailed": "Kode gagal dikirim. Periksa nomornya dan coba lagi.",
+        "invalidCode": "Kode tidak valid atau sudah kedaluwarsa. Coba lagi."
+      }
+    },
+    "account": {
+      "title": "Akun",
+      "email": "Email",
+      "memberSince": "Anggota sejak"
+    },
+    "deleteAccount": {
+      "title": "Hapus Akunku",
+      "description": "Profil, foto, match, dan percakapanmu akan dihapus. Prosesnya langsung dan tidak bisa dibatalkan.",
+      "confirmPassword": "Konfirmasi kata sandimu untuk melanjutkan",
+      "deleting": "Menghapus...",
+      "confirm": "Ya, hapus permanen",
+      "cancel": "Batal",
+      "errors": {
+        "generic": "Akun gagal dihapus. Coba lagi."
+      }
+    }
+  },
+  "advancedFeatures": {
+    "title": "Fitur Lanjutan",
+    "hero": {
+      "eyebrow": "Lebih Banyak dari Latin Love",
+      "title": "Cupid Menemanimu, Kamu yang Memutuskan",
+      "description": "Rekomendasi yang bisa dijelaskan, percakapan yang autentik, dan alat untuk terhubung lebih baik."
+    },
+    "comingSoon": {
+      "title": "Segera Hadir",
+      "body": "{{feature}} masih dalam persiapan."
+    },
+    "items": {
+      "cupidoIa": {
+        "title": "Cupid AI",
+        "description": "Menganalisis koneksi dan membantumu ngobrol dengan autentik."
+      },
+      "afinidadCupido": {
+        "title": "Kecocokan Cupid",
+        "description": "Temukan nilai, minat, dan rencana yang sama."
+      },
+      "planearCita": {
+        "title": "Rencanakan Kencan",
+        "description": "Temukan tempat dan aktifkan kencan aman."
+      },
+      "conectaSinFiltros": {
+        "title": "Terhubung Tanpa Filter",
+        "description": "Percakapan tiga menit tanpa foto."
+      },
+      "idiomasTraduccion": {
+        "title": "Bahasa dan Terjemahan",
+        "description": "Ngobrol secara otomatis dalam bahasa masing-masing orang."
+      },
+      "seguridadVerificacion": {
+        "title": "Keamanan dan Verifikasi",
+        "description": "Lindungi identitasmu dan verifikasi profilmu."
+      },
+      "privacidadViajes": {
+        "title": "Privasi dan Perjalanan",
+        "description": "Atur visibilitasmu atau jelajahi kota lain."
+      }
+    }
+  },
+  "languages": {
+    "back": "Kembali",
+    "title": "Bahasa dan Terjemahan",
+    "hero": {
+      "eyebrow": "Latin Love Translate",
+      "titleLine1": "Setiap orang menulis",
+      "titleLine2": "dalam bahasanya sendiri.",
+      "description": "Percakapan langsung diterjemahkan untuk kalian berdua, tanpa perlu menyalin teks atau keluar dari chat. Pesan aslinya selalu bisa dilihat."
+    },
+    "experience": {
+      "heading": "Pengalaman Bahasamu",
+      "appLanguage": {
+        "title": "Bahasa Latin Love",
+        "subtitle": "Menu, tombol, dan notifikasi",
+        "spanishOption": "Spanyol"
+      },
+      "autoTranslate": {
+        "title": "Terjemahkan Pesan Secara Otomatis",
+        "subtitle": "Mendeteksi bahasa setiap orang"
+      },
+      "showOriginal": {
+        "title": "Selalu Tampilkan Teks Asli",
+        "subtitle": "Di bawah setiap pesan yang diterjemahkan",
+        "toggleLabel": "Selalu tampilkan pesan asli"
+      },
+      "autoTranslateOffNotice": "Terjemahan otomatis sedang nonaktif: kamu akan menerima setiap pesan persis seperti yang ditulis lawan bicaramu."
+    },
+    "loading": "Memuat...",
+    "demo": {
+      "heading": "Begini Cara Kerja Sebuah Percakapan",
+      "speaker": "Amira",
+      "speaksLabel": "Berbicara العربية",
+      "sent": "مرحباً خوسيه! سعيدة بلقائك. هل الموسيقى جزء مهم من حياتك؟",
+      "sentCaption": "Diterjemahkan otomatis dari bahasa Arab",
+      "received": "Hai, José! Aku senang bisa kenalan denganmu. Apakah musik adalah bagian penting dalam hidupmu?",
+      "receivedCaption": "Diterjemahkan otomatis ke bahasa Indonesia",
+      "sentLabel": "Pesan Terkirim",
+      "receivedLabel": "Pesan Diterima",
+      "footnote": "Setiap orang melihat percakapan dalam bahasa pilihannya."
+    },
+    "available": {
+      "heading": "Bahasa yang Tersedia",
+      "countSummary": "{{active}} aktif dari {{total}} yang disiapkan dalam pengalaman ini",
+      "receiveIn": "Terima pesanku dalam {{language}}",
+      "comingSoonTitle": "{{language}} — segera hadir",
+      "footnote": "Bahasa yang berwarna sudah bisa menerjemahkan percakapanmu. Sisanya sudah disiapkan di antarmuka dan akan diaktifkan secara bertahap."
+    },
+    "toasts": {
+      "saveFailed": {
+        "title": "Gagal Disimpan",
+        "body": "Coba lagi."
+      },
+      "comingSoon": {
+        "title": "Segera Hadir",
+        "body": "{{language}} belum tersedia. Untuk saat ini kamu bisa memilih dari bahasa yang sudah aktif."
+      },
+      "appLanguageComingSoon": {
+        "title": "Segera Hadir",
+        "body": "Untuk saat ini, menu dan tombol Latin Love hanya tersedia dalam bahasa Spanyol."
+      }
+    }
+  },
+  "privacyTravel": {
+    "back": "Kembali",
+    "title": "Privasi dan Perjalanan",
+    "subtitle": "Atur visibilitasmu atau jelajahi kota lain.",
+    "loading": "Memuat...",
+    "visibility": {
+      "heading": "Visibilitas Profilku",
+      "label": "Muncul di Temukan dan Jelajahi",
+      "hint": "Kalau kamu matikan, kamu tidak akan muncul ke orang baru, tapi match dan percakapanmu yang sudah ada tetap berjalan seperti biasa.",
+      "hiddenNotice": "Profilmu tersembunyi. Kamu tidak akan kedatangan orang baru selama begini."
+    },
+    "travel": {
+      "heading": "Mode Perjalanan",
+      "description": "Jelajahi profil dari kota lain sebelum kamu tiba di sana. Ini hanya mengubah titik pengukuran jarak yang kamu lihat; lokasi aslimu tidak berubah.",
+      "exploringFromHere": "Kamu sedang menjelajah dari sini.",
+      "returnToMyLocation": "Kembali ke lokasiku",
+      "searchPlaceholder": "Cari kota...",
+      "searching": "Mencari...",
+      "noMatches": "Tidak ada kota yang cocok."
+    },
+    "toasts": {
+      "visibilityOn": {
+        "title": "Profil Terlihat",
+        "body": "Kamu kembali muncul di Temukan dan Jelajahi."
+      },
+      "visibilityOff": {
+        "title": "Profil Tersembunyi",
+        "body": "Kamu tidak lagi muncul ke orang baru. Chat-mu tetap berjalan seperti biasa."
+      },
+      "saveFailed": {
+        "title": "Gagal Disimpan",
+        "body": "Coba lagi."
+      },
+      "travelOn": {
+        "title": "Mode Perjalanan Aktif",
+        "body": "Sekarang kamu menjelajah dari {{city}}."
+      },
+      "travelActivateFailed": {
+        "title": "Gagal Diaktifkan",
+        "body": "Coba lagi."
+      },
+      "travelOff": {
+        "title": "Mode Perjalanan Nonaktif",
+        "body": "Kamu kembali ke lokasi aslimu."
+      },
+      "travelDeactivateFailed": {
+        "title": "Gagal Dinonaktifkan",
+        "body": "Coba lagi."
+      }
+    }
+  },
+  "security": {
+    "back": "Kembali",
+    "title": "Keamanan dan Verifikasi",
+    "hero": {
+      "eyebrow": "Pusat Keamanan",
+      "title": "Ketenangan Hatimu adalah Prioritas",
+      "description": "Alat untuk melindungi identitasmu, ngobrol dengan percaya diri, dan menjalani kencan yang lebih aman.",
+      "completeVerification": "Lengkapi Verifikasi",
+      "status": {
+        "verified": "Akun Terverifikasi",
+        "pending": "Verifikasi Tertunda",
+        "verifiedDetail": "Kamu sudah menyelesaikan semua tingkat verifikasi yang tersedia.",
+        "pendingDetail": "Lengkapi {{remaining}} untuk memberi lebih banyak kepercayaan kepada orang yang mengirimimu pesan.",
+        "remainingOne": "tingkat yang belum selesai",
+        "remainingMany": "{{count}} tingkat yang belum selesai"
+      }
+    },
+    "levels": {
+      "heading": "Tingkat Verifikasimu",
+      "email": {
+        "title": "Email Terverifikasi",
+        "subtitle": "Akun dan kontak sudah dikonfirmasi"
+      },
+      "phone": {
+        "title": "Telepon Terverifikasi",
+        "subtitleDone": "Nomor sudah dikonfirmasi lewat SMS",
+        "subtitleTodo": "Konfirmasi bahwa nomor ini milikmu"
+      },
+      "selfie": {
+        "title": "Selfie Terverifikasi",
+        "subtitleDone": "Kami sudah memastikan kamu ada di dalam fotomu",
+        "subtitleTodo": "Konfirmasi bahwa kamu ada di dalam fotomu"
+      },
+      "id": {
+        "title": "Dokumen Identitas",
+        "subtitleDone": "Tingkat kepercayaan tertinggi, sudah dikonfirmasi",
+        "subtitleTodo": "Tingkat kepercayaan tertinggi"
+      },
+      "verify": "Verifikasi",
+      "verifying": "Memverifikasi...",
+      "verified": "Terverifikasi"
+    },
+    "actions": {
+      "safeDate": {
+        "title": "Kencan Aman",
+        "description": "Bagikan tempat, waktu, dan kontak orang tepercaya sebelum kamu bertemu.",
+        "action": "Atur Kencan",
+        "comingSoonName": "Kencan aman"
+      },
+      "reportBlock": {
+        "title": "Laporkan atau Blokir",
+        "description": "Atur siapa saja yang bisa menghubungimu. Laporan bersifat rahasia.",
+        "viewBlocked": "Lihat yang Diblokir",
+        "hideList": "Sembunyikan Daftar"
+      },
+      "safetyTips": {
+        "title": "Tips Keamanan",
+        "description": "Kenali profil palsu dan hindari membagikan informasi sensitif.",
+        "readGuide": "Baca Panduan",
+        "closeGuide": "Tutup Panduan"
+      }
+    },
+    "blocked": {
+      "heading": "Orang yang Diblokir",
+      "description": "Mereka tidak bisa mengirimimu pesan atau muncul di halamanmu, begitu juga sebaliknya.",
+      "loading": "Memuat...",
+      "empty": "Kamu belum memblokir siapa pun.",
+      "unblock": "Buka Blokir",
+      "unblocking": "Membuka blokir...",
+      "howToFootnote": "Untuk melaporkan atau memblokir seseorang, buka profil atau percakapannya lalu gunakan menu opsi."
+    },
+    "tips": {
+      "heading": "Tips Keamanan",
+      "items": {
+        "rushing": {
+          "title": "Waspadai Ketergesaan",
+          "body": "Orang yang memaksa pindah ke aplikasi lain, meminta uang, atau ingin langsung bertemu biasanya punya maksud tertentu. Orang yang tulus akan mengikuti ritmemu."
+        },
+        "money": {
+          "title": "Jangan Pernah Mengirim Uang",
+          "body": "Baik itu pinjaman, \"keadaan darurat\", maupun investasi. Ini penipuan paling umum di aplikasi kencan, dan selalu dimulai dengan cerita yang terdengar meyakinkan."
+        },
+        "data": {
+          "title": "Jaga Data Pribadimu",
+          "body": "Alamat, tempat kerja, dokumen identitas, atau kata sandimu bukan hal yang perlu dibagikan lewat chat. Tidak ada orang yang benar-benar tulus membutuhkan itu untuk mengenalmu."
+        },
+        "photos": {
+          "title": "Periksa Fotonya",
+          "body": "Kalau semua fotonya terlihat seperti hasil sesi profesional atau tidak konsisten satu sama lain, patut dicurigai. Minta foto spontan saat itu juga bisa membantu memastikan."
+        },
+        "firstDate": {
+          "title": "Kencan Pertama, di Tempat Umum",
+          "body": "Pilih tempat yang ramai, gunakan transportasi sendiri, dan pastikan ada orang yang tahu kamu di mana dan kapan kamu pulang."
+        }
+      }
+    },
+    "assistance": {
+      "heading": "Mode Bantuan",
+      "description": "Ceritakan apa yang terjadi — pesan ini langsung sampai ke tim kami, bukan ke pengguna lain.",
+      "empty": "Kamu belum menulis apa-apa. Ceritakan apa yang terjadi.",
+      "placeholder": "Tulis apa yang sedang terjadi...",
+      "send": "Kirim",
+      "sendFailed": {
+        "title": "Gagal Dikirim",
+        "body": "Coba lagi."
+      }
+    },
+    "assistanceBanner": {
+      "question": "Sedang berada dalam situasi yang tidak nyaman?",
+      "subtext": "Ceritakan ke kami dan kami akan langsung merespons.",
+      "request": "Minta Bantuan",
+      "close": "Tutup"
+    },
+    "toasts": {
+      "alreadyVerified": {
+        "title": "Sudah Terverifikasi",
+        "body": "Kami sudah mengonfirmasi emailmu saat kamu membuat akun."
+      },
+      "comingSoon": {
+        "title": "Segera Hadir",
+        "body": "{{what}} masih dalam persiapan."
+      },
+      "unblocked": {
+        "title": "Blokir Dibuka",
+        "body": "Orang itu bisa muncul lagi di halamanmu."
+      },
+      "unblockFailed": {
+        "title": "Gagal Membuka Blokir",
+        "body": "Coba lagi."
+      },
+      "selfieVerified": "Selfie Terverifikasi",
+      "selfieNotVerified": "Kami tidak bisa memverifikasinya",
+      "idVerified": "Dokumen Terverifikasi",
+      "idNotVerified": "Kami tidak bisa memverifikasinya",
+      "verifyFailed": {
+        "title": "Gagal Diverifikasi",
+        "body": "Coba lagi."
+      }
+    }
+  },
+  "cupidoIa": {
+    "back": "Kembali",
+    "title": "Cupid AI",
+    "matchToAnalyze": "Match untuk Dianalisis",
+    "pendingSuffix": " (Tertunda)",
+    "howCanIHelp": "Aku bisa bantu apa?",
+    "modes": {
+      "flechazo": "Analisis Ketertarikan",
+      "profile": "Perbaiki Profilku",
+      "openers": "Mulai Percakapan"
+    },
+    "needsMatch": "Kamu Butuh Match",
+    "adviceHeading": "Saran dari Cupid AI",
+    "chooseMode": "Pilih salah satu mode di sebelah kiri untuk mendapatkan saran yang dipersonalisasi.",
+    "errors": {
+      "needsMatch": "Mode ini membutuhkan match terlebih dahulu. Terus jelajahi orang-orang di Temukan untuk mendapatkannya.",
+      "unavailable": "Cupid AI sedang tidak tersedia saat ini. Coba lagi nanti.",
+      "expandFailed": "Saran ini gagal diperluas."
+    },
+    "thinking": "Cupid sedang berpikir...",
+    "expanding": "Memperluas...",
+    "expandTip": "Perluas saran",
+    "useMessage": "Gunakan Pesan Ini",
+    "regenerating": "Memikirkan sesuatu yang berbeda...",
+    "tryAnother": "↻ Beri Aku Opsi Lain"
+  },
+  "afinidadCupido": {
+    "back": "Kembali",
+    "title": "Kecocokan Cupid",
+    "questionProgress": "Pertanyaan {{current}} dari {{total}}",
+    "calculating": "Menghitung kecocokanmu...",
+    "errors": {
+      "calculationFailed": "Kecocokanmu gagal dihitung. Coba lagi."
+    },
+    "retry": "Coba lagi",
+    "questions": {
+      "seekingType": {
+        "question": "Apa yang kamu cari di Latin Love?",
+        "options": {
+          "seria": "Hubungan yang serius",
+          "casual": "Kenalan dulu, lihat nanti gimana",
+          "amistad": "Pertemanan baru"
+        }
+      },
+      "idealWeekend": {
+        "question": "Seperti apa akhir pekan idealmu?",
+        "options": {
+          "aventura": "Petualangan dan alam",
+          "cena": "Makan malam dan ngobrol",
+          "casa": "Di rumah, nonton film, dan santai"
+        }
+      },
+      "partnerValue": {
+        "question": "Apa yang paling kamu hargai dari pasangan?",
+        "options": {
+          "lealtad": "Kesetiaan",
+          "humor": "Selera humor",
+          "ambicion": "Ambisi"
+        }
+      },
+      "wantsKids": {
+        "question": "Apakah kamu ingin punya anak?",
+        "options": {
+          "si": "Ya",
+          "no": "Tidak",
+          "quizas": "Mungkin"
+        }
+      }
+    },
+    "results": {
+      "heading": "Kami Menemukan Orang yang Cocok Denganmu!",
+      "description": "Berdasarkan jawabanmu, inilah yang menurut Cupid paling cocok denganmu.",
+      "noRecommendations": "Kami belum punya rekomendasi untukmu. Coba lagi nanti.",
+      "noPhoto": "Tanpa foto",
+      "featured": "⭐ Unggulan",
+      "reject": "Tolak",
+      "like": "Suka",
+      "badge": {
+        "veryHigh": "Kecocokan Sangat Tinggi",
+        "high": "Kecocokan Tinggi",
+        "medium": "Kecocokan Sedang",
+        "low": "Kecocokan Rendah"
+      }
+    },
+    "toasts": {
+      "matched": {
+        "title": "Ini Match!",
+        "body": "Kamu match dengan {{name}}."
+      },
+      "liked": {
+        "title": "Like Terkirim",
+        "body": "Kamu memberi like ke {{name}}."
+      },
+      "likeFailed": {
+        "title": "Like Gagal Dikirim",
+        "body": "Coba lagi nanti."
+      },
+      "rejectFailed": {
+        "title": "Gagal Menolak",
+        "body": "Coba lagi nanti."
+      }
+    }
+  },
+  "eventsComingSoon": {
+    "eyebrow": "Segera Hadir",
+    "title": "Acara",
+    "description": "Kami sedang menyiapkan pertemuan dan acara supaya kamu bisa kenalan langsung dengan orang lain. Segera kamu bisa melihatnya di sini.",
+    "backToDiscover": "Kembali ke Temukan"
+  },
+  "upcomingEvent": {
+    "eyebrow": "Berikutnya Untukmu"
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "גילוי",
+    "filters": "⚙️ סינון",
+    "heading": "✨ מי אולי ימצא חן בעיניך היום?",
+    "subheading": "קופידון מצא אנשים חדשים בשבילך."
+  },
+  "translationTeaser": {
+    "title": "דברו בלי לדאוג לשפה.",
+    "description": "כשתעשו התאמה, הבינה המלאכותית שלנו מתרגמת את השיחה בזמן אמת."
+  },
+  "deck": {
+    "searching": "מחפשים אנשים...",
+    "loadError": "לא הצלחנו לטעון את הפרופילים.",
+    "retry": "ניסיון חוזר",
+    "empty": "אין עוד פרופילים כרגע",
+    "passAria": "Pass",
+    "likeAria": "Like"
+  },
+  "card": {
+    "noPhoto": "אין תמונה",
+    "prevPhoto": "התמונה הקודמת",
+    "nextPhoto": "התמונה הבאה",
+    "likeStamp": "LIKE",
+    "nopeStamp": "NOPE",
+    "tapHint": "הקישו על התמונה כדי לראות את הפרופיל המלא"
+  },
+  "avatarRow": {
+    "yourProfile": "הפרופיל שלך"
+  },
+  "nextInQueue": {
+    "title": "הבאים בתור",
+    "sharedCount": "{{count}} דברים משותפים"
+  },
+  "whyYouSeeThis": {
+    "title": "למה אתם רואים את הפרופיל הזה?",
+    "commonInterests": "יש לכם דברים משותפים",
+    "similarGoal": "מחפשים דבר דומה:",
+    "sharedLanguage": "דוברים שפה משותפת:",
+    "nothingInCommon": "עדיין אין הרבה במשותף לפי הפרופילים, אבל זה לא אומר שאין חיבור!"
+  },
+  "filters": {
+    "eyebrow": "סינון מתקדם",
+    "title": "החיבור האידיאלי שלך",
+    "close": "סגירה",
+    "loading": "טוען...",
+    "ageRange": "טווח גילאים",
+    "gender": "מין",
+    "lookingFor": "מחפש/ת",
+    "selectOption": "בחרו אפשרות",
+    "verifiedOnly": "הצגת פרופילים מאומתים בלבד",
+    "saving": "שומרים...",
+    "submit": "הצגת פרופילים מתאימים",
+    "genders": {
+      "women": "נשים",
+      "men": "גברים",
+      "both": "שניהם",
+      "all": "הכול"
+    },
+    "errors": {
+      "loadFailed": "לא הצלחנו לטעון את ההעדפות הנוכחיות שלכם.",
+      "saveFailed": "לא הצלחנו לשמור את הסינון. נסו שוב."
+    }
+  },
+  "ageSlider": {
+    "minAge": "גיל מינימלי",
+    "maxAge": "גיל מקסימלי"
+  },
+  "matchModal": {
+    "title": "יש התאמה!",
+    "mutualLike": "לך ול-{{name}} היה לייק הדדי.",
+    "you": "את/ה",
+    "sendMessage": "שליחת הודעה",
+    "keepExploring": "להמשיך לחפש"
+  }
+}

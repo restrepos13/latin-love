@@ -1,0 +1,34 @@
+{
+  "title": "कम्युनिटी",
+  "you": "आप",
+  "composer": {
+    "newPost": "नई पोस्ट",
+    "placeholder": "आप क्या सोच रहे हैं...",
+    "questionLabel": "आपका सवाल",
+    "questionPlaceholder": "आप क्या पूछना चाहते हैं?",
+    "answerLabel": "आपका जवाब",
+    "answerPlaceholder": "अपना जवाब शेयर करें",
+    "cancel": "कैंसल करें",
+    "publishing": "पब्लिश हो रहा है...",
+    "publish": "पब्लिश करें"
+  },
+  "loading": "लोड हो रहा है...",
+  "emptyState": "अभी तक कोई पोस्ट नहीं है। सबसे पहले आप बनें!",
+  "post": {
+    "moreOptions": "और ऑप्शन",
+    "noOptions": "कोई ऑप्शन नहीं",
+    "save": "सेव करें"
+  },
+  "actions": {
+    "delete": "डिलीट करें"
+  },
+  "comments": {
+    "loading": "कमेंट लोड हो रहे हैं...",
+    "empty": "सबसे पहले कमेंट करें।",
+    "replyPlaceholder": "एक जवाब लिखें...",
+    "send": "भेजें"
+  },
+  "pagination": {
+    "loadMore": "और लोड करें"
+  }
+}

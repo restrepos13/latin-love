@@ -648,6 +648,15 @@ export interface AppNotification {
   type: NotificationType
   title: string
   body: string
+  // Presentes solo si `body` viene de una plantilla con nombre/variable (ver
+  // backend/src/lib/notificationTemplates.ts) — null para contenido literal
+  // real (MESSAGE: el texto de un mensaje de verdad, que nunca se retraduce).
+  // Cuando existen, el frontend los usa para re-renderizar `body` en el
+  // idioma de UI actualmente elegido en vez de mostrar el valor de `body` tal
+  // cual (que viene renderizado en el idioma que la persona tiene guardado
+  // como Profile.primaryLanguage, no necesariamente el mismo).
+  bodyKey: string | null
+  bodyParams: Record<string, string | number> | null
   linkPath: string | null
   read: boolean
   createdAt: string

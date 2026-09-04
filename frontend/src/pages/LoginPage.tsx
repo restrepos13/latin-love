@@ -208,7 +208,7 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={handleResend}
-                  className="text-left text-sm font-semibold text-brand-600"
+                  className="text-start text-sm font-semibold text-brand-600"
                 >
                   {t('login.resendVerification')}
                 </button>

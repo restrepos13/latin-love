@@ -1,0 +1,46 @@
+{
+  "title": "کاوش",
+  "hero": {
+    "eyebrow": "دنیای ارتباط‌های تو",
+    "title": "کسی را که دنبالش استی پیدا کن،",
+    "titleHighlight": "به هر دلیلی که امروز برایت مهم است.",
+    "subtitle": "یک انجمن برای عاشق شدن، دوست پیدا کردن، شریک ساختن برنامه‌ها یا ساختن فرصت‌های تازه."
+  },
+  "categories": {
+    "heading": "✨ امروز دنبال چه نوع ارتباطی استی؟",
+    "options": {
+      "RELATIONSHIP": { "title": "عشق", "description": "قرار و رابطه با نیت جدی" },
+      "CASUAL": { "title": "دوستی", "description": "آدم‌هایی برای گپ زدن و شریک شدن" },
+      "NEW_EXPERIENCES": { "title": "برنامه‌ها", "description": "فعالیت‌ها، سفرها و رویدادها" },
+      "INTERCULTURAL": { "title": "کاروبار", "description": "ارتباط و پروژه‌های حرفه‌ای" }
+    }
+  },
+  "results": {
+    "heading": "آدم‌ها برای {{category}}",
+    "loading": "در حال بارگذاری...",
+    "empty": "هنوز کسی در این دسته نیست.",
+    "loadMore": "بیشتر بارگذاری کن",
+    "loadMoreLoading": "در حال بارگذاری..."
+  },
+  "profileDetail": {
+    "back": "بازگشت",
+    "title": "جزئیات پروفایل",
+    "moreOptions": "گزینه‌های بیشتر",
+    "report": "گزارش بده",
+    "block": "مسدود کن",
+    "blockConfirm": "{{name}} را مسدود کنی؟ دیگر نمی‌توانید همدیگر را ببینید.",
+    "loading": "در حال بارگذاری پروفایل...",
+    "loadError": "این پروفایل بارگذاری نشد.",
+    "about": "درباره من",
+    "languages": "زبان‌ها",
+    "lookingFor": "دنبال چه است",
+    "pass": "رد کن",
+    "like": "لایک"
+  },
+  "profileCard": {
+    "noPhoto": "بدون عکس",
+    "previousPhoto": "عکس قبلی",
+    "nextPhoto": "عکس بعدی",
+    "affinity": "همخوانی {{label}} ❤️"
+  }
+}

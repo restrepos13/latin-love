@@ -1,0 +1,46 @@
+{
+  "title": "ایکسپلور",
+  "hero": {
+    "eyebrow": "آپ کی تعلقات کی دنیا",
+    "title": "وہ شخص تلاش کریں جس کی آپ کو تلاش ہے،",
+    "titleHighlight": "جس بھی وجہ سے آج آپ کے لیے اہم ہے۔",
+    "subtitle": "پیار میں پڑنے، دوست بنانے، پلانز شیئر کرنے یا مواقع پیدا کرنے کے لیے ایک ہی کمیونٹی۔"
+  },
+  "categories": {
+    "heading": "✨ آج آپ کس قسم کا تعلق تلاش کر رہے ہیں؟",
+    "options": {
+      "RELATIONSHIP": { "title": "پیار", "description": "ارادے کے ساتھ ڈیٹنگ اور رشتے" },
+      "CASUAL": { "title": "دوستی", "description": "بات چیت اور وقت گزارنے کے لیے لوگ" },
+      "NEW_EXPERIENCES": { "title": "پلانز", "description": "سرگرمیاں، سفر اور ایونٹس" },
+      "INTERCULTURAL": { "title": "بزنس", "description": "پیشہ ورانہ روابط اور پراجیکٹس" }
+    }
+  },
+  "results": {
+    "heading": "{{category}} کے لیے لوگ",
+    "loading": "لوڈ ہو رہا ہے...",
+    "empty": "اس کیٹیگری میں ابھی تک کوئی نہیں ہے۔",
+    "loadMore": "مزید لوڈ کریں",
+    "loadMoreLoading": "لوڈ ہو رہا ہے..."
+  },
+  "profileDetail": {
+    "back": "واپس",
+    "title": "پروفائل کی تفصیل",
+    "moreOptions": "مزید آپشنز",
+    "report": "رپورٹ کریں",
+    "block": "بلاک کریں",
+    "blockConfirm": "{{name}} کو بلاک کریں؟ آپ دوبارہ ایک دوسرے کو نہیں دیکھ سکیں گے۔",
+    "loading": "پروفائل لوڈ ہو رہا ہے...",
+    "loadError": "یہ پروفائل لوڈ نہیں ہو سکا۔",
+    "about": "میرے بارے میں",
+    "languages": "زبانیں",
+    "lookingFor": "کیا تلاش کر رہے ہیں",
+    "pass": "پاس",
+    "like": "لائیک"
+  },
+  "profileCard": {
+    "noPhoto": "کوئی تصویر نہیں",
+    "previousPhoto": "پچھلی تصویر",
+    "nextPhoto": "اگلی تصویر",
+    "affinity": "مطابقت {{label}} ❤️"
+  }
+}

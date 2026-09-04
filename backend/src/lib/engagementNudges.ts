@@ -42,8 +42,7 @@ async function nudgePendingMatches(): Promise<void> {
         void createNotification({
           userId: user.id,
           type: "PENDING_MATCH",
-          title: "Fechazo pendiente",
-          body: `${other.profile?.name ?? "Tu match"} también quiere conocerte. ¡Da el primer paso!`,
+          template: { key: "pendingMatch", params: other.profile?.name ? { name: other.profile.name } : {} },
           linkPath: `/matches/${match.id}`,
         });
       }
@@ -118,8 +117,7 @@ async function nudgeOneRecommendation(profile: ProfileWithInterests): Promise<vo
   void createNotification({
     userId,
     type: "RECOMMENDATION",
-    title: "Nueva recomendación",
-    body: `Tú y ${best.name} comparten ${best.sharedCount} intereses. Puede ser una buena conversación para empezar.`,
+    template: { key: "recommendation", params: { name: best.name, count: best.sharedCount } },
     linkPath: `/discover/${best.candidateId}`,
   });
 }

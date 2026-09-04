@@ -1,0 +1,34 @@
+{
+  "title": "Topluluk",
+  "you": "Sen",
+  "composer": {
+    "newPost": "Yeni gönderi",
+    "placeholder": "Ne düşünüyorsun...",
+    "questionLabel": "Sorun",
+    "questionPlaceholder": "Ne sormak istersin?",
+    "answerLabel": "Cevabın",
+    "answerPlaceholder": "Kendi cevabını paylaş",
+    "cancel": "İptal",
+    "publishing": "Yayınlanıyor...",
+    "publish": "Yayınla"
+  },
+  "loading": "Yükleniyor...",
+  "emptyState": "Henüz gönderi yok. İlk sen ol!",
+  "post": {
+    "moreOptions": "Daha fazla seçenek",
+    "noOptions": "Seçenek yok",
+    "save": "Kaydet"
+  },
+  "actions": {
+    "delete": "Sil"
+  },
+  "comments": {
+    "loading": "Yorumlar yükleniyor...",
+    "empty": "Yorum yapan ilk kişi ol.",
+    "replyPlaceholder": "Bir yanıt yaz...",
+    "send": "Gönder"
+  },
+  "pagination": {
+    "loadMore": "Daha fazla yükle"
+  }
+}

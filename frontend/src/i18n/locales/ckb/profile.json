@@ -1,0 +1,74 @@
+{
+  "loading": "پرۆفایل باردەکرێت...",
+  "back": "گەڕانەوە",
+  "genders": {
+    "female": "مێ",
+    "male": "نێر",
+    "trans": "تڕانس",
+    "other": "هیتر"
+  },
+  "orientations": {
+    "heterosexual": "هیتروسێکشوال",
+    "homosexual": "هۆموسێکشوال",
+    "bisexual": "بایسێکشوال",
+    "other": "هیتر"
+  },
+  "completeness": {
+    "onePhotoMore": "یەک وێنەی دیکە زیاد بکە بۆ گەیشتن بە 100%.",
+    "morePhotos": "{{count}} وێنەی دیکە زیاد بکە بۆ گەیشتن بە 100%.",
+    "bio": "شتێک لەبارەی خۆتەوە بنووسە بۆ گەیشتن بە 100%.",
+    "interests": "حەزەکانت زیاد بکە بۆ گەیشتن بە 100%.",
+    "language": "زمانی سەرەکیت پێمان بڵێ بۆ گەیشتن بە 100%.",
+    "intentions": "پێمان بڵێ بەدوای چی دەگەڕێیت بۆ گەیشتن بە 100%.",
+    "city": "شارەکەت زیاد بکە بۆ گەیشتن بە 100%."
+  },
+  "errors": {
+    "loadFailed": "نەتوانرا پرۆفایلەکەت باربکرێت.",
+    "geolocationUnsupported": "وێبگەڕەکەت پشتگیری شوێننیشاندان ناکات.",
+    "locationFailed": "نەمانتوانی شوێنەکەت بەدەست بهێنین (دەتوانیت بەبێ ئەوە بەردەوامبیت).",
+    "photoUploadFailed": "نەتوانرا وێنەکە باربکرێت.",
+    "photoDeleteFailed": "نەتوانرا وێنەکە بسڕدرێتەوە.",
+    "ageRange": "تەمەنی کەمترین ناتوانێت لە تەمەنی زۆرترین گەورەتر بێت.",
+    "saveFailed": "نەتوانرا پرۆفایلەکەت پاشەکەوت بکرێت."
+  },
+  "edit": {
+    "title": "دەستکاریکردنی پرۆفایل",
+    "photosLabel": "وێنەکان",
+    "addPhotoButton": "+ وێنە",
+    "nameLabel": "ناو",
+    "birthdateLabel": "بەرواری لەدایکبوون",
+    "genderLabel": "ڕەگەز",
+    "orientationLabel": "ئاڕاستەی سێکسی (ئارەزوومەندانە)",
+    "orientationPreferNotToSay": "حەز ناکەم بڵێم",
+    "bioLabel": "بایۆ",
+    "interestsLabel": "حەزەکانت",
+    "preferredGendersLabel": "حەزم لە",
+    "intentionsLabel": "بەدوای چی دەگەڕێیت",
+    "primaryLanguageLabel": "زمانی سەرەکی",
+    "primaryLanguageUnspecified": "دیارینەکراوە",
+    "otherLanguagesLabel": "زمانەکانی دیکە",
+    "minAgeLabel": "تەمەنی کەمترین",
+    "maxAgeLabel": "تەمەنی زۆرترین",
+    "distanceLabel": "دووری (کم)",
+    "locationReady": "شوێن ئامادەیە ✓",
+    "updateLocation": "شوێنەکەم نوێ بکەرەوە",
+    "saving": "پاشەکەوتکردن...",
+    "save": "گۆڕانکارییەکان پاشەکەوت بکە"
+  },
+  "view": {
+    "title": "پرۆفایل",
+    "savedNotice": "پرۆفایل پاشەکەوتکرا.",
+    "previousPhoto": "وێنەی پێشوو",
+    "nextPhoto": "وێنەی دواتر",
+    "editProfile": "دەستکاریکردنی پرۆفایل",
+    "ageSuffix": " – {{age}} ساڵ",
+    "completePercent": "{{percent}}% تەواو",
+    "photosCount": "وێنەکان · {{count}} لە {{total}}",
+    "deletePhoto": "وێنە بسڕەوە",
+    "addPhoto": "وێنە زیاد بکە",
+    "aboutMe": "دەربارەی من",
+    "myInterests": "حەزەکانم",
+    "languages": "زمانەکان",
+    "whatTheyWant": "بەدوای چی دەگەڕێت"
+  }
+}

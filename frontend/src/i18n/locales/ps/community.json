@@ -1,0 +1,34 @@
+{
+  "title": "ټولنه",
+  "you": "تاسو",
+  "composer": {
+    "newPost": "نوې پوسته",
+    "placeholder": "تاسو په څه فکر کوئ...",
+    "questionLabel": "ستاسو پوښتنه",
+    "questionPlaceholder": "تاسو غواړئ څه وپوښتئ؟",
+    "answerLabel": "ستاسو ځواب",
+    "answerPlaceholder": "خپل ځواب شریک کړئ",
+    "cancel": "لغوه کول",
+    "publishing": "خپریږي...",
+    "publish": "خپور کړئ"
+  },
+  "loading": "بار کیږي...",
+  "emptyState": "تر اوسه هیڅ پوسته نشته. لومړی کس اوسئ!",
+  "post": {
+    "moreOptions": "نور انتخابونه",
+    "noOptions": "هیڅ انتخاب نشته",
+    "save": "خوندي کول"
+  },
+  "actions": {
+    "delete": "ړنګول"
+  },
+  "comments": {
+    "loading": "کمینټونه بار کیږي...",
+    "empty": "لومړی کس اوسئ چې کمینټ ورکړئ.",
+    "replyPlaceholder": "یو ځواب ولیکئ...",
+    "send": "لېږل"
+  },
+  "pagination": {
+    "loadMore": "نور بار کړئ"
+  }
+}

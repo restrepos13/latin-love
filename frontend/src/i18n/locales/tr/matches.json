@@ -1,0 +1,56 @@
+{
+  "title": "Mesajlar",
+  "pendingBadge": "Beklemede",
+  "list": {
+    "loading": "Yükleniyor...",
+    "empty": "Henüz eşleşmen yok. Keşfetmeye devam et!"
+  },
+  "emptyState": {
+    "title": "Bir sohbet seç",
+    "subtitle": "Mesajları burada görmek için listeden bir eşleşme seç."
+  },
+  "conversationGone": "Bu sohbet artık kullanılamıyor.",
+  "header": {
+    "back": "Mesajlara dön",
+    "viewProfile": "{{name}} profilini gör",
+    "moreOptions": "Daha fazla seçenek",
+    "report": "Şikayet et",
+    "block": "Engelle",
+    "confirmBlock": "{{name}} engellensin mi? Bir daha birbirinizi göremezsiniz."
+  },
+  "autoTranslateBanner": {
+    "prefix": "Otomatik çeviri kapalı.",
+    "linkText": "Diller ve çeviri bölümünden etkinleştir",
+    "suffix": "mesajları kendi dilinde okumak için."
+  },
+  "chat": {
+    "reconnecting": "Yeniden bağlanıyor...",
+    "loadingOlder": "Yükleniyor...",
+    "loadOlderMessages": "Önceki mesajları yükle",
+    "viewTranslation": "Çeviriyi gör",
+    "viewOriginal": "Orijinalini gör",
+    "historyLoadError": "Önceki mesajları yükleyemedik.",
+    "retry": "Tekrar dene",
+    "typing": "Yazıyor...",
+    "inputPlaceholder": "Bir mesaj yaz...",
+    "sending": "Gönderiliyor...",
+    "send": "Gönder",
+    "errors": {
+      "sendTimeout": "Gönderim onaylanamadı — bağlantını kontrol et. Mesaj hâlâ metin kutusunda duruyor.",
+      "bannedContent": "Telefon numarası veya başka mesajlaşma uygulaması paylaşmaya izin verilmiyor.",
+      "tooLong": "Bu mesaj çok uzun.",
+      "rateLimited": "Çok hızlı mesaj gönderiyorsun — birkaç saniye bekle.",
+      "generic": "Mesaj gönderilemedi."
+    }
+  },
+  "report": {
+    "submittedTitle": "Şikayet gönderildi",
+    "submittedMessage": "Teşekkürler, bir moderatör inceleyecek.",
+    "close": "Kapat",
+    "title": "{{name}} kişisini şikayet et",
+    "placeholder": "Ne olduğunu anlat...",
+    "cancel": "İptal",
+    "submitting": "Gönderiliyor...",
+    "submit": "Şikayet et"
+  }
+}

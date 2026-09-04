@@ -226,11 +226,13 @@ export function registerChatHandlers(io: SocketIOServer, socket: Socket) {
       void createNotification({
         userId: recipientId,
         type: "MESSAGE",
-        title: senderProfile?.name ?? "Nuevo mensaje",
-        // Traducido al idioma del destinatario cuando aplica — antes mandaba
-        // `body` crudo, así que el toast y el push siempre llegaban en el
-        // idioma de quien escribió, sin importar la preferencia de quien lee.
-        body: message.translatedBody ?? body,
+        literal: {
+          title: senderProfile?.name ?? "Nuevo mensaje",
+          // Traducido al idioma del destinatario cuando aplica — antes mandaba
+          // `body` crudo, así que el toast y el push siempre llegaban en el
+          // idioma de quien escribió, sin importar la preferencia de quien lee.
+          body: message.translatedBody ?? body,
+        },
         linkPath: `/matches/${match.id}`,
         // Mensajes.tsx ya lleva su propio contador de "sin leer" por match en
         // tiempo real (ver message:new ahí) — sin esto, cada mensaje también

@@ -112,10 +112,11 @@ router.post(
           void createNotification({
             userId: fromUserId,
             type: "MISSED_LIKE",
-            title: "Fechazo perdido",
-            body: rejectedProfile?.name
-              ? `${rejectedProfile.name} ya te había dado like antes de que lo rechazaras.`
-              : "Alguien que rechazaste ya te había dado like.",
+            template: {
+              key: "missedLike",
+              variant: rejectedProfile?.name ? "default" : "generic",
+              params: rejectedProfile?.name ? { name: rejectedProfile.name } : {},
+            },
             linkPath: `/discover/${toUserId}`,
           });
         }
@@ -184,8 +185,11 @@ router.post(
       void createNotification({
         userId: toUserId,
         type: "LIKE",
-        title: "Le gustas a alguien",
-        body: fromProfile?.name ? `${fromProfile.name} te dio like.` : "Alguien te dio like.",
+        template: {
+          key: "like",
+          variant: fromProfile?.name ? "default" : "generic",
+          params: fromProfile?.name ? { name: fromProfile.name } : {},
+        },
         linkPath: `/discover/${fromUserId}`,
       });
       return res.json({ matched: false });

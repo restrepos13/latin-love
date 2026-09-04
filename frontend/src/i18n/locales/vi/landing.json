@@ -1,0 +1,144 @@
+{
+  "nav": {
+    "login": "Đăng nhập",
+    "register": "Đăng ký"
+  },
+  "hero": {
+    "titlePart1": "Kết nối tiếp theo của bạn có thể đang ở",
+    "titlePart2": "phía bên kia thế giới.",
+    "subtitle": "Gặp gỡ những người đến từ Mỹ Latinh, tìm điểm chung và trò chuyện không rào cản ngôn ngữ nhờ AI dịch thời gian thực của chúng tôi.",
+    "cta": "Bắt đầu kết nối",
+    "features": {
+      "realProfiles": "Hồ sơ thật",
+      "commonInterests": "Sở thích chung",
+      "aiTranslation": "AI dịch thuật"
+    },
+    "flags": {
+      "costaRica": "Costa Rica",
+      "egypt": "Ai Cập"
+    }
+  },
+  "tags": {
+    "music": "Âm nhạc",
+    "photography": "Nhiếp ảnh",
+    "art": "Nghệ thuật",
+    "design": "Thiết kế",
+    "travel": "Du lịch",
+    "romanticDinner": "Bữa tối lãng mạn",
+    "movies": "Điện ảnh",
+    "pets": "Thú cưng",
+    "football": "Bóng đá",
+    "books": "Sách",
+    "gaming": "Chơi game"
+  },
+  "locations": {
+    "cairoEgypt": "Cairo, Ai Cập",
+    "sanJoseCostaRica": "San José, Costa Rica"
+  },
+  "affinity": {
+    "title": {
+      "line1": "Không chỉ là một match.",
+      "linePrefix": "một",
+      "highlight": "kết nối"
+    },
+    "subtitle": "Thuật toán của chúng tôi phân tích sở thích, sự ưu tiên và độ hợp gu của bạn để giúp bạn tìm ra những người thật sự có điểm chung với bạn.",
+    "interests": {
+      "music": "Âm nhạc",
+      "travel": "Du lịch",
+      "romanticDinner": "Bữa tối lãng mạn",
+      "movies": "Điện ảnh",
+      "pets": "Thú cưng",
+      "football": "Bóng đá",
+      "books": "Sách",
+      "gaming": "Chơi game"
+    },
+    "badge": {
+      "veryHigh": "Rất cao",
+      "commonInterests": "8 sở thích chung"
+    }
+  },
+  "howItWorks": {
+    "title": "Hoạt động như thế nào?",
+    "subtitle": {
+      "line1": "Kết nối sẽ dễ dàng hơn khi bạn có điểm chung.",
+      "line2": "Đây là cách Latin-love giúp bạn tìm những kết nối thật sự."
+    },
+    "steps": {
+      "createProfile": {
+        "title": "1. Tạo hồ sơ của bạn",
+        "description": "Hãy cho chúng tôi biết bạn là ai, bạn thích gì và bạn đang tìm kiếm điều gì."
+      },
+      "discoverPeople": {
+        "title": "2. Khám phá mọi người",
+        "description": "Xem hồ sơ của những người đến từ Mỹ Latinh có cùng sở thích với bạn."
+      },
+      "findMatch": {
+        "title": "3. Tìm match",
+        "description": "Hệ thống của chúng tôi xác định độ hợp gu để gợi ý cho bạn những kết nối lý tưởng."
+      },
+      "startChat": {
+        "title": "4. Bắt đầu trò chuyện",
+        "description": "Khi có match, hãy mở đoạn chat và bắt đầu tìm hiểu người đặc biệt đó."
+      },
+      "noBarriers": {
+        "title": "5. Trò chuyện không rào cản",
+        "description": "AI của chúng tôi dịch tin nhắn của bạn theo thời gian thực để cả hai hiểu nhau, bất kể ngôn ngữ nào."
+      }
+    },
+    "profiles": {
+      "mohamed": {
+        "bio": "Xin chào, mình 28 tuổi và làm phi công cho một hãng hàng không. Mình muốn làm quen với các cô gái Latinh vì mình hay đi công tác đến Mỹ Latinh…"
+      }
+    },
+    "chatMockup": {
+      "aiTranslated": "AI đã dịch"
+    }
+  },
+  "stories": {
+    "title": {
+      "line1": "Gặp gỡ ai đó.",
+      "line2": "Khám phá cả một thế giới."
+    },
+    "subtitle": "Chia sẻ trải nghiệm của bạn, khám phá những phong tục mới và tìm ra những điều bạn chưa từng nghĩ mình có thể có điểm chung.",
+    "cta": "Tham gia ngay",
+    "tagline": "Những câu chuyện khác nhau, những kết nối thật sự."
+  },
+  "translationFeature": {
+    "title": {
+      "line1": "Hai ngôn ngữ.",
+      "line2": "Một cuộc trò chuyện."
+    },
+    "subtitle": "AI tích hợp của Latin-love dịch tin nhắn của bạn theo thời gian thực để cả hai có thể trò chuyện một cách tự nhiên và chân thật.",
+    "bullets": {
+      "instantTranslation": "Dịch tức thì ngay trong đoạn chat.",
+      "contextAndTone": "Giữ nguyên ngữ cảnh và giọng điệu.",
+      "moreHuman": "Tự nhiên hơn, gần gũi hơn."
+    },
+    "cta": "Tìm hiểu tính năng này",
+    "conversation": {
+      "travel": "Bạn muốn đến những nơi nào trong tương lai?",
+      "food": "Món ăn yêu thích của bạn là gì?",
+      "keepTalking": "Bạn có muốn tiếp tục trò chuyện không?"
+    }
+  },
+  "trust": {
+    "eyebrow": "An toàn của bạn là ưu tiên của chúng tôi",
+    "title": "Kết nối trong sự an tâm",
+    "subtitle": "Chúng tôi triển khai các công cụ và quy trình để bạn luôn kiểm soát được trải nghiệm của mình và luôn cảm thấy an toàn.",
+    "features": {
+      "verifiedProfiles": "Hồ sơ đã xác minh",
+      "privacyProtected": "Quyền riêng tư được bảo vệ",
+      "blockAndReport": "Chặn và báo cáo",
+      "moderation247": "Kiểm duyệt 24/7"
+    }
+  },
+  "footer": {
+    "tagline": "Chúng tôi kết nối mọi người ở khắp các châu lục.",
+    "links": {
+      "terms": "Điều khoản và điều kiện",
+      "privacy": "Chính sách quyền riêng tư",
+      "cookies": "Chính sách cookie"
+    },
+    "copyright": "© {{year}} Latin-love.com. Bảo lưu mọi quyền."
+  }
+}

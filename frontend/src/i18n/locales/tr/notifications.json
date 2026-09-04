@@ -1,0 +1,57 @@
+{
+  "page": {
+    "title": "Bildirimler",
+    "markAllRead": "Tümünü okundu olarak işaretle",
+    "loading": "Yükleniyor...",
+    "empty": "Henüz bildirimin yok.",
+    "seeMore": "Daha fazla gör"
+  },
+  "types": {
+    "like": {
+      "header": "Yeni Beğeni",
+      "tagline": "Biri seninle ilgileniyor",
+      "body": "{{name}} seni beğendi.",
+      "bodyGeneric": "Biri seni beğendi."
+    },
+    "match": {
+      "header": "Bir Eşleşmen var!",
+      "tagline": "Eşleştiniz!",
+      "body": "{{name}} ile eşleştin."
+    },
+    "pendingMatch": {
+      "header": "Bekleyen eşleşme",
+      "tagline": "Eşleşmen seni bekliyor",
+      "body": "{{name}} de seninle tanışmak istiyor. İlk adımı at!",
+      "fallbackName": "Eşleşmen"
+    },
+    "recommendation": {
+      "header": "Yeni öneri",
+      "tagline": "Çok ortak yönünüz var",
+      "body": "Sen ve {{name}}, {{count}} ortak ilgi alanını paylaşıyorsunuz. Harika bir sohbet başlangıcı olabilir."
+    },
+    "message": {
+      "header": "Yeni mesaj",
+      "tagline": "Sana yazdılar"
+    },
+    "messageRequest": {
+      "header": "Seni tanımak istiyor",
+      "tagline": "Biri önce sana yazdı"
+    },
+    "missedLike": {
+      "header": "Kaçırılan eşleşme",
+      "tagline": "Reddettiğin biri senden hoşlanmıştı",
+      "body": "{{name}}, sen onu reddetmeden önce seni zaten beğenmişti.",
+      "bodyGeneric": "Reddettiğin biri seni zaten beğenmişti.",
+      "npcBody": "{{name}}'i reddettin, ama o zaten seninle ilgileniyordu.",
+      "npcBodyGeneric": "Zaten seninle ilgilenen birini reddettin."
+    }
+  },
+  "actions": {
+    "viewProfile": "Profili Gör",
+    "sendMessage": "Mesaj Gönder",
+    "reply": "Yanıtla",
+    "returnLike": "Beğeniyi İade Et",
+    "sending": "Gönderiliyor...",
+    "likedBack": "Beğeni iade edildi ✓"
+  }
+}

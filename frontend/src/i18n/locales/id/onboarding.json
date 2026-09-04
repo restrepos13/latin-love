@@ -1,0 +1,122 @@
+{
+  "common": {
+    "continue": "Lanjutkan"
+  },
+  "profilePreview": {
+    "noPhoto": "Tanpa foto",
+    "languagesLabel": "Bahasa: {{languages}}"
+  },
+  "name": {
+    "title": "Siapa namamu?",
+    "subtitle": "Ini nama yang akan muncul di profilmu.",
+    "label": "Nama lengkap",
+    "placeholder": "Tulis namamu"
+  },
+  "birthdate": {
+    "title": "Kapan kamu lahir?",
+    "subtitle": "Usiamu akan muncul di profilmu, tapi tanggal lahirmu tidak akan pernah ditampilkan ke publik.",
+    "day": "Tanggal",
+    "dayPlaceholder": "00",
+    "month": "Bulan",
+    "selectMonth": "Pilih",
+    "year": "Tahun",
+    "yearPlaceholder": "00",
+    "months": {
+      "january": "Januari",
+      "february": "Februari",
+      "march": "Maret",
+      "april": "April",
+      "may": "Mei",
+      "june": "Juni",
+      "july": "Juli",
+      "august": "Agustus",
+      "september": "September",
+      "october": "Oktober",
+      "november": "November",
+      "december": "Desember"
+    },
+    "errors": {
+      "invalidDate": "Masukkan tanggal yang valid.",
+      "tooYoung": "Kamu harus berusia minimal 18 tahun untuk menggunakan Latin-love.com."
+    }
+  },
+  "location": {
+    "title": "Kamu dari mana?",
+    "subtitle": "Kami ingin membantumu menemukan orang dari seluruh dunia.",
+    "detecting": "Mendeteksi lokasimu...",
+    "searchPlaceholder": "Cari negaramu",
+    "noMatch": "Tidak ada negara yang cocok.",
+    "noGeolocation": "Browsermu tidak mendukung geolokasi — cari secara manual di bawah.",
+    "detectFailed": "Kami tidak bisa mendeteksi lokasimu secara otomatis, cari secara manual di bawah."
+  },
+  "about": {
+    "title": "Ceritakan sedikit tentang dirimu.",
+    "iAm": "Aku",
+    "interestedIn": "Aku tertarik dengan",
+    "genders": {
+      "female": "Perempuan",
+      "male": "Laki-laki",
+      "trans": "Trans",
+      "other": "Lainnya",
+      "all": "Semua"
+    }
+  },
+  "goals": {
+    "title": "Apa yang ingin kamu temukan?",
+    "subtitle": "Ceritakan jenis koneksi yang kamu cari. Kamu bisa memilih lebih dari satu."
+  },
+  "languages": {
+    "title": "Bahasa apa yang kamu kuasai?",
+    "subtitle": "Tidak masalah kalau kamu dan match-mu berbicara bahasa yang berbeda.",
+    "primaryLabel": "Bahasa utama",
+    "primaryPlaceholder": "Pilih bahasa utamamu",
+    "otherLabel": "Bahasa lainnya",
+    "teaserTitle": "Ngobrol tanpa batasan",
+    "teaserDescription": "AI kami bisa menerjemahkan percakapanmu secara real-time untuk membantumu terhubung dengan orang yang berbicara bahasa lain."
+  },
+  "photos": {
+    "title": "Tunjukkan siapa dirimu.",
+    "subtitle": "Foto yang bagus bisa jadi awal dari percakapan yang seru.",
+    "uploading": "Mengunggah...",
+    "dropInstructions": "Seret fotomu atau klik untuk memilihnya",
+    "formatHint": "JPG atau PNG, maksimal 10 MB.",
+    "recommendationsTitle": "Rekomendasi",
+    "recommendations": {
+      "count": "Unggah sekitar 5 foto",
+      "faceVisible": "Wajahmu harus terlihat jelas.",
+      "avoidDark": "Hindari foto yang terlalu gelap.",
+      "addMoreLater": "Kamu bisa menambah foto lagi nanti."
+    },
+    "errors": {
+      "invalidType": "Hanya foto JPG atau PNG yang diperbolehkan.",
+      "tooLarge": "Ukuran foto tidak boleh lebih dari 10 MB.",
+      "uploadFailed": "Foto gagal diunggah.",
+      "deleteFailed": "Foto gagal dihapus."
+    }
+  },
+  "bio": {
+    "title": "Ceritakan sesuatu tentang dirimu.",
+    "subtitle": "Bagikan sesuatu yang bisa jadi pembuka obrolan.",
+    "placeholder": "Tulis deskripsi yang bisa dilihat orang lain supaya mereka bisa mengenalmu sedikit...",
+    "analyzing": "Menganalisis deskripsimu..."
+  },
+  "done": {
+    "title": "Kamu sudah siap untuk terhubung 💕!",
+    "subtitle": "Profilmu sudah siap. Sekarang kita bisa mulai menemukan orang-orang yang mungkin menarik untukmu.",
+    "saving": "Menyimpan...",
+    "submit": "Temukan orang baru",
+    "disclaimer": "Kami akan menampilkan orang-orang dengan minat yang sama, bukan jaminan kecocokan.",
+    "errors": {
+      "minAgeGreaterThanMax": "Usia minimum tidak boleh lebih besar dari usia maksimum.",
+      "saveFailed": "Profilmu gagal disimpan. Coba lagi."
+    }
+  },
+  "rest": {
+    "title": "Lengkapi profilmu",
+    "subtitle": "Informasi ini membantu kami menemukan match terbaik untukmu.",
+    "interestsLabel": "Minatmu",
+    "minAgeLabel": "Usia min.",
+    "maxAgeLabel": "Usia maks.",
+    "distanceLabel": "Jarak (km)"
+  }
+}

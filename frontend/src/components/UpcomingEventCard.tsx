@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import i18n from '../i18n'
 import { api } from '../lib/api'
 import type { EventSummary } from '../types'
 
 function formatEventWhen(startsAtIso: string): string {
   const date = new Date(startsAtIso)
-  const weekday = date.toLocaleDateString('es-ES', { weekday: 'long' })
-  const time = date.toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' })
+  const locale = i18n.language || 'es'
+  const weekday = date.toLocaleDateString(locale, { weekday: 'long' })
+  const time = date.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })
   return `${weekday.charAt(0).toUpperCase()}${weekday.slice(1)} · ${time}`
 }
 

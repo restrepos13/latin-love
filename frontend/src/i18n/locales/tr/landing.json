@@ -1,0 +1,144 @@
+{
+  "nav": {
+    "login": "Giriş yap",
+    "register": "Kaydol"
+  },
+  "hero": {
+    "titlePart1": "Bir sonraki bağlantın",
+    "titlePart2": "dünyanın öbür ucunda olabilir.",
+    "subtitle": "Latin Amerika'dan insanlarla tanış, ortak zevkler bul ve gerçek zamanlı çeviri yapan yapay zekamız sayesinde dil engeli olmadan sohbet et.",
+    "cta": "Bağlantı kurmaya başla",
+    "features": {
+      "realProfiles": "Gerçek profiller",
+      "commonInterests": "Ortak zevkler",
+      "aiTranslation": "Yapay zeka çevirisi"
+    },
+    "flags": {
+      "costaRica": "Kosta Rika",
+      "egypt": "Mısır"
+    }
+  },
+  "tags": {
+    "music": "Müzik",
+    "photography": "Fotoğrafçılık",
+    "art": "Sanat",
+    "design": "Tasarım",
+    "travel": "Seyahat",
+    "romanticDinner": "Romantik Akşam Yemeği",
+    "movies": "Sinema",
+    "pets": "Evcil Hayvanlar",
+    "football": "Futbol",
+    "books": "Kitaplar",
+    "gaming": "Oyun"
+  },
+  "locations": {
+    "cairoEgypt": "Kahire, Mısır",
+    "sanJoseCostaRica": "San José, Kosta Rika"
+  },
+  "affinity": {
+    "title": {
+      "line1": "Bir eşleşmeden fazlası.",
+      "linePrefix": "bir",
+      "highlight": "bağlantı"
+    },
+    "subtitle": "Algoritmamız ilgi alanlarını, tercihlerini ve uyumunu analiz ederek gerçekten ortak yönlerin olan insanları keşfetmene yardımcı olur.",
+    "interests": {
+      "music": "Müzik",
+      "travel": "Seyahat",
+      "romanticDinner": "Romantik Akşam Yemeği",
+      "movies": "Sinema",
+      "pets": "Evcil Hayvanlar",
+      "football": "Futbol",
+      "books": "Kitaplar",
+      "gaming": "Oyun"
+    },
+    "badge": {
+      "veryHigh": "Çok Yüksek",
+      "commonInterests": "8 ortak zevk"
+    }
+  },
+  "howItWorks": {
+    "title": "Nasıl çalışır?",
+    "subtitle": {
+      "line1": "Ortak bir şeyin olduğunda bağlantı kurmak daha kolaydır.",
+      "line2": "İşte Latin-love gerçek bağlantılar bulmana böyle yardımcı olur."
+    },
+    "steps": {
+      "createProfile": {
+        "title": "1. Profilini oluştur",
+        "description": "Bize kim olduğunu, neyi sevdiğini ve ne aradığını anlat."
+      },
+      "discoverPeople": {
+        "title": "2. İnsanları keşfet",
+        "description": "İlgi alanlarını paylaşan Latin Amerikalı profillere göz at."
+      },
+      "findMatch": {
+        "title": "3. Eşleşmeni bul",
+        "description": "Sistemimiz sana ideal bağlantıları göstermek için uyumları belirler."
+      },
+      "startChat": {
+        "title": "4. Sohbete başla",
+        "description": "Eşleş, sohbeti aç ve o özel kişiyi tanımaya başla."
+      },
+      "noBarriers": {
+        "title": "5. Engelsiz konuş",
+        "description": "Yapay zekamız, hangi dili konuşursa konuşsun birbirinizi anlayabilmeniz için mesajlarını anlık olarak çevirir."
+      }
+    },
+    "profiles": {
+      "mohamed": {
+        "bio": "Merhaba, 28 yaşındayım ve bir havayolunda pilot olarak çalışıyorum. Latin Amerika'ya sık sık seyahat ettiğim için Latin kızlarla tanışmak isterim…"
+      }
+    },
+    "chatMockup": {
+      "aiTranslated": "Yapay Zeka ile Çevrildi"
+    }
+  },
+  "stories": {
+    "title": {
+      "line1": "Birini tanı.",
+      "line2": "Bir dünya keşfet."
+    },
+    "subtitle": "Deneyimlerini paylaş, yeni gelenekler keşfet ve belki hiç hayal etmediğin ortak noktalar bul.",
+    "cta": "Şimdi Katıl",
+    "tagline": "Farklı hikayeler, gerçek bağlantılar."
+  },
+  "translationFeature": {
+    "title": {
+      "line1": "İki dil.",
+      "line2": "Tek bir sohbet."
+    },
+    "subtitle": "Latin-love'ın yerleşik yapay zekası, doğal ve samimi bir şekilde iletişim kurabilmeniz için mesajlarınızı anlık olarak çevirir.",
+    "bullets": {
+      "instantTranslation": "Sohbette anlık çeviri.",
+      "contextAndTone": "Bağlamı ve tonu korur.",
+      "moreHuman": "Daha doğal, daha insani."
+    },
+    "cta": "Bu özelliği keşfet",
+    "conversation": {
+      "travel": "Bir gün hangi yerleri görmek isterdin?",
+      "food": "En sevdiğin yemek nedir?",
+      "keepTalking": "Konuşmaya devam etmek ister misin?"
+    }
+  },
+  "trust": {
+    "eyebrow": "Güvenliğin önceliğimiz",
+    "title": "Güvenle bağlantı kur",
+    "subtitle": "Deneyimini kontrol edebilmen ve kendini her zaman güvende hissedebilmen için araçlar ve süreçler uyguluyoruz.",
+    "features": {
+      "verifiedProfiles": "Doğrulanmış profiller",
+      "privacyProtected": "Gizlilik koruması",
+      "blockAndReport": "Engelle ve şikayet et",
+      "moderation247": "7/24 moderasyon"
+    }
+  },
+  "footer": {
+    "tagline": "Farklı kıtalardaki insanları buluşturuyoruz.",
+    "links": {
+      "terms": "Şartlar ve koşullar",
+      "privacy": "Gizlilik politikası",
+      "cookies": "Çerez politikası"
+    },
+    "copyright": "© {{year}} Latin-love.com. Tüm hakları saklıdır."
+  }
+}

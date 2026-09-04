@@ -1,0 +1,144 @@
+{
+  "nav": {
+    "login": "Masuk",
+    "register": "Daftar"
+  },
+  "hero": {
+    "titlePart1": "Koneksi berikutnya bisa jadi ada",
+    "titlePart2": "di belahan dunia lain.",
+    "subtitle": "Kenalan dengan orang-orang dari Amerika Latin, temukan kesamaan, dan ngobrol tanpa batasan bahasa berkat AI penerjemah real-time kami.",
+    "cta": "Mulai terhubung",
+    "features": {
+      "realProfiles": "Profil asli",
+      "commonInterests": "Minat yang sama",
+      "aiTranslation": "AI Penerjemah"
+    },
+    "flags": {
+      "costaRica": "Kosta Rika",
+      "egypt": "Mesir"
+    }
+  },
+  "tags": {
+    "music": "Musik",
+    "photography": "Fotografi",
+    "art": "Seni",
+    "design": "Desain",
+    "travel": "Jalan-jalan",
+    "romanticDinner": "Makan Malam Romantis",
+    "movies": "Film",
+    "pets": "Hewan Peliharaan",
+    "football": "Sepak Bola",
+    "books": "Buku",
+    "gaming": "Gaming"
+  },
+  "locations": {
+    "cairoEgypt": "Kairo, Mesir",
+    "sanJoseCostaRica": "San José, Kosta Rika"
+  },
+  "affinity": {
+    "title": {
+      "line1": "Lebih dari sekadar match.",
+      "linePrefix": "sebuah",
+      "highlight": "koneksi"
+    },
+    "subtitle": "Algoritma kami menganalisis minat, preferensi, dan kecocokanmu untuk membantu menemukan orang yang benar-benar punya kesamaan denganmu.",
+    "interests": {
+      "music": "Musik",
+      "travel": "Jalan-jalan",
+      "romanticDinner": "Makan Malam Romantis",
+      "movies": "Film",
+      "pets": "Hewan Peliharaan",
+      "football": "Sepak Bola",
+      "books": "Buku",
+      "gaming": "Gaming"
+    },
+    "badge": {
+      "veryHigh": "Sangat Tinggi",
+      "commonInterests": "8 kesamaan minat"
+    }
+  },
+  "howItWorks": {
+    "title": "Bagaimana cara kerjanya?",
+    "subtitle": {
+      "line1": "Terhubung jadi lebih mudah kalau kamu punya kesamaan.",
+      "line2": "Begini cara Latin-love membantumu menemukan koneksi yang nyata."
+    },
+    "steps": {
+      "createProfile": {
+        "title": "1. Buat profilmu",
+        "description": "Ceritakan siapa kamu, apa yang kamu suka, dan apa yang kamu cari."
+      },
+      "discoverPeople": {
+        "title": "2. Temukan orang baru",
+        "description": "Jelajahi profil dari Amerika Latin yang punya minat serupa denganmu."
+      },
+      "findMatch": {
+        "title": "3. Temukan match-mu",
+        "description": "Sistem kami mengenali kecocokan untuk menunjukkan koneksi yang ideal untukmu."
+      },
+      "startChat": {
+        "title": "4. Mulai ngobrol",
+        "description": "Buat match, buka chat, dan mulai kenalan dengan orang spesial itu."
+      },
+      "noBarriers": {
+        "title": "5. Ngobrol tanpa batasan",
+        "description": "AI kami menerjemahkan pesanmu secara real-time supaya kalian tetap saling mengerti, apa pun bahasanya."
+      }
+    },
+    "profiles": {
+      "mohamed": {
+        "bio": "Hai, umurku 28 tahun dan aku bekerja sebagai pilot di sebuah maskapai. Aku ingin kenalan dengan cewek Latin karena aku sering banget terbang ke Amerika Latin…"
+      }
+    },
+    "chatMockup": {
+      "aiTranslated": "Diterjemahkan AI"
+    }
+  },
+  "stories": {
+    "title": {
+      "line1": "Kenalan dengan seseorang.",
+      "line2": "Temukan sebuah dunia."
+    },
+    "subtitle": "Bagikan pengalamanmu, kenali kebiasaan baru, dan temukan hal-hal yang mungkin tidak pernah kamu bayangkan bisa jadi kesamaan.",
+    "cta": "Gabung Sekarang",
+    "tagline": "Cerita yang berbeda, koneksi yang nyata."
+  },
+  "translationFeature": {
+    "title": {
+      "line1": "Dua bahasa.",
+      "line2": "Satu percakapan."
+    },
+    "subtitle": "AI bawaan Latin-love menerjemahkan pesanmu secara real-time supaya kalian bisa berkomunikasi dengan natural dan autentik.",
+    "bullets": {
+      "instantTranslation": "Terjemahan instan di dalam chat.",
+      "contextAndTone": "Tetap menjaga konteks dan nada bicara.",
+      "moreHuman": "Lebih natural, lebih manusiawi."
+    },
+    "cta": "Kenali fitur ini",
+    "conversation": {
+      "travel": "Tempat apa yang ingin kamu kunjungi suatu hari nanti?",
+      "food": "Apa makanan favoritmu?",
+      "keepTalking": "Kamu mau kita lanjut ngobrol?"
+    }
+  },
+  "trust": {
+    "eyebrow": "Keamananmu adalah prioritas kami",
+    "title": "Terhubung dengan percaya diri",
+    "subtitle": "Kami menerapkan berbagai alat dan proses supaya kamu punya kendali penuh atas pengalamanmu dan selalu merasa aman.",
+    "features": {
+      "verifiedProfiles": "Profil terverifikasi",
+      "privacyProtected": "Privasi terlindungi",
+      "blockAndReport": "Blokir dan laporkan",
+      "moderation247": "Moderasi 24/7"
+    }
+  },
+  "footer": {
+    "tagline": "Kami menghubungkan orang-orang dari berbagai benua.",
+    "links": {
+      "terms": "Syarat dan ketentuan",
+      "privacy": "Kebijakan privasi",
+      "cookies": "Kebijakan cookie"
+    },
+    "copyright": "© {{year}} Latin-love.com. Semua hak dilindungi undang-undang."
+  }
+}

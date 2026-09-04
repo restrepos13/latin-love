@@ -1,0 +1,34 @@
+{
+  "title": "คอมมูนิตี้",
+  "you": "คุณ",
+  "composer": {
+    "newPost": "โพสต์ใหม่",
+    "placeholder": "คุณกำลังคิดอะไรอยู่...",
+    "questionLabel": "คำถามของคุณ",
+    "questionPlaceholder": "คุณอยากถามอะไร?",
+    "answerLabel": "คำตอบของคุณ",
+    "answerPlaceholder": "แบ่งปันคำตอบของคุณ",
+    "cancel": "ยกเลิก",
+    "publishing": "กำลังโพสต์...",
+    "publish": "โพสต์"
+  },
+  "loading": "กำลังโหลด...",
+  "emptyState": "ยังไม่มีโพสต์เลย เป็นคนแรกสิ!",
+  "post": {
+    "moreOptions": "ตัวเลือกเพิ่มเติม",
+    "noOptions": "ไม่มีตัวเลือก",
+    "save": "บันทึก"
+  },
+  "actions": {
+    "delete": "ลบ"
+  },
+  "comments": {
+    "loading": "กำลังโหลดความคิดเห็น...",
+    "empty": "เป็นคนแรกที่แสดงความคิดเห็น",
+    "replyPlaceholder": "พิมพ์คำตอบ...",
+    "send": "ส่ง"
+  },
+  "pagination": {
+    "loadMore": "โหลดเพิ่มเติม"
+  }
+}

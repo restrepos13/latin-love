@@ -1,0 +1,46 @@
+{
+  "title": "Jelajahi",
+  "hero": {
+    "eyebrow": "Duniamu untuk terhubung",
+    "title": "Temukan orang yang kamu cari,",
+    "titleHighlight": "untuk alasan yang penting buatmu hari ini.",
+    "subtitle": "Satu komunitas untuk jatuh cinta, berteman, berbagi rencana, atau menciptakan peluang."
+  },
+  "categories": {
+    "heading": "✨ Koneksi seperti apa yang kamu cari hari ini?",
+    "options": {
+      "RELATIONSHIP": { "title": "Cinta", "description": "Kencan dan hubungan yang serius" },
+      "CASUAL": { "title": "Pertemanan", "description": "Orang-orang untuk ngobrol dan berbagi" },
+      "NEW_EXPERIENCES": { "title": "Rencana", "description": "Aktivitas, perjalanan, dan acara" },
+      "INTERCULTURAL": { "title": "Bisnis", "description": "Koneksi dan proyek profesional" }
+    }
+  },
+  "results": {
+    "heading": "Orang-orang untuk {{category}}",
+    "loading": "Memuat...",
+    "empty": "Belum ada orang di kategori ini.",
+    "loadMore": "Muat lebih banyak",
+    "loadMoreLoading": "Memuat..."
+  },
+  "profileDetail": {
+    "back": "Kembali",
+    "title": "Detail Profil",
+    "moreOptions": "Opsi lainnya",
+    "report": "Laporkan",
+    "block": "Blokir",
+    "blockConfirm": "Blokir {{name}}? Kalian tidak akan bisa saling melihat lagi.",
+    "loading": "Memuat profil...",
+    "loadError": "Profil ini gagal dimuat.",
+    "about": "Tentang aku",
+    "languages": "Bahasa",
+    "lookingFor": "Sedang mencari",
+    "pass": "Pass",
+    "like": "Like"
+  },
+  "profileCard": {
+    "noPhoto": "Tanpa foto",
+    "previousPhoto": "Foto sebelumnya",
+    "nextPhoto": "Foto berikutnya",
+    "affinity": "Kecocokan {{label}} ❤️"
+  }
+}

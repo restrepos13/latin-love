@@ -6,6 +6,7 @@ import { OtpInputs } from '../components/OtpInputs'
 import { api } from '../lib/api'
 import { useAuthStore } from '../stores/authStore'
 import { getPushPermissionState, subscribeToPush, unsubscribeFromPush, type PushPermissionState } from '../lib/push'
+import { formatFullDate } from '../lib/time'
 
 function maskPhone(phone: string): string {
   return phone.length > 4 ? `${phone.slice(0, -4).replace(/\d/g, '•')}${phone.slice(-4)}` : phone
@@ -298,7 +299,7 @@ export function SettingsPage() {
               <div className="flex justify-between">
                 <dt className="text-gray-500">{t('settings.account.memberSince')}</dt>
                 <dd className="font-medium text-gray-800">
-                  {new Date(user.createdAt).toLocaleDateString()}
+                  {formatFullDate(user.createdAt)}
                 </dd>
               </div>
             )}

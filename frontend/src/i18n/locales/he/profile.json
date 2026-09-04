@@ -1,0 +1,74 @@
+{
+  "loading": "טוען פרופיל...",
+  "back": "חזרה",
+  "genders": {
+    "female": "אישה",
+    "male": "גבר",
+    "trans": "טרנס",
+    "other": "אחר"
+  },
+  "orientations": {
+    "heterosexual": "הטרוסקסואל/ית",
+    "homosexual": "הומוסקסואל/ית",
+    "bisexual": "ביסקסואל/ית",
+    "other": "אחר"
+  },
+  "completeness": {
+    "onePhotoMore": "הוסיפו עוד תמונה אחת כדי להגיע ל-100%.",
+    "morePhotos": "הוסיפו עוד {{count}} תמונות כדי להגיע ל-100%.",
+    "bio": "כתבו משהו על עצמכם כדי להגיע ל-100%.",
+    "interests": "הוסיפו את התחומים שמעניינים אתכם כדי להגיע ל-100%.",
+    "language": "ספרו לנו מה השפה העיקרית שלכם כדי להגיע ל-100%.",
+    "intentions": "ספרו לנו מה אתם מחפשים כדי להגיע ל-100%.",
+    "city": "הוסיפו את העיר שלכם כדי להגיע ל-100%."
+  },
+  "errors": {
+    "loadFailed": "לא הצלחנו לטעון את הפרופיל שלכם.",
+    "geolocationUnsupported": "הדפדפן שלכם לא תומך באיתור מיקום.",
+    "locationFailed": "לא הצלחנו לאתר את המיקום שלכם (אפשר להמשיך בלעדיו).",
+    "photoUploadFailed": "לא הצלחנו להעלות את התמונה.",
+    "photoDeleteFailed": "לא הצלחנו למחוק את התמונה.",
+    "ageRange": "הגיל המינימלי לא יכול להיות גבוה מהגיל המקסימלי.",
+    "saveFailed": "לא הצלחנו לשמור את הפרופיל שלכם."
+  },
+  "edit": {
+    "title": "עריכת פרופיל",
+    "photosLabel": "תמונות",
+    "addPhotoButton": "+ תמונה",
+    "nameLabel": "שם",
+    "birthdateLabel": "תאריך לידה",
+    "genderLabel": "מגדר",
+    "orientationLabel": "נטייה מינית (אופציונלי)",
+    "orientationPreferNotToSay": "מעדיפ/ה לא לומר",
+    "bioLabel": "ביו",
+    "interestsLabel": "התחומים שמעניינים אתכם",
+    "preferredGendersLabel": "מתעניינ/ת ב",
+    "intentionsLabel": "מה אתם מחפשים",
+    "primaryLanguageLabel": "שפה עיקרית",
+    "primaryLanguageUnspecified": "לא צוין",
+    "otherLanguagesLabel": "שפות נוספות",
+    "minAgeLabel": "גיל מינ׳",
+    "maxAgeLabel": "גיל מקס׳",
+    "distanceLabel": "מרחק (ק״מ)",
+    "locationReady": "המיקום מוכן ✓",
+    "updateLocation": "עדכון המיקום שלי",
+    "saving": "שומרים...",
+    "save": "שמירת שינויים"
+  },
+  "view": {
+    "title": "פרופיל",
+    "savedNotice": "הפרופיל נשמר.",
+    "previousPhoto": "התמונה הקודמת",
+    "nextPhoto": "התמונה הבאה",
+    "editProfile": "עריכת פרופיל",
+    "ageSuffix": " – בן/בת {{age}}",
+    "completePercent": "{{percent}}% הושלם",
+    "photosCount": "תמונות · {{count}} מתוך {{total}}",
+    "deletePhoto": "מחיקת תמונה",
+    "addPhoto": "הוספת תמונה",
+    "aboutMe": "עליי",
+    "myInterests": "התחומים שמעניינים אותי",
+    "languages": "שפות",
+    "whatTheyWant": "מה מחפש/ת"
+  }
+}

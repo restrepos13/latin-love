@@ -1,0 +1,57 @@
+{
+  "page": {
+    "title": "Thông báo",
+    "markAllRead": "Đánh dấu tất cả là đã đọc",
+    "loading": "Đang tải...",
+    "empty": "Bạn chưa có thông báo nào.",
+    "seeMore": "Xem thêm"
+  },
+  "types": {
+    "like": {
+      "header": "Lượt thích mới",
+      "tagline": "Có người đang quan tâm đến bạn",
+      "body": "{{name}} đã thích bạn.",
+      "bodyGeneric": "Có người đã thích bạn."
+    },
+    "match": {
+      "header": "Bạn có một Match!",
+      "tagline": "Đó là một match!",
+      "body": "Bạn đã match với {{name}}."
+    },
+    "pendingMatch": {
+      "header": "Match đang chờ",
+      "tagline": "Match của bạn đang chờ",
+      "body": "{{name}} cũng muốn gặp bạn đấy. Hãy là người chủ động trước nhé!",
+      "fallbackName": "Match của bạn"
+    },
+    "recommendation": {
+      "header": "Gợi ý mới",
+      "tagline": "Hai bạn có rất nhiều điểm chung",
+      "body": "Bạn và {{name}} có {{count}} điểm chung. Đây có thể là một chủ đề trò chuyện thú vị đấy."
+    },
+    "message": {
+      "header": "Tin nhắn mới",
+      "tagline": "Có người vừa nhắn cho bạn"
+    },
+    "messageRequest": {
+      "header": "Muốn làm quen với bạn",
+      "tagline": "Có người đã nhắn cho bạn trước"
+    },
+    "missedLike": {
+      "header": "Match đã bỏ lỡ",
+      "tagline": "Người mà bạn đã bỏ qua lại thích bạn",
+      "body": "{{name}} đã thích bạn trước khi bạn bỏ qua họ.",
+      "bodyGeneric": "Người mà bạn đã bỏ qua từng thích bạn.",
+      "npcBody": "Bạn đã bỏ qua {{name}}, nhưng họ đã quan tâm đến bạn từ trước.",
+      "npcBodyGeneric": "Bạn đã bỏ qua một người từng quan tâm đến bạn."
+    }
+  },
+  "actions": {
+    "viewProfile": "Xem hồ sơ",
+    "sendMessage": "Gửi tin nhắn",
+    "reply": "Trả lời",
+    "returnLike": "Thích lại",
+    "sending": "Đang gửi...",
+    "likedBack": "Đã thích lại ✓"
+  }
+}

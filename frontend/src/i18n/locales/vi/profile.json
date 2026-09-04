@@ -1,0 +1,74 @@
+{
+  "loading": "Đang tải hồ sơ...",
+  "back": "Quay lại",
+  "genders": {
+    "female": "Nữ",
+    "male": "Nam",
+    "trans": "Chuyển giới",
+    "other": "Khác"
+  },
+  "orientations": {
+    "heterosexual": "Dị tính",
+    "homosexual": "Đồng tính",
+    "bisexual": "Song tính",
+    "other": "Khác"
+  },
+  "completeness": {
+    "onePhotoMore": "Thêm một tấm ảnh nữa để đạt 100%.",
+    "morePhotos": "Thêm {{count}} tấm ảnh nữa để đạt 100%.",
+    "bio": "Viết điều gì đó về bạn để đạt 100%.",
+    "interests": "Thêm sở thích của bạn để đạt 100%.",
+    "language": "Cho chúng tôi biết ngôn ngữ chính của bạn để đạt 100%.",
+    "intentions": "Cho chúng tôi biết bạn đang tìm gì để đạt 100%.",
+    "city": "Thêm thành phố của bạn để đạt 100%."
+  },
+  "errors": {
+    "loadFailed": "Không thể tải hồ sơ của bạn.",
+    "geolocationUnsupported": "Trình duyệt của bạn không hỗ trợ định vị.",
+    "locationFailed": "Không thể lấy vị trí của bạn (bạn có thể tiếp tục mà không cần nó).",
+    "photoUploadFailed": "Không thể tải ảnh lên.",
+    "photoDeleteFailed": "Không thể xóa ảnh.",
+    "ageRange": "Độ tuổi tối thiểu không được lớn hơn độ tuổi tối đa.",
+    "saveFailed": "Không thể lưu hồ sơ của bạn."
+  },
+  "edit": {
+    "title": "Chỉnh sửa hồ sơ",
+    "photosLabel": "Ảnh",
+    "addPhotoButton": "+ Ảnh",
+    "nameLabel": "Tên",
+    "birthdateLabel": "Ngày sinh",
+    "genderLabel": "Giới tính",
+    "orientationLabel": "Xu hướng tính dục (tùy chọn)",
+    "orientationPreferNotToSay": "Không muốn tiết lộ",
+    "bioLabel": "Tiểu sử",
+    "interestsLabel": "Sở thích của bạn",
+    "preferredGendersLabel": "Tôi quan tâm đến",
+    "intentionsLabel": "Bạn đang tìm gì",
+    "primaryLanguageLabel": "Ngôn ngữ chính",
+    "primaryLanguageUnspecified": "Chưa xác định",
+    "otherLanguagesLabel": "Ngôn ngữ khác",
+    "minAgeLabel": "Tuổi tối thiểu",
+    "maxAgeLabel": "Tuổi tối đa",
+    "distanceLabel": "Khoảng cách (km)",
+    "locationReady": "Vị trí đã sẵn sàng ✓",
+    "updateLocation": "Cập nhật vị trí của tôi",
+    "saving": "Đang lưu...",
+    "save": "Lưu thay đổi"
+  },
+  "view": {
+    "title": "Hồ sơ",
+    "savedNotice": "Đã lưu hồ sơ.",
+    "previousPhoto": "Ảnh trước",
+    "nextPhoto": "Ảnh tiếp theo",
+    "editProfile": "Chỉnh sửa hồ sơ",
+    "ageSuffix": " – {{age}} tuổi",
+    "completePercent": "Hoàn thành {{percent}}%",
+    "photosCount": "Ảnh · {{count}}/{{total}}",
+    "deletePhoto": "Xóa ảnh",
+    "addPhoto": "Thêm ảnh",
+    "aboutMe": "Về tôi",
+    "myInterests": "Sở thích của tôi",
+    "languages": "Ngôn ngữ",
+    "whatTheyWant": "Đang tìm kiếm"
+  }
+}

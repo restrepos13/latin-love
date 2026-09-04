@@ -14,6 +14,24 @@ export const LANGUAGES: Language[] = [
   { code: "ar", name: "عربي" },
   { code: "fr", name: "Français" },
   { code: "hi", name: "हिन्दी" },
+  { code: "fa", name: "فارسی" },
+  { code: "ur", name: "اردو" },
+  { code: "bn", name: "বাংলা" },
+  { code: "tr", name: "Türkçe" },
+  { code: "id", name: "Bahasa Indonesia" },
+  { code: "he", name: "עברית" },
+  { code: "ps", name: "پښتو" },
+  { code: "ta", name: "தமிழ்" },
+  { code: "th", name: "ไทย" },
+  { code: "vi", name: "Tiếng Việt" },
+  // ISO 639-3 (no hay código 639-1 propio) — Sorani específicamente, no
+  // kurdo en general: escritura árabe, RTL. Distinto de Kurmanji (script
+  // latino, LTR), que no está en esta lista.
+  { code: "ckb", name: "کوردیی ناوەندی" },
+  // ISO 639-3 — variante afgana del persa, deliberadamente separada de "fa"
+  // (Farsi/Irán): a pedido explícito, no un dialecto fusionado.
+  { code: "prs", name: "دری" },
+  { code: "pa", name: "ਪੰਜਾਬੀ" },
 ];
 
 const LANGUAGE_CODES = new Set(LANGUAGES.map((l) => l.code));

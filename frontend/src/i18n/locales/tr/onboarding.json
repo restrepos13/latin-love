@@ -1,0 +1,122 @@
+{
+  "common": {
+    "continue": "Devam et"
+  },
+  "profilePreview": {
+    "noPhoto": "Fotoğraf yok",
+    "languagesLabel": "Diller: {{languages}}"
+  },
+  "name": {
+    "title": "Adın ne?",
+    "subtitle": "Bu, profilinde görünecek isim olacak.",
+    "label": "Ad soyad",
+    "placeholder": "Adını yaz"
+  },
+  "birthdate": {
+    "title": "Ne zaman doğdun?",
+    "subtitle": "Yaşın profilinde görünecek, ama doğum tarihin asla herkese açık olmayacak.",
+    "day": "Gün",
+    "dayPlaceholder": "00",
+    "month": "Ay",
+    "selectMonth": "Seç",
+    "year": "Yıl",
+    "yearPlaceholder": "00",
+    "months": {
+      "january": "Ocak",
+      "february": "Şubat",
+      "march": "Mart",
+      "april": "Nisan",
+      "may": "Mayıs",
+      "june": "Haziran",
+      "july": "Temmuz",
+      "august": "Ağustos",
+      "september": "Eylül",
+      "october": "Ekim",
+      "november": "Kasım",
+      "december": "Aralık"
+    },
+    "errors": {
+      "invalidDate": "Geçerli bir tarih gir.",
+      "tooYoung": "Latin-love.com'u kullanmak için en az 18 yaşında olmalısın."
+    }
+  },
+  "location": {
+    "title": "Nerelisin?",
+    "subtitle": "Dünyanın her yerinden insanları keşfetmene yardımcı olmak istiyoruz.",
+    "detecting": "Konumun algılanıyor...",
+    "searchPlaceholder": "Ülkeni ara",
+    "noMatch": "Hiçbir ülke eşleşmiyor.",
+    "noGeolocation": "Tarayıcın konum belirlemeyi desteklemiyor — aşağıdan ara.",
+    "detectFailed": "Konumunu otomatik olarak algılayamadık, aşağıdan ara."
+  },
+  "about": {
+    "title": "Bize kendinden biraz bahset.",
+    "iAm": "Ben",
+    "interestedIn": "İlgimi çeken",
+    "genders": {
+      "female": "Kadın",
+      "male": "Erkek",
+      "trans": "Trans",
+      "other": "Diğer",
+      "all": "Herkes"
+    }
+  },
+  "goals": {
+    "title": "Ne bulmak istersin?",
+    "subtitle": "Ne tür bir bağlantı aradığını anlat bize. Birden fazlasını seçebilirsin."
+  },
+  "languages": {
+    "title": "Hangi dilleri konuşuyorsun?",
+    "subtitle": "Sen ve eşleşmen farklı diller konuşsa da fark etmez.",
+    "primaryLabel": "Ana dil",
+    "primaryPlaceholder": "Ana dilini seç",
+    "otherLabel": "Diğer diller",
+    "teaserTitle": "Engelsiz konuş",
+    "teaserDescription": "Yapay zekamız, farklı bir dil konuşan insanlarla bağlantı kurmana yardımcı olmak için sohbetlerini gerçek zamanlı çevirebilir."
+  },
+  "photos": {
+    "title": "Bize kim olduğunu göster.",
+    "subtitle": "İyi bir fotoğraf, harika bir sohbetin başlangıcı olabilir.",
+    "uploading": "Yükleniyor...",
+    "dropInstructions": "Fotoğrafını sürükle veya seçmek için tıkla",
+    "formatHint": "JPG veya PNG, 10 MB'a kadar.",
+    "recommendationsTitle": "Öneriler",
+    "recommendations": {
+      "count": "Yaklaşık 5 fotoğraf ekle",
+      "faceVisible": "Yüzün net görünmeli.",
+      "avoidDark": "Çok karanlık fotoğraflardan kaçın.",
+      "addMoreLater": "Daha sonra daha fazla fotoğraf ekleyebilirsin."
+    },
+    "errors": {
+      "invalidType": "Yalnızca JPG veya PNG fotoğraflara izin verilir.",
+      "tooLarge": "Fotoğraf 10 MB'dan büyük olamaz.",
+      "uploadFailed": "Fotoğraf yüklenemedi.",
+      "deleteFailed": "Fotoğraf silinemedi."
+    }
+  },
+  "bio": {
+    "title": "Bize kendinle ilgili bir şey anlat.",
+    "subtitle": "Bir sohbeti başlatmaya yardımcı olacak bir şey paylaş.",
+    "placeholder": "Diğer kişilerin görüp seni tanıyabileceği bir açıklama bırak...",
+    "analyzing": "Açıklaman analiz ediliyor..."
+  },
+  "done": {
+    "title": "Bağlantı kurmaya hazırsın 💕!",
+    "subtitle": "Profilin hazır. Şimdi seni ilgilendirebilecek insanları keşfetmeye başlayabiliriz.",
+    "saving": "Kaydediliyor...",
+    "submit": "İnsanları keşfet",
+    "disclaimer": "Sana ortak ilgi alanları olan insanları göstereceğiz, uyumluluk vaadi değil.",
+    "errors": {
+      "minAgeGreaterThanMax": "Minimum yaş, maksimum yaştan büyük olamaz.",
+      "saveFailed": "Profilin kaydedilemedi. Tekrar dene."
+    }
+  },
+  "rest": {
+    "title": "Profilini tamamla",
+    "subtitle": "Bu bilgiler en iyi eşleşmelerini bulmamıza yardımcı olur.",
+    "interestsLabel": "Zevklerin",
+    "minAgeLabel": "Min. yaş",
+    "maxAgeLabel": "Maks. yaş",
+    "distanceLabel": "Mesafe (km)"
+  }
+}

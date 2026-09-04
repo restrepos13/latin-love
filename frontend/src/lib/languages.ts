@@ -23,4 +23,21 @@ export const LANGUAGES: Language[] = [
   { code: 'ar', name: 'عربي', spanishName: 'Árabe', flag: '🇸🇦' },
   { code: 'fr', name: 'Français', spanishName: 'Francés', flag: '🇫🇷' },
   { code: 'hi', name: 'हिन्दी', spanishName: 'Hindi', flag: '🇮🇳' },
+  { code: 'fa', name: 'فارسی', spanishName: 'Persa (Farsi)', flag: '🇮🇷' },
+  { code: 'ur', name: 'اردو', spanishName: 'Urdu', flag: '🇵🇰' },
+  { code: 'bn', name: 'বাংলা', spanishName: 'Bengalí', flag: '🇧🇩' },
+  { code: 'tr', name: 'Türkçe', spanishName: 'Turco', flag: '🇹🇷' },
+  { code: 'id', name: 'Bahasa Indonesia', spanishName: 'Indonesio', flag: '🇮🇩' },
+  { code: 'he', name: 'עברית', spanishName: 'Hebreo', flag: '🇮🇱' },
+  { code: 'ps', name: 'پښتو', spanishName: 'Pastún', flag: '🇦🇫' },
+  { code: 'ta', name: 'தமிழ்', spanishName: 'Tamil', flag: '🇮🇳' },
+  { code: 'th', name: 'ไทย', spanishName: 'Tailandés', flag: '🇹🇭' },
+  { code: 'vi', name: 'Tiếng Việt', spanishName: 'Vietnamita', flag: '🇻🇳' },
+  // ISO 639-3 (sin código 639-1 propio) — Sorani específicamente, no kurdo en
+  // general: escritura árabe, RTL. Kurmanji (script latino, LTR) no está acá.
+  { code: 'ckb', name: 'کوردیی ناوەندی', spanishName: 'Kurdo (Sorani)', flag: '🇮🇶' },
+  // ISO 639-3 — variante afgana del persa, deliberadamente separada de "fa"
+  // (Farsi/Irán) a pedido explícito, no un dialecto fusionado.
+  { code: 'prs', name: 'دری', spanishName: 'Dari', flag: '🇦🇫' },
+  { code: 'pa', name: 'ਪੰਜਾਬੀ', spanishName: 'Panyabí', flag: '🇮🇳' },
 ]

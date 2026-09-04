@@ -1,0 +1,74 @@
+{
+  "loading": "প্রোফাইল লোড হচ্ছে...",
+  "back": "ফিরে যাও",
+  "genders": {
+    "female": "নারী",
+    "male": "পুরুষ",
+    "trans": "ট্রান্স",
+    "other": "অন্যান্য"
+  },
+  "orientations": {
+    "heterosexual": "হেটেরোসেক্সুয়াল",
+    "homosexual": "হোমোসেক্সুয়াল",
+    "bisexual": "বাইসেক্সুয়াল",
+    "other": "অন্যান্য"
+  },
+  "completeness": {
+    "onePhotoMore": "১০০% হতে আরেকটা ছবি যোগ করো।",
+    "morePhotos": "১০০% হতে আরও {{count}}টা ছবি যোগ করো।",
+    "bio": "১০০% হতে নিজের সম্পর্কে কিছু লিখো।",
+    "interests": "১০০% হতে তোমার পছন্দগুলো যোগ করো।",
+    "language": "১০০% হতে তোমার প্রধান ভাষা বলো।",
+    "intentions": "১০০% হতে তুমি কী খুঁজছো তা বলো।",
+    "city": "১০০% হতে তোমার শহর যোগ করো।"
+  },
+  "errors": {
+    "loadFailed": "তোমার প্রোফাইল লোড করা যায়নি।",
+    "geolocationUnsupported": "তোমার ব্রাউজার জিওলোকেশন সমর্থন করে না।",
+    "locationFailed": "তোমার অবস্থান পাওয়া যায়নি (তুমি এটা ছাড়াই চালিয়ে যেতে পারো)।",
+    "photoUploadFailed": "ছবি আপলোড করা যায়নি।",
+    "photoDeleteFailed": "ছবি মুছে ফেলা যায়নি।",
+    "ageRange": "সর্বনিম্ন বয়স সর্বোচ্চ বয়সের চেয়ে বেশি হতে পারবে না।",
+    "saveFailed": "তোমার প্রোফাইল সংরক্ষণ করা যায়নি।"
+  },
+  "edit": {
+    "title": "প্রোফাইল সম্পাদনা করো",
+    "photosLabel": "ছবি",
+    "addPhotoButton": "+ ছবি",
+    "nameLabel": "নাম",
+    "birthdateLabel": "জন্মতারিখ",
+    "genderLabel": "লিঙ্গ",
+    "orientationLabel": "যৌন প্রবণতা (ঐচ্ছিক)",
+    "orientationPreferNotToSay": "বলতে চাই না",
+    "bioLabel": "বায়ো",
+    "interestsLabel": "তোমার পছন্দ",
+    "preferredGendersLabel": "আমি আগ্রহী",
+    "intentionsLabel": "তুমি কী খুঁজছো",
+    "primaryLanguageLabel": "প্রধান ভাষা",
+    "primaryLanguageUnspecified": "উল্লেখ করা হয়নি",
+    "otherLanguagesLabel": "অন্যান্য ভাষা",
+    "minAgeLabel": "সর্বনিম্ন বয়স",
+    "maxAgeLabel": "সর্বোচ্চ বয়স",
+    "distanceLabel": "দূরত্ব (কিমি)",
+    "locationReady": "অবস্থান প্রস্তুত ✓",
+    "updateLocation": "আমার অবস্থান আপডেট করো",
+    "saving": "সংরক্ষণ হচ্ছে...",
+    "save": "পরিবর্তন সংরক্ষণ করো"
+  },
+  "view": {
+    "title": "প্রোফাইল",
+    "savedNotice": "প্রোফাইল সংরক্ষণ হয়েছে।",
+    "previousPhoto": "আগের ছবি",
+    "nextPhoto": "পরের ছবি",
+    "editProfile": "প্রোফাইল সম্পাদনা করো",
+    "ageSuffix": " – {{age}} বছর",
+    "completePercent": "{{percent}}% সম্পূর্ণ",
+    "photosCount": "ছবি · {{total}}টার মধ্যে {{count}}টা",
+    "deletePhoto": "ছবি মুছে ফেলো",
+    "addPhoto": "ছবি যোগ করো",
+    "aboutMe": "আমার সম্পর্কে",
+    "myInterests": "আমার আগ্রহ",
+    "languages": "ভাষা",
+    "whatTheyWant": "কী খুঁজছে"
+  }
+}

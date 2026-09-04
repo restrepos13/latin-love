@@ -169,7 +169,7 @@ export function LanguagesPage() {
             aria-label={t('languages.back')}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50"
           >
-            ←
+            <span className="inline-block rtl:rotate-180">←</span>
           </Link>
           <h1 className="text-3xl font-extrabold text-gray-900">{t('languages.title')}</h1>
         </div>
@@ -291,7 +291,7 @@ export function LanguagesPage() {
               </div>
 
               <div>
-                <p className="text-right text-xs font-semibold text-gray-700">{t('languages.demo.receivedLabel')}</p>
+                <p className="text-end text-xs font-semibold text-gray-700">{t('languages.demo.receivedLabel')}</p>
                 <div className="mt-1 rounded-xl bg-brand-50 px-4 py-3">
                   <p className="text-sm text-gray-900">{t(DEMO.received)}</p>
                   <p className="mt-1 text-xs text-gray-500">{t(DEMO.receivedCaption)}</p>

@@ -1,0 +1,30 @@
+{
+  "title": "Likes",
+  "tabs": {
+    "received": {
+      "button": "Yang Nge-like Kamu",
+      "heading": "❤️ Orang-orang yang tertarik padamu",
+      "countSuffix": "orang telah memberimu Like"
+    },
+    "sent": {
+      "button": "Like Kamu",
+      "heading": "❤️ Orang-orang yang menarik buatmu",
+      "countSuffix": "orang yang kamu sukai"
+    },
+    "archived": {
+      "button": "Diarsipkan",
+      "heading": "📁 Tidak berbalas",
+      "countSuffix": "like yang tidak berbalas"
+    }
+  },
+  "filterPlaceholder": "Filter berdasarkan kecocokan",
+  "loading": "Memuat...",
+  "empty": "Belum ada siapa-siapa di sini.",
+  "notMatched": "Tidak berbalas",
+  "cardCaption": "Ketuk foto untuk melihat profil lengkap",
+  "actions": {
+    "pass": "Pass",
+    "like": "Like"
+  },
+  "loadMore": "Muat lebih banyak"
+}

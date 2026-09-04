@@ -1,0 +1,34 @@
+{
+  "title": "کۆمەڵگا",
+  "you": "تۆ",
+  "composer": {
+    "newPost": "بابەتی نوێ",
+    "placeholder": "بیر لە چی دەکەیتەوە...",
+    "questionLabel": "پرسیارەکەت",
+    "questionPlaceholder": "دەتەوێت چی بپرسیت؟",
+    "answerLabel": "وەڵامەکەت",
+    "answerPlaceholder": "وەڵامی خۆتی هاوبەش بکە",
+    "cancel": "پاشگەزبوونەوە",
+    "publishing": "بڵاودەکرێتەوە...",
+    "publish": "بڵاوی بکەرەوە"
+  },
+  "loading": "بارکردن...",
+  "emptyState": "هێشتا هیچ بابەتێک نییە. تۆ یەکەم کەس بە!",
+  "post": {
+    "moreOptions": "هەڵبژاردنی زیاتر",
+    "noOptions": "هیچ هەڵبژاردنێک نییە",
+    "save": "پاشەکەوتکردن"
+  },
+  "actions": {
+    "delete": "سڕینەوە"
+  },
+  "comments": {
+    "loading": "کۆمێنتەکان باردەکرێن...",
+    "empty": "تۆ یەکەم کەس بە بۆ کۆمێنتکردن.",
+    "replyPlaceholder": "وەڵامێک بنووسە...",
+    "send": "ناردن"
+  },
+  "pagination": {
+    "loadMore": "زیاتر باربکە"
+  }
+}

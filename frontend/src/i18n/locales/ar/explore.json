@@ -1,0 +1,46 @@
+{
+  "title": "استكشاف",
+  "hero": {
+    "eyebrow": "عالمك من التواصل",
+    "title": "اعثر على الشخص الذي تبحث عنه،",
+    "titleHighlight": "للسبب الذي يهمك اليوم.",
+    "subtitle": "مجتمع واحد لتقع في الحب، تكوّن صداقات، تشارك خططاً أو تصنع فرصاً."
+  },
+  "categories": {
+    "heading": "✨ ما نوع التواصل الذي تبحث عنه اليوم؟",
+    "options": {
+      "RELATIONSHIP": { "title": "حب", "description": "مواعدة وعلاقات جادة" },
+      "CASUAL": { "title": "صداقة", "description": "أشخاص للحديث والمشاركة" },
+      "NEW_EXPERIENCES": { "title": "خطط", "description": "أنشطة ورحلات وفعاليات" },
+      "INTERCULTURAL": { "title": "أعمال", "description": "تواصل ومشاريع مهنية" }
+    }
+  },
+  "results": {
+    "heading": "أشخاص من أجل {{category}}",
+    "loading": "جارٍ التحميل...",
+    "empty": "لا يوجد أحد بعد في هذه الفئة.",
+    "loadMore": "تحميل المزيد",
+    "loadMoreLoading": "جارٍ التحميل..."
+  },
+  "profileDetail": {
+    "back": "رجوع",
+    "title": "تفاصيل الملف الشخصي",
+    "moreOptions": "المزيد من الخيارات",
+    "report": "إبلاغ",
+    "block": "حظر",
+    "blockConfirm": "هل تريد حظر {{name}}؟ لن تتمكنا من رؤية بعضكما مرة أخرى.",
+    "loading": "جارٍ تحميل الملف الشخصي...",
+    "loadError": "تعذر تحميل هذا الملف الشخصي.",
+    "about": "نبذة عني",
+    "languages": "اللغات",
+    "lookingFor": "ما يبحث عنه",
+    "pass": "تجاهل",
+    "like": "إعجاب"
+  },
+  "profileCard": {
+    "noPhoto": "لا توجد صورة",
+    "previousPhoto": "الصورة السابقة",
+    "nextPhoto": "الصورة التالية",
+    "affinity": "توافق {{label}} ❤️"
+  }
+}

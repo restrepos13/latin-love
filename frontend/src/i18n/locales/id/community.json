@@ -1,0 +1,34 @@
+{
+  "title": "Komunitas",
+  "you": "Kamu",
+  "composer": {
+    "newPost": "Postingan Baru",
+    "placeholder": "Apa yang sedang kamu pikirkan...",
+    "questionLabel": "Pertanyaanmu",
+    "questionPlaceholder": "Apa yang ingin kamu tanyakan?",
+    "answerLabel": "Jawabanmu",
+    "answerPlaceholder": "Bagikan jawabanmu sendiri",
+    "cancel": "Batal",
+    "publishing": "Memublikasikan...",
+    "publish": "Publikasikan"
+  },
+  "loading": "Memuat...",
+  "emptyState": "Belum ada postingan. Jadilah yang pertama!",
+  "post": {
+    "moreOptions": "Opsi lainnya",
+    "noOptions": "Tidak ada opsi",
+    "save": "Simpan"
+  },
+  "actions": {
+    "delete": "Hapus"
+  },
+  "comments": {
+    "loading": "Memuat komentar...",
+    "empty": "Jadilah yang pertama berkomentar.",
+    "replyPlaceholder": "Tulis balasan...",
+    "send": "Kirim"
+  },
+  "pagination": {
+    "loadMore": "Muat lebih banyak"
+  }
+}

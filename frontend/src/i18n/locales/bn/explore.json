@@ -1,0 +1,46 @@
+{
+  "title": "এক্সপ্লোর",
+  "hero": {
+    "eyebrow": "তোমার সংযোগের জগত",
+    "title": "যাকে খুঁজছো তাকে খুঁজে পাও,",
+    "titleHighlight": "যে কারণটা আজ গুরুত্বপূর্ণ, সেই কারণে।",
+    "subtitle": "প্রেমে পড়া, বন্ধু বানানো, পরিকল্পনা শেয়ার করা বা সুযোগ তৈরি করার জন্য একটাই কমিউনিটি।"
+  },
+  "categories": {
+    "heading": "✨ আজ তুমি কেমন সংযোগ খুঁজছো?",
+    "options": {
+      "RELATIONSHIP": { "title": "ভালোবাসা", "description": "সিরিয়াস উদ্দেশ্য নিয়ে ডেটিং আর সম্পর্ক" },
+      "CASUAL": { "title": "বন্ধুত্ব", "description": "কথা বলার আর শেয়ার করার মানুষ" },
+      "NEW_EXPERIENCES": { "title": "পরিকল্পনা", "description": "কার্যক্রম, ভ্রমণ আর ইভেন্ট" },
+      "INTERCULTURAL": { "title": "ব্যবসা", "description": "পেশাদার যোগাযোগ আর প্রকল্প" }
+    }
+  },
+  "results": {
+    "heading": "{{category}}-এর জন্য মানুষ",
+    "loading": "লোড হচ্ছে...",
+    "empty": "এই ক্যাটাগরিতে এখনো কেউ নেই।",
+    "loadMore": "আরও লোড করো",
+    "loadMoreLoading": "লোড হচ্ছে..."
+  },
+  "profileDetail": {
+    "back": "ফিরে যাও",
+    "title": "প্রোফাইলের বিস্তারিত",
+    "moreOptions": "আরও অপশন",
+    "report": "রিপোর্ট করো",
+    "block": "ব্লক করো",
+    "blockConfirm": "{{name}}-কে ব্লক করবে? তোমরা আর একে অপরকে দেখতে পাবে না।",
+    "loading": "প্রোফাইল লোড হচ্ছে...",
+    "loadError": "এই প্রোফাইল লোড করা যায়নি।",
+    "about": "আমার সম্পর্কে",
+    "languages": "ভাষা",
+    "lookingFor": "কী খুঁজছে",
+    "pass": "পাস",
+    "like": "লাইক"
+  },
+  "profileCard": {
+    "noPhoto": "ছবি নেই",
+    "previousPhoto": "আগের ছবি",
+    "nextPhoto": "পরের ছবি",
+    "affinity": "মিল {{label}} ❤️"
+  }
+}

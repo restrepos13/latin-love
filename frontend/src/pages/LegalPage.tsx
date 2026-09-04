@@ -77,7 +77,7 @@ export function CookiePolicyPage() {
       <p className="mt-4 leading-relaxed text-gray-600">{t('cookies.intro')}</p>
 
       <div className="mt-6 overflow-x-auto rounded-xl border border-gray-200 bg-white">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-start text-sm">
           <thead className="border-b border-gray-200 text-xs tracking-wide text-gray-400 uppercase">
             <tr>
               <th className="px-4 py-3">{t('cookies.table.cookieHeader')}</th>

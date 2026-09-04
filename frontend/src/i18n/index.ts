@@ -1,7 +1,16 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
+import resourcesToBackend from 'i18next-resources-to-backend'
 
+// Español precargado de forma estática (no perezosa) — es fallbackLng Y el
+// idioma por defecto real de la app (mercado LatAm), así que la enorme
+// mayoría de las cargas de página nunca deberían depender de una traducción
+// que todavía no llegó. Todos los demás idiomas (17, incluidos inglés y
+// francés) se cargan bajo demanda vía resourcesToBackend más abajo — antes
+// los 18 idiomas se importaban estáticamente acá mismo (234 archivos),
+// inflando el bundle inicial en ~1MB sin que casi nadie use más que uno o
+// dos de esos idiomas en la práctica.
 import esCommon from './locales/es/common.json'
 import esLanding from './locales/es/landing.json'
 import esAuth from './locales/es/auth.json'
@@ -16,89 +25,16 @@ import esNotifications from './locales/es/notifications.json'
 import esCommunity from './locales/es/community.json'
 import esSettingsHub from './locales/es/settingsHub.json'
 
-import enCommon from './locales/en/common.json'
-import enLanding from './locales/en/landing.json'
-import enAuth from './locales/en/auth.json'
-import enLegal from './locales/en/legal.json'
-import enOnboarding from './locales/en/onboarding.json'
-import enDiscover from './locales/en/discover.json'
-import enExplore from './locales/en/explore.json'
-import enLikes from './locales/en/likes.json'
-import enMatches from './locales/en/matches.json'
-import enProfile from './locales/en/profile.json'
-import enNotifications from './locales/en/notifications.json'
-import enCommunity from './locales/en/community.json'
-import enSettingsHub from './locales/en/settingsHub.json'
-
-import frCommon from './locales/fr/common.json'
-import frLanding from './locales/fr/landing.json'
-import frAuth from './locales/fr/auth.json'
-import frLegal from './locales/fr/legal.json'
-import frOnboarding from './locales/fr/onboarding.json'
-import frDiscover from './locales/fr/discover.json'
-import frExplore from './locales/fr/explore.json'
-import frLikes from './locales/fr/likes.json'
-import frMatches from './locales/fr/matches.json'
-import frProfile from './locales/fr/profile.json'
-import frNotifications from './locales/fr/notifications.json'
-import frCommunity from './locales/fr/community.json'
-import frSettingsHub from './locales/fr/settingsHub.json'
-
-export const SUPPORTED_LANGUAGES = ['es', 'en', 'fr'] as const
+export const SUPPORTED_LANGUAGES = ['es', 'en', 'fr', 'ar', 'hi', 'fa', 'ur', 'bn', 'tr', 'id', 'he', 'ps', 'ta', 'th', 'vi', 'ckb', 'prs', 'pa'] as const
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]
 
-// Namespace por página/grupo de páginas en vez de un solo diccionario gigante
-// — así cada página solo carga (y cada quien que la traduce solo toca) su
-// propio archivo, sin pisarse entre sí. Un poco de duplicación de palabras
-// sueltas ("Cancelar", "Guardar") entre namespaces es aceptable a este
-// tamaño; no vale la pena la complejidad de deduplicarlas.
-const resources = {
-  es: {
-    common: esCommon,
-    landing: esLanding,
-    auth: esAuth,
-    legal: esLegal,
-    onboarding: esOnboarding,
-    discover: esDiscover,
-    explore: esExplore,
-    likes: esLikes,
-    matches: esMatches,
-    profile: esProfile,
-    notifications: esNotifications,
-    community: esCommunity,
-    settingsHub: esSettingsHub,
-  },
-  en: {
-    common: enCommon,
-    landing: enLanding,
-    auth: enAuth,
-    legal: enLegal,
-    onboarding: enOnboarding,
-    discover: enDiscover,
-    explore: enExplore,
-    likes: enLikes,
-    matches: enMatches,
-    profile: enProfile,
-    notifications: enNotifications,
-    community: enCommunity,
-    settingsHub: enSettingsHub,
-  },
-  fr: {
-    common: frCommon,
-    landing: frLanding,
-    auth: frAuth,
-    legal: frLegal,
-    onboarding: frOnboarding,
-    discover: frDiscover,
-    explore: frExplore,
-    likes: frLikes,
-    matches: frMatches,
-    profile: frProfile,
-    notifications: frNotifications,
-    community: frCommunity,
-    settingsHub: frSettingsHub,
-  },
-}
+// Idiomas que se leen de derecha a izquierda — controla el atributo dir del
+// documento (ver el listener languageChanged más abajo), no la traducción en
+// sí. Sorani (ckb) y Dari (prs) usan escritura árabe/persa, por eso van acá
+// aunque no tengan código ISO 639-1 propio.
+export const RTL_LANGUAGES: readonly SupportedLanguage[] = ['ar', 'fa', 'ur', 'he', 'ps', 'ckb', 'prs']
+
+export const NAMESPACES = ['common', 'landing', 'auth', 'legal', 'onboarding', 'discover', 'explore', 'likes', 'matches', 'profile', 'notifications', 'community', 'settingsHub'] as const
 
 void i18n
   // Solo mira localStorage, nunca el idioma del navegador/SO — el mercado
@@ -107,12 +43,39 @@ void i18n
   // pedido. Default real es español (fallbackLng) hasta que la persona elija
   // explícitamente otra cosa con el botón.
   .use(LanguageDetector)
+  // Backend perezoso: se llama solo para namespaces/idiomas que todavía no
+  // están en `resources` de abajo — español nunca pasa por acá porque ya
+  // llega precargado, así que este import() dinámico jamás bloquea la carga
+  // inicial de la página en el caso común.
+  .use(
+    resourcesToBackend(
+      (language: string, namespace: string) => import(`./locales/${language}/${namespace}.json`)
+    )
+  )
   .use(initReactI18next)
   .init({
-    resources,
+    resources: {
+      es: {
+        common: esCommon,
+        landing: esLanding,
+        auth: esAuth,
+        legal: esLegal,
+        onboarding: esOnboarding,
+        discover: esDiscover,
+        explore: esExplore,
+        likes: esLikes,
+        matches: esMatches,
+        profile: esProfile,
+        notifications: esNotifications,
+        community: esCommunity,
+        settingsHub: esSettingsHub,
+      },
+    },
     fallbackLng: 'es',
     supportedLngs: SUPPORTED_LANGUAGES as unknown as string[],
+    ns: NAMESPACES as unknown as string[],
     defaultNS: 'common',
+    partialBundledLanguages: true,
     detection: {
       order: ['localStorage'],
       caches: ['localStorage'],
@@ -120,6 +83,25 @@ void i18n
     },
     interpolation: { escapeValue: false },
     returnEmptyString: false,
+    // Sin esto, useTranslation "suspende" el componente hasta que el
+    // namespace/idioma pedido termine de cargar — la app no envuelve nada en
+    // <Suspense> hoy, así que eso rompería la primera vez que alguien entra
+    // con un idioma distinto de español guardado. Con esto en false,
+    // react-i18next re-renderiza solo cuando el recurso perezoso llega
+    // (normalmente un solo tick, imperceptible) en vez de tirar una promesa.
+    react: { useSuspense: false },
   })
+
+// dir="rtl"/lang en <html> según el idioma activo — sin esto, árabe/persa/
+// urdu/hebreo/pastún/sorani/dari se leerían de izquierda a derecha, que es
+// simplemente incorrecto para esos idiomas (no es una preferencia visual).
+function applyDocumentDirection(lang: string): void {
+  const isRtl = (RTL_LANGUAGES as readonly string[]).includes(lang)
+  document.documentElement.dir = isRtl ? 'rtl' : 'ltr'
+  document.documentElement.lang = lang
+}
+
+applyDocumentDirection(i18n.language)
+i18n.on('languageChanged', applyDocumentDirection)
 
 export default i18n

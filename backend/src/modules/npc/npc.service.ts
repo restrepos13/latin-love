@@ -326,8 +326,7 @@ export async function deliverNpcReply(
   void createNotification({
     userId: recipientId,
     type: "MESSAGE",
-    title: npcName?.name ?? "Nuevo mensaje",
-    body: replyBody,
+    literal: { title: npcName?.name ?? "Nuevo mensaje", body: replyBody },
     linkPath: `/matches/${match.id}`,
     // Mismo motivo que chat.gateway.ts: Mensajes.tsx ya muestra esto como no
     // leído por su cuenta, no hace falta duplicarlo en Notificaciones.

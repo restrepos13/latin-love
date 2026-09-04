@@ -1,0 +1,56 @@
+{
+  "title": "Pesan",
+  "pendingBadge": "Menunggu",
+  "list": {
+    "loading": "Memuat...",
+    "empty": "Kamu belum punya match. Terus jelajahi!"
+  },
+  "emptyState": {
+    "title": "Pilih sebuah percakapan",
+    "subtitle": "Pilih match dari daftar untuk melihat pesannya di sini."
+  },
+  "conversationGone": "Percakapan ini sudah tidak tersedia.",
+  "header": {
+    "back": "Kembali ke pesan",
+    "viewProfile": "Lihat profil {{name}}",
+    "moreOptions": "Opsi lainnya",
+    "report": "Laporkan",
+    "block": "Blokir",
+    "confirmBlock": "Blokir {{name}}? Kalian tidak akan bisa saling melihat lagi."
+  },
+  "autoTranslateBanner": {
+    "prefix": "Terjemahan otomatis sedang nonaktif.",
+    "linkText": "Aktifkan di Bahasa dan terjemahan",
+    "suffix": "untuk membaca pesan dalam bahasamu."
+  },
+  "chat": {
+    "reconnecting": "Menyambungkan ulang...",
+    "loadingOlder": "Memuat...",
+    "loadOlderMessages": "Muat pesan sebelumnya",
+    "viewTranslation": "Lihat terjemahan",
+    "viewOriginal": "Lihat teks asli",
+    "historyLoadError": "Kami tidak bisa memuat pesan sebelumnya.",
+    "retry": "Coba lagi",
+    "typing": "Sedang mengetik...",
+    "inputPlaceholder": "Tulis pesan...",
+    "sending": "Mengirim...",
+    "send": "Kirim",
+    "errors": {
+      "sendTimeout": "Pengiriman tidak bisa dikonfirmasi — periksa koneksimu. Pesannya masih ada di kotak teks.",
+      "bannedContent": "Tidak diperbolehkan membagikan nomor telepon atau aplikasi pesan lain.",
+      "tooLong": "Pesan itu terlalu panjang.",
+      "rateLimited": "Kamu mengirim pesan terlalu cepat — tunggu beberapa detik.",
+      "generic": "Pesan gagal dikirim."
+    }
+  },
+  "report": {
+    "submittedTitle": "Laporan terkirim",
+    "submittedMessage": "Terima kasih, moderator kami akan meninjaunya.",
+    "close": "Tutup",
+    "title": "Laporkan {{name}}",
+    "placeholder": "Ceritakan apa yang terjadi...",
+    "cancel": "Batal",
+    "submitting": "Mengirim...",
+    "submit": "Laporkan"
+  }
+}

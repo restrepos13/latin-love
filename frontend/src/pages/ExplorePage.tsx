@@ -67,7 +67,7 @@ export function ExplorePage() {
                     key={option.value}
                     type="button"
                     onClick={() => setSelectedCategory(option.value)}
-                    className={`relative rounded-xl border p-4 text-left transition ${
+                    className={`relative rounded-xl border p-4 text-start transition ${
                       isSelected
                         ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500'
                         : 'border-gray-200 bg-white hover:border-gray-300'

@@ -1,0 +1,74 @@
+{
+  "loading": "प्रोफाइल लोड हो रही है...",
+  "back": "वापस",
+  "genders": {
+    "female": "महिला",
+    "male": "पुरुष",
+    "trans": "ट्रांस",
+    "other": "अन्य"
+  },
+  "orientations": {
+    "heterosexual": "हेटरोसेक्शुअल",
+    "homosexual": "होमोसेक्शुअल",
+    "bisexual": "बाईसेक्शुअल",
+    "other": "अन्य"
+  },
+  "completeness": {
+    "onePhotoMore": "100% तक पहुंचने के लिए एक और फोटो जोड़ें।",
+    "morePhotos": "100% तक पहुंचने के लिए {{count}} और फोटो जोड़ें।",
+    "bio": "100% तक पहुंचने के लिए अपने बारे में कुछ लिखें।",
+    "interests": "100% तक पहुंचने के लिए अपनी पसंद जोड़ें।",
+    "language": "100% तक पहुंचने के लिए अपनी मुख्य भाषा बताएं।",
+    "intentions": "100% तक पहुंचने के लिए बताएं आप क्या ढूंढ रहे हैं।",
+    "city": "100% तक पहुंचने के लिए अपना शहर जोड़ें।"
+  },
+  "errors": {
+    "loadFailed": "आपकी प्रोफाइल लोड नहीं हो पाई।",
+    "geolocationUnsupported": "आपका ब्राउज़र जियोलोकेशन सपोर्ट नहीं करता।",
+    "locationFailed": "हम आपकी लोकेशन नहीं ले पाए (आप इसके बिना भी जारी रख सकते हैं)।",
+    "photoUploadFailed": "फोटो अपलोड नहीं हो पाई।",
+    "photoDeleteFailed": "फोटो डिलीट नहीं हो पाई।",
+    "ageRange": "मिनिमम उम्र मैक्सिमम उम्र से ज़्यादा नहीं हो सकती।",
+    "saveFailed": "आपकी प्रोफाइल सेव नहीं हो पाई।"
+  },
+  "edit": {
+    "title": "प्रोफाइल एडिट करें",
+    "photosLabel": "फोटो",
+    "addPhotoButton": "+ फोटो",
+    "nameLabel": "नाम",
+    "birthdateLabel": "जन्मतिथि",
+    "genderLabel": "जेंडर",
+    "orientationLabel": "सेक्शुअल ओरिएंटेशन (ऑप्शनल)",
+    "orientationPreferNotToSay": "नहीं बताना चाहते",
+    "bioLabel": "बायो",
+    "interestsLabel": "आपकी पसंद",
+    "preferredGendersLabel": "मुझे दिलचस्पी है",
+    "intentionsLabel": "आप क्या ढूंढ रहे हैं",
+    "primaryLanguageLabel": "मुख्य भाषा",
+    "primaryLanguageUnspecified": "बताई नहीं गई",
+    "otherLanguagesLabel": "अन्य भाषाएं",
+    "minAgeLabel": "मिनिमम उम्र",
+    "maxAgeLabel": "मैक्सिमम उम्र",
+    "distanceLabel": "दूरी (km)",
+    "locationReady": "लोकेशन तैयार है ✓",
+    "updateLocation": "अपनी लोकेशन अपडेट करें",
+    "saving": "सेव हो रहा है...",
+    "save": "बदलाव सेव करें"
+  },
+  "view": {
+    "title": "प्रोफाइल",
+    "savedNotice": "प्रोफाइल सेव हो गई।",
+    "previousPhoto": "पिछली फोटो",
+    "nextPhoto": "अगली फोटो",
+    "editProfile": "प्रोफाइल एडिट करें",
+    "ageSuffix": " – {{age}} साल",
+    "completePercent": "{{percent}}% पूरा",
+    "photosCount": "फोटो · {{total}} में से {{count}}",
+    "deletePhoto": "फोटो डिलीट करें",
+    "addPhoto": "फोटो जोड़ें",
+    "aboutMe": "मेरे बारे में",
+    "myInterests": "मेरी पसंद",
+    "languages": "भाषाएं",
+    "whatTheyWant": "क्या ढूंढ रहे हैं"
+  }
+}

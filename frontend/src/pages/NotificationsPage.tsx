@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { useNavigate } from 'react-router-dom'
 import { AppShell } from '../components/AppShell'
 import { MatchModal } from '../components/MatchModal'
@@ -42,6 +43,27 @@ const TYPE_DISPLAY: Record<NotificationType, { icon: string; headerKey: string; 
 function idFromLinkPath(linkPath: string | null): string | null {
   if (!linkPath) return null
   return linkPath.split('/').pop() ?? null
+}
+
+// notification.body viene del backend ya renderizado en el idioma que la
+// persona tiene guardado como idioma que habla (Profile.primaryLanguage) —
+// útil para push, pero puede no coincidir con el idioma de UI que tiene
+// elegido ahora mismo acá. Cuando bodyKey existe (viene de una plantilla con
+// nombre/variable, ver notificationTemplates.ts en el backend), se vuelve a
+// renderizar client-side con el idioma de UI actual en vez de mostrar ese
+// valor tal cual. bodyKey es un path relativo a "types." (ej.
+// "missedLike.npcBody") — mismo árbol que ya usa TYPE_DISPLAY arriba.
+function resolveBody(notification: AppNotification, t: TFunction): string {
+  if (!notification.bodyKey) return notification.body
+  const params = notification.bodyParams ?? {}
+  // pendingMatch es la única plantilla con un nombre genérico propio para
+  // cuando no hay nombre real (ver fallbackName en notificationTemplates.ts)
+  // — mismo criterio acá para que el resultado no muestre "{{name}}" literal.
+  const resolvedParams =
+    !('name' in params) && notification.bodyKey.startsWith('pendingMatch.')
+      ? { ...params, name: t('types.pendingMatch.fallbackName') }
+      : params
+  return t(`types.${notification.bodyKey}`, resolvedParams)
 }
 
 export function NotificationsPage() {
@@ -189,7 +211,7 @@ export function NotificationsPage() {
                   <span className="shrink-0 text-xs text-gray-400">{formatSmartTime(notification.createdAt)}</span>
                 </div>
 
-                <p className="mt-2 text-sm text-gray-700">{notification.body}</p>
+                <p className="mt-2 text-sm text-gray-700">{resolveBody(notification, t)}</p>
 
                 <div className="mt-3 flex gap-2">
                   {notification.type === 'LIKE' && (

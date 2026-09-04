@@ -1,0 +1,465 @@
+{
+  "settings": {
+    "title": "Ayarlar",
+    "push": {
+      "title": "Bildirimler",
+      "description": "Bir eşleşmen, yeni bir mesajın veya beğenin olduğunda tarayıcında bir uyarı al — sekme kapalı olsa bile.",
+      "unsupported": "Tarayıcın push bildirimlerini desteklemiyor.",
+      "deniedByBrowser": "Bu site için bildirimleri engelledin — almak istiyorsan tarayıcının ayarlarından etkinleştir.",
+      "checking": "Kontrol ediliyor...",
+      "activated": "✓ Bildirimler etkin",
+      "disable": "Devre dışı bırak",
+      "partiallyGranted": "İzin verdin ama tamamen etkinleşmedi — tekrar dene.",
+      "activating": "Etkinleştiriliyor...",
+      "retry": "Tekrar dene",
+      "enable": "Bildirimleri etkinleştir",
+      "errors": {
+        "permissionDenied": "Etkinleştirilemedi — tarayıcının bildirim izinlerini kontrol et.",
+        "generic": "Bildirimler etkinleştirilemedi. Tekrar dene."
+      }
+    },
+    "phone": {
+      "title": "WhatsApp Numarası",
+      "description": "Önemli uyarıları e-postanın yanında WhatsApp üzerinden de almak için kullan.",
+      "comingSoon": "Yakında. Doğrulama kodunu henüz SMS ile gönderemiyoruz.",
+      "noneAdded": "Henüz bir numara eklemedin",
+      "change": "Değiştir",
+      "add": "Ekle",
+      "placeholder": "+90 500 123 4567",
+      "sending": "Gönderiliyor...",
+      "sendCode": "Kod gönder",
+      "cancel": "İptal",
+      "codeSentTo": "{{phone}} numarasına 6 haneli bir kod gönderdik.",
+      "devCode": "(Yalnızca geliştirme) Kodun: {{code}}.",
+      "verifying": "Doğrulanıyor...",
+      "verify": "Doğrula",
+      "errors": {
+        "sendFailed": "Kod gönderilemedi. Numarayı kontrol edip tekrar dene.",
+        "invalidCode": "Kod geçersiz veya süresi dolmuş. Tekrar dene."
+      }
+    },
+    "account": {
+      "title": "Hesap",
+      "email": "E-posta",
+      "memberSince": "Üyelik tarihi"
+    },
+    "deleteAccount": {
+      "title": "Hesabımı sil",
+      "description": "Profilin, fotoğrafların, eşleşmelerin ve sohbetlerin silinir. Bu işlem anında gerçekleşir ve geri alınamaz.",
+      "confirmPassword": "Devam etmek için şifreni onayla",
+      "deleting": "Siliniyor...",
+      "confirm": "Evet, kalıcı olarak sil",
+      "cancel": "İptal",
+      "errors": {
+        "generic": "Hesap silinemedi. Tekrar dene."
+      }
+    }
+  },
+  "advancedFeatures": {
+    "title": "Gelişmiş özellikler",
+    "hero": {
+      "eyebrow": "Latin Love'dan daha fazlası",
+      "title": "Cupido sana eşlik eder, kararı sen verirsin",
+      "description": "Açıklanabilir öneriler, samimi sohbetler ve daha iyi bağlantı kurman için araçlar."
+    },
+    "comingSoon": {
+      "title": "Çok yakında",
+      "body": "{{feature}} hâlâ hazırlanıyor."
+    },
+    "items": {
+      "cupidoIa": {
+        "title": "Cupido Yapay Zeka",
+        "description": "Bağlantıları analiz eder ve samimi bir şekilde sohbet etmene yardımcı olur."
+      },
+      "afinidadCupido": {
+        "title": "Cupido Uyumu",
+        "description": "Ortak değerleri, ilgi alanlarını ve planları keşfet."
+      },
+      "planearCita": {
+        "title": "Bir buluşma planla",
+        "description": "Bir yer bul ve güvenli buluşmayı etkinleştir."
+      },
+      "conectaSinFiltros": {
+        "title": "Filtresiz bağlan",
+        "description": "Fotoğrafsız, üç dakikalık sohbetler."
+      },
+      "idiomasTraduccion": {
+        "title": "Diller ve çeviri",
+        "description": "Herkesle otomatik olarak kendi dilinde sohbet et."
+      },
+      "seguridadVerificacion": {
+        "title": "Güvenlik ve doğrulama",
+        "description": "Kimliğini koru ve profilini doğrula."
+      },
+      "privacidadViajes": {
+        "title": "Gizlilik ve seyahat",
+        "description": "Görünürlüğünü kontrol et veya başka bir şehri keşfet."
+      }
+    }
+  },
+  "languages": {
+    "back": "Geri",
+    "title": "Dil ve çeviri",
+    "hero": {
+      "eyebrow": "Latin Love Translate",
+      "titleLine1": "Herkes kendi dilinde",
+      "titleLine2": "yazar.",
+      "description": "Sohbet, metin kopyalamadan veya sohbetten çıkmadan ikiniz için de çevrilmiş olarak görünür. Orijinal mesaja her zaman ulaşabilirsin."
+    },
+    "experience": {
+      "heading": "Dil deneyimin",
+      "appLanguage": {
+        "title": "Latin Love dili",
+        "subtitle": "Menüler, düğmeler ve bildirimler",
+        "spanishOption": "İspanyolca"
+      },
+      "autoTranslate": {
+        "title": "Mesajları otomatik çevir",
+        "subtitle": "Her kişinin dilini algılar"
+      },
+      "showOriginal": {
+        "title": "Orijinali her zaman göster",
+        "subtitle": "Çevrilen her mesajın altında",
+        "toggleLabel": "Orijinal mesajı her zaman göster"
+      },
+      "autoTranslateOffNotice": "Otomatik çeviri kapalı: her mesajı karşındaki kişinin yazdığı haliyle alacaksın."
+    },
+    "loading": "Yükleniyor...",
+    "demo": {
+      "heading": "Bir sohbet böyle çalışır",
+      "speaker": "Amira",
+      "speaksLabel": "العربية konuşuyor",
+      "sent": "مرحباً خوسيه! سعيدة بلقائك. هل الموسيقى جزء مهم من حياتك؟",
+      "sentCaption": "Arapçadan otomatik çevrildi",
+      "received": "¡Hola, José! Me alegra conocerte. ¿La música es una parte importante de tu vida?",
+      "receivedCaption": "İspanyolcaya otomatik çevrildi",
+      "sentLabel": "Gönderilen mesaj",
+      "receivedLabel": "Alınan mesaj",
+      "footnote": "Her kişi sohbeti seçtiği dilde görür."
+    },
+    "available": {
+      "heading": "Mevcut diller",
+      "countSummary": "Deneyimde hazırlanan {{total}} dilden {{active}}'i etkin",
+      "receiveIn": "Mesajlarımı {{language}} dilinde al",
+      "comingSoonTitle": "{{language}} — çok yakında",
+      "footnote": "Renkli diller sohbetlerini şimdiden çeviriyor. Geri kalanı arayüzde hazır ve ilerleyen zamanlarda etkinleştirilecek."
+    },
+    "toasts": {
+      "saveFailed": {
+        "title": "Kaydedilemedi",
+        "body": "Tekrar dene."
+      },
+      "comingSoon": {
+        "title": "Çok yakında",
+        "body": "{{language}} henüz kullanılamıyor. Şimdilik etkin diller arasından seçebilirsin."
+      },
+      "appLanguageComingSoon": {
+        "title": "Çok yakında",
+        "body": "Şimdilik Latin Love'ın menüleri ve düğmeleri yalnızca İspanyolca."
+      }
+    }
+  },
+  "privacyTravel": {
+    "back": "Geri",
+    "title": "Gizlilik ve seyahat",
+    "subtitle": "Görünürlüğünü kontrol et veya başka bir şehri keşfet.",
+    "loading": "Yükleniyor...",
+    "visibility": {
+      "heading": "Profilimin görünürlüğü",
+      "label": "Keşfet ve Gözat'ta görün",
+      "hint": "Bunu kapatırsan yeni kişilere görünmezsin, ama mevcut eşleşmelerin ve sohbetlerin aynı şekilde çalışmaya devam eder.",
+      "hiddenNotice": "Profilin gizli. Bu şekilde kaldığı sürece yeni kişilere ulaşmayacaksın."
+    },
+    "travel": {
+      "heading": "Seyahat modu",
+      "description": "Oraya varmadan önce başka bir şehrin profillerini keşfet. Bu yalnızca mesafelerin nereden ölçüldüğünü değiştirir; gerçek konumun değişmez.",
+      "exploringFromHere": "Şu anda buradan keşfediyorsun.",
+      "returnToMyLocation": "Konumuma dön",
+      "searchPlaceholder": "Bir şehir ara...",
+      "searching": "Aranıyor...",
+      "noMatches": "Hiçbir şehir eşleşmiyor."
+    },
+    "toasts": {
+      "visibilityOn": {
+        "title": "Profil görünür",
+        "body": "Yeniden Keşfet ve Gözat'ta görünüyorsun."
+      },
+      "visibilityOff": {
+        "title": "Profil gizli",
+        "body": "Artık yeni kişilere görünmüyorsun. Sohbetlerin aynı şekilde devam ediyor."
+      },
+      "saveFailed": {
+        "title": "Kaydedilemedi",
+        "body": "Tekrar dene."
+      },
+      "travelOn": {
+        "title": "Seyahat modu etkin",
+        "body": "Şimdi {{city}} şehrinden keşfediyorsun."
+      },
+      "travelActivateFailed": {
+        "title": "Etkinleştirilemedi",
+        "body": "Tekrar dene."
+      },
+      "travelOff": {
+        "title": "Seyahat modu kapatıldı",
+        "body": "Gerçek konumuna döndün."
+      },
+      "travelDeactivateFailed": {
+        "title": "Devre dışı bırakılamadı",
+        "body": "Tekrar dene."
+      }
+    }
+  },
+  "security": {
+    "back": "Geri",
+    "title": "Güvenlik ve doğrulama",
+    "hero": {
+      "eyebrow": "Güvenlik merkezi",
+      "title": "Huzurun her şeyden önce gelir",
+      "description": "Kimliğini korumak, güvenle sohbet etmek ve daha güvenli buluşmalar yapmak için araçlar.",
+      "completeVerification": "Doğrulamayı tamamla",
+      "status": {
+        "verified": "Hesap doğrulandı",
+        "pending": "Doğrulama bekleniyor",
+        "verifiedDetail": "Mevcut tüm doğrulama seviyelerini tamamladın.",
+        "pendingDetail": "Sana yazan kişilere daha fazla güven vermek için {{remaining}} tamamla.",
+        "remainingOne": "eksik olan seviyeyi",
+        "remainingMany": "eksik olan {{count}} seviyeyi"
+      }
+    },
+    "levels": {
+      "heading": "Doğrulama seviyen",
+      "email": {
+        "title": "E-posta doğrulandı",
+        "subtitle": "Hesap ve iletişim onaylandı"
+      },
+      "phone": {
+        "title": "Telefon doğrulandı",
+        "subtitleDone": "Numara SMS ile onaylandı",
+        "subtitleTodo": "Numaranın sana ait olduğunu onayla"
+      },
+      "selfie": {
+        "title": "Selfie doğrulandı",
+        "subtitleDone": "Fotoğraflarındaki kişinin sen olduğunu onayladık",
+        "subtitleTodo": "Fotoğraflarındaki kişinin sen olduğunu onayla"
+      },
+      "id": {
+        "title": "Kimlik belgesi",
+        "subtitleDone": "En yüksek güven seviyesi, zaten onaylandı",
+        "subtitleTodo": "En yüksek güven seviyesi"
+      },
+      "verify": "Doğrula",
+      "verifying": "Doğrulanıyor...",
+      "verified": "Doğrulandı"
+    },
+    "actions": {
+      "safeDate": {
+        "title": "Güvenli buluşma",
+        "description": "Buluşmadan önce yeri, saati ve güvendiğin bir kişinin iletişim bilgisini paylaş.",
+        "action": "Buluşma ayarla",
+        "comingSoonName": "Güvenli buluşma"
+      },
+      "reportBlock": {
+        "title": "Şikayet et veya engelle",
+        "description": "Kiminle iletişim kurabileceğini kontrol et. Şikayetler gizli tutulur.",
+        "viewBlocked": "Engellenenleri gör",
+        "hideList": "Listeyi gizle"
+      },
+      "safetyTips": {
+        "title": "Güvenlik ipuçları",
+        "description": "Sahte profilleri tanı ve hassas bilgi paylaşmaktan kaçın.",
+        "readGuide": "Rehberi oku",
+        "closeGuide": "Rehberi kapat"
+      }
+    },
+    "blocked": {
+      "heading": "Engellenen kişiler",
+      "description": "Sana yazamaz ve karşına çıkamazlar, sen de onların karşısına çıkamazsın.",
+      "loading": "Yükleniyor...",
+      "empty": "Kimseyi engellemedin.",
+      "unblock": "Engeli kaldır",
+      "unblocking": "Engel kaldırılıyor...",
+      "howToFootnote": "Birini şikayet etmek veya engellemek için profilini ya da sohbeti aç ve seçenekler menüsünü kullan."
+    },
+    "tips": {
+      "heading": "Güvenlik ipuçları",
+      "items": {
+        "rushing": {
+          "title": "Acelecilikten şüphelen",
+          "body": "Başka bir uygulamaya geçmekte, para istemekte veya hemen görüşmekte ısrar eden birinin genelde bir amacı vardır. Gerçek biri senin hızına ayak uydurmayı kabul eder."
+        },
+        "money": {
+          "title": "Asla para gönderme",
+          "body": "Ne borç, ne 'bir acil durum', ne de yatırım. Bu, buluşma uygulamalarındaki en yaygın dolandırıcılıktır ve her zaman inandırıcı bir hikayeyle başlar."
+        },
+        "data": {
+          "title": "Bilgilerini koru",
+          "body": "Adresin, iş yerin, kimlik bilgilerin veya şifrelerin bir sohbette paylaşılmaz. Seni tanımak için hiç kimsenin gerçekten bunlara ihtiyacı yoktur."
+        },
+        "photos": {
+          "title": "Fotoğrafları kontrol et",
+          "body": "Hepsi profesyonel bir çekim gibi görünüyorsa veya birbirini tutmuyorsa şüphelen. O anın spontane bir fotoğrafını istemek çoğu şeyi netleştirir."
+        },
+        "firstDate": {
+          "title": "İlk buluşma, halka açık bir yerde",
+          "body": "Kalabalık bir yer, kendi ulaşım aracın ve nerede olduğunu, ne zaman döneceğini bilen biri."
+        }
+      }
+    },
+    "assistance": {
+      "heading": "Yardım modu",
+      "description": "Ne olduğunu anlat — bu mesaj doğrudan ekibimize ulaşır, diğer kullanıcılara değil.",
+      "empty": "Henüz bir şey yazmadın. Ne olduğunu anlat.",
+      "placeholder": "Ne olduğunu yaz...",
+      "send": "Gönder",
+      "sendFailed": {
+        "title": "Gönderilemedi",
+        "body": "Tekrar dene."
+      }
+    },
+    "assistanceBanner": {
+      "question": "Rahatsız edici bir durumda mısın?",
+      "subtext": "Bize anlat, sana doğrudan cevap verelim.",
+      "request": "Yardım iste",
+      "close": "Kapat"
+    },
+    "toasts": {
+      "alreadyVerified": {
+        "title": "Zaten doğrulandı",
+        "body": "Hesabını oluşturduğunda e-postanı onaylamıştık."
+      },
+      "comingSoon": {
+        "title": "Çok yakında",
+        "body": "{{what}} hâlâ hazırlanıyor."
+      },
+      "unblocked": {
+        "title": "Engel kaldırıldı",
+        "body": "Bu kişi tekrar karşına çıkabilir."
+      },
+      "unblockFailed": {
+        "title": "Engel kaldırılamadı",
+        "body": "Tekrar dene."
+      },
+      "selfieVerified": "Selfie doğrulandı",
+      "selfieNotVerified": "Doğrulayamadık",
+      "idVerified": "Belge doğrulandı",
+      "idNotVerified": "Doğrulayamadık",
+      "verifyFailed": {
+        "title": "Doğrulanamadı",
+        "body": "Tekrar dene."
+      }
+    }
+  },
+  "cupidoIa": {
+    "back": "Geri",
+    "title": "Cupido Yapay Zeka",
+    "matchToAnalyze": "Analiz edilecek eşleşme",
+    "pendingSuffix": " (Beklemede)",
+    "howCanIHelp": "Nasıl yardımcı olabilirim?",
+    "modes": {
+      "flechazo": "Bir ilk görüşte aşkı analiz et",
+      "profile": "Profilimi geliştir",
+      "openers": "Sohbeti başlat"
+    },
+    "needsMatch": "Bir eşleşmeye ihtiyacın var",
+    "adviceHeading": "Cupido Yapay Zeka tavsiyesi",
+    "chooseMode": "Kişiselleştirilmiş tavsiyeler almak için soldan bir mod seç.",
+    "errors": {
+      "needsMatch": "Bu mod zaten bir eşleşmen olmasını gerektiriyor. Bir tane elde etmek için Keşfet'te insanları keşfetmeye devam et.",
+      "unavailable": "Cupido Yapay Zeka şu anda kullanılamıyor. Daha sonra tekrar dene.",
+      "expandFailed": "Bu tavsiye genişletilemedi."
+    },
+    "thinking": "Cupido düşünüyor...",
+    "expanding": "Genişletiliyor...",
+    "expandTip": "Tavsiyeyi genişlet",
+    "useMessage": "Bu mesajı kullan",
+    "regenerating": "Farklı bir şey düşünüyor...",
+    "tryAnother": "↻ Bana başka bir seçenek ver"
+  },
+  "afinidadCupido": {
+    "back": "Geri",
+    "title": "Cupido Uyumu",
+    "questionProgress": "Soru {{current}} / {{total}}",
+    "calculating": "Uyumun hesaplanıyor...",
+    "errors": {
+      "calculationFailed": "Uyumun hesaplanamadı. Tekrar dene."
+    },
+    "retry": "Tekrar dene",
+    "questions": {
+      "seekingType": {
+        "question": "Latin Love'da ne arıyorsun?",
+        "options": {
+          "seria": "Ciddi bir ilişki",
+          "casual": "Tanışıp nereye gideceğine bakmak",
+          "amistad": "Yeni arkadaşlıklar"
+        }
+      },
+      "idealWeekend": {
+        "question": "İdeal hafta sonun nasıl geçer?",
+        "options": {
+          "aventura": "Macera ve doğa",
+          "cena": "Akşam yemeği ve sohbet",
+          "casa": "Evde, film ve dinlenme"
+        }
+      },
+      "partnerValue": {
+        "question": "Bir partnerde en çok neye değer verirsin?",
+        "options": {
+          "lealtad": "Sadakat",
+          "humor": "Mizah anlayışı",
+          "ambicion": "Hırs"
+        }
+      },
+      "wantsKids": {
+        "question": "Çocuk sahibi olmak ister misin?",
+        "options": {
+          "si": "Evet",
+          "no": "Hayır",
+          "quizas": "Belki"
+        }
+      }
+    },
+    "results": {
+      "heading": "Sana uygun kişiler bulduk!",
+      "description": "Cevaplarına göre Cupido'nun seninle en çok uyuştuğunu düşündüğü kişiler bunlar.",
+      "noRecommendations": "Henüz senin için önerimiz yok. Daha sonra tekrar dene.",
+      "noPhoto": "Fotoğraf yok",
+      "featured": "⭐ Öne çıkan",
+      "reject": "Reddet",
+      "like": "Beğendim",
+      "badge": {
+        "veryHigh": "Çok Yüksek Uyum",
+        "high": "Yüksek Uyum",
+        "medium": "Orta Uyum",
+        "low": "Düşük Uyum"
+      }
+    },
+    "toasts": {
+      "matched": {
+        "title": "Eşleştiniz!",
+        "body": "{{name}} ile eşleştin."
+      },
+      "liked": {
+        "title": "Beğeni gönderildi",
+        "body": "{{name}} kişisini beğendin."
+      },
+      "likeFailed": {
+        "title": "Beğeni gönderilemedi",
+        "body": "Daha sonra tekrar dene."
+      },
+      "rejectFailed": {
+        "title": "Reddedilemedi",
+        "body": "Daha sonra tekrar dene."
+      }
+    }
+  },
+  "eventsComingSoon": {
+    "eyebrow": "Çok yakında",
+    "title": "Etkinlikler",
+    "description": "İnsanlarla yüz yüze tanışabilmen için buluşmalar ve planlar hazırlıyoruz. Çok yakında burada görebileceksin.",
+    "backToDiscover": "Keşfet'e dön"
+  },
+  "upcomingEvent": {
+    "eyebrow": "Senin için sırada"
+  }
+}

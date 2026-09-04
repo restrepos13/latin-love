@@ -1,0 +1,30 @@
+{
+  "title": "Lượt thích",
+  "tabs": {
+    "received": {
+      "button": "Người thích bạn",
+      "heading": "❤️ Những người quan tâm đến bạn",
+      "countSuffix": "người đã thích bạn"
+    },
+    "sent": {
+      "button": "Lượt thích của bạn",
+      "heading": "❤️ Những người bạn quan tâm",
+      "countSuffix": "người bạn đã thích"
+    },
+    "archived": {
+      "button": "Đã lưu trữ",
+      "heading": "📁 Chưa được đáp lại",
+      "countSuffix": "lượt thích chưa được đáp lại"
+    }
+  },
+  "filterPlaceholder": "Lọc theo độ hợp",
+  "loading": "Đang tải...",
+  "empty": "Chưa có ai ở đây.",
+  "notMatched": "Chưa được đáp lại",
+  "cardCaption": "Chạm vào ảnh để xem toàn bộ hồ sơ",
+  "actions": {
+    "pass": "Bỏ qua",
+    "like": "Thích"
+  },
+  "loadMore": "Xem thêm"
+}

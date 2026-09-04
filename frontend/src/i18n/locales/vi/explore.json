@@ -1,0 +1,46 @@
+{
+  "title": "Kết nối",
+  "hero": {
+    "eyebrow": "Thế giới kết nối của bạn",
+    "title": "Tìm người mà bạn đang tìm kiếm,",
+    "titleHighlight": "vì lý do quan trọng với bạn hôm nay.",
+    "subtitle": "Một cộng đồng duy nhất để yêu, kết bạn, chia sẻ kế hoạch hoặc tạo ra cơ hội mới."
+  },
+  "categories": {
+    "heading": "✨ Hôm nay bạn muốn tìm kiểu kết nối nào?",
+    "options": {
+      "RELATIONSHIP": { "title": "Tình yêu", "description": "Hẹn hò và các mối quan hệ nghiêm túc" },
+      "CASUAL": { "title": "Bạn bè", "description": "Những người để trò chuyện và chia sẻ" },
+      "NEW_EXPERIENCES": { "title": "Kế hoạch", "description": "Hoạt động, du lịch và sự kiện" },
+      "INTERCULTURAL": { "title": "Kinh doanh", "description": "Mối quan hệ và dự án chuyên nghiệp" }
+    }
+  },
+  "results": {
+    "heading": "Mọi người cho {{category}}",
+    "loading": "Đang tải...",
+    "empty": "Hiện chưa có ai trong danh mục này.",
+    "loadMore": "Xem thêm",
+    "loadMoreLoading": "Đang tải..."
+  },
+  "profileDetail": {
+    "back": "Quay lại",
+    "title": "Chi tiết hồ sơ",
+    "moreOptions": "Thêm tùy chọn",
+    "report": "Báo cáo",
+    "block": "Chặn",
+    "blockConfirm": "Chặn {{name}}? Cả hai sẽ không thể thấy nhau nữa.",
+    "loading": "Đang tải hồ sơ...",
+    "loadError": "Không thể tải hồ sơ này.",
+    "about": "Về tôi",
+    "languages": "Ngôn ngữ",
+    "lookingFor": "Đang tìm kiếm",
+    "pass": "Bỏ qua",
+    "like": "Thích"
+  },
+  "profileCard": {
+    "noPhoto": "Chưa có ảnh",
+    "previousPhoto": "Ảnh trước",
+    "nextPhoto": "Ảnh tiếp theo",
+    "affinity": "Độ hợp {{label}} ❤️"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "title": "חיפוש",
+  "hero": {
+    "eyebrow": "עולם החיבורים שלך",
+    "title": "מצאו את האדם שאתם מחפשים,",
+    "titleHighlight": "מכל סיבה שחשובה לכם היום.",
+    "subtitle": "קהילה אחת כדי להתאהב, למצוא חברים, לשתף תוכניות וליצור הזדמנויות."
+  },
+  "categories": {
+    "heading": "✨ איזה סוג חיבור אתם מחפשים היום?",
+    "options": {
+      "RELATIONSHIP": { "title": "אהבה", "description": "דייטים ומערכות יחסים רציניות" },
+      "CASUAL": { "title": "חברות", "description": "אנשים לשוחח ולשתף איתם" },
+      "NEW_EXPERIENCES": { "title": "תוכניות", "description": "פעילויות, טיולים ואירועים" },
+      "INTERCULTURAL": { "title": "עסקים", "description": "קשרים ופרויקטים מקצועיים" }
+    }
+  },
+  "results": {
+    "heading": "אנשים בשביל {{category}}",
+    "loading": "טוען...",
+    "empty": "עדיין אין אף אחד בקטגוריה הזו.",
+    "loadMore": "טעינת עוד",
+    "loadMoreLoading": "טוען..."
+  },
+  "profileDetail": {
+    "back": "חזרה",
+    "title": "פרטי הפרופיל",
+    "moreOptions": "אפשרויות נוספות",
+    "report": "דיווח",
+    "block": "חסימה",
+    "blockConfirm": "לחסום את {{name}}? לא תוכלו לראות זה את זה יותר.",
+    "loading": "טוען פרופיל...",
+    "loadError": "לא הצלחנו לטעון את הפרופיל הזה.",
+    "about": "עליי",
+    "languages": "שפות",
+    "lookingFor": "מה מחפש/ת",
+    "pass": "Pass",
+    "like": "Like"
+  },
+  "profileCard": {
+    "noPhoto": "אין תמונה",
+    "previousPhoto": "התמונה הקודמת",
+    "nextPhoto": "התמונה הבאה",
+    "affinity": "התאמה {{label}} ❤️"
+  }
+}

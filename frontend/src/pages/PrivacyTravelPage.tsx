@@ -132,7 +132,7 @@ export function PrivacyTravelPage() {
             aria-label={t('privacyTravel.back')}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50"
           >
-            ←
+            <span className="inline-block rtl:rotate-180">←</span>
           </Link>
           <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-yellow-500 text-lg text-white">
             🔒
@@ -218,7 +218,7 @@ export function PrivacyTravelPage() {
                             type="button"
                             onClick={() => void activateTravel(city)}
                             disabled={isSavingTravel}
-                            className="flex w-full items-center justify-between px-4 py-2 text-left text-sm hover:bg-gray-50 disabled:opacity-60"
+                            className="flex w-full items-center justify-between px-4 py-2 text-start text-sm hover:bg-gray-50 disabled:opacity-60"
                           >
                             <span className="text-gray-800">{city.name}</span>
                             <span className="text-xs text-gray-400">{city.countryName}</span>

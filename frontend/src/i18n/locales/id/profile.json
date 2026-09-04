@@ -1,0 +1,74 @@
+{
+  "loading": "Memuat profil...",
+  "back": "Kembali",
+  "genders": {
+    "female": "Perempuan",
+    "male": "Laki-laki",
+    "trans": "Trans",
+    "other": "Lainnya"
+  },
+  "orientations": {
+    "heterosexual": "Heteroseksual",
+    "homosexual": "Homoseksual",
+    "bisexual": "Biseksual",
+    "other": "Lainnya"
+  },
+  "completeness": {
+    "onePhotoMore": "Tambahkan satu foto lagi untuk mencapai 100%.",
+    "morePhotos": "Tambahkan {{count}} foto lagi untuk mencapai 100%.",
+    "bio": "Tulis sesuatu tentang dirimu untuk mencapai 100%.",
+    "interests": "Tambahkan minatmu untuk mencapai 100%.",
+    "language": "Beri tahu kami bahasa utamamu untuk mencapai 100%.",
+    "intentions": "Beri tahu kami apa yang kamu cari untuk mencapai 100%.",
+    "city": "Tambahkan kotamu untuk mencapai 100%."
+  },
+  "errors": {
+    "loadFailed": "Profilmu gagal dimuat.",
+    "geolocationUnsupported": "Browsermu tidak mendukung geolokasi.",
+    "locationFailed": "Lokasimu gagal diambil (kamu bisa lanjut tanpa itu).",
+    "photoUploadFailed": "Foto gagal diunggah.",
+    "photoDeleteFailed": "Foto gagal dihapus.",
+    "ageRange": "Usia minimum tidak boleh lebih besar dari usia maksimum.",
+    "saveFailed": "Profilmu gagal disimpan."
+  },
+  "edit": {
+    "title": "Edit profil",
+    "photosLabel": "Foto",
+    "addPhotoButton": "+ Foto",
+    "nameLabel": "Nama",
+    "birthdateLabel": "Tanggal lahir",
+    "genderLabel": "Jenis kelamin",
+    "orientationLabel": "Orientasi seksual (opsional)",
+    "orientationPreferNotToSay": "Lebih baik tidak disebutkan",
+    "bioLabel": "Bio",
+    "interestsLabel": "Minatmu",
+    "preferredGendersLabel": "Aku tertarik dengan",
+    "intentionsLabel": "Apa yang kamu cari",
+    "primaryLanguageLabel": "Bahasa utama",
+    "primaryLanguageUnspecified": "Belum ditentukan",
+    "otherLanguagesLabel": "Bahasa lainnya",
+    "minAgeLabel": "Usia min.",
+    "maxAgeLabel": "Usia maks.",
+    "distanceLabel": "Jarak (km)",
+    "locationReady": "Lokasi siap ✓",
+    "updateLocation": "Perbarui lokasiku",
+    "saving": "Menyimpan...",
+    "save": "Simpan perubahan"
+  },
+  "view": {
+    "title": "Profil",
+    "savedNotice": "Profil tersimpan.",
+    "previousPhoto": "Foto sebelumnya",
+    "nextPhoto": "Foto berikutnya",
+    "editProfile": "Edit Profil",
+    "ageSuffix": " – {{age}} tahun",
+    "completePercent": "{{percent}}% lengkap",
+    "photosCount": "Foto · {{count}} dari {{total}}",
+    "deletePhoto": "Hapus foto",
+    "addPhoto": "Tambah foto",
+    "aboutMe": "Tentang aku",
+    "myInterests": "Minatku",
+    "languages": "Bahasa",
+    "whatTheyWant": "Sedang mencari"
+  }
+}

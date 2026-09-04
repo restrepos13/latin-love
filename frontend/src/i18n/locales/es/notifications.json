@@ -9,19 +9,25 @@
   "types": {
     "like": {
       "header": "Nuevo Like",
-      "tagline": "Alguien está interesado en ti"
+      "tagline": "Alguien está interesado en ti",
+      "body": "{{name}} te dio like.",
+      "bodyGeneric": "Alguien te dio like."
     },
     "match": {
       "header": "¡Tienes un Fechazo!",
-      "tagline": "¡Es un match!"
+      "tagline": "¡Es un match!",
+      "body": "Hiciste match con {{name}}."
     },
     "pendingMatch": {
       "header": "Fechazo pendiente",
-      "tagline": "Tu match está esperando"
+      "tagline": "Tu match está esperando",
+      "body": "{{name}} también quiere conocerte. ¡Da el primer paso!",
+      "fallbackName": "Tu match"
     },
     "recommendation": {
       "header": "Nueva recomendación",
-      "tagline": "Tienen mucho en común"
+      "tagline": "Tienen mucho en común",
+      "body": "Tú y {{name}} comparten {{count}} intereses. Puede ser una buena conversación para empezar."
     },
     "message": {
       "header": "Nuevo mensaje",
@@ -33,7 +39,11 @@
     },
     "missedLike": {
       "header": "Fechazo perdido",
-      "tagline": "Le gustabas a alguien que rechazaste"
+      "tagline": "Le gustabas a alguien que rechazaste",
+      "body": "{{name}} ya te había dado like antes de que lo rechazaras.",
+      "bodyGeneric": "Alguien que rechazaste ya te había dado like.",
+      "npcBody": "Rechazaste a {{name}}, pero ya se había interesado en ti.",
+      "npcBodyGeneric": "Rechazaste a alguien que ya se había interesado en ti."
     }
   },
   "actions": {

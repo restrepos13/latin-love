@@ -1,0 +1,74 @@
+{
+  "loading": "ਪ੍ਰੋਫਾਈਲ ਲੋਡ ਹੋ ਰਹੀ ਹੈ...",
+  "back": "ਵਾਪਸ",
+  "genders": {
+    "female": "ਔਰਤ",
+    "male": "ਮਰਦ",
+    "trans": "ਟ੍ਰਾਂਸ",
+    "other": "ਹੋਰ"
+  },
+  "orientations": {
+    "heterosexual": "ਵਿਪਰੀਤਲਿੰਗੀ",
+    "homosexual": "ਸਮਲਿੰਗੀ",
+    "bisexual": "ਬਾਇਸੈਕਸ਼ੁਅਲ",
+    "other": "ਹੋਰ"
+  },
+  "completeness": {
+    "onePhotoMore": "100% ਤੱਕ ਪਹੁੰਚਣ ਲਈ ਇੱਕ ਹੋਰ ਫੋਟੋ ਜੋੜੋ।",
+    "morePhotos": "100% ਤੱਕ ਪਹੁੰਚਣ ਲਈ {{count}} ਹੋਰ ਫੋਟੋਆਂ ਜੋੜੋ।",
+    "bio": "100% ਤੱਕ ਪਹੁੰਚਣ ਲਈ ਆਪਣੇ ਬਾਰੇ ਕੁਝ ਲਿਖੋ।",
+    "interests": "100% ਤੱਕ ਪਹੁੰਚਣ ਲਈ ਆਪਣੀਆਂ ਪਸੰਦਾਂ ਜੋੜੋ।",
+    "language": "100% ਤੱਕ ਪਹੁੰਚਣ ਲਈ ਸਾਨੂੰ ਆਪਣੀ ਮੁੱਖ ਭਾਸ਼ਾ ਦੱਸੋ।",
+    "intentions": "100% ਤੱਕ ਪਹੁੰਚਣ ਲਈ ਸਾਨੂੰ ਦੱਸੋ ਤੁਸੀਂ ਕੀ ਲੱਭ ਰਹੇ ਹੋ।",
+    "city": "100% ਤੱਕ ਪਹੁੰਚਣ ਲਈ ਆਪਣਾ ਸ਼ਹਿਰ ਜੋੜੋ।"
+  },
+  "errors": {
+    "loadFailed": "ਤੁਹਾਡੀ ਪ੍ਰੋਫਾਈਲ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ।",
+    "geolocationUnsupported": "ਤੁਹਾਡਾ ਬ੍ਰਾਊਜ਼ਰ ਜੀਓਲੋਕੇਸ਼ਨ ਸਪੋਰਟ ਨਹੀਂ ਕਰਦਾ।",
+    "locationFailed": "ਤੁਹਾਡੀ ਲੋਕੇਸ਼ਨ ਨਹੀਂ ਮਿਲ ਸਕੀ (ਤੁਸੀਂ ਇਸ ਤੋਂ ਬਿਨਾਂ ਵੀ ਜਾਰੀ ਰੱਖ ਸਕਦੇ ਹੋ)।",
+    "photoUploadFailed": "ਫੋਟੋ ਅੱਪਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀ।",
+    "photoDeleteFailed": "ਫੋਟੋ ਮਿਟਾਈ ਨਹੀਂ ਜਾ ਸਕੀ।",
+    "ageRange": "ਘੱਟੋ-ਘੱਟ ਉਮਰ ਵੱਧ ਤੋਂ ਵੱਧ ਉਮਰ ਤੋਂ ਵੱਧ ਨਹੀਂ ਹੋ ਸਕਦੀ।",
+    "saveFailed": "ਤੁਹਾਡੀ ਪ੍ਰੋਫਾਈਲ ਸੇਵ ਨਹੀਂ ਹੋ ਸਕੀ।"
+  },
+  "edit": {
+    "title": "ਪ੍ਰੋਫਾਈਲ ਸੰਪਾਦਿਤ ਕਰੋ",
+    "photosLabel": "ਫੋਟੋਆਂ",
+    "addPhotoButton": "+ ਫੋਟੋ",
+    "nameLabel": "ਨਾਮ",
+    "birthdateLabel": "ਜਨਮ ਮਿਤੀ",
+    "genderLabel": "ਲਿੰਗ",
+    "orientationLabel": "ਲਿੰਗਕ ਝੁਕਾਅ (ਵਿਕਲਪਿਕ)",
+    "orientationPreferNotToSay": "ਦੱਸਣਾ ਨਹੀਂ ਚਾਹੁੰਦਾ/ਚਾਹੁੰਦੀ",
+    "bioLabel": "ਬਾਇਓ",
+    "interestsLabel": "ਤੁਹਾਡੀਆਂ ਪਸੰਦਾਂ",
+    "preferredGendersLabel": "ਮੈਨੂੰ ਦਿਲਚਸਪੀ ਹੈ",
+    "intentionsLabel": "ਤੁਸੀਂ ਕੀ ਲੱਭ ਰਹੇ ਹੋ",
+    "primaryLanguageLabel": "ਮੁੱਖ ਭਾਸ਼ਾ",
+    "primaryLanguageUnspecified": "ਦੱਸੀ ਨਹੀਂ ਗਈ",
+    "otherLanguagesLabel": "ਹੋਰ ਭਾਸ਼ਾਵਾਂ",
+    "minAgeLabel": "ਘੱਟੋ-ਘੱਟ ਉਮਰ",
+    "maxAgeLabel": "ਵੱਧ ਤੋਂ ਵੱਧ ਉਮਰ",
+    "distanceLabel": "ਦੂਰੀ (ਕਿ.ਮੀ.)",
+    "locationReady": "ਲੋਕੇਸ਼ਨ ਤਿਆਰ ✓",
+    "updateLocation": "ਮੇਰੀ ਲੋਕੇਸ਼ਨ ਅੱਪਡੇਟ ਕਰੋ",
+    "saving": "ਸੇਵ ਹੋ ਰਿਹਾ ਹੈ...",
+    "save": "ਬਦਲਾਅ ਸੇਵ ਕਰੋ"
+  },
+  "view": {
+    "title": "ਪ੍ਰੋਫਾਈਲ",
+    "savedNotice": "ਪ੍ਰੋਫਾਈਲ ਸੇਵ ਹੋ ਗਈ।",
+    "previousPhoto": "ਪਿਛਲੀ ਫੋਟੋ",
+    "nextPhoto": "ਅਗਲੀ ਫੋਟੋ",
+    "editProfile": "ਪ੍ਰੋਫਾਈਲ ਸੰਪਾਦਿਤ ਕਰੋ",
+    "ageSuffix": " – {{age}} ਸਾਲ",
+    "completePercent": "{{percent}}% ਪੂਰਾ",
+    "photosCount": "ਫੋਟੋਆਂ · {{total}} ਵਿੱਚੋਂ {{count}}",
+    "deletePhoto": "ਫੋਟੋ ਮਿਟਾਓ",
+    "addPhoto": "ਫੋਟੋ ਜੋੜੋ",
+    "aboutMe": "ਮੇਰੇ ਬਾਰੇ",
+    "myInterests": "ਮੇਰੀਆਂ ਦਿਲਚਸਪੀਆਂ",
+    "languages": "ਭਾਸ਼ਾਵਾਂ",
+    "whatTheyWant": "ਕੀ ਲੱਭ ਰਹੇ ਹਨ"
+  }
+}

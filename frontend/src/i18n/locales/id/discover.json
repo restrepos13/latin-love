@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "Temukan",
+    "filters": "⚙️ Filter",
+    "heading": "✨ Siapa yang mungkin kamu suka hari ini?",
+    "subheading": "Cupid menemukan orang-orang baru untukmu."
+  },
+  "translationTeaser": {
+    "title": "Ngobrol tanpa khawatir soal bahasa.",
+    "description": "Begitu kalian match, AI kami akan menerjemahkan percakapan secara real-time."
+  },
+  "deck": {
+    "searching": "Mencari orang...",
+    "loadError": "Kami tidak bisa memuat profil.",
+    "retry": "Coba lagi",
+    "empty": "Belum ada profil lagi untuk saat ini",
+    "passAria": "Pass",
+    "likeAria": "Like"
+  },
+  "card": {
+    "noPhoto": "Tanpa foto",
+    "prevPhoto": "Foto sebelumnya",
+    "nextPhoto": "Foto berikutnya",
+    "likeStamp": "LIKE",
+    "nopeStamp": "NOPE",
+    "tapHint": "Ketuk foto untuk melihat profil lengkap"
+  },
+  "avatarRow": {
+    "yourProfile": "Profilmu"
+  },
+  "nextInQueue": {
+    "title": "Berikutnya dalam antrean",
+    "sharedCount": "{{count}} Kesamaan"
+  },
+  "whyYouSeeThis": {
+    "title": "Kenapa kamu melihat orang ini?",
+    "commonInterests": "Kalian punya kesamaan",
+    "similarGoal": "Mencari hal yang mirip:",
+    "sharedLanguage": "Berbicara bahasa yang sama:",
+    "nothingInCommon": "Berdasarkan profil kalian, belum banyak kesamaan yang terlihat, tapi itu bukan berarti tidak ada koneksi!"
+  },
+  "filters": {
+    "eyebrow": "Filter lanjutan",
+    "title": "Koneksi idealmu",
+    "close": "Tutup",
+    "loading": "Memuat...",
+    "ageRange": "Rentang usia",
+    "gender": "Jenis kelamin",
+    "lookingFor": "Aku mencari",
+    "selectOption": "Pilih salah satu",
+    "verifiedOnly": "Hanya tampilkan profil terverifikasi",
+    "saving": "Menyimpan...",
+    "submit": "Lihat profil yang cocok",
+    "genders": {
+      "women": "Perempuan",
+      "men": "Laki-laki",
+      "both": "Keduanya",
+      "all": "Semua"
+    },
+    "errors": {
+      "loadFailed": "Preferensimu saat ini gagal dimuat.",
+      "saveFailed": "Filter gagal disimpan. Coba lagi."
+    }
+  },
+  "ageSlider": {
+    "minAge": "Usia minimum",
+    "maxAge": "Usia maksimum"
+  },
+  "matchModal": {
+    "title": "Ini match!",
+    "mutualLike": "Kamu dan {{name}} saling menyukai.",
+    "you": "Kamu",
+    "sendMessage": "Kirim pesan",
+    "keepExploring": "Lanjut jelajahi"
+  }
+}

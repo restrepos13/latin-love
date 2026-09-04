@@ -9,19 +9,25 @@
   "types": {
     "like": {
       "header": "New Like",
-      "tagline": "Someone's interested in you"
+      "tagline": "Someone's interested in you",
+      "body": "{{name}} liked you.",
+      "bodyGeneric": "Someone liked you."
     },
     "match": {
       "header": "You've Got a Match!",
-      "tagline": "It's a match!"
+      "tagline": "It's a match!",
+      "body": "You matched with {{name}}."
     },
     "pendingMatch": {
       "header": "Pending Match",
-      "tagline": "Your match is waiting"
+      "tagline": "Your match is waiting",
+      "body": "{{name}} wants to meet you too. Take the first step!",
+      "fallbackName": "Your match"
     },
     "recommendation": {
       "header": "New Recommendation",
-      "tagline": "You have a lot in common"
+      "tagline": "You have a lot in common",
+      "body": "You and {{name}} share {{count}} interests. Could be a great conversation starter."
     },
     "message": {
       "header": "New Message",
@@ -33,7 +39,11 @@
     },
     "missedLike": {
       "header": "Missed Match",
-      "tagline": "Someone you passed on liked you"
+      "tagline": "Someone you passed on liked you",
+      "body": "{{name}} had already liked you before you passed on them.",
+      "bodyGeneric": "Someone you passed on had already liked you.",
+      "npcBody": "You passed on {{name}}, but they were already interested in you.",
+      "npcBodyGeneric": "You passed on someone who was already interested in you."
     }
   },
   "actions": {

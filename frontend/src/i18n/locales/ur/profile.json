@@ -1,0 +1,74 @@
+{
+  "loading": "پروفائل لوڈ ہو رہا ہے...",
+  "back": "واپس",
+  "genders": {
+    "female": "عورت",
+    "male": "مرد",
+    "trans": "ٹرانس",
+    "other": "دیگر"
+  },
+  "orientations": {
+    "heterosexual": "ہیٹروسیکشول",
+    "homosexual": "ہم جنس پرست",
+    "bisexual": "بائی سیکشول",
+    "other": "دیگر"
+  },
+  "completeness": {
+    "onePhotoMore": "100% تک پہنچنے کے لیے ایک اور تصویر شامل کریں۔",
+    "morePhotos": "100% تک پہنچنے کے لیے {{count}} مزید تصاویر شامل کریں۔",
+    "bio": "100% تک پہنچنے کے لیے اپنے بارے میں کچھ لکھیں۔",
+    "interests": "100% تک پہنچنے کے لیے اپنی پسندیدگیاں شامل کریں۔",
+    "language": "100% تک پہنچنے کے لیے ہمیں اپنی بنیادی زبان بتائیں۔",
+    "intentions": "100% تک پہنچنے کے لیے ہمیں بتائیں آپ کیا تلاش کر رہے ہیں۔",
+    "city": "100% تک پہنچنے کے لیے اپنا شہر شامل کریں۔"
+  },
+  "errors": {
+    "loadFailed": "آپ کا پروفائل لوڈ نہیں ہو سکا۔",
+    "geolocationUnsupported": "آپ کا براؤزر جیو لوکیشن سپورٹ نہیں کرتا۔",
+    "locationFailed": "آپ کا مقام حاصل نہیں کیا جا سکا (آپ اس کے بغیر جاری رکھ سکتے ہیں)۔",
+    "photoUploadFailed": "تصویر اپ لوڈ نہیں ہو سکی۔",
+    "photoDeleteFailed": "تصویر ڈیلیٹ نہیں ہو سکی۔",
+    "ageRange": "کم از کم عمر زیادہ سے زیادہ عمر سے زیادہ نہیں ہو سکتی۔",
+    "saveFailed": "آپ کا پروفائل محفوظ نہیں ہو سکا۔"
+  },
+  "edit": {
+    "title": "پروفائل میں ترمیم کریں",
+    "photosLabel": "تصاویر",
+    "addPhotoButton": "+ تصویر",
+    "nameLabel": "نام",
+    "birthdateLabel": "تاریخ پیدائش",
+    "genderLabel": "جنس",
+    "orientationLabel": "جنسی رجحان (اختیاری)",
+    "orientationPreferNotToSay": "بتانا نہیں چاہتا/چاہتی",
+    "bioLabel": "بائیو",
+    "interestsLabel": "آپ کی پسندیدگیاں",
+    "preferredGendersLabel": "مجھے دلچسپی ہے",
+    "intentionsLabel": "آپ کیا تلاش کر رہے ہیں",
+    "primaryLanguageLabel": "بنیادی زبان",
+    "primaryLanguageUnspecified": "متعین نہیں",
+    "otherLanguagesLabel": "دیگر زبانیں",
+    "minAgeLabel": "کم از کم عمر",
+    "maxAgeLabel": "زیادہ سے زیادہ عمر",
+    "distanceLabel": "فاصلہ (کلومیٹر)",
+    "locationReady": "مقام تیار ✓",
+    "updateLocation": "اپنا مقام اپڈیٹ کریں",
+    "saving": "محفوظ ہو رہا ہے...",
+    "save": "تبدیلیاں محفوظ کریں"
+  },
+  "view": {
+    "title": "پروفائل",
+    "savedNotice": "پروفائل محفوظ ہو گیا۔",
+    "previousPhoto": "پچھلی تصویر",
+    "nextPhoto": "اگلی تصویر",
+    "editProfile": "پروفائل میں ترمیم کریں",
+    "ageSuffix": " – {{age}} سال",
+    "completePercent": "{{percent}}% مکمل",
+    "photosCount": "تصاویر · {{total}} میں سے {{count}}",
+    "deletePhoto": "تصویر ڈیلیٹ کریں",
+    "addPhoto": "تصویر شامل کریں",
+    "aboutMe": "میرے بارے میں",
+    "myInterests": "میری دلچسپیاں",
+    "languages": "زبانیں",
+    "whatTheyWant": "کیا تلاش کر رہے ہیں"
+  }
+}

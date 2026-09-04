@@ -1,0 +1,34 @@
+{
+  "title": "Cộng đồng",
+  "you": "Bạn",
+  "composer": {
+    "newPost": "Bài viết mới",
+    "placeholder": "Bạn đang nghĩ gì...",
+    "questionLabel": "Câu hỏi của bạn",
+    "questionPlaceholder": "Bạn muốn hỏi điều gì?",
+    "answerLabel": "Câu trả lời của bạn",
+    "answerPlaceholder": "Chia sẻ câu trả lời của riêng bạn",
+    "cancel": "Hủy",
+    "publishing": "Đang đăng...",
+    "publish": "Đăng"
+  },
+  "loading": "Đang tải...",
+  "emptyState": "Chưa có bài viết nào. Hãy là người đầu tiên!",
+  "post": {
+    "moreOptions": "Thêm tùy chọn",
+    "noOptions": "Không có tùy chọn",
+    "save": "Lưu"
+  },
+  "actions": {
+    "delete": "Xóa"
+  },
+  "comments": {
+    "loading": "Đang tải bình luận...",
+    "empty": "Hãy là người đầu tiên bình luận.",
+    "replyPlaceholder": "Viết một câu trả lời...",
+    "send": "Gửi"
+  },
+  "pagination": {
+    "loadMore": "Xem thêm"
+  }
+}

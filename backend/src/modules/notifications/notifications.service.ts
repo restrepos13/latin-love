@@ -1,14 +1,38 @@
-import type { NotificationType } from "@prisma/client";
+import type { NotificationType, Prisma } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { emitToUser } from "../../realtime/socket";
 import { isUserOnline } from "../../realtime/presence";
 import { sendPushNotification } from "../../lib/push";
+import {
+  renderNotificationTemplate,
+  notificationBodyStorageKey,
+  type NotificationBodyKey,
+  type NotificationBodyVariant,
+} from "../../lib/notificationTemplates";
 
-export interface CreateNotificationInput {
+// Exactamente una de las dos formas de contenido:
+// - `literal`: texto real ya armado (MESSAGE/MESSAGE_REQUEST — el cuerpo de
+//   un mensaje de verdad, o un nombre propio), que NUNCA debe traducirse —
+//   se guarda y se manda tal cual, en el idioma en que ya vino.
+// - `template`: se renderiza acá mismo en el idioma de quien RECIBE
+//   (Profile.primaryLanguage, ver notificationTemplates.ts) para el
+//   título/cuerpo real (usados en push y como respaldo), y además queda
+//   guardado como bodyKey/bodyParams para que el frontend pueda volver a
+//   renderizar el mismo mensaje en su propio idioma de UI actual.
+type NotificationContent =
+  | { literal: { title: string; body: string }; template?: undefined }
+  | {
+      literal?: undefined;
+      template: {
+        key: NotificationBodyKey;
+        variant?: NotificationBodyVariant;
+        params?: Record<string, string | number>;
+      };
+    };
+
+export type CreateNotificationInput = {
   userId: string;
   type: NotificationType;
-  title: string;
-  body: string;
   linkPath?: string;
   // false para eventos que ya tienen su propio aviso en tiempo real y su
   // propio indicador de "sin ver" (los mensajes de chat: MatchesPage.tsx
@@ -19,7 +43,7 @@ export interface CreateNotificationInput {
   // forma real de que se entere si no tiene la app abierta), pero no se
   // guarda en la lista ni se le suma al contador de la campanita.
   persist?: boolean;
-}
+} & NotificationContent;
 
 // Punto único para crear una notificación: la guarda, la manda por socket en
 // tiempo real (mismo helper emitToUser que ya usan swipes/likes/chat, no hace
@@ -31,13 +55,42 @@ export interface CreateNotificationInput {
 // punto de disparo la llama con `void createNotification(...)` sin más.
 export async function createNotification(input: CreateNotificationInput): Promise<void> {
   try {
+    let title: string;
+    let body: string;
+    let bodyKey: string | null = null;
+    let bodyParams: Prisma.InputJsonValue | undefined;
+
+    if (input.template) {
+      // El idioma de quien DISPARA el evento no importa acá — solo el de
+      // quien lo recibe, igual que shouldTranslate en translation.ts.
+      const recipientProfile = await prisma.profile.findUnique({
+        where: { userId: input.userId },
+        select: { primaryLanguage: true },
+      });
+      const rendered = renderNotificationTemplate(
+        input.template.key,
+        recipientProfile?.primaryLanguage ?? null,
+        input.template.variant ?? "default",
+        input.template.params ?? {}
+      );
+      title = rendered.title;
+      body = rendered.body;
+      bodyKey = notificationBodyStorageKey(input.template.key, input.template.variant ?? "default");
+      bodyParams = (input.template.params ?? {}) as Prisma.InputJsonValue;
+    } else {
+      title = input.literal.title;
+      body = input.literal.body;
+    }
+
     if (input.persist !== false) {
       const notification = await prisma.notification.create({
         data: {
           userId: input.userId,
           type: input.type,
-          title: input.title,
-          body: input.body,
+          title,
+          body,
+          bodyKey,
+          bodyParams,
           linkPath: input.linkPath,
         },
       });
@@ -50,8 +103,8 @@ export async function createNotification(input: CreateNotificationInput): Promis
     await Promise.all(
       subscriptions.map((subscription) =>
         sendPushNotification(subscription, {
-          title: input.title,
-          body: input.body,
+          title,
+          body,
           url: input.linkPath,
         })
       )

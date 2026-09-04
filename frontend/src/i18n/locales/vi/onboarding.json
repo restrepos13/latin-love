@@ -1,0 +1,122 @@
+{
+  "common": {
+    "continue": "Tiếp tục"
+  },
+  "profilePreview": {
+    "noPhoto": "Chưa có ảnh",
+    "languagesLabel": "Ngôn ngữ: {{languages}}"
+  },
+  "name": {
+    "title": "Bạn tên gì?",
+    "subtitle": "Đây sẽ là tên hiển thị trên hồ sơ của bạn.",
+    "label": "Họ và tên",
+    "placeholder": "Nhập tên của bạn"
+  },
+  "birthdate": {
+    "title": "Bạn sinh khi nào?",
+    "subtitle": "Tuổi của bạn sẽ hiển thị trên hồ sơ, nhưng ngày sinh sẽ không bao giờ được công khai.",
+    "day": "Ngày",
+    "dayPlaceholder": "00",
+    "month": "Tháng",
+    "selectMonth": "Chọn",
+    "year": "Năm",
+    "yearPlaceholder": "00",
+    "months": {
+      "january": "Tháng 1",
+      "february": "Tháng 2",
+      "march": "Tháng 3",
+      "april": "Tháng 4",
+      "may": "Tháng 5",
+      "june": "Tháng 6",
+      "july": "Tháng 7",
+      "august": "Tháng 8",
+      "september": "Tháng 9",
+      "october": "Tháng 10",
+      "november": "Tháng 11",
+      "december": "Tháng 12"
+    },
+    "errors": {
+      "invalidDate": "Vui lòng nhập một ngày hợp lệ.",
+      "tooYoung": "Bạn phải từ 18 tuổi trở lên để sử dụng Latin-love.com."
+    }
+  },
+  "location": {
+    "title": "Bạn đang ở đâu?",
+    "subtitle": "Chúng tôi muốn giúp bạn khám phá mọi người trên khắp thế giới.",
+    "detecting": "Đang xác định vị trí của bạn...",
+    "searchPlaceholder": "Tìm quốc gia của bạn",
+    "noMatch": "Không có quốc gia nào khớp.",
+    "noGeolocation": "Trình duyệt của bạn không hỗ trợ định vị — hãy tìm kiếm bên dưới.",
+    "detectFailed": "Chúng tôi không thể tự động xác định vị trí của bạn, hãy tìm kiếm bên dưới."
+  },
+  "about": {
+    "title": "Hãy kể cho chúng tôi một chút về bạn.",
+    "iAm": "Tôi là",
+    "interestedIn": "Tôi quan tâm đến",
+    "genders": {
+      "female": "Nữ",
+      "male": "Nam",
+      "trans": "Chuyển giới",
+      "other": "Khác",
+      "all": "Tất cả"
+    }
+  },
+  "goals": {
+    "title": "Bạn muốn tìm điều gì?",
+    "subtitle": "Hãy cho chúng tôi biết bạn đang tìm kiểu kết nối nào. Bạn có thể chọn nhiều hơn một."
+  },
+  "languages": {
+    "title": "Bạn nói ngôn ngữ nào?",
+    "subtitle": "Không sao nếu bạn và match của bạn nói ngôn ngữ khác nhau.",
+    "primaryLabel": "Ngôn ngữ chính",
+    "primaryPlaceholder": "Chọn ngôn ngữ chính của bạn",
+    "otherLabel": "Ngôn ngữ khác",
+    "teaserTitle": "Trò chuyện không rào cản",
+    "teaserDescription": "AI của chúng tôi có thể dịch cuộc trò chuyện của bạn theo thời gian thực để giúp bạn kết nối với những người nói ngôn ngữ khác."
+  },
+  "photos": {
+    "title": "Cho chúng tôi thấy bạn là ai.",
+    "subtitle": "Một tấm ảnh đẹp có thể là khởi đầu cho một cuộc trò chuyện tuyệt vời.",
+    "uploading": "Đang tải lên...",
+    "dropInstructions": "Kéo thả ảnh của bạn vào đây hoặc nhấp để chọn",
+    "formatHint": "JPG hoặc PNG, tối đa 10 MB.",
+    "recommendationsTitle": "Gợi ý",
+    "recommendations": {
+      "count": "Thêm khoảng 5 tấm ảnh",
+      "faceVisible": "Khuôn mặt của bạn cần được nhìn rõ.",
+      "avoidDark": "Tránh những tấm ảnh quá tối.",
+      "addMoreLater": "Bạn có thể thêm ảnh sau."
+    },
+    "errors": {
+      "invalidType": "Chỉ chấp nhận ảnh JPG hoặc PNG.",
+      "tooLarge": "Ảnh không được vượt quá 10 MB.",
+      "uploadFailed": "Không thể tải ảnh lên.",
+      "deleteFailed": "Không thể xóa ảnh."
+    }
+  },
+  "bio": {
+    "title": "Kể cho chúng tôi nghe điều gì đó về bạn.",
+    "subtitle": "Chia sẻ điều gì đó giúp mở đầu một cuộc trò chuyện.",
+    "placeholder": "Viết một đoạn mô tả để những người khác có thể xem và hiểu thêm về bạn ...",
+    "analyzing": "Đang phân tích mô tả của bạn..."
+  },
+  "done": {
+    "title": "Bạn đã sẵn sàng kết nối rồi 💕!",
+    "subtitle": "Hồ sơ của bạn đã hoàn tất. Giờ chúng ta có thể bắt đầu khám phá những người có thể khiến bạn thích thú.",
+    "saving": "Đang lưu...",
+    "submit": "Khám phá mọi người",
+    "disclaimer": "Chúng tôi sẽ cho bạn thấy những người có sở thích chung, không phải lời hứa về sự hợp gu.",
+    "errors": {
+      "minAgeGreaterThanMax": "Độ tuổi tối thiểu không được lớn hơn độ tuổi tối đa.",
+      "saveFailed": "Không thể lưu hồ sơ của bạn. Vui lòng thử lại."
+    }
+  },
+  "rest": {
+    "title": "Hoàn thiện hồ sơ của bạn",
+    "subtitle": "Thông tin này giúp chúng tôi tìm những match tốt nhất cho bạn.",
+    "interestsLabel": "Sở thích của bạn",
+    "minAgeLabel": "Tuổi tối thiểu",
+    "maxAgeLabel": "Tuổi tối đa",
+    "distanceLabel": "Khoảng cách (km)"
+  }
+}

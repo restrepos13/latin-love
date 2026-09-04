@@ -83,7 +83,7 @@ export function ProfileDetailPage() {
               className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50"
               aria-label={t('profileDetail.back')}
             >
-              ←
+              <span className="inline-block rtl:rotate-180">←</span>
             </button>
             <h1 className="text-2xl font-extrabold text-gray-900">{t('profileDetail.title')}</h1>
           </div>
@@ -106,7 +106,7 @@ export function ProfileDetailPage() {
                       setIsMenuOpen(false)
                       setIsReportOpen(true)
                     }}
-                    className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
+                    className="block w-full px-4 py-2 text-start text-sm text-gray-700 hover:bg-gray-50"
                   >
                     {t('profileDetail.report')}
                   </button>
@@ -116,7 +116,7 @@ export function ProfileDetailPage() {
                       setIsMenuOpen(false)
                       handleBlock()
                     }}
-                    className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-50"
+                    className="block w-full px-4 py-2 text-start text-sm text-red-600 hover:bg-gray-50"
                   >
                     {t('profileDetail.block')}
                   </button>

@@ -406,7 +406,7 @@ export function SecurityPage() {
             aria-label={t('security.back')}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50"
           >
-            ←
+            <span className="inline-block rtl:rotate-180">←</span>
           </Link>
           <h1 className="text-3xl font-extrabold tracking-tight text-gray-900">
             {t('security.title')}

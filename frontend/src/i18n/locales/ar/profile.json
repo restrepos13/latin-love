@@ -1,0 +1,74 @@
+{
+  "loading": "جارٍ تحميل الملف الشخصي...",
+  "back": "رجوع",
+  "genders": {
+    "female": "امرأة",
+    "male": "رجل",
+    "trans": "متحول/ة جنسياً",
+    "other": "آخر"
+  },
+  "orientations": {
+    "heterosexual": "غيري الجنس",
+    "homosexual": "مثلي الجنس",
+    "bisexual": "مزدوج الميل الجنسي",
+    "other": "أخرى"
+  },
+  "completeness": {
+    "onePhotoMore": "أضف صورة أخرى للوصول إلى 100%.",
+    "morePhotos": "أضف {{count}} صور أخرى للوصول إلى 100%.",
+    "bio": "اكتب شيئاً عن نفسك للوصول إلى 100%.",
+    "interests": "أضف اهتماماتك للوصول إلى 100%.",
+    "language": "أخبرنا بلغتك الأساسية للوصول إلى 100%.",
+    "intentions": "أخبرنا بما تبحث عنه للوصول إلى 100%.",
+    "city": "أضف مدينتك للوصول إلى 100%."
+  },
+  "errors": {
+    "loadFailed": "تعذر تحميل ملفك الشخصي.",
+    "geolocationUnsupported": "متصفحك لا يدعم تحديد الموقع الجغرافي.",
+    "locationFailed": "تعذر الحصول على موقعك (يمكنك المتابعة دونه).",
+    "photoUploadFailed": "تعذر رفع الصورة.",
+    "photoDeleteFailed": "تعذر حذف الصورة.",
+    "ageRange": "لا يمكن أن يكون الحد الأدنى للعمر أكبر من الحد الأقصى.",
+    "saveFailed": "تعذر حفظ ملفك الشخصي."
+  },
+  "edit": {
+    "title": "تعديل الملف الشخصي",
+    "photosLabel": "الصور",
+    "addPhotoButton": "+ صورة",
+    "nameLabel": "الاسم",
+    "birthdateLabel": "تاريخ الميلاد",
+    "genderLabel": "الجنس",
+    "orientationLabel": "الميل الجنسي (اختياري)",
+    "orientationPreferNotToSay": "أفضل عدم القول",
+    "bioLabel": "النبذة",
+    "interestsLabel": "اهتماماتك",
+    "preferredGendersLabel": "أهتم بـ",
+    "intentionsLabel": "ما تبحث عنه",
+    "primaryLanguageLabel": "اللغة الأساسية",
+    "primaryLanguageUnspecified": "غير محدد",
+    "otherLanguagesLabel": "لغات أخرى",
+    "minAgeLabel": "أدنى عمر",
+    "maxAgeLabel": "أقصى عمر",
+    "distanceLabel": "المسافة (كم)",
+    "locationReady": "الموقع جاهز ✓",
+    "updateLocation": "تحديث موقعي",
+    "saving": "جارٍ الحفظ...",
+    "save": "حفظ التغييرات"
+  },
+  "view": {
+    "title": "الملف الشخصي",
+    "savedNotice": "تم حفظ الملف الشخصي.",
+    "previousPhoto": "الصورة السابقة",
+    "nextPhoto": "الصورة التالية",
+    "editProfile": "تعديل الملف الشخصي",
+    "ageSuffix": " – {{age}} سنة",
+    "completePercent": "{{percent}}% مكتمل",
+    "photosCount": "الصور · {{count}} من {{total}}",
+    "deletePhoto": "حذف الصورة",
+    "addPhoto": "إضافة صورة",
+    "aboutMe": "نبذة عني",
+    "myInterests": "اهتماماتي",
+    "languages": "اللغات",
+    "whatTheyWant": "ما يبحث عنه"
+  }
+}

@@ -1,0 +1,465 @@
+{
+  "settings": {
+    "title": "Cài đặt",
+    "push": {
+      "title": "Thông báo",
+      "description": "Nhận thông báo trên trình duyệt khi bạn có match, tin nhắn mới hoặc có người thích bạn — kể cả khi đã đóng tab.",
+      "unsupported": "Trình duyệt của bạn không hỗ trợ thông báo đẩy.",
+      "deniedByBrowser": "Bạn đã chặn thông báo cho trang này — hãy bật lại trong phần cài đặt trình duyệt nếu muốn nhận thông báo.",
+      "checking": "Đang kiểm tra...",
+      "activated": "✓ Đã bật thông báo",
+      "disable": "Tắt",
+      "partiallyGranted": "Bạn đã cấp quyền, nhưng chưa được kích hoạt hoàn toàn — hãy thử lại.",
+      "activating": "Đang bật...",
+      "retry": "Thử lại",
+      "enable": "Bật thông báo",
+      "errors": {
+        "permissionDenied": "Không thể bật — kiểm tra quyền thông báo trong trình duyệt của bạn.",
+        "generic": "Không thể bật thông báo. Vui lòng thử lại."
+      }
+    },
+    "phone": {
+      "title": "Số WhatsApp",
+      "description": "Dùng số này để nhận các thông báo quan trọng qua WhatsApp, ngoài email.",
+      "comingSoon": "Sắp ra mắt. Hiện tại chúng tôi chưa thể gửi mã xác minh qua SMS.",
+      "noneAdded": "Bạn chưa thêm số nào",
+      "change": "Thay đổi",
+      "add": "Thêm",
+      "placeholder": "+57 300 123 4567",
+      "sending": "Đang gửi...",
+      "sendCode": "Gửi mã",
+      "cancel": "Hủy",
+      "codeSentTo": "Chúng tôi đã gửi mã gồm 6 chữ số đến {{phone}}.",
+      "devCode": "(Chỉ dành cho môi trường phát triển) Mã của bạn là {{code}}.",
+      "verifying": "Đang xác minh...",
+      "verify": "Xác minh",
+      "errors": {
+        "sendFailed": "Không thể gửi mã. Kiểm tra lại số điện thoại và thử lại.",
+        "invalidCode": "Mã không hợp lệ hoặc đã hết hạn. Vui lòng thử lại."
+      }
+    },
+    "account": {
+      "title": "Tài khoản",
+      "email": "Email",
+      "memberSince": "Thành viên từ"
+    },
+    "deleteAccount": {
+      "title": "Xóa tài khoản của tôi",
+      "description": "Hồ sơ, ảnh, match và các cuộc trò chuyện của bạn sẽ bị xóa. Việc này diễn ra ngay lập tức và không thể hoàn tác.",
+      "confirmPassword": "Xác nhận mật khẩu của bạn để tiếp tục",
+      "deleting": "Đang xóa...",
+      "confirm": "Có, xóa vĩnh viễn",
+      "cancel": "Hủy",
+      "errors": {
+        "generic": "Không thể xóa tài khoản. Vui lòng thử lại."
+      }
+    }
+  },
+  "advancedFeatures": {
+    "title": "Tính năng nâng cao",
+    "hero": {
+      "eyebrow": "Nhiều hơn từ Latin Love",
+      "title": "Cupid đồng hành, bạn quyết định",
+      "description": "Gợi ý có giải thích rõ ràng, những cuộc trò chuyện chân thật và các công cụ giúp bạn kết nối tốt hơn."
+    },
+    "comingSoon": {
+      "title": "Rất sớm thôi",
+      "body": "{{feature}} vẫn đang được chuẩn bị."
+    },
+    "items": {
+      "cupidoIa": {
+        "title": "Cupid AI",
+        "description": "Phân tích các kết nối và giúp bạn trò chuyện một cách chân thật."
+      },
+      "afinidadCupido": {
+        "title": "Độ hợp Cupid",
+        "description": "Khám phá những giá trị, sở thích và kế hoạch chung."
+      },
+      "planearCita": {
+        "title": "Lên kế hoạch hẹn hò",
+        "description": "Tìm một địa điểm và kích hoạt tính năng hẹn hò an toàn."
+      },
+      "conectaSinFiltros": {
+        "title": "Kết nối không cần bộ lọc",
+        "description": "Những cuộc trò chuyện ba phút không cần ảnh."
+      },
+      "idiomasTraduccion": {
+        "title": "Ngôn ngữ và dịch thuật",
+        "description": "Tự động trò chuyện bằng ngôn ngữ của từng người."
+      },
+      "seguridadVerificacion": {
+        "title": "An toàn và xác minh",
+        "description": "Bảo vệ danh tính và xác minh hồ sơ của bạn."
+      },
+      "privacidadViajes": {
+        "title": "Quyền riêng tư và du lịch",
+        "description": "Kiểm soát mức độ hiển thị của bạn hoặc khám phá một thành phố khác."
+      }
+    }
+  },
+  "languages": {
+    "back": "Quay lại",
+    "title": "Ngôn ngữ và dịch thuật",
+    "hero": {
+      "eyebrow": "Latin Love Translate",
+      "titleLine1": "Mỗi người viết",
+      "titleLine2": "bằng ngôn ngữ của riêng mình.",
+      "description": "Cuộc trò chuyện hiển thị bản dịch cho cả hai, không cần sao chép văn bản hay rời khỏi khung chat. Tin nhắn gốc luôn có thể xem lại được."
+    },
+    "experience": {
+      "heading": "Trải nghiệm ngôn ngữ của bạn",
+      "appLanguage": {
+        "title": "Ngôn ngữ của Latin Love",
+        "subtitle": "Menu, nút bấm và thông báo",
+        "spanishOption": "Tiếng Tây Ban Nha"
+      },
+      "autoTranslate": {
+        "title": "Tự động dịch tin nhắn",
+        "subtitle": "Nhận diện ngôn ngữ của từng người"
+      },
+      "showOriginal": {
+        "title": "Luôn hiển thị bản gốc",
+        "subtitle": "Bên dưới mỗi tin nhắn đã dịch",
+        "toggleLabel": "Luôn hiển thị tin nhắn gốc"
+      },
+      "autoTranslateOffNotice": "Dịch tự động đang tắt: bạn sẽ nhận mỗi tin nhắn đúng như người kia đã viết."
+    },
+    "loading": "Đang tải...",
+    "demo": {
+      "heading": "Đây là cách một cuộc trò chuyện hoạt động",
+      "speaker": "Amira",
+      "speaksLabel": "Nói tiếng Ả Rập",
+      "sent": "مرحباً خوسيه! سعيدة بلقائك. هل الموسيقى جزء مهم من حياتك؟",
+      "sentCaption": "Được dịch tự động từ tiếng Ả Rập",
+      "received": "Chào José! Rất vui được làm quen. Âm nhạc có phải là một phần quan trọng trong cuộc sống của bạn không?",
+      "receivedCaption": "Được dịch tự động sang tiếng Việt",
+      "sentLabel": "Tin nhắn đã gửi",
+      "receivedLabel": "Tin nhắn đã nhận",
+      "footnote": "Mỗi người xem cuộc trò chuyện bằng ngôn ngữ mà họ đã chọn."
+    },
+    "available": {
+      "heading": "Ngôn ngữ khả dụng",
+      "countSummary": "{{active}} đang hoạt động trên tổng số {{total}} đã chuẩn bị trong trải nghiệm",
+      "receiveIn": "Nhận tin nhắn của tôi bằng {{language}}",
+      "comingSoonTitle": "{{language}} — sắp ra mắt",
+      "footnote": "Các ngôn ngữ có màu đã dịch được cuộc trò chuyện của bạn. Phần còn lại đã được chuẩn bị trong giao diện và sẽ được kích hoạt dần sau này."
+    },
+    "toasts": {
+      "saveFailed": {
+        "title": "Không thể lưu",
+        "body": "Vui lòng thử lại."
+      },
+      "comingSoon": {
+        "title": "Sắp ra mắt",
+        "body": "{{language}} vẫn chưa khả dụng. Hiện tại bạn có thể chọn trong số các ngôn ngữ đang hoạt động."
+      },
+      "appLanguageComingSoon": {
+        "title": "Sắp ra mắt",
+        "body": "Hiện tại menu và nút bấm của Latin Love chỉ có bằng tiếng Tây Ban Nha."
+      }
+    }
+  },
+  "privacyTravel": {
+    "back": "Quay lại",
+    "title": "Quyền riêng tư và du lịch",
+    "subtitle": "Kiểm soát mức độ hiển thị của bạn hoặc khám phá một thành phố khác.",
+    "loading": "Đang tải...",
+    "visibility": {
+      "heading": "Mức độ hiển thị hồ sơ của tôi",
+      "label": "Xuất hiện trong Khám phá và Kết nối",
+      "hint": "Nếu bạn tắt, bạn sẽ ngừng xuất hiện với người mới, nhưng các match và cuộc trò chuyện hiện tại vẫn hoạt động bình thường.",
+      "hiddenNotice": "Hồ sơ của bạn đang được ẩn. Bạn sẽ không tiếp cận được người mới trong khi ở trạng thái này."
+    },
+    "travel": {
+      "heading": "Chế độ du lịch",
+      "description": "Khám phá hồ sơ ở một thành phố khác trước khi bạn đến đó. Chỉ thay đổi nơi tính khoảng cách bạn nhìn thấy; vị trí thật của bạn không bị thay đổi.",
+      "exploringFromHere": "Bạn đang khám phá từ đây.",
+      "returnToMyLocation": "Quay lại vị trí của tôi",
+      "searchPlaceholder": "Tìm một thành phố...",
+      "searching": "Đang tìm kiếm...",
+      "noMatches": "Không có thành phố nào khớp."
+    },
+    "toasts": {
+      "visibilityOn": {
+        "title": "Hồ sơ hiển thị",
+        "body": "Bạn đã xuất hiện trở lại trong Khám phá và Kết nối."
+      },
+      "visibilityOff": {
+        "title": "Hồ sơ đã ẩn",
+        "body": "Bạn không còn xuất hiện với người mới nữa. Các cuộc trò chuyện của bạn vẫn giữ nguyên."
+      },
+      "saveFailed": {
+        "title": "Không thể lưu",
+        "body": "Vui lòng thử lại."
+      },
+      "travelOn": {
+        "title": "Chế độ du lịch đang bật",
+        "body": "Giờ bạn đang khám phá từ {{city}}."
+      },
+      "travelActivateFailed": {
+        "title": "Không thể kích hoạt",
+        "body": "Vui lòng thử lại."
+      },
+      "travelOff": {
+        "title": "Đã tắt chế độ du lịch",
+        "body": "Bạn đã quay lại vị trí thật của mình."
+      },
+      "travelDeactivateFailed": {
+        "title": "Không thể tắt",
+        "body": "Vui lòng thử lại."
+      }
+    }
+  },
+  "security": {
+    "back": "Quay lại",
+    "title": "An toàn và xác minh",
+    "hero": {
+      "eyebrow": "Trung tâm an toàn",
+      "title": "Sự an tâm của bạn là ưu tiên hàng đầu",
+      "description": "Các công cụ để bảo vệ danh tính của bạn, trò chuyện tự tin hơn và có những buổi hẹn an toàn hơn.",
+      "completeVerification": "Hoàn tất xác minh",
+      "status": {
+        "verified": "Tài khoản đã xác minh",
+        "pending": "Đang chờ xác minh",
+        "verifiedDetail": "Bạn đã hoàn thành tất cả các cấp độ xác minh hiện có.",
+        "pendingDetail": "Hoàn thành {{remaining}} để tạo thêm sự tin tưởng với người nhắn cho bạn.",
+        "remainingOne": "cấp độ còn thiếu",
+        "remainingMany": "{{count}} cấp độ còn thiếu"
+      }
+    },
+    "levels": {
+      "heading": "Cấp độ xác minh của bạn",
+      "email": {
+        "title": "Email đã xác minh",
+        "subtitle": "Tài khoản và liên hệ đã được xác nhận"
+      },
+      "phone": {
+        "title": "Số điện thoại đã xác minh",
+        "subtitleDone": "Số điện thoại đã được xác nhận qua SMS",
+        "subtitleTodo": "Xác nhận rằng số điện thoại này là của bạn"
+      },
+      "selfie": {
+        "title": "Selfie đã xác minh",
+        "subtitleDone": "Chúng tôi đã xác nhận bạn xuất hiện trong ảnh của mình",
+        "subtitleTodo": "Xác nhận rằng bạn xuất hiện trong ảnh của mình"
+      },
+      "id": {
+        "title": "Giấy tờ tùy thân",
+        "subtitleDone": "Mức độ tin cậy cao nhất, đã được xác nhận",
+        "subtitleTodo": "Mức độ tin cậy cao nhất"
+      },
+      "verify": "Xác minh",
+      "verifying": "Đang xác minh...",
+      "verified": "Đã xác minh"
+    },
+    "actions": {
+      "safeDate": {
+        "title": "Hẹn hò an toàn",
+        "description": "Chia sẻ địa điểm, giờ hẹn và một người liên hệ tin cậy trước khi gặp mặt.",
+        "action": "Thiết lập buổi hẹn",
+        "comingSoonName": "Tính năng hẹn hò an toàn"
+      },
+      "reportBlock": {
+        "title": "Báo cáo hoặc chặn",
+        "description": "Kiểm soát ai có thể liên hệ với bạn. Các báo cáo đều được bảo mật.",
+        "viewBlocked": "Xem danh sách chặn",
+        "hideList": "Ẩn danh sách"
+      },
+      "safetyTips": {
+        "title": "Mẹo an toàn",
+        "description": "Nhận biết hồ sơ giả và tránh chia sẻ thông tin nhạy cảm.",
+        "readGuide": "Đọc hướng dẫn",
+        "closeGuide": "Đóng hướng dẫn"
+      }
+    },
+    "blocked": {
+      "heading": "Người đã bị chặn",
+      "description": "Họ không thể nhắn tin hay xuất hiện với bạn, và bạn cũng vậy với họ.",
+      "loading": "Đang tải...",
+      "empty": "Bạn chưa chặn ai.",
+      "unblock": "Bỏ chặn",
+      "unblocking": "Đang bỏ chặn...",
+      "howToFootnote": "Để báo cáo hoặc chặn ai đó, hãy mở hồ sơ hoặc cuộc trò chuyện của họ và dùng menu tùy chọn."
+    },
+    "tips": {
+      "heading": "Mẹo an toàn",
+      "items": {
+        "rushing": {
+          "title": "Cẩn thận với sự vội vàng",
+          "body": "Người cứ nhất quyết muốn chuyển sang ứng dụng khác, xin tiền hoặc muốn gặp bạn ngay lập tức thường có lý do khác. Một người thật sự sẽ chấp nhận đi theo nhịp độ của bạn."
+        },
+        "money": {
+          "title": "Đừng bao giờ gửi tiền",
+          "body": "Không cho vay, không phải \"một trường hợp khẩn cấp\", không đầu tư. Đây là chiêu lừa đảo phổ biến nhất trên các ứng dụng hẹn hò, và luôn bắt đầu bằng một câu chuyện nghe rất đáng tin."
+        },
+        "data": {
+          "title": "Bảo vệ thông tin của bạn",
+          "body": "Địa chỉ, nơi làm việc, giấy tờ tùy thân hay mật khẩu của bạn không nên xuất hiện trong đoạn chat. Không ai chính đáng cần những thứ đó để làm quen với bạn."
+        },
+        "photos": {
+          "title": "Kiểm tra kỹ ảnh",
+          "body": "Nếu tất cả ảnh đều trông như chụp chuyên nghiệp hoặc không giống nhau, hãy cẩn thận. Xin một tấm ảnh chụp ngẫu hứng ngay lúc đó sẽ giúp làm rõ nhiều điều."
+        },
+        "firstDate": {
+          "title": "Buổi hẹn đầu tiên, ở nơi công cộng",
+          "body": "Một nơi đông người, phương tiện di chuyển của riêng bạn, và có người biết bạn đang ở đâu và mấy giờ về."
+        }
+      }
+    },
+    "assistance": {
+      "heading": "Chế độ hỗ trợ",
+      "description": "Hãy cho chúng tôi biết chuyện gì đang xảy ra — tin nhắn này sẽ đến thẳng đội ngũ của chúng tôi, không đến người dùng khác.",
+      "empty": "Bạn chưa viết gì cả. Hãy cho chúng tôi biết chuyện gì đã xảy ra.",
+      "placeholder": "Viết điều đang xảy ra...",
+      "send": "Gửi",
+      "sendFailed": {
+        "title": "Không thể gửi",
+        "body": "Vui lòng thử lại."
+      }
+    },
+    "assistanceBanner": {
+      "question": "Bạn đang gặp phải tình huống khó chịu?",
+      "subtext": "Hãy cho chúng tôi biết và chúng tôi sẽ phản hồi trực tiếp.",
+      "request": "Yêu cầu hỗ trợ",
+      "close": "Đóng"
+    },
+    "toasts": {
+      "alreadyVerified": {
+        "title": "Đã được xác minh rồi",
+        "body": "Chúng tôi đã xác nhận email của bạn khi bạn tạo tài khoản."
+      },
+      "comingSoon": {
+        "title": "Sắp ra mắt",
+        "body": "{{what}} vẫn đang được chuẩn bị."
+      },
+      "unblocked": {
+        "title": "Đã bỏ chặn",
+        "body": "Người đó có thể xuất hiện với bạn trở lại."
+      },
+      "unblockFailed": {
+        "title": "Không thể bỏ chặn",
+        "body": "Vui lòng thử lại."
+      },
+      "selfieVerified": "Selfie đã được xác minh",
+      "selfieNotVerified": "Chúng tôi không thể xác minh",
+      "idVerified": "Giấy tờ đã được xác minh",
+      "idNotVerified": "Chúng tôi không thể xác minh",
+      "verifyFailed": {
+        "title": "Không thể xác minh",
+        "body": "Vui lòng thử lại."
+      }
+    }
+  },
+  "cupidoIa": {
+    "back": "Quay lại",
+    "title": "Cupid AI",
+    "matchToAnalyze": "Match cần phân tích",
+    "pendingSuffix": " (Đang chờ)",
+    "howCanIHelp": "Mình có thể giúp gì cho bạn?",
+    "modes": {
+      "flechazo": "Phân tích một tia sét ái tình",
+      "profile": "Cải thiện hồ sơ của tôi",
+      "openers": "Bắt đầu trò chuyện"
+    },
+    "needsMatch": "Bạn cần có một match",
+    "adviceHeading": "Lời khuyên từ Cupid AI",
+    "chooseMode": "Chọn một chế độ bên trái để nhận lời khuyên riêng cho bạn.",
+    "errors": {
+      "needsMatch": "Chế độ này cần bạn đã có một match. Tiếp tục khám phá mọi người ở Khám phá để có được một match.",
+      "unavailable": "Cupid AI hiện không khả dụng. Vui lòng thử lại sau.",
+      "expandFailed": "Không thể mở rộng lời khuyên này."
+    },
+    "thinking": "Cupid đang suy nghĩ...",
+    "expanding": "Đang mở rộng...",
+    "expandTip": "Mở rộng lời khuyên",
+    "useMessage": "Dùng tin nhắn này",
+    "regenerating": "Đang nghĩ ra điều khác...",
+    "tryAnother": "↻ Cho tôi một lựa chọn khác"
+  },
+  "afinidadCupido": {
+    "back": "Quay lại",
+    "title": "Độ hợp Cupid",
+    "questionProgress": "Câu hỏi {{current}}/{{total}}",
+    "calculating": "Đang tính độ hợp của bạn...",
+    "errors": {
+      "calculationFailed": "Không thể tính độ hợp của bạn. Vui lòng thử lại."
+    },
+    "retry": "Thử lại",
+    "questions": {
+      "seekingType": {
+        "question": "Bạn đang tìm điều gì ở Latin Love?",
+        "options": {
+          "seria": "Một mối quan hệ nghiêm túc",
+          "casual": "Làm quen và xem chuyện gì xảy ra",
+          "amistad": "Những tình bạn mới"
+        }
+      },
+      "idealWeekend": {
+        "question": "Cuối tuần lý tưởng của bạn như thế nào?",
+        "options": {
+          "aventura": "Phiêu lưu và thiên nhiên",
+          "cena": "Ăn tối và trò chuyện",
+          "casa": "Ở nhà, xem phim và nghỉ ngơi"
+        }
+      },
+      "partnerValue": {
+        "question": "Bạn coi trọng điều gì nhất ở một người bạn đời?",
+        "options": {
+          "lealtad": "Sự chung thủy",
+          "humor": "Khiếu hài hước",
+          "ambicion": "Tham vọng"
+        }
+      },
+      "wantsKids": {
+        "question": "Bạn có muốn có con không?",
+        "options": {
+          "si": "Có",
+          "no": "Không",
+          "quizas": "Có thể"
+        }
+      }
+    },
+    "results": {
+      "heading": "Chúng tôi đã tìm thấy những người hợp với bạn!",
+      "description": "Dựa trên câu trả lời của bạn, đây là những người mà Cupid nghĩ là hợp với bạn nhất.",
+      "noRecommendations": "Hiện tại chúng tôi chưa có gợi ý nào cho bạn. Hãy thử lại sau.",
+      "noPhoto": "Chưa có ảnh",
+      "featured": "⭐ Nổi bật",
+      "reject": "Từ chối",
+      "like": "Thích",
+      "badge": {
+        "veryHigh": "Độ hợp rất cao",
+        "high": "Độ hợp cao",
+        "medium": "Độ hợp trung bình",
+        "low": "Độ hợp thấp"
+      }
+    },
+    "toasts": {
+      "matched": {
+        "title": "Đó là một match!",
+        "body": "Bạn đã match với {{name}}."
+      },
+      "liked": {
+        "title": "Đã gửi lượt thích",
+        "body": "Bạn đã thích {{name}}."
+      },
+      "likeFailed": {
+        "title": "Không thể gửi lượt thích",
+        "body": "Vui lòng thử lại sau."
+      },
+      "rejectFailed": {
+        "title": "Không thể từ chối",
+        "body": "Vui lòng thử lại sau."
+      }
+    }
+  },
+  "eventsComingSoon": {
+    "eyebrow": "Sắp ra mắt",
+    "title": "Sự kiện",
+    "description": "Chúng tôi đang chuẩn bị các buổi gặp mặt và kế hoạch để bạn có thể quen biết mọi người ngoài đời thực. Rất sớm thôi bạn sẽ có thể xem chúng ở đây.",
+    "backToDiscover": "Quay lại Khám phá"
+  },
+  "upcomingEvent": {
+    "eyebrow": "Sắp diễn ra dành cho bạn"
+  }
+}

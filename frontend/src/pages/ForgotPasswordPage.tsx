@@ -90,15 +90,15 @@ function DecorativePanel() {
 
       <div className="absolute left-8 top-12 w-52 rounded-2xl bg-white p-3 shadow-2xl">
         <p className="text-sm text-gray-800">{t('forgotPassword.decorativeChat.message1')}</p>
-        <p className="mt-1 text-right text-[10px] text-gray-400">10:30 PM</p>
+        <p className="mt-1 text-end text-[10px] text-gray-400">10:30 PM</p>
       </div>
       <div className="absolute right-6 top-40 w-52 rounded-2xl bg-white p-3 shadow-2xl">
         <p className="text-sm text-gray-800">{t('forgotPassword.decorativeChat.message2')}</p>
-        <p className="mt-1 text-right text-[10px] text-gray-400">10:32 PM</p>
+        <p className="mt-1 text-end text-[10px] text-gray-400">10:32 PM</p>
       </div>
       <div className="absolute bottom-16 left-10 w-56 rounded-2xl bg-white p-3 shadow-2xl">
         <p className="text-sm text-gray-800">{t('forgotPassword.decorativeChat.message3')}</p>
-        <p className="mt-1 text-right text-[10px] text-gray-400">10:35 PM</p>
+        <p className="mt-1 text-end text-[10px] text-gray-400">10:35 PM</p>
       </div>
     </div>
   )
@@ -303,7 +303,7 @@ export function ForgotPasswordPage() {
                 </button>
 
                 {devResetCode && (
-                  <div className="rounded-lg border border-dashed border-gray-300 p-3 text-left">
+                  <div className="rounded-lg border border-dashed border-gray-300 p-3 text-start">
                     <p className="text-xs text-gray-400">
                       {t('forgotPassword.reset.devCode.prefix')}{' '}
                       <strong>{devResetCode}</strong>.

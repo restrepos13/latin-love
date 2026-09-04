@@ -1,0 +1,34 @@
+{
+  "title": "کمیونٹی",
+  "you": "آپ",
+  "composer": {
+    "newPost": "نئی پوسٹ",
+    "placeholder": "آپ کیا سوچ رہے ہیں...",
+    "questionLabel": "آپ کا سوال",
+    "questionPlaceholder": "آپ کیا پوچھنا چاہتے ہیں؟",
+    "answerLabel": "آپ کا جواب",
+    "answerPlaceholder": "اپنا جواب شیئر کریں",
+    "cancel": "منسوخ کریں",
+    "publishing": "پوسٹ ہو رہی ہے...",
+    "publish": "پوسٹ کریں"
+  },
+  "loading": "لوڈ ہو رہا ہے...",
+  "emptyState": "ابھی تک کوئی پوسٹ نہیں ہے۔ سب سے پہلے آپ بنیں!",
+  "post": {
+    "moreOptions": "مزید آپشنز",
+    "noOptions": "کوئی آپشن نہیں",
+    "save": "محفوظ کریں"
+  },
+  "actions": {
+    "delete": "ڈیلیٹ کریں"
+  },
+  "comments": {
+    "loading": "کمنٹس لوڈ ہو رہے ہیں...",
+    "empty": "سب سے پہلے کمنٹ کرنے والے آپ بنیں۔",
+    "replyPlaceholder": "ایک جواب لکھیں...",
+    "send": "بھیجیں"
+  },
+  "pagination": {
+    "loadMore": "مزید لوڈ کریں"
+  }
+}

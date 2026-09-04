@@ -1,0 +1,34 @@
+{
+  "title": "المجتمع",
+  "you": "أنت",
+  "composer": {
+    "newPost": "منشور جديد",
+    "placeholder": "بم تفكر...",
+    "questionLabel": "سؤالك",
+    "questionPlaceholder": "ماذا تريد أن تسأل؟",
+    "answerLabel": "إجابتك",
+    "answerPlaceholder": "شارك إجابتك الخاصة",
+    "cancel": "إلغاء",
+    "publishing": "جارٍ النشر...",
+    "publish": "نشر"
+  },
+  "loading": "جارٍ التحميل...",
+  "emptyState": "لا توجد منشورات بعد. كن أول من ينشر!",
+  "post": {
+    "moreOptions": "المزيد من الخيارات",
+    "noOptions": "لا توجد خيارات",
+    "save": "حفظ"
+  },
+  "actions": {
+    "delete": "حذف"
+  },
+  "comments": {
+    "loading": "جارٍ تحميل التعليقات...",
+    "empty": "كن أول من يعلّق.",
+    "replyPlaceholder": "اكتب رداً...",
+    "send": "إرسال"
+  },
+  "pagination": {
+    "loadMore": "تحميل المزيد"
+  }
+}

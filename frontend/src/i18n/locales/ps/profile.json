@@ -1,0 +1,74 @@
+{
+  "loading": "پروفایل بار کیږي...",
+  "back": "بېرته",
+  "genders": {
+    "female": "ښځه",
+    "male": "سړی",
+    "trans": "ټرانس",
+    "other": "بل"
+  },
+  "orientations": {
+    "heterosexual": "هیټروسیکشوال",
+    "homosexual": "همجنسګرا",
+    "bisexual": "بایسیکشوال",
+    "other": "بل"
+  },
+  "completeness": {
+    "onePhotoMore": "د ۱۰۰٪ ته رسیدو لپاره یو نور عکس اضافه کړئ.",
+    "morePhotos": "د ۱۰۰٪ ته رسیدو لپاره {{count}} نور عکسونه اضافه کړئ.",
+    "bio": "د ۱۰۰٪ ته رسیدو لپاره د ځان په اړه یو څه ولیکئ.",
+    "interests": "د ۱۰۰٪ ته رسیدو لپاره خپل خوښونه اضافه کړئ.",
+    "language": "د ۱۰۰٪ ته رسیدو لپاره موږ ته خپله اصلي ژبه ووایاست.",
+    "intentions": "د ۱۰۰٪ ته رسیدو لپاره موږ ته ووایاست تاسو څه لټوئ.",
+    "city": "د ۱۰۰٪ ته رسیدو لپاره خپل ښار اضافه کړئ."
+  },
+  "errors": {
+    "loadFailed": "ستاسو پروفایل بار نه شو.",
+    "geolocationUnsupported": "ستاسو براوزر جیو-لوکیشن نه ملاتړ کوي.",
+    "locationFailed": "ستاسو موقعیت ترلاسه نه شو (تاسو کولی شئ پرته ترې دوام ورکړئ).",
+    "photoUploadFailed": "عکس پورته نه شو کیدی.",
+    "photoDeleteFailed": "عکس ړنګ نه شو کیدی.",
+    "ageRange": "لږترلږه عمر د اعظمي عمر څخه زیات نه شي کیدی.",
+    "saveFailed": "ستاسو پروفایل خوندي نه شو."
+  },
+  "edit": {
+    "title": "پروفایل سمول",
+    "photosLabel": "عکسونه",
+    "addPhotoButton": "+ عکس",
+    "nameLabel": "نوم",
+    "birthdateLabel": "د زیږیدو نېټه",
+    "genderLabel": "جنس",
+    "orientationLabel": "جنسي رجحان (اختیاري)",
+    "orientationPreferNotToSay": "غواړم ونه وایم",
+    "bioLabel": "بیانیه",
+    "interestsLabel": "ستاسو خوښونه",
+    "preferredGendersLabel": "زما علاقه ده",
+    "intentionsLabel": "تاسو څه لټوئ",
+    "primaryLanguageLabel": "اصلي ژبه",
+    "primaryLanguageUnspecified": "ندی مشخص شوی",
+    "otherLanguagesLabel": "نورې ژبې",
+    "minAgeLabel": "لږ عمر",
+    "maxAgeLabel": "ډېر عمر",
+    "distanceLabel": "واټن (کیلومتر)",
+    "locationReady": "موقعیت چمتو دی ✓",
+    "updateLocation": "زما موقعیت تازه کړئ",
+    "saving": "خوندي کیږي...",
+    "save": "بدلونونه خوندي کړئ"
+  },
+  "view": {
+    "title": "پروفایل",
+    "savedNotice": "پروفایل خوندي شو.",
+    "previousPhoto": "پخوانی عکس",
+    "nextPhoto": "راتلونکی عکس",
+    "editProfile": "پروفایل سمول",
+    "ageSuffix": " – {{age}} کلن",
+    "completePercent": "{{percent}}٪ بشپړ",
+    "photosCount": "عکسونه · {{count}} د {{total}} څخه",
+    "deletePhoto": "عکس ړنګ کړئ",
+    "addPhoto": "عکس اضافه کړئ",
+    "aboutMe": "زما په اړه",
+    "myInterests": "زما علاقې",
+    "languages": "ژبې",
+    "whatTheyWant": "دوی څه لټوي"
+  }
+}

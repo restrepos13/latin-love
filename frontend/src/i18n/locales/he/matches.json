@@ -1,0 +1,56 @@
+{
+  "title": "הודעות",
+  "pendingBadge": "ממתין",
+  "list": {
+    "loading": "טוען...",
+    "empty": "עדיין אין לכם התאמות. המשיכו לחפש!"
+  },
+  "emptyState": {
+    "title": "בחרו שיחה",
+    "subtitle": "בחרו התאמה מהרשימה כדי לראות כאן את ההודעות."
+  },
+  "conversationGone": "השיחה הזו כבר לא זמינה.",
+  "header": {
+    "back": "חזרה להודעות",
+    "viewProfile": "צפייה בפרופיל של {{name}}",
+    "moreOptions": "אפשרויות נוספות",
+    "report": "דיווח",
+    "block": "חסימה",
+    "confirmBlock": "לחסום את {{name}}? לא תוכלו לראות זה את זה יותר."
+  },
+  "autoTranslateBanner": {
+    "prefix": "התרגום האוטומטי כבוי.",
+    "linkText": "הפעילו אותו בהגדרות שפה ותרגום",
+    "suffix": "כדי לקרוא את ההודעות בשפה שלכם."
+  },
+  "chat": {
+    "reconnecting": "מתחברים מחדש...",
+    "loadingOlder": "טוען...",
+    "loadOlderMessages": "טעינת הודעות קודמות",
+    "viewTranslation": "הצגת התרגום",
+    "viewOriginal": "הצגת המקור",
+    "historyLoadError": "לא הצלחנו לטעון את ההודעות הקודמות.",
+    "retry": "ניסיון חוזר",
+    "typing": "מקליד/ה...",
+    "inputPlaceholder": "כתבו הודעה...",
+    "sending": "שולחים...",
+    "send": "שליחה",
+    "errors": {
+      "sendTimeout": "לא הצלחנו לאשר את השליחה — בדקו את החיבור שלכם. ההודעה עדיין נמצאת בתיבת הטקסט.",
+      "bannedContent": "אסור לשתף מספרי טלפון או אפליקציות הודעות אחרות.",
+      "tooLong": "ההודעה הזו ארוכה מדי.",
+      "rateLimited": "אתם שולחים הודעות מהר מדי — המתינו כמה שניות.",
+      "generic": "לא הצלחנו לשלוח את ההודעה."
+    }
+  },
+  "report": {
+    "submittedTitle": "הדיווח נשלח",
+    "submittedMessage": "תודה, מנחה יבדוק את זה.",
+    "close": "סגירה",
+    "title": "דיווח על {{name}}",
+    "placeholder": "ספרו לנו מה קרה...",
+    "cancel": "ביטול",
+    "submitting": "שולחים...",
+    "submit": "דיווח"
+  }
+}

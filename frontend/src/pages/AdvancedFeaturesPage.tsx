@@ -109,7 +109,7 @@ export function AdvancedFeaturesPage() {
               key={feature.key}
               type="button"
               onClick={() => handleFeatureClick(feature)}
-              className="flex items-center gap-4 rounded-2xl bg-white p-5 text-left shadow-sm transition hover:shadow-md"
+              className="flex items-center gap-4 rounded-2xl bg-white p-5 text-start shadow-sm transition hover:shadow-md"
             >
               <span
                 className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-xl font-bold text-white ${feature.iconBg}`}

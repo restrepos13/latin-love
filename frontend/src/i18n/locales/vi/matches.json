@@ -1,0 +1,56 @@
+{
+  "title": "Tin nhắn",
+  "pendingBadge": "Đang chờ",
+  "list": {
+    "loading": "Đang tải...",
+    "empty": "Bạn chưa có match nào. Cứ tiếp tục khám phá nhé!"
+  },
+  "emptyState": {
+    "title": "Chọn một cuộc trò chuyện",
+    "subtitle": "Chọn một match từ danh sách để xem tin nhắn ở đây."
+  },
+  "conversationGone": "Cuộc trò chuyện này không còn khả dụng nữa.",
+  "header": {
+    "back": "Quay lại tin nhắn",
+    "viewProfile": "Xem hồ sơ của {{name}}",
+    "moreOptions": "Thêm tùy chọn",
+    "report": "Báo cáo",
+    "block": "Chặn",
+    "confirmBlock": "Chặn {{name}}? Cả hai sẽ không thể thấy nhau nữa."
+  },
+  "autoTranslateBanner": {
+    "prefix": "Dịch tự động đang tắt.",
+    "linkText": "Bật trong Ngôn ngữ và dịch thuật",
+    "suffix": "để đọc tin nhắn bằng ngôn ngữ của bạn."
+  },
+  "chat": {
+    "reconnecting": "Đang kết nối lại...",
+    "loadingOlder": "Đang tải...",
+    "loadOlderMessages": "Tải tin nhắn cũ hơn",
+    "viewTranslation": "Xem bản dịch",
+    "viewOriginal": "Xem bản gốc",
+    "historyLoadError": "Chúng tôi không thể tải các tin nhắn trước đó.",
+    "retry": "Thử lại",
+    "typing": "Đang nhập...",
+    "inputPlaceholder": "Nhập tin nhắn...",
+    "sending": "Đang gửi...",
+    "send": "Gửi",
+    "errors": {
+      "sendTimeout": "Không thể xác nhận đã gửi — kiểm tra kết nối của bạn. Tin nhắn vẫn còn trong ô nhập.",
+      "bannedContent": "Không được chia sẻ số điện thoại hay các ứng dụng nhắn tin khác.",
+      "tooLong": "Tin nhắn đó quá dài.",
+      "rateLimited": "Bạn đang gửi tin nhắn quá nhanh — hãy đợi vài giây.",
+      "generic": "Không thể gửi tin nhắn."
+    }
+  },
+  "report": {
+    "submittedTitle": "Đã gửi báo cáo",
+    "submittedMessage": "Cảm ơn bạn, một quản trị viên sẽ xem xét.",
+    "close": "Đóng",
+    "title": "Báo cáo {{name}}",
+    "placeholder": "Cho chúng tôi biết chuyện gì đã xảy ra...",
+    "cancel": "Hủy",
+    "submitting": "Đang gửi...",
+    "submit": "Báo cáo"
+  }
+}

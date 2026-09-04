@@ -1,0 +1,57 @@
+{
+  "page": {
+    "title": "Notifikasi",
+    "markAllRead": "Tandai semua sudah dibaca",
+    "loading": "Memuat...",
+    "empty": "Kamu belum punya notifikasi.",
+    "seeMore": "Lihat lainnya"
+  },
+  "types": {
+    "like": {
+      "header": "Like Baru",
+      "tagline": "Seseorang tertarik padamu",
+      "body": "{{name}} menyukaimu.",
+      "bodyGeneric": "Seseorang menyukaimu."
+    },
+    "match": {
+      "header": "Kamu Dapat Match!",
+      "tagline": "Ini match!",
+      "body": "Kamu match dengan {{name}}."
+    },
+    "pendingMatch": {
+      "header": "Match Tertunda",
+      "tagline": "Match-mu sedang menunggu",
+      "body": "{{name}} juga ingin bertemu denganmu. Ambil langkah pertama!",
+      "fallbackName": "Match-mu"
+    },
+    "recommendation": {
+      "header": "Rekomendasi Baru",
+      "tagline": "Kalian punya banyak kesamaan",
+      "body": "Kamu dan {{name}} memiliki {{count}} kesamaan minat. Bisa jadi pembuka obrolan yang seru."
+    },
+    "message": {
+      "header": "Pesan Baru",
+      "tagline": "Seseorang mengirimimu pesan"
+    },
+    "messageRequest": {
+      "header": "Ingin Kenalan Denganmu",
+      "tagline": "Seseorang mengirim pesan duluan"
+    },
+    "missedLike": {
+      "header": "Match Terlewat",
+      "tagline": "Kamu disukai orang yang kamu tolak",
+      "body": "{{name}} sudah menyukaimu sebelum kamu menolaknya.",
+      "bodyGeneric": "Seseorang yang kamu tolak ternyata sudah menyukaimu.",
+      "npcBody": "Kamu menolak {{name}}, tapi dia sebenarnya sudah tertarik padamu.",
+      "npcBodyGeneric": "Kamu menolak seseorang yang sebenarnya sudah tertarik padamu."
+    }
+  },
+  "actions": {
+    "viewProfile": "Lihat Profil",
+    "sendMessage": "Kirim Pesan",
+    "reply": "Balas",
+    "returnLike": "Balas Like",
+    "sending": "Mengirim...",
+    "likedBack": "Like Dibalas ✓"
+  }
+}

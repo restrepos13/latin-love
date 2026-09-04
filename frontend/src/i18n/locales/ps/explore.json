@@ -1,0 +1,46 @@
+{
+  "title": "پلټنه",
+  "hero": {
+    "eyebrow": "ستاسو د اړیکو نړۍ",
+    "title": "هغه کس ومومئ چې تاسو یې لټوئ،",
+    "titleHighlight": "د هغې دلیل لپاره چې نن مهم دی.",
+    "subtitle": "یوه واحده ټولنه چې عاشق شئ، ملګري ومومئ، پلانونه شریک کړئ یا فرصتونه رامنځته کړئ."
+  },
+  "categories": {
+    "heading": "✨ نن تاسو د کوم ډول اړیکې په لټه کې یاست؟",
+    "options": {
+      "RELATIONSHIP": { "title": "مینه", "description": "ملاقاتونه او اړیکې له نیت سره" },
+      "CASUAL": { "title": "دوستي", "description": "خلک د خبرو اترو او شریکولو لپاره" },
+      "NEW_EXPERIENCES": { "title": "پلانونه", "description": "فعالیتونه، سفرونه او پیښې" },
+      "INTERCULTURAL": { "title": "سوداګري", "description": "مسلکي اړیکې او پروژې" }
+    }
+  },
+  "results": {
+    "heading": "خلک د {{category}} لپاره",
+    "loading": "بار کیږي...",
+    "empty": "تر اوسه په دې کټګورۍ کې هیڅوک نشته.",
+    "loadMore": "نور بار کړئ",
+    "loadMoreLoading": "بار کیږي..."
+  },
+  "profileDetail": {
+    "back": "بېرته",
+    "title": "د پروفایل تفصیل",
+    "moreOptions": "نور انتخابونه",
+    "report": "راپور ورکړئ",
+    "block": "بلاک کړئ",
+    "blockConfirm": "{{name}} بلاک کړم؟ دوی به بیا یو بل نه شي لیدلی.",
+    "loading": "پروفایل بار کیږي...",
+    "loadError": "دا پروفایل بار نه شو.",
+    "about": "زما په اړه",
+    "languages": "ژبې",
+    "lookingFor": "څه لټوي",
+    "pass": "پرېږده",
+    "like": "لایک"
+  },
+  "profileCard": {
+    "noPhoto": "هیڅ عکس نشته",
+    "previousPhoto": "پخوانی عکس",
+    "nextPhoto": "راتلونکی عکس",
+    "affinity": "{{label}} همغږي ❤️"
+  }
+}

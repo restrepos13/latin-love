@@ -1,0 +1,46 @@
+{
+  "title": "گەڕان",
+  "hero": {
+    "eyebrow": "جیهانی پەیوەندییەکانت",
+    "title": "ئەو کەسە بدۆزەرەوە کە بەدوایدا دەگەڕێیت،",
+    "titleHighlight": "بەو هۆیەی کە ئەمڕۆ گرنگە.",
+    "subtitle": "کۆمەڵگایەکی تاک بۆ خۆشەویستی، دۆستایەتی، هاوبەشکردنی پلان یان دروستکردنی هەلی نوێ."
+  },
+  "categories": {
+    "heading": "✨ ئەمڕۆ بەدوای چ جۆرە پەیوەندییەک دەگەڕێیت؟",
+    "options": {
+      "RELATIONSHIP": { "title": "خۆشەویستی", "description": "چاوپێکەوتن و پەیوەندی بە مەبەستەوە" },
+      "CASUAL": { "title": "دۆستایەتی", "description": "کەسان بۆ گفتوگۆ و هاوبەشکردن" },
+      "NEW_EXPERIENCES": { "title": "پلانەکان", "description": "چالاکی، گەشت و ڕووداو" },
+      "INTERCULTURAL": { "title": "بازرگانی", "description": "پەیوەندی و پڕۆژەی پیشەیی" }
+    }
+  },
+  "results": {
+    "heading": "کەسان بۆ {{category}}",
+    "loading": "بارکردن...",
+    "empty": "هێشتا کەس لەم بەشەدا نییە.",
+    "loadMore": "زیاتر باربکە",
+    "loadMoreLoading": "بارکردن..."
+  },
+  "profileDetail": {
+    "back": "گەڕانەوە",
+    "title": "وردەکاری پرۆفایل",
+    "moreOptions": "هەڵبژاردنی زیاتر",
+    "report": "ڕاپۆرت بکە",
+    "block": "بلۆک بکە",
+    "blockConfirm": "{{name}} بلۆک بکەیت؟ ئیتر ناتوانن یەکتر ببینن.",
+    "loading": "پرۆفایل باردەکرێت...",
+    "loadError": "نەتوانرا ئەم پرۆفایلە باربکرێت.",
+    "about": "دەربارەی من",
+    "languages": "زمانەکان",
+    "lookingFor": "بەدوای چی دەگەڕێت",
+    "pass": "Pass",
+    "like": "Like"
+  },
+  "profileCard": {
+    "noPhoto": "بێ وێنە",
+    "previousPhoto": "وێنەی پێشوو",
+    "nextPhoto": "وێنەی دواتر",
+    "affinity": "لێکچوونی {{label}} ❤️"
+  }
+}

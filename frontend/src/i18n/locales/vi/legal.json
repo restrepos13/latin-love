@@ -1,0 +1,55 @@
+{
+  "common": {
+    "backToHome": "Về trang chủ",
+    "lastUpdated": "Cập nhật lần cuối: {{date}}"
+  },
+  "terms": {
+    "title": "Điều khoản và Điều kiện"
+  },
+  "termsModal": {
+    "acceptCheckbox": "Tôi đã đọc và đồng ý với Điều khoản và Điều kiện.",
+    "scrollPrompt": "Cuộn xuống cuối trang để tiếp tục",
+    "continue": "Tiếp tục",
+    "saving": "Đang lưu...",
+    "errors": {
+      "saveFailed": "Không thể lưu sự đồng ý của bạn. Kiểm tra kết nối mạng và thử lại."
+    }
+  },
+  "cookies": {
+    "title": "Chính sách Cookie",
+    "intro": "Latin-love.com chỉ sử dụng một cookie duy nhất, hoàn toàn cần thiết để ứng dụng hoạt động. Chúng tôi không sử dụng cookie phân tích, quảng cáo hay theo dõi của bên thứ ba.",
+    "table": {
+      "cookieHeader": "Cookie",
+      "purposeHeader": "Dùng để làm gì",
+      "durationHeader": "Thời hạn",
+      "refreshTokenPurpose": "Giữ cho phiên đăng nhập của bạn không bị đăng xuất mà không cần nhập lại mật khẩu.",
+      "refreshTokenDuration": "7 ngày (1 ngày đối với tài khoản nội bộ)"
+    },
+    "footer": "Cookie này chỉ máy chủ mới đọc được (không có script nào trên trình duyệt của bạn có thể đọc nó) và chỉ được truyền giữa trình duyệt của bạn và máy chủ của chúng tôi — không bao giờ được chia sẻ với bên thứ ba. Vì hoàn toàn cần thiết cho hoạt động của dịch vụ, cookie này không thể tắt nếu không đăng xuất."
+  },
+  "privacy": {
+    "title": "Chính sách Quyền riêng tư",
+    "intro": "Chúng tôi đang hoàn thiện Chính sách Quyền riêng tư của mình cùng với tư vấn pháp lý trước khi công bố. Chúng tôi muốn chính sách này nói rõ chính xác dữ liệu nào chúng tôi xử lý và dựa trên cơ sở pháp lý nào, thay vì đăng một bản tạm thời rồi sau đó phải sửa lại.",
+    "meanwhile": {
+      "title": "Trong lúc chờ đợi",
+      "deleteAccount": {
+        "before": "Bạn có thể xóa tài khoản và toàn bộ dữ liệu của mình bất cứ lúc nào, từ",
+        "linkText": "Cài đặt",
+        "after": ". Việc xóa diễn ra ngay lập tức và không thể hoàn tác."
+      },
+      "contact": {
+        "before": "Để hỏi, chỉnh sửa hoặc xuất dữ liệu của bạn, hãy viết cho chúng tôi tại"
+      },
+      "termsLink": {
+        "before": "Các",
+        "linkText": "Điều khoản và Điều kiện",
+        "after": "đã mô tả các quy định sử dụng dịch vụ."
+      }
+    }
+  },
+  "cookieBanner": {
+    "message": "Chúng tôi sử dụng một cookie thiết yếu để giữ phiên đăng nhập của bạn. Chúng tôi không sử dụng cookie theo dõi hay quảng cáo.",
+    "linkText": "Chính sách Cookie",
+    "dismiss": "Đã hiểu"
+  }
+}

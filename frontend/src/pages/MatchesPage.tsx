@@ -69,7 +69,7 @@ function ConversationPane({
           className="text-gray-400 lg:hidden"
           aria-label={t('header.back')}
         >
-          ←
+          <span className="inline-block rtl:rotate-180">←</span>
         </button>
 
         <Link to={`/discover/${match.otherUser.id}`} className="relative shrink-0" aria-label={t('header.viewProfile', { name: match.otherUser.name })}>
@@ -124,7 +124,7 @@ function ConversationPane({
                   setIsMenuOpen(false)
                   setIsReportOpen(true)
                 }}
-                className="block w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50"
+                className="block w-full px-4 py-2 text-start text-sm text-gray-700 hover:bg-gray-50"
               >
                 {t('header.report')}
               </button>
@@ -134,7 +134,7 @@ function ConversationPane({
                   setIsMenuOpen(false)
                   handleBlock()
                 }}
-                className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-50"
+                className="block w-full px-4 py-2 text-start text-sm text-red-600 hover:bg-gray-50"
               >
                 {t('header.block')}
               </button>

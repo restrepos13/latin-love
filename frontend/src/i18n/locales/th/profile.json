@@ -1,0 +1,74 @@
+{
+  "loading": "กำลังโหลดโปรไฟล์...",
+  "back": "ย้อนกลับ",
+  "genders": {
+    "female": "ผู้หญิง",
+    "male": "ผู้ชาย",
+    "trans": "ทรานส์",
+    "other": "อื่น ๆ"
+  },
+  "orientations": {
+    "heterosexual": "รักต่างเพศ",
+    "homosexual": "รักเพศเดียวกัน",
+    "bisexual": "รักสองเพศ",
+    "other": "อื่น ๆ"
+  },
+  "completeness": {
+    "onePhotoMore": "เพิ่มรูปอีก 1 รูปเพื่อให้ครบ 100%",
+    "morePhotos": "เพิ่มรูปอีก {{count}} รูปเพื่อให้ครบ 100%",
+    "bio": "เขียนอะไรเกี่ยวกับตัวคุณเพื่อให้ครบ 100%",
+    "interests": "เพิ่มความชอบของคุณเพื่อให้ครบ 100%",
+    "language": "บอกภาษาหลักของคุณเพื่อให้ครบ 100%",
+    "intentions": "บอกเราว่าคุณกำลังมองหาอะไรเพื่อให้ครบ 100%",
+    "city": "เพิ่มเมืองของคุณเพื่อให้ครบ 100%"
+  },
+  "errors": {
+    "loadFailed": "โหลดโปรไฟล์ของคุณไม่สำเร็จ",
+    "geolocationUnsupported": "เบราว์เซอร์ของคุณไม่รองรับการระบุตำแหน่ง",
+    "locationFailed": "ไม่สามารถรับตำแหน่งของคุณได้ (คุณสามารถดำเนินการต่อโดยไม่ระบุตำแหน่งได้)",
+    "photoUploadFailed": "อัปโหลดรูปไม่สำเร็จ",
+    "photoDeleteFailed": "ลบรูปไม่สำเร็จ",
+    "ageRange": "อายุขั้นต่ำต้องไม่มากกว่าอายุสูงสุด",
+    "saveFailed": "บันทึกโปรไฟล์ของคุณไม่สำเร็จ"
+  },
+  "edit": {
+    "title": "แก้ไขโปรไฟล์",
+    "photosLabel": "รูปภาพ",
+    "addPhotoButton": "+ เพิ่มรูป",
+    "nameLabel": "ชื่อ",
+    "birthdateLabel": "วันเกิด",
+    "genderLabel": "เพศ",
+    "orientationLabel": "รสนิยมทางเพศ (ไม่บังคับ)",
+    "orientationPreferNotToSay": "ไม่ขอระบุ",
+    "bioLabel": "เกี่ยวกับฉัน",
+    "interestsLabel": "ความชอบของคุณ",
+    "preferredGendersLabel": "ฉันสนใจ",
+    "intentionsLabel": "กำลังมองหาอะไร",
+    "primaryLanguageLabel": "ภาษาหลัก",
+    "primaryLanguageUnspecified": "ไม่ระบุ",
+    "otherLanguagesLabel": "ภาษาอื่น ๆ",
+    "minAgeLabel": "อายุขั้นต่ำ",
+    "maxAgeLabel": "อายุสูงสุด",
+    "distanceLabel": "ระยะทาง (กม.)",
+    "locationReady": "พร้อมตำแหน่งแล้ว ✓",
+    "updateLocation": "อัปเดตตำแหน่งของฉัน",
+    "saving": "กำลังบันทึก...",
+    "save": "บันทึกการเปลี่ยนแปลง"
+  },
+  "view": {
+    "title": "โปรไฟล์",
+    "savedNotice": "บันทึกโปรไฟล์แล้ว",
+    "previousPhoto": "รูปก่อนหน้า",
+    "nextPhoto": "รูปถัดไป",
+    "editProfile": "แก้ไขโปรไฟล์",
+    "ageSuffix": " – อายุ {{age}} ปี",
+    "completePercent": "ครบ {{percent}}%",
+    "photosCount": "รูปภาพ · {{count}} จาก {{total}}",
+    "deletePhoto": "ลบรูป",
+    "addPhoto": "เพิ่มรูป",
+    "aboutMe": "เกี่ยวกับฉัน",
+    "myInterests": "ความสนใจของฉัน",
+    "languages": "ภาษา",
+    "whatTheyWant": "กำลังมองหาอะไร"
+  }
+}

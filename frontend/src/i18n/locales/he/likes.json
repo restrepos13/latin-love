@@ -1,0 +1,30 @@
+{
+  "title": "לייקים",
+  "tabs": {
+    "received": {
+      "button": "קיבלת לייק",
+      "heading": "❤️ אנשים שמעוניינים בך",
+      "countSuffix": "אנשים נתנו לך לייק"
+    },
+    "sent": {
+      "button": "הלייקים שלך",
+      "heading": "❤️ אנשים שמעניינים אותך",
+      "countSuffix": "אנשים מצאו חן בעיניך"
+    },
+    "archived": {
+      "button": "בארכיון",
+      "heading": "📁 ללא הדדיות",
+      "countSuffix": "לייקים שלא היו הדדיים"
+    }
+  },
+  "filterPlaceholder": "סינון לפי התאמה",
+  "loading": "טוען...",
+  "empty": "עדיין אין כאן אף אחד.",
+  "notMatched": "לא היה הדדי",
+  "cardCaption": "הקישו על התמונה כדי לראות את הפרופיל המלא",
+  "actions": {
+    "pass": "Pass",
+    "like": "Like"
+  },
+  "loadMore": "טעינת עוד"
+}

@@ -1,0 +1,34 @@
+{
+  "title": "انجمن",
+  "you": "تو",
+  "composer": {
+    "newPost": "پست تازه",
+    "placeholder": "به چه فکر می‌کنی...",
+    "questionLabel": "سؤال تو",
+    "questionPlaceholder": "می‌خواهی چه چیزی بپرسی؟",
+    "answerLabel": "پاسخ تو",
+    "answerPlaceholder": "پاسخ خودت را به اشتراک بگذار",
+    "cancel": "لغو",
+    "publishing": "در حال انتشار...",
+    "publish": "انتشار"
+  },
+  "loading": "در حال بارگذاری...",
+  "emptyState": "هنوز پستی نیست. اولین نفر باش!",
+  "post": {
+    "moreOptions": "گزینه‌های بیشتر",
+    "noOptions": "بدون گزینه",
+    "save": "ذخیره"
+  },
+  "actions": {
+    "delete": "حذف"
+  },
+  "comments": {
+    "loading": "در حال بارگذاری نظرات...",
+    "empty": "اولین نفری باش که نظر می‌دهد.",
+    "replyPlaceholder": "یک پاسخ بنویس...",
+    "send": "ارسال"
+  },
+  "pagination": {
+    "loadMore": "بیشتر بارگذاری کن"
+  }
+}

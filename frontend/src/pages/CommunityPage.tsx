@@ -303,7 +303,7 @@ export function CommunityPage() {
                             <button
                               type="button"
                               onClick={() => deleteQuestion(item.id)}
-                              className="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-50"
+                              className="block w-full px-4 py-2 text-start text-sm text-red-600 hover:bg-gray-50"
                             >
                               {t('actions.delete')}
                             </button>

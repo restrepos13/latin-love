@@ -184,7 +184,7 @@ export function AfinidadCupidoPage() {
             aria-label={t('afinidadCupido.back')}
             className="flex h-9 w-9 items-center justify-center rounded-full border border-gray-300 text-gray-700 hover:bg-gray-50"
           >
-            ←
+            <span className="inline-block rtl:rotate-180">←</span>
           </Link>
           <h1 className="text-3xl font-extrabold text-gray-900">{t('afinidadCupido.title')}</h1>
         </div>
@@ -210,7 +210,7 @@ export function AfinidadCupidoPage() {
                   type="button"
                   disabled={phase === 'loading'}
                   onClick={() => handleSelect(option.value)}
-                  className="w-full rounded-xl border border-gray-200 px-5 py-3 text-left text-sm font-semibold text-gray-700 transition hover:border-brand-500 hover:bg-brand-50 disabled:opacity-50"
+                  className="w-full rounded-xl border border-gray-200 px-5 py-3 text-start text-sm font-semibold text-gray-700 transition hover:border-brand-500 hover:bg-brand-50 disabled:opacity-50"
                 >
                   {t(option.labelKey)}
                 </button>

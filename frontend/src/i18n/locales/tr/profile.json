@@ -1,0 +1,74 @@
+{
+  "loading": "Profil yükleniyor...",
+  "back": "Geri",
+  "genders": {
+    "female": "Kadın",
+    "male": "Erkek",
+    "trans": "Trans",
+    "other": "Diğer"
+  },
+  "orientations": {
+    "heterosexual": "Heteroseksüel",
+    "homosexual": "Homoseksüel",
+    "bisexual": "Biseksüel",
+    "other": "Diğer"
+  },
+  "completeness": {
+    "onePhotoMore": "%100'e ulaşmak için bir fotoğraf daha ekle.",
+    "morePhotos": "%100'e ulaşmak için {{count}} fotoğraf daha ekle.",
+    "bio": "%100'e ulaşmak için kendinle ilgili bir şeyler yaz.",
+    "interests": "%100'e ulaşmak için zevklerini ekle.",
+    "language": "%100'e ulaşmak için ana dilini söyle.",
+    "intentions": "%100'e ulaşmak için ne aradığını söyle.",
+    "city": "%100'e ulaşmak için şehrini ekle."
+  },
+  "errors": {
+    "loadFailed": "Profilin yüklenemedi.",
+    "geolocationUnsupported": "Tarayıcın konum belirlemeyi desteklemiyor.",
+    "locationFailed": "Konumun alınamadı (onsuz devam edebilirsin).",
+    "photoUploadFailed": "Fotoğraf yüklenemedi.",
+    "photoDeleteFailed": "Fotoğraf silinemedi.",
+    "ageRange": "Minimum yaş, maksimum yaştan büyük olamaz.",
+    "saveFailed": "Profilin kaydedilemedi."
+  },
+  "edit": {
+    "title": "Profili düzenle",
+    "photosLabel": "Fotoğraflar",
+    "addPhotoButton": "+ Fotoğraf",
+    "nameLabel": "Ad",
+    "birthdateLabel": "Doğum tarihi",
+    "genderLabel": "Cinsiyet",
+    "orientationLabel": "Cinsel yönelim (isteğe bağlı)",
+    "orientationPreferNotToSay": "Belirtmek istemiyorum",
+    "bioLabel": "Biyografi",
+    "interestsLabel": "Zevklerin",
+    "preferredGendersLabel": "İlgimi çekenler",
+    "intentionsLabel": "Ne arıyorsun",
+    "primaryLanguageLabel": "Ana dil",
+    "primaryLanguageUnspecified": "Belirtilmedi",
+    "otherLanguagesLabel": "Diğer diller",
+    "minAgeLabel": "Min. yaş",
+    "maxAgeLabel": "Maks. yaş",
+    "distanceLabel": "Mesafe (km)",
+    "locationReady": "Konum hazır ✓",
+    "updateLocation": "Konumumu güncelle",
+    "saving": "Kaydediliyor...",
+    "save": "Değişiklikleri kaydet"
+  },
+  "view": {
+    "title": "Profil",
+    "savedNotice": "Profil kaydedildi.",
+    "previousPhoto": "Önceki fotoğraf",
+    "nextPhoto": "Sonraki fotoğraf",
+    "editProfile": "Profili Düzenle",
+    "ageSuffix": " – {{age}} yaşında",
+    "completePercent": "%{{percent}} tamamlandı",
+    "photosCount": "Fotoğraflar · {{total}} üzerinden {{count}}",
+    "deletePhoto": "Fotoğrafı sil",
+    "addPhoto": "Fotoğraf ekle",
+    "aboutMe": "Hakkımda",
+    "myInterests": "İlgi alanlarım",
+    "languages": "Diller",
+    "whatTheyWant": "Ne arıyor"
+  }
+}

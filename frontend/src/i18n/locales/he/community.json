@@ -1,0 +1,34 @@
+{
+  "title": "קהילה",
+  "you": "את/ה",
+  "composer": {
+    "newPost": "פוסט חדש",
+    "placeholder": "על מה אתם חושבים...",
+    "questionLabel": "השאלה שלך",
+    "questionPlaceholder": "מה תרצו לשאול?",
+    "answerLabel": "התשובה שלך",
+    "answerPlaceholder": "שתפו את התשובה שלכם",
+    "cancel": "ביטול",
+    "publishing": "מפרסמים...",
+    "publish": "פרסום"
+  },
+  "loading": "טוען...",
+  "emptyState": "עדיין אין פוסטים. היו הראשונים!",
+  "post": {
+    "moreOptions": "אפשרויות נוספות",
+    "noOptions": "אין אפשרויות",
+    "save": "שמירה"
+  },
+  "actions": {
+    "delete": "מחיקה"
+  },
+  "comments": {
+    "loading": "טוען תגובות...",
+    "empty": "היו הראשונים להגיב.",
+    "replyPlaceholder": "כתבו תגובה...",
+    "send": "שליחה"
+  },
+  "pagination": {
+    "loadMore": "טעינת עוד"
+  }
+}

@@ -48,15 +48,13 @@ export async function notifyMatchActivated(match: MatchLike): Promise<void> {
   void createNotification({
     userId: match.userAId,
     type: "MATCH",
-    title: "¡Nuevo match!",
-    body: `Hiciste match con ${payloadForA.otherUser.name ?? "alguien"}.`,
+    template: { key: "match", params: { name: payloadForA.otherUser.name ?? "Alguien" } },
     linkPath: `/matches/${match.id}`,
   });
   void createNotification({
     userId: match.userBId,
     type: "MATCH",
-    title: "¡Nuevo match!",
-    body: `Hiciste match con ${payloadForB.otherUser.name ?? "alguien"}.`,
+    template: { key: "match", params: { name: payloadForB.otherUser.name ?? "Alguien" } },
     linkPath: `/matches/${match.id}`,
   });
 }

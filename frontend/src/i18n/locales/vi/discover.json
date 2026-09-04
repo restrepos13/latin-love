@@ -1,0 +1,76 @@
+{
+  "page": {
+    "title": "Khám phá",
+    "filters": "⚙️ Bộ lọc",
+    "heading": "✨ Hôm nay bạn có thể thích ai?",
+    "subheading": "Cupid đã tìm thấy những người mới cho bạn."
+  },
+  "translationTeaser": {
+    "title": "Trò chuyện mà không lo về ngôn ngữ.",
+    "description": "Khi có match, AI của chúng tôi sẽ dịch cuộc trò chuyện theo thời gian thực."
+  },
+  "deck": {
+    "searching": "Đang tìm kiếm mọi người...",
+    "loadError": "Chúng tôi không thể tải hồ sơ.",
+    "retry": "Thử lại",
+    "empty": "Hiện chưa có hồ sơ nào khác",
+    "passAria": "Bỏ qua",
+    "likeAria": "Thích"
+  },
+  "card": {
+    "noPhoto": "Chưa có ảnh",
+    "prevPhoto": "Ảnh trước",
+    "nextPhoto": "Ảnh tiếp theo",
+    "likeStamp": "THÍCH",
+    "nopeStamp": "BỎ QUA",
+    "tapHint": "Chạm vào ảnh để xem toàn bộ hồ sơ"
+  },
+  "avatarRow": {
+    "yourProfile": "Hồ sơ của bạn"
+  },
+  "nextInQueue": {
+    "title": "Tiếp theo trong hàng chờ",
+    "sharedCount": "{{count}} điểm chung"
+  },
+  "whyYouSeeThis": {
+    "title": "Vì sao bạn thấy người này?",
+    "commonInterests": "Có điểm chung",
+    "similarGoal": "Đang tìm điều tương tự:",
+    "sharedLanguage": "Nói chung một ngôn ngữ:",
+    "nothingInCommon": "Hiện tại chưa có nhiều điểm chung theo hồ sơ, nhưng điều đó không có nghĩa là không thể có kết nối!"
+  },
+  "filters": {
+    "eyebrow": "Bộ lọc nâng cao",
+    "title": "Kết nối lý tưởng của bạn",
+    "close": "Đóng",
+    "loading": "Đang tải...",
+    "ageRange": "Khoảng tuổi",
+    "gender": "Giới tính",
+    "lookingFor": "Tôi tìm kiếm",
+    "selectOption": "Chọn một lựa chọn",
+    "verifiedOnly": "Chỉ hiển thị hồ sơ đã xác minh",
+    "saving": "Đang lưu...",
+    "submit": "Xem hồ sơ phù hợp",
+    "genders": {
+      "women": "Nữ",
+      "men": "Nam",
+      "both": "Cả hai",
+      "all": "Tất cả"
+    },
+    "errors": {
+      "loadFailed": "Không thể tải các tùy chọn hiện tại của bạn.",
+      "saveFailed": "Không thể lưu bộ lọc. Vui lòng thử lại."
+    }
+  },
+  "ageSlider": {
+    "minAge": "Tuổi tối thiểu",
+    "maxAge": "Tuổi tối đa"
+  },
+  "matchModal": {
+    "title": "Đó là một match!",
+    "mutualLike": "Bạn và {{name}} đã thích nhau.",
+    "you": "Bạn",
+    "sendMessage": "Gửi tin nhắn",
+    "keepExploring": "Tiếp tục khám phá"
+  }
+}
