@@ -42,6 +42,7 @@ import { BannedWordsPage } from './pages/admin/BannedWordsPage'
 import { UsersPage } from './pages/admin/UsersPage'
 import { UserActivityPage } from './pages/admin/UserActivityPage'
 import { ChatModerationPage } from './pages/admin/ChatModerationPage'
+import { NpcConversationsPage } from './pages/admin/NpcConversationsPage'
 import { AnalyticsPage } from './pages/admin/AnalyticsPage'
 import { AuditLogPage } from './pages/admin/AuditLogPage'
 import { AccountClaimsPage } from './pages/admin/AccountClaimsPage'
@@ -289,6 +290,16 @@ export default function App() {
             <ProtectedRoute>
               <RequireRole roles={['ADMIN', 'DEV']}>
                 <NpcsPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/npc-conversations"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['DEV']}>
+                <NpcConversationsPage />
               </RequireRole>
             </ProtectedRoute>
           }

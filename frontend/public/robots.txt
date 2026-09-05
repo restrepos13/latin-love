@@ -1,0 +1,25 @@
+User-agent: *
+Disallow: /admin
+Disallow: /onboarding
+Disallow: /discover
+Disallow: /explore
+Disallow: /likes
+Disallow: /matches
+Disallow: /profile
+Disallow: /notifications
+Disallow: /community
+Disallow: /events
+Disallow: /advanced-features
+Disallow: /idiomas
+Disallow: /privacidad
+Disallow: /seguridad
+Disallow: /cupido-ia
+Disallow: /afinidad-cupido
+Disallow: /settings
+Disallow: /staff-login
+Disallow: /staff-invite
+Disallow: /oauth-callback
+Disallow: /reclamar-cuenta
+Disallow: /verify-email
+
+Sitemap: https://www.latin-love.com/sitemap.xml

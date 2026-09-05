@@ -434,6 +434,15 @@ export interface NpcSummary {
   replyDelayMaxMs?: number
 }
 
+export interface NpcConversationListEntry {
+  userId: string
+  name: string | null
+  photoUrl: string | null
+  trust: number
+  phoneSharedAt: string | null
+  updatedAt: string
+}
+
 export type ReplyLength = 'short' | 'medium' | 'long'
 export type Chronotype = 'early_bird' | 'night_owl' | 'flexible'
 
@@ -855,6 +864,13 @@ export interface AnalyticsOverview {
   featuredNpcByCountry: { country: string; messageCount: number; userCount: number }[]
   funnel: { total: number; neverStarted: number; startedIncomplete: number; completed: number }
   signupSources: { source: string; count: number }[]
+}
+
+export interface CountryDetail {
+  country: string
+  totalProfiles: number
+  gender: { gender: string; count: number }[]
+  intentions: { intention: string; count: number }[]
 }
 
 export interface AdminMatchParticipant {

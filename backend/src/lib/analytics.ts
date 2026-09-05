@@ -167,6 +167,45 @@ async function fetchIntentionsBreakdown(): Promise<{ intention: string; count: n
   return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([intention, count]) => ({ intention, count }));
 }
 
+export interface CountryDetail {
+  country: string;
+  totalProfiles: number;
+  gender: { gender: string; count: number }[];
+  intentions: { intention: string; count: number }[];
+}
+
+// Detalle bajo demanda para un país puntual (clic en el mapa mundi) — no
+// depende de la ventana de días, mismo criterio que fetchGenderBreakdown/
+// fetchIntentionsBreakdown de arriba ("¿quién está en la app hoy?"). Se pide
+// solo cuando alguien hace clic, no para los ~165 países de una — por eso
+// vive aparte de getAnalyticsOverview en vez de agregarse ahí.
+export async function getCountryDetail(country: string): Promise<CountryDetail> {
+  const where = { user: { role: "USER" as const, isNpc: false }, country };
+  const [totalProfiles, genderRows, profiles] = await Promise.all([
+    prisma.profile.count({ where }),
+    prisma.profile.groupBy({ by: ["gender"], where, _count: { _all: true } }),
+    prisma.profile.findMany({ where, select: { intentions: true } }),
+  ]);
+
+  const intentionCounts = new Map<string, number>();
+  for (const p of profiles) {
+    for (const intention of p.intentions) {
+      intentionCounts.set(intention, (intentionCounts.get(intention) ?? 0) + 1);
+    }
+  }
+
+  return {
+    country,
+    totalProfiles,
+    gender: genderRows
+      .map((r) => ({ gender: r.gender, count: r._count._all }))
+      .sort((a, b) => b.count - a.count),
+    intentions: [...intentionCounts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([intention, count]) => ({ intention, count })),
+  };
+}
+
 // Ver el comentario de `signupSources` en AnalyticsOverview: null (cuentas de
 // antes de que existiera el campo) cuenta como "direct".
 async function fetchSignupSourceBreakdown(windowStart: Date): Promise<{ source: string; count: number }[]> {

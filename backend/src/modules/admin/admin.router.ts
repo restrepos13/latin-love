@@ -45,7 +45,8 @@ import { getAllSettings, writeSetting, getStringSetting } from "../../lib/settin
 import { SETTINGS, SETTINGS_BY_KEY, normalizeSettingValue } from "../../lib/settingsCatalog";
 import { buildHandoffContract, deliverHandoffContract } from "../../lib/npcHandoff";
 import { recordAuditLog, AUDIT_ACTIONS } from "../../lib/auditLog";
-import { getAnalyticsOverview } from "../../lib/analytics";
+import { getAnalyticsOverview, getCountryDetail } from "../../lib/analytics";
+import { isValidCountryName } from "../../lib/countries";
 import { getUserActivityTimeline } from "../../lib/userActivity";
 
 const router = Router();
@@ -259,6 +260,20 @@ router.get(
   asyncHandler(async (req, res) => {
     const { days } = analyticsQuerySchema.parse(req.query);
     res.json(await getAnalyticsOverview(days));
+  })
+);
+
+const countryDetailQuerySchema = z.object({
+  name: z.string().trim().refine(isValidCountryName, { message: "País no reconocido" }),
+});
+
+router.get(
+  "/analytics/country",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const { name } = countryDetailQuerySchema.parse(req.query);
+    res.json(await getCountryDetail(name));
   })
 );
 
@@ -780,6 +795,46 @@ router.get(
     );
 
     res.json(conversations);
+  })
+);
+
+// Lista de personas reales que han hablado con un personaje puntual (hoy,
+// solo tiene sentido para el destacado con matchBehavior FEATURED_MATCH) —
+// el inverso de la ruta de arriba: en vez de "las conversaciones de esta
+// persona", "quién le ha escrito a este personaje". Solo lo esencial para
+// una lista (foto, nombre, confianza) — el detalle completo de cada
+// conversación se pide con la ruta de arriba, reusando el mismo panel.
+router.get(
+  "/npcs/:npcUserId/conversation-list",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const relationships = await prisma.npcRelationship.findMany({
+      where: { npcUserId: req.params.npcUserId },
+      orderBy: { updatedAt: "desc" },
+      include: {
+        realUser: {
+          select: {
+            id: true,
+            profile: { select: { name: true } },
+            photos: { orderBy: [{ isPrimary: "desc" }, { order: "asc" }], take: 1, select: { url: true } },
+          },
+        },
+      },
+    });
+
+    const people = await Promise.all(
+      relationships.map(async (r) => ({
+        userId: r.realUserId,
+        name: r.realUser.profile?.name ?? null,
+        photoUrl: r.realUser.photos[0] ? await toPublicPhotoUrl(r.realUser.photos[0].url) : null,
+        trust: r.trust,
+        phoneSharedAt: r.phoneSharedAt,
+        updatedAt: r.updatedAt,
+      }))
+    );
+
+    res.json(people);
   })
 );
 

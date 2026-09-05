@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { AdminShell } from '../../components/admin/AdminShell'
 import { Card, PageHeader, Stat } from '../../components/admin/ui'
 import { api } from '../../lib/api'
+import { GENDER_LABELS, INTENTION_LABELS } from '../../lib/analyticsLabels'
 import type { AnalyticsOverview, Gender } from '../../types'
 
 // Con React.lazy en vez de un import normal: este componente carga
@@ -13,20 +14,6 @@ const WorldMapCard = lazy(() => import('../../components/admin/WorldMapCard').th
 function formatPercent(rate: number | null): string {
   if (rate === null) return '—'
   return `${Math.round(rate * 100)}%`
-}
-
-const GENDER_LABELS: Record<Gender, string> = {
-  MALE: 'Hombres',
-  FEMALE: 'Mujeres',
-  TRANS: 'Trans',
-  OTHER: 'Otro',
-}
-
-const INTENTION_LABELS: Record<string, string> = {
-  RELATIONSHIP: 'Una relación',
-  CASUAL: 'Conocer a alguien especial',
-  INTERCULTURAL: 'Una conexión intercultural',
-  NEW_EXPERIENCES: 'Nuevas experiencias',
 }
 
 // Lista rankeada con barra horizontal — para totales acumulados sin eje de
@@ -137,10 +124,20 @@ function DailyBarChart({
 
 const WINDOW_OPTIONS = [7, 30, 90]
 
+type TabKey = 'resumen' | 'actividad' | 'personas' | 'geografia'
+
+const TABS: { key: TabKey; label: string; icon: string }[] = [
+  { key: 'resumen', label: 'Resumen', icon: '📊' },
+  { key: 'actividad', label: 'Actividad', icon: '📈' },
+  { key: 'personas', label: 'Personas', icon: '🧑‍🤝‍🧑' },
+  { key: 'geografia', label: 'Geografía', icon: '🌎' },
+]
+
 export function AnalyticsPage() {
   const [windowDays, setWindowDays] = useState(30)
   const [data, setData] = useState<AnalyticsOverview | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [tab, setTab] = useState<TabKey>('resumen')
 
   useEffect(() => {
     setData(null)
@@ -164,7 +161,7 @@ export function AnalyticsPage() {
                   key={option}
                   type="button"
                   onClick={() => setWindowDays(option)}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
+                  className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors ${
                     windowDays === option ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >
@@ -175,181 +172,222 @@ export function AnalyticsPage() {
           }
         />
 
+        <div className="mt-5 flex gap-1 overflow-x-auto border-b border-gray-200">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setTab(t.key)}
+              className={`flex shrink-0 items-center gap-1.5 border-b-2 px-4 py-2.5 text-sm font-semibold transition-colors ${
+                tab === t.key
+                  ? 'border-brand-600 text-brand-700'
+                  : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
+              }`}
+            >
+              <span aria-hidden>{t.icon}</span>
+              {t.label}
+            </button>
+          ))}
+        </div>
+
         {error && <p className="mt-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
-        {!data && !error && <p className="mt-4 text-sm text-gray-500">Cargando...</p>}
+        {!data && !error && <p className="mt-6 text-sm text-gray-500">Cargando...</p>}
 
         {data && (
           <div className="mt-6 flex flex-col gap-6">
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Stat label="Registros" value={data.signups.total} hint={`últimos ${data.windowDays} días`} />
-              <Stat
-                label="Onboarding completo"
-                value={formatPercent(data.onboarding.rate)}
-                hint={`${data.onboarding.completedProfiles} de ${data.onboarding.totalRegistered} cuentas`}
-              />
-              <Stat label="Matches" value={data.matches.total} hint={`últimos ${data.windowDays} días`} />
-              <Stat label="Mensajes" value={data.messages.total} hint={`últimos ${data.windowDays} días`} />
-            </div>
+            {tab === 'resumen' && (
+              <>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  <Stat label="Registros" value={data.signups.total} hint={`últimos ${data.windowDays} días`} />
+                  <Stat
+                    label="Onboarding completo"
+                    value={formatPercent(data.onboarding.rate)}
+                    hint={`${data.onboarding.completedProfiles} de ${data.onboarding.totalRegistered} cuentas`}
+                  />
+                  <Stat label="Matches" value={data.matches.total} hint={`últimos ${data.windowDays} días`} />
+                  <Stat label="Mensajes" value={data.messages.total} hint={`últimos ${data.windowDays} días`} />
+                </div>
 
-            <div className="grid grid-cols-3 gap-3">
-              <Stat label="Activos hoy (DAU)" value={data.activeUsers.dau} />
-              <Stat label="Activos 7 días (WAU)" value={data.activeUsers.wau} />
-              <Stat label="Activos 30 días (MAU)" value={data.activeUsers.mau} />
-            </div>
+                <div className="grid grid-cols-3 gap-3">
+                  <Stat label="Activos hoy (DAU)" value={data.activeUsers.dau} />
+                  <Stat label="Activos 7 días (WAU)" value={data.activeUsers.wau} />
+                  <Stat label="Activos 30 días (MAU)" value={data.activeUsers.mau} />
+                </div>
 
-            <Card title="Registros por día">
-              <DailyBarChart
-                data={data.signups.byDay}
-                series={[{ key: 'count', className: 'fill-brand-500', label: 'Registros' }]}
-                ariaLabel="Registros por día"
-              />
-            </Card>
+                <Card
+                  title="Retención por cohorte"
+                  description="De quienes se registraron hace ~N días, qué porcentaje seguía activo N días después."
+                >
+                  <div className="grid grid-cols-3 gap-3">
+                    <Stat
+                      label="D1"
+                      value={formatPercent(data.retention.d1.rate)}
+                      hint={`${data.retention.d1.retained} de ${data.retention.d1.cohortSize}`}
+                    />
+                    <Stat
+                      label="D7"
+                      value={formatPercent(data.retention.d7.rate)}
+                      hint={`${data.retention.d7.retained} de ${data.retention.d7.cohortSize}`}
+                    />
+                    <Stat
+                      label="D30"
+                      value={formatPercent(data.retention.d30.rate)}
+                      hint={`${data.retention.d30.retained} de ${data.retention.d30.cohortSize}`}
+                    />
+                  </div>
+                  {data.retention.d1.cohortSize === 0 && (
+                    <p className="mt-3 text-xs text-gray-400">
+                      Todavía no hay suficientes registros con la antigüedad necesaria para calcular esto de forma
+                      confiable.
+                    </p>
+                  )}
+                </Card>
 
-            <Card title="Swipes por día" description="Likes vs. Pass, solo de personas reales.">
-              <DailyBarChart
-                data={data.swipes.byDay}
-                series={[
-                  { key: 'likes', className: 'fill-emerald-500', label: 'Likes' },
-                  { key: 'passes', className: 'fill-gray-300', label: 'Pass' },
-                ]}
-                ariaLabel="Swipes por día"
-              />
-              <p className="mt-2 text-xs text-gray-500">
-                {data.swipes.total} swipes en total ({data.swipes.likes} likes, {data.swipes.passes} pass).
-              </p>
-            </Card>
+                <Card title="Comunidad">
+                  <div className="grid grid-cols-3 gap-3">
+                    <Stat label="Publicaciones" value={data.community.questions} />
+                    <Stat label="Comentarios" value={data.community.comments} />
+                    <Stat label="Likes" value={data.community.likes} />
+                  </div>
+                </Card>
+              </>
+            )}
 
-            <Card title="Matches por día">
-              <DailyBarChart
-                data={data.matches.byDay}
-                series={[{ key: 'count', className: 'fill-brand-500', label: 'Matches' }]}
-                ariaLabel="Matches por día"
-              />
-            </Card>
+            {tab === 'actividad' && (
+              <>
+                <Card title="Registros por día">
+                  <DailyBarChart
+                    data={data.signups.byDay}
+                    series={[{ key: 'count', className: 'fill-brand-500', label: 'Registros' }]}
+                    ariaLabel="Registros por día"
+                  />
+                </Card>
 
-            <Card title="Mensajes por día" description="Solo mensajes enviados por personas reales.">
-              <DailyBarChart
-                data={data.messages.byDay}
-                series={[{ key: 'count', className: 'fill-brand-500', label: 'Mensajes' }]}
-                ariaLabel="Mensajes por día"
-              />
-            </Card>
+                <Card title="Swipes por día" description="Likes vs. Pass, solo de personas reales.">
+                  <DailyBarChart
+                    data={data.swipes.byDay}
+                    series={[
+                      { key: 'likes', className: 'fill-emerald-500', label: 'Likes' },
+                      { key: 'passes', className: 'fill-gray-300', label: 'Pass' },
+                    ]}
+                    ariaLabel="Swipes por día"
+                  />
+                  <p className="mt-2 text-xs text-gray-500">
+                    {data.swipes.total} swipes en total ({data.swipes.likes} likes, {data.swipes.passes} pass).
+                  </p>
+                </Card>
 
-            <Card
-              title="Retención por cohorte"
-              description="De quienes se registraron hace ~N días, qué porcentaje seguía activo N días después."
-            >
-              <div className="grid grid-cols-3 gap-3">
-                <Stat
-                  label="D1"
-                  value={formatPercent(data.retention.d1.rate)}
-                  hint={`${data.retention.d1.retained} de ${data.retention.d1.cohortSize}`}
-                />
-                <Stat
-                  label="D7"
-                  value={formatPercent(data.retention.d7.rate)}
-                  hint={`${data.retention.d7.retained} de ${data.retention.d7.cohortSize}`}
-                />
-                <Stat
-                  label="D30"
-                  value={formatPercent(data.retention.d30.rate)}
-                  hint={`${data.retention.d30.retained} de ${data.retention.d30.cohortSize}`}
-                />
-              </div>
-              {data.retention.d1.cohortSize === 0 && (
-                <p className="mt-3 text-xs text-gray-400">
-                  Todavía no hay suficientes registros con la antigüedad necesaria para calcular esto de forma confiable.
-                </p>
-              )}
-            </Card>
+                <Card title="Matches por día">
+                  <DailyBarChart
+                    data={data.matches.byDay}
+                    series={[{ key: 'count', className: 'fill-brand-500', label: 'Matches' }]}
+                    ariaLabel="Matches por día"
+                  />
+                </Card>
 
-            <Card title="Comunidad">
-              <div className="grid grid-cols-3 gap-3">
-                <Stat label="Publicaciones" value={data.community.questions} />
-                <Stat label="Comentarios" value={data.community.comments} />
-                <Stat label="Likes" value={data.community.likes} />
-              </div>
-            </Card>
+                <Card title="Mensajes por día" description="Solo mensajes enviados por personas reales.">
+                  <DailyBarChart
+                    data={data.messages.byDay}
+                    series={[{ key: 'count', className: 'fill-brand-500', label: 'Mensajes' }]}
+                    ariaLabel="Mensajes por día"
+                  />
+                </Card>
+              </>
+            )}
 
-            <Card
-              title="Embudo de registro"
-              description={`De quienes se registraron en los últimos ${data.windowDays} días, dónde se quedaron antes de poder hacer match.`}
-            >
-              <RankedBarList
-                rows={[
-                  { label: 'Completaron el perfil', value: data.funnel.completed },
-                  { label: 'Subieron fotos pero no terminaron', value: data.funnel.startedIncomplete },
-                  { label: 'Nunca llegaron a fotos', value: data.funnel.neverStarted },
-                ]}
-                emptyHint="Sin registros todavía en este período."
-              />
-              {data.funnel.total > 0 && (
-                <p className="mt-3 text-xs text-gray-500">
-                  {data.funnel.total} registros en total · {Math.round((data.funnel.completed / data.funnel.total) * 100)}%
-                  completó el perfil.
-                </p>
-              )}
-            </Card>
+            {tab === 'personas' && (
+              <>
+                <Card
+                  title="Embudo de registro"
+                  description={`De quienes se registraron en los últimos ${data.windowDays} días, dónde se quedaron antes de poder hacer match.`}
+                >
+                  <RankedBarList
+                    rows={[
+                      { label: 'Completaron el perfil', value: data.funnel.completed },
+                      { label: 'Subieron fotos pero no terminaron', value: data.funnel.startedIncomplete },
+                      { label: 'Nunca llegaron a fotos', value: data.funnel.neverStarted },
+                    ]}
+                    emptyHint="Sin registros todavía en este período."
+                  />
+                  {data.funnel.total > 0 && (
+                    <p className="mt-3 text-xs text-gray-500">
+                      {data.funnel.total} registros en total ·{' '}
+                      {Math.round((data.funnel.completed / data.funnel.total) * 100)}% completó el perfil.
+                    </p>
+                  )}
+                </Card>
 
-            <Card title="De dónde vienen" description={`Fuente de la visita al momento de registrarse, últimos ${data.windowDays} días.`}>
-              <RankedBarList
-                rows={data.signupSources.map((row) => ({ label: row.source, value: row.count }))}
-                emptyHint="Sin registros todavía en este período."
-              />
-            </Card>
+                <Card
+                  title="De dónde vienen"
+                  description={`Fuente de la visita al momento de registrarse, últimos ${data.windowDays} días.`}
+                >
+                  <RankedBarList
+                    rows={data.signupSources.map((row) => ({ label: row.source, value: row.count }))}
+                    emptyHint="Sin registros todavía en este período."
+                  />
+                </Card>
 
-            <Card title="Qué buscan" description="Personas reales con perfil creado, sin importar antigüedad. Se puede marcar más de una opción.">
-              <RankedBarList
-                rows={data.demographics.intentions.map((row) => ({
-                  label: INTENTION_LABELS[row.intention] ?? row.intention,
-                  value: row.count,
-                }))}
-                emptyHint="Todavía no hay perfiles con esto marcado."
-              />
-            </Card>
+                <Card
+                  title="Qué buscan"
+                  description="Personas reales con perfil creado, sin importar antigüedad. Se puede marcar más de una opción."
+                >
+                  <RankedBarList
+                    rows={data.demographics.intentions.map((row) => ({
+                      label: INTENTION_LABELS[row.intention] ?? row.intention,
+                      value: row.count,
+                    }))}
+                    emptyHint="Todavía no hay perfiles con esto marcado."
+                  />
+                </Card>
 
-            <Card title="Género" description="Personas reales con perfil creado, sin importar antigüedad.">
-              <RankedBarList
-                rows={data.demographics.gender.map((row) => ({
-                  label: GENDER_LABELS[row.gender as Gender] ?? row.gender,
-                  value: row.count,
-                }))}
-                emptyHint="Todavía no hay perfiles creados."
-              />
-            </Card>
+                <Card title="Género" description="Personas reales con perfil creado, sin importar antigüedad.">
+                  <RankedBarList
+                    rows={data.demographics.gender.map((row) => ({
+                      label: GENDER_LABELS[row.gender as Gender] ?? row.gender,
+                      value: row.count,
+                    }))}
+                    emptyHint="Todavía no hay perfiles creados."
+                  />
+                </Card>
+              </>
+            )}
 
-            <Card
-              title="País que más interactúa"
-              description={`Swipes, mensajes y actividad de comunidad de personas reales, últimos ${data.windowDays} días.`}
-            >
-              <RankedBarList
-                rows={data.demographics.countryActivity.map((row) => ({ label: row.country, value: row.count }))}
-                emptyHint="Sin actividad todavía en este período."
-              />
-            </Card>
+            {tab === 'geografia' && (
+              <>
+                <Card
+                  title="País que más interactúa"
+                  description={`Swipes, mensajes y actividad de comunidad de personas reales, últimos ${data.windowDays} días.`}
+                >
+                  <RankedBarList
+                    rows={data.demographics.countryActivity.map((row) => ({ label: row.country, value: row.count }))}
+                    emptyHint="Sin actividad todavía en este período."
+                  />
+                </Card>
 
-            <Card
-              title="Con quién habla más María José"
-              description={`País de origen de las personas reales, por volumen de mensajes con el personaje destacado — últimos ${data.windowDays} días.`}
-            >
-              <RankedBarList
-                rows={data.featuredNpcByCountry.map((row) => ({
-                  label: row.country,
-                  value: row.messageCount,
-                  hint: `${row.userCount} persona${row.userCount === 1 ? '' : 's'}`,
-                }))}
-                emptyHint="Todavía no hay conversaciones con el personaje destacado en este período."
-              />
-            </Card>
+                <Card
+                  title="Con quién habla más María José"
+                  description={`País de origen de las personas reales, por volumen de mensajes con el personaje destacado — últimos ${data.windowDays} días.`}
+                >
+                  <RankedBarList
+                    rows={data.featuredNpcByCountry.map((row) => ({
+                      label: row.country,
+                      value: row.messageCount,
+                      hint: `${row.userCount} persona${row.userCount === 1 ? '' : 's'}`,
+                    }))}
+                    emptyHint="Todavía no hay conversaciones con el personaje destacado en este período."
+                  />
+                </Card>
 
-            <Card
-              title="Mapa de actividad"
-              description={`Mismos datos que "País que más interactúa", en un mapa — últimos ${data.windowDays} días.`}
-            >
-              <Suspense fallback={<p className="text-sm text-gray-400">Cargando mapa...</p>}>
-                <WorldMapCard data={data.demographics.countryActivity} />
-              </Suspense>
-            </Card>
+                <Card
+                  title="Mapa de actividad"
+                  description="Clic en un país para ver sus métricas: género, qué buscan, actividad y conversaciones con María José."
+                >
+                  <Suspense fallback={<p className="text-sm text-gray-400">Cargando mapa...</p>}>
+                    <WorldMapCard data={data.demographics.countryActivity} featuredNpcByCountry={data.featuredNpcByCountry} />
+                  </Suspense>
+                </Card>
+              </>
+            )}
           </div>
         )}
       </main>
