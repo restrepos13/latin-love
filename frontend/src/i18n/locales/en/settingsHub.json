@@ -100,6 +100,10 @@
   "languages": {
     "back": "Back",
     "title": "Language and translation",
+    "errors": {
+      "loadFailed": "Couldn't load your language preferences.",
+      "retry": "Retry"
+    },
     "hero": {
       "eyebrow": "Latin Love Translate",
       "titleLine1": "Everyone writes",
@@ -276,6 +280,8 @@
       "heading": "Blocked people",
       "description": "They can't message you or show up to you, and you won't show up to them either.",
       "loading": "Loading...",
+      "loadFailed": "Couldn't load this list.",
+      "retry": "Retry",
       "empty": "You haven't blocked anyone.",
       "unblock": "Unblock",
       "unblocking": "Unblocking...",

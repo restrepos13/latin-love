@@ -5,6 +5,11 @@
     "loading": "Loading...",
     "empty": "No matches yet. Keep exploring!"
   },
+  "errors": {
+    "loadFailed": "Couldn't load your matches.",
+    "retry": "Retry",
+    "blockFailed": "Couldn't block this person. Please try again."
+  },
   "emptyState": {
     "title": "Select a conversation",
     "subtitle": "Pick a match from the list to see the messages here."

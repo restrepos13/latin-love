@@ -26,5 +26,11 @@
     "pass": "Pass",
     "like": "Like"
   },
-  "loadMore": "Load more"
+  "loadMore": "Load more",
+  "errors": {
+    "loadFailed": "Couldn't load this list.",
+    "retry": "Retry",
+    "loadMoreFailed": "Couldn't load more. Please try again.",
+    "actionFailed": "Couldn't complete the action. Please try again."
+  }
 }

@@ -6,6 +6,11 @@
     "empty": "Kamu belum punya notifikasi.",
     "seeMore": "Lihat lainnya"
   },
+  "errors": {
+    "loadFailed": "Notifikasi kamu gagal dimuat.",
+    "retry": "Coba lagi",
+    "markReadFailed": "Gagal memperbarui. Coba lagi."
+  },
   "types": {
     "like": {
       "header": "Like Baru",

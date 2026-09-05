@@ -100,6 +100,10 @@
   "languages": {
     "back": "뒤로",
     "title": "언어 및 번역",
+    "errors": {
+      "loadFailed": "언어 설정을 불러오지 못했어요.",
+      "retry": "다시 시도"
+    },
     "hero": {
       "eyebrow": "Latin Love Translate",
       "titleLine1": "각자 자기 언어로",
@@ -276,6 +280,8 @@
       "heading": "차단한 사람들",
       "description": "서로 메시지를 보내거나 프로필을 볼 수 없어요.",
       "loading": "불러오는 중...",
+      "loadFailed": "목록을 불러오지 못했어요.",
+      "retry": "다시 시도",
       "empty": "차단한 사람이 없어요.",
       "unblock": "차단 해제",
       "unblocking": "차단 해제하는 중...",

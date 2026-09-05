@@ -22,6 +22,11 @@
     "loadMore": "مزید لوڈ کریں",
     "loadMoreLoading": "لوڈ ہو رہا ہے..."
   },
+  "errors": {
+    "loadFailed": "نتائج لوڈ نہیں ہو سکے۔",
+    "retry": "دوبارہ کوشش کریں",
+    "loadMoreFailed": "مزید لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
+  },
   "profileDetail": {
     "back": "واپس",
     "title": "پروفائل کی تفصیل",

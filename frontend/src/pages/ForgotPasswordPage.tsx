@@ -169,7 +169,14 @@ export function ForgotPasswordPage() {
   }
 
   async function handleContinue() {
-    navigate(await resolvePostAuthPath())
+    try {
+      navigate(await resolvePostAuthPath())
+    } catch {
+      // La contraseña ya se cambió con éxito (por eso llegamos a este paso) —
+      // un fallo acá es solo de la redirección, no hay que asustar diciendo
+      // que algo del cambio de contraseña falló.
+      setError(t('forgotPassword.success.continueFailed'))
+    }
   }
 
   return (
@@ -336,6 +343,7 @@ export function ForgotPasswordPage() {
               </div>
               <h1 className="mt-5 text-2xl font-bold text-gray-900">{t('forgotPassword.success.title')}</h1>
               <p className="mt-2 text-sm text-gray-500">{t('forgotPassword.success.subtitle')}</p>
+              {error && <p className="mt-3 text-sm text-red-500">{error}</p>}
 
               <button
                 type="button"
@@ -344,6 +352,11 @@ export function ForgotPasswordPage() {
               >
                 {t('forgotPassword.success.submit')}
               </button>
+              {error && (
+                <Link to="/login" className="mt-3 text-sm font-semibold text-brand-600">
+                  {t('forgotPassword.backToLogin')}
+                </Link>
+              )}
             </div>
           )}
 

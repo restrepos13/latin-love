@@ -30,5 +30,16 @@
   },
   "pagination": {
     "loadMore": "Cargar más"
+  },
+  "errors": {
+    "loadFailed": "No se pudieron cargar las publicaciones.",
+    "retry": "Reintentar",
+    "publishFailed": "No se pudo publicar. Intenta de nuevo.",
+    "deleteFailed": "No se pudo borrar. Intenta de nuevo.",
+    "likeFailed": "No se pudo actualizar el like. Intenta de nuevo.",
+    "saveFailed": "No se pudo guardar. Intenta de nuevo.",
+    "commentsLoadFailed": "No se pudieron cargar los comentarios.",
+    "replyFailed": "No se pudo enviar el comentario. Intenta de nuevo.",
+    "commentDeleteFailed": "No se pudo borrar el comentario. Intenta de nuevo."
   }
 }

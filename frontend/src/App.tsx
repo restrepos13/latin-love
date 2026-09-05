@@ -47,6 +47,7 @@ import { AnalyticsPage } from './pages/admin/AnalyticsPage'
 import { AuditLogPage } from './pages/admin/AuditLogPage'
 import { AccountClaimsPage } from './pages/admin/AccountClaimsPage'
 import { SystemSettingsPage } from './pages/admin/SystemSettingsPage'
+import { LegalDocumentsPage } from './pages/admin/LegalDocumentsPage'
 import { PrivacyTravelPage } from './pages/PrivacyTravelPage'
 import { SecurityPage } from './pages/SecurityPage'
 import { CupidoIaPage } from './pages/CupidoIaPage'
@@ -370,6 +371,16 @@ export default function App() {
             <ProtectedRoute>
               <RequireRole roles={['DEV']}>
                 <SystemSettingsPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/legal"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['DEV']}>
+                <LegalDocumentsPage />
               </RequireRole>
             </ProtectedRoute>
           }

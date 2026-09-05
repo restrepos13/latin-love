@@ -22,6 +22,11 @@
     "loadMore": "더 보기",
     "loadMoreLoading": "불러오는 중..."
   },
+  "errors": {
+    "loadFailed": "결과를 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "loadMoreFailed": "더 불러오지 못했어요. 다시 시도해 주세요."
+  },
   "profileDetail": {
     "back": "뒤로",
     "title": "프로필 상세",

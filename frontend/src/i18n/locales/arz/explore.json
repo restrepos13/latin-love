@@ -22,6 +22,11 @@
     "loadMore": "حمّل أكتر",
     "loadMoreLoading": "بيحمّل..."
   },
+  "errors": {
+    "loadFailed": "معرفناش نحمّل النتايج.",
+    "retry": "جرب تاني",
+    "loadMoreFailed": "معرفناش نحمّل أكتر. جرب تاني."
+  },
   "profileDetail": {
     "back": "رجوع",
     "title": "تفاصيل البروفايل",

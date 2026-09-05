@@ -30,5 +30,16 @@
   },
   "pagination": {
     "loadMore": "もっと見る"
+  },
+  "errors": {
+    "loadFailed": "投稿を読み込めませんでした。",
+    "retry": "再試行",
+    "publishFailed": "投稿できませんでした。もう一度お試しください。",
+    "deleteFailed": "削除できませんでした。もう一度お試しください。",
+    "likeFailed": "いいねを更新できませんでした。もう一度お試しください。",
+    "saveFailed": "保存できませんでした。もう一度お試しください。",
+    "commentsLoadFailed": "コメントを読み込めませんでした。",
+    "replyFailed": "コメントを送信できませんでした。もう一度お試しください。",
+    "commentDeleteFailed": "コメントを削除できませんでした。もう一度お試しください。"
   }
 }

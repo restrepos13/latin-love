@@ -61,6 +61,7 @@ const NAV_GROUPS: AdminNavGroup[] = [
       { to: '/admin/staff', icon: '🔑', label: 'Cuentas de equipo', restricted: true },
       { to: '/admin/audit-log', icon: '📜', label: 'Auditoría', restricted: true },
       { to: '/admin/settings', icon: '⚙️', label: 'Configuración', restricted: true },
+      { to: '/admin/legal', icon: '📄', label: 'Términos y Privacidad', restricted: true },
       { to: '/admin/audit', icon: '🩺', label: 'Diagnóstico con IA', restricted: true },
       { to: '/admin/ai-usage', icon: '💳', label: 'Gasto de IA', restricted: true },
       { to: '/admin/bugs', icon: '🐛', label: 'Errores', restricted: true },

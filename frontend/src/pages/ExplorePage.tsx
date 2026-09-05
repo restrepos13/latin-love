@@ -7,6 +7,7 @@ import { UpcomingEventCard } from '../components/UpcomingEventCard'
 import { EXPLORE_CATEGORY_OPTIONS } from '../lib/exploreCategories'
 import { api } from '../lib/api'
 import { formatLocationLabel } from '../lib/location'
+import { useToastStore } from '../stores/toastStore'
 import type { ExploreResponse, Intention } from '../types'
 
 export function ExplorePage() {
@@ -14,16 +15,21 @@ export function ExplorePage() {
   const [selectedCategory, setSelectedCategory] = useState<Intention>(EXPLORE_CATEGORY_OPTIONS[0].value)
   const [response, setResponse] = useState<ExploreResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
+  const pushToast = useToastStore((state) => state.push)
 
-  useEffect(() => {
+  function load() {
     setIsLoading(true)
+    setLoadError(false)
     api
       .get<ExploreResponse>('/discovery/explore', { params: { intention: selectedCategory, page: 1 } })
       .then((res) => setResponse(res.data))
-      .catch(() => setResponse(null))
+      .catch(() => setLoadError(true))
       .finally(() => setIsLoading(false))
-  }, [selectedCategory])
+  }
+
+  useEffect(load, [selectedCategory])
 
   async function handleLoadMore() {
     if (!response || !response.hasMore) return
@@ -34,6 +40,8 @@ export function ExplorePage() {
         params: { intention: selectedCategory, page: nextPage },
       })
       setResponse((current) => (current ? { ...data, items: [...current.items, ...data.items] } : data))
+    } catch {
+      pushToast({ title: t('errors.loadMoreFailed') })
     } finally {
       setIsLoadingMore(false)
     }
@@ -95,7 +103,15 @@ export function ExplorePage() {
             </p>
 
             {isLoading && <p className="mt-4 text-gray-500">{t('results.loading')}</p>}
-            {!isLoading && response?.items.length === 0 && (
+            {!isLoading && loadError && (
+              <div className="mt-4 flex items-center justify-between rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                <span>{t('errors.loadFailed')}</span>
+                <button type="button" onClick={load} className="font-semibold underline">
+                  {t('errors.retry')}
+                </button>
+              </div>
+            )}
+            {!isLoading && !loadError && response?.items.length === 0 && (
               <p className="mt-4 text-gray-500">{t('results.empty')}</p>
             )}
 

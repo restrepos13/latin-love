@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { useNavigate } from 'react-router-dom'
+import { isAxiosError } from 'axios'
 import { AppShell } from '../components/AppShell'
 import { MatchModal } from '../components/MatchModal'
 import { api } from '../lib/api'
 import { useNotificationsStore } from '../stores/notificationsStore'
+import { useToastStore } from '../stores/toastStore'
 import { formatSmartTime } from '../lib/time'
 import type {
   AppNotification,
@@ -71,8 +73,10 @@ export function NotificationsPage() {
   const navigate = useNavigate()
   const setUnreadCount = useNotificationsStore((state) => state.setUnreadCount)
   const decrementUnreadCount = useNotificationsStore((state) => state.decrementUnreadCount)
+  const pushToast = useToastStore((state) => state.push)
   const [notifications, setNotifications] = useState<AppNotification[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [hasMore, setHasMore] = useState(false)
   const [page, setPage] = useState(1)
 
@@ -80,8 +84,14 @@ export function NotificationsPage() {
   const [pendingLikeIds, setPendingLikeIds] = useState<Set<string>>(new Set())
   const [likedBackIds, setLikedBackIds] = useState<Set<string>>(new Set())
 
+  function requestFailedToast(err: unknown, fallbackKey: string) {
+    const message = isAxiosError(err) ? err.response?.data?.message : undefined
+    pushToast({ title: message ?? t(fallbackKey) })
+  }
+
   function load(targetPage: number) {
     setIsLoading(true)
+    setLoadError(false)
     api
       .get<NotificationsResponse>('/notifications', { params: { page: targetPage } })
       .then((res) => {
@@ -89,6 +99,7 @@ export function NotificationsPage() {
         setHasMore(res.data.hasMore)
         setPage(targetPage)
       })
+      .catch(() => setLoadError(true))
       .finally(() => setIsLoading(false))
   }
 
@@ -104,18 +115,26 @@ export function NotificationsPage() {
   }, [])
 
   async function markAllRead() {
-    await api.post('/notifications/read-all')
-    setNotifications((current) => current.map((item) => ({ ...item, read: true })))
-    setUnreadCount(0)
+    try {
+      await api.post('/notifications/read-all')
+      setNotifications((current) => current.map((item) => ({ ...item, read: true })))
+      setUnreadCount(0)
+    } catch (err) {
+      requestFailedToast(err, 'errors.markReadFailed')
+    }
   }
 
   async function markRead(notification: AppNotification) {
     if (notification.read) return
-    await api.post(`/notifications/${notification.id}/read`)
-    setNotifications((current) =>
-      current.map((item) => (item.id === notification.id ? { ...item, read: true } : item)),
-    )
-    decrementUnreadCount()
+    try {
+      await api.post(`/notifications/${notification.id}/read`)
+      setNotifications((current) =>
+        current.map((item) => (item.id === notification.id ? { ...item, read: true } : item)),
+      )
+      decrementUnreadCount()
+    } catch (err) {
+      requestFailedToast(err, 'errors.markReadFailed')
+    }
   }
 
   async function handleViewProfile(notification: AppNotification) {
@@ -182,7 +201,15 @@ export function NotificationsPage() {
         </div>
 
         {isLoading && page === 1 && <p className="mt-4 text-gray-500">{t('page.loading')}</p>}
-        {!isLoading && notifications.length === 0 && (
+        {!isLoading && loadError && (
+          <div className="mt-4 flex items-center justify-between rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+            <span>{t('errors.loadFailed')}</span>
+            <button type="button" onClick={() => load(1)} className="font-semibold underline">
+              {t('errors.retry')}
+            </button>
+          </div>
+        )}
+        {!isLoading && !loadError && notifications.length === 0 && (
           <p className="mt-4 text-gray-500">{t('page.empty')}</p>
         )}
 

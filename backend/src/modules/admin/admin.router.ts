@@ -47,6 +47,7 @@ import { buildHandoffContract, deliverHandoffContract } from "../../lib/npcHando
 import { recordAuditLog, AUDIT_ACTIONS } from "../../lib/auditLog";
 import { getAnalyticsOverview, getCountryDetail, getFunnelStageUsers } from "../../lib/analytics";
 import { getAiUsageOverview } from "../../lib/aiUsageReport";
+import { setLegalContent } from "../../lib/legalContent";
 import { isValidCountryName } from "../../lib/countries";
 import { getUserActivityTimeline } from "../../lib/userActivity";
 
@@ -605,6 +606,43 @@ router.put(
     }
 
     res.json({ definitions: SETTINGS, values: await getAllSettings() });
+  })
+);
+
+// ---------------------------------------------------------------------------
+// Términos y Privacidad — editable desde el panel para no depender de un
+// despliegue cada vez que legal pida un cambio de redacción. GET público en
+// legal.router.ts (el modal de aceptación y /terms, /privacy lo leen sin
+// sesión); acá solo la escritura, DEV-only por ser contenido legal sensible.
+// ---------------------------------------------------------------------------
+
+const legalDocumentUpdateSchema = z.object({
+  content: z.string().trim().min(1).max(50_000),
+});
+
+router.put(
+  "/legal/:type",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const type = req.params.type.toUpperCase();
+    if (type !== "TERMS" && type !== "PRIVACY") throw new HttpError(404, "Not found");
+    const { content } = legalDocumentUpdateSchema.parse(req.body);
+
+    const actor = await prisma.user.findUnique({ where: { id: req.userId as string }, select: { email: true } });
+    const result = await setLegalContent(type, content, actor?.email ?? "desconocido");
+
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      actorEmail: actor?.email,
+      action: AUDIT_ACTIONS.LEGAL_DOCUMENT_UPDATE,
+      targetType: "LegalDocument",
+      targetId: type,
+      targetLabel: type === "TERMS" ? "Términos y Condiciones" : "Política de Privacidad",
+    });
+
+    res.json(result);
   })
 );
 

@@ -30,5 +30,16 @@
   },
   "pagination": {
     "loadMore": "Daha fazla yükle"
+  },
+  "errors": {
+    "loadFailed": "Gönderiler yüklenemedi.",
+    "retry": "Tekrar dene",
+    "publishFailed": "Yayınlanamadı. Tekrar dene.",
+    "deleteFailed": "Silinemedi. Tekrar dene.",
+    "likeFailed": "Beğeni güncellenemedi. Tekrar dene.",
+    "saveFailed": "Kaydedilemedi. Tekrar dene.",
+    "commentsLoadFailed": "Yorumlar yüklenemedi.",
+    "replyFailed": "Yorum gönderilemedi. Tekrar dene.",
+    "commentDeleteFailed": "Yorum silinemedi. Tekrar dene."
   }
 }

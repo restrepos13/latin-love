@@ -100,6 +100,10 @@
   "languages": {
     "back": "Kembali",
     "title": "Bahasa dan Terjemahan",
+    "errors": {
+      "loadFailed": "Preferensi bahasamu gagal dimuat.",
+      "retry": "Coba lagi"
+    },
     "hero": {
       "eyebrow": "Latin Love Translate",
       "titleLine1": "Setiap orang menulis",
@@ -276,6 +280,8 @@
       "heading": "Orang yang Diblokir",
       "description": "Mereka tidak bisa mengirimimu pesan atau muncul di halamanmu, begitu juga sebaliknya.",
       "loading": "Memuat...",
+      "loadFailed": "Daftar ini gagal dimuat.",
+      "retry": "Coba lagi",
       "empty": "Kamu belum memblokir siapa pun.",
       "unblock": "Buka Blokir",
       "unblocking": "Membuka blokir...",

@@ -198,6 +198,11 @@ export function StaffPage() {
         {!isLoading && (
           <div className="mt-6">
             <h2 className="text-sm font-semibold text-gray-500">Equipo actual ({staff.length})</h2>
+            {staff.length === 0 ? (
+              <p className="mt-2 rounded-xl bg-white px-4 py-6 text-center text-sm text-gray-400 shadow-sm">
+                No hay cuentas de equipo todavía.
+              </p>
+            ) : (
             <ul className="mt-2 divide-y divide-gray-200 rounded-xl bg-white shadow-sm">
               {staff.map((member) => {
                 const isSelf = member.id === currentUserId
@@ -237,6 +242,7 @@ export function StaffPage() {
                 )
               })}
             </ul>
+            )}
           </div>
         )}
       </main>

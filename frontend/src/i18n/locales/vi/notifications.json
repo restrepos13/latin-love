@@ -6,6 +6,11 @@
     "empty": "Bạn chưa có thông báo nào.",
     "seeMore": "Xem thêm"
   },
+  "errors": {
+    "loadFailed": "Không thể tải thông báo của bạn.",
+    "retry": "Thử lại",
+    "markReadFailed": "Không thể cập nhật. Vui lòng thử lại."
+  },
   "types": {
     "like": {
       "header": "Lượt thích mới",

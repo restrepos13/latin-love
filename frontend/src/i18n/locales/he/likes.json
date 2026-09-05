@@ -26,5 +26,11 @@
     "pass": "Pass",
     "like": "Like"
   },
-  "loadMore": "טעינת עוד"
+  "loadMore": "טעינת עוד",
+  "errors": {
+    "loadFailed": "לא הצלחנו לטעון את הרשימה הזו.",
+    "retry": "ניסיון חוזר",
+    "loadMoreFailed": "לא הצלחנו לטעון עוד. נסו שוב.",
+    "actionFailed": "לא הצלחנו להשלים את הפעולה. נסו שוב."
+  }
 }

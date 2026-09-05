@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
+import { isAxiosError } from 'axios'
 import { AppShell } from '../components/AppShell'
 import { ChatWindow } from '../components/ChatWindow'
 import { ReportModal } from '../components/ReportModal'
@@ -9,6 +10,7 @@ import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { api } from '../lib/api'
 import { getSocket } from '../lib/socket'
 import { useAuthStore } from '../stores/authStore'
+import { useToastStore } from '../stores/toastStore'
 import { formatSmartTime } from '../lib/time'
 import { formatLocationLabel } from '../lib/location'
 import { LANGUAGES } from '../lib/languages'
@@ -51,10 +53,17 @@ function ConversationPane({
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isReportOpen, setIsReportOpen] = useState(false)
 
+  const pushToast = useToastStore((state) => state.push)
+
   async function handleBlock() {
     if (!window.confirm(t('header.confirmBlock', { name: match.otherUser.name }))) return
-    await api.post('/blocks', { blockedUserId: match.otherUser.id })
-    onBlocked()
+    try {
+      await api.post('/blocks', { blockedUserId: match.otherUser.id })
+      onBlocked()
+    } catch (err) {
+      const message = isAxiosError(err) ? err.response?.data?.message : undefined
+      pushToast({ title: message ?? t('errors.blockFailed') })
+    }
   }
 
   const locationLabel = formatLocationLabel(match.otherUser.country, match.otherUser.city)
@@ -186,15 +195,23 @@ export function MatchesPage() {
   const initialDraft = (location.state as { draftMessage?: string } | null)?.draftMessage
   const [matches, setMatches] = useState<Match[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [showOriginalAlways, setShowOriginalAlways] = useState(false)
   const [autoTranslateEnabled, setAutoTranslateEnabled] = useState(true)
   const accessToken = useAuthStore((state) => state.accessToken)
 
-  useEffect(() => {
+  function loadMatches() {
+    setIsLoading(true)
+    setLoadError(false)
     api
       .get<Match[]>('/matches')
       .then((res) => setMatches(res.data))
+      .catch(() => setLoadError(true))
       .finally(() => setIsLoading(false))
+  }
+
+  useEffect(() => {
+    loadMatches()
   }, [])
 
   useEffect(() => {
@@ -289,7 +306,16 @@ export function MatchesPage() {
           >
             {isLoading && <p className="p-4 text-gray-500">{t('list.loading')}</p>}
 
-            {!isLoading && matches.length === 0 && (
+            {!isLoading && loadError && (
+              <div className="m-4 flex items-center justify-between rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                <span>{t('errors.loadFailed')}</span>
+                <button type="button" onClick={loadMatches} className="font-semibold underline">
+                  {t('errors.retry')}
+                </button>
+              </div>
+            )}
+
+            {!isLoading && !loadError && matches.length === 0 && (
               <p className="p-4 text-gray-500">{t('list.empty')}</p>
             )}
 

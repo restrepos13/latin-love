@@ -216,7 +216,13 @@ function AssistanceChat() {
   const [isSending, setIsSending] = useState(false)
 
   function load() {
-    api.get<SupportThread>('/support/thread').then((res) => setThread(res.data))
+    // Sondeo silencioso cada 6s (ver abajo) — un fallo transitorio de red no
+    // necesita su propio aviso, el próximo ciclo ya reintenta solo. Sin este
+    // catch, cada fallo quedaba como una promesa rechazada sin atrapar.
+    api
+      .get<SupportThread>('/support/thread')
+      .then((res) => setThread(res.data))
+      .catch(() => {})
   }
 
   useEffect(() => {
@@ -298,6 +304,7 @@ export function SecurityPage() {
 
   const [blocked, setBlocked] = useState<BlockedUser[]>([])
   const [isLoadingBlocked, setIsLoadingBlocked] = useState(true)
+  const [blockedLoadError, setBlockedLoadError] = useState(false)
   const [unblockingId, setUnblockingId] = useState<string | null>(null)
   const [showBlocked, setShowBlocked] = useState(false)
   const [showTips, setShowTips] = useState(false)
@@ -308,13 +315,17 @@ export function SecurityPage() {
   const selfieInputRef = useRef<HTMLInputElement>(null)
   const idInputRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => {
+  function loadBlocked() {
+    setIsLoadingBlocked(true)
+    setBlockedLoadError(false)
     api
       .get<BlockedUser[]>('/blocks')
       .then((res) => setBlocked(res.data))
-      .catch(() => undefined)
+      .catch(() => setBlockedLoadError(true))
       .finally(() => setIsLoadingBlocked(false))
-  }, [])
+  }
+
+  useEffect(loadBlocked, [])
 
   async function unblock(blockedUserId: string) {
     setUnblockingId(blockedUserId)
@@ -540,6 +551,13 @@ export function SecurityPage() {
             <p className="mt-1 text-sm text-gray-500">{t('security.blocked.description')}</p>
             {isLoadingBlocked ? (
               <p className="mt-3 text-sm text-gray-400">{t('security.blocked.loading')}</p>
+            ) : blockedLoadError ? (
+              <div className="mt-3 flex items-center justify-between rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                <span>{t('security.blocked.loadFailed')}</span>
+                <button type="button" onClick={loadBlocked} className="font-semibold underline">
+                  {t('security.blocked.retry')}
+                </button>
+              </div>
             ) : blocked.length === 0 ? (
               <p className="mt-3 text-sm text-gray-400">{t('security.blocked.empty')}</p>
             ) : (

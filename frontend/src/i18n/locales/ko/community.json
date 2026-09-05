@@ -30,5 +30,16 @@
   },
   "pagination": {
     "loadMore": "더 보기"
+  },
+  "errors": {
+    "loadFailed": "게시물을 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "publishFailed": "게시하지 못했어요. 다시 시도해 주세요.",
+    "deleteFailed": "삭제하지 못했어요. 다시 시도해 주세요.",
+    "likeFailed": "좋아요를 업데이트하지 못했어요. 다시 시도해 주세요.",
+    "saveFailed": "저장하지 못했어요. 다시 시도해 주세요.",
+    "commentsLoadFailed": "댓글을 불러오지 못했어요.",
+    "replyFailed": "댓글을 보내지 못했어요. 다시 시도해 주세요.",
+    "commentDeleteFailed": "댓글을 삭제하지 못했어요. 다시 시도해 주세요."
   }
 }

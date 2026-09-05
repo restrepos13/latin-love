@@ -22,6 +22,11 @@
     "loadMore": "טעינת עוד",
     "loadMoreLoading": "טוען..."
   },
+  "errors": {
+    "loadFailed": "לא הצלחנו לטעון את התוצאות.",
+    "retry": "ניסיון חוזר",
+    "loadMoreFailed": "לא הצלחנו לטעון עוד. נסו שוב."
+  },
   "profileDetail": {
     "back": "חזרה",
     "title": "פרטי הפרופיל",

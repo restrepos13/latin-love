@@ -1,7 +1,9 @@
 {
   "common": {
     "backToHome": "Kembali ke beranda",
-    "lastUpdated": "Terakhir diperbarui: {{date}}"
+    "lastUpdated": "Terakhir diperbarui: {{date}}",
+    "loading": "Memuat...",
+    "loadError": "Tidak dapat memuat konten ini. Silakan coba lagi nanti."
   },
   "terms": {
     "title": "Syarat dan Ketentuan"

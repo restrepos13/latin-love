@@ -100,6 +100,10 @@
   "languages": {
     "back": "Quay lại",
     "title": "Ngôn ngữ và dịch thuật",
+    "errors": {
+      "loadFailed": "Không thể tải tùy chọn ngôn ngữ của bạn.",
+      "retry": "Thử lại"
+    },
     "hero": {
       "eyebrow": "Latin Love Translate",
       "titleLine1": "Mỗi người viết",
@@ -276,6 +280,8 @@
       "heading": "Người đã bị chặn",
       "description": "Họ không thể nhắn tin hay xuất hiện với bạn, và bạn cũng vậy với họ.",
       "loading": "Đang tải...",
+      "loadFailed": "Không thể tải danh sách này.",
+      "retry": "Thử lại",
       "empty": "Bạn chưa chặn ai.",
       "unblock": "Bỏ chặn",
       "unblocking": "Đang bỏ chặn...",

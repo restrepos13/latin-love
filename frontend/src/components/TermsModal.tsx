@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { BrandMark } from './BrandMark'
-import { TERMS_LAST_UPDATED, TERMS_SECTIONS } from '../lib/termsContent'
+import { LegalContentView } from './LegalContentView'
+import { useLegalContent } from '../lib/useLegalContent'
 
 interface TermsModalProps {
   onAccept: () => Promise<void> | void
@@ -13,6 +14,7 @@ interface TermsModalProps {
 // de cerrar a propósito, es un paso requerido del registro, no un aviso opcional.
 export function TermsModal({ onAccept }: TermsModalProps) {
   const { t } = useTranslation('legal')
+  const { content, isLoading, error: loadError } = useLegalContent('terms')
   const [hasScrolledToEnd, setHasScrolledToEnd] = useState(false)
   const [isChecked, setIsChecked] = useState(false)
   const [isAccepting, setIsAccepting] = useState(false)
@@ -20,10 +22,13 @@ export function TermsModal({ onAccept }: TermsModalProps) {
   const contentRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    // Si el contenido ya cabe sin necesidad de scroll, no bloquea la aceptación.
+    // Si el contenido ya cabe sin necesidad de scroll, no bloquea la
+    // aceptación — corre de nuevo cuando el texto real llega (antes de eso,
+    // el contenedor está vacío/cargando y esta condición no significa nada).
+    if (isLoading || !content) return
     const el = contentRef.current
     if (el && el.scrollHeight <= el.clientHeight) setHasScrolledToEnd(true)
-  }, [])
+  }, [isLoading, content])
 
   function handleScroll() {
     const el = contentRef.current
@@ -63,24 +68,14 @@ export function TermsModal({ onAccept }: TermsModalProps) {
         <div className="border-b border-gray-100 px-6 py-4 text-center">
           <BrandMark className="text-2xl" />
           <h2 className="mt-2 text-lg font-bold text-gray-900">{t('terms.title')}</h2>
-          <p className="text-xs text-gray-400">{t('common.lastUpdated', { date: TERMS_LAST_UPDATED })}</p>
         </div>
 
         <div ref={contentRef} onScroll={handleScroll} className="flex-1 overflow-y-auto px-6 py-4">
-          {TERMS_SECTIONS.map((section) => (
-            <div key={section.heading} className="mb-4 last:mb-0">
-              <h3 className="text-sm font-bold text-gray-800">{section.heading}</h3>
-              {section.body && <p className="mt-1 text-sm leading-relaxed text-gray-600">{section.body}</p>}
-              {section.items && (
-                <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm leading-relaxed text-gray-600">
-                  {section.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              )}
-              {section.note && <p className="mt-1 text-sm leading-relaxed text-gray-600">{section.note}</p>}
-            </div>
-          ))}
+          {isLoading && <p className="text-center text-sm text-gray-400">{t('common.loading')}</p>}
+          {loadError && (
+            <p className="text-center text-sm text-red-500">{t('common.loadError')}</p>
+          )}
+          {content && <LegalContentView content={content} />}
         </div>
 
         <div className="border-t border-gray-100 px-6 py-4">

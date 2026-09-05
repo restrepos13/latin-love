@@ -5,6 +5,11 @@
     "loading": "Đang tải...",
     "empty": "Bạn chưa có match nào. Cứ tiếp tục khám phá nhé!"
   },
+  "errors": {
+    "loadFailed": "Chúng tôi không thể tải các match của bạn.",
+    "retry": "Thử lại",
+    "blockFailed": "Không thể chặn người này. Vui lòng thử lại."
+  },
   "emptyState": {
     "title": "Chọn một cuộc trò chuyện",
     "subtitle": "Chọn một match từ danh sách để xem tin nhắn ở đây."

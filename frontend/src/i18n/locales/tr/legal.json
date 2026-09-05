@@ -1,7 +1,9 @@
 {
   "common": {
     "backToHome": "Ana sayfaya dön",
-    "lastUpdated": "Son güncelleme: {{date}}"
+    "lastUpdated": "Son güncelleme: {{date}}",
+    "loading": "Yükleniyor...",
+    "loadError": "Bu içerik yüklenemedi. Lütfen daha sonra tekrar deneyin."
   },
   "terms": {
     "title": "Şartlar ve Koşullar"

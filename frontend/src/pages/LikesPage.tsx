@@ -9,6 +9,7 @@ import { MatchModal } from '../components/MatchModal'
 import { api } from '../lib/api'
 import { formatLocationLabel } from '../lib/location'
 import { AFFINITY_LABEL_KEY } from '../lib/affinity'
+import { useToastStore } from '../stores/toastStore'
 import type { Affinity, LikesResponse, Match, SwipeAction, SwipeResult } from '../types'
 
 type Tab = 'received' | 'sent' | 'archived'
@@ -25,17 +26,22 @@ export function LikesPage() {
   const [affinityFilter, setAffinityFilter] = useState<Affinity | ''>('')
   const [response, setResponse] = useState<LikesResponse | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const [activeMatch, setActiveMatch] = useState<Match | null>(null)
+  const pushToast = useToastStore((state) => state.push)
 
-  useEffect(() => {
+  function load() {
     setIsLoading(true)
+    setLoadError(false)
     api
       .get<LikesResponse>(TAB_ENDPOINT[tab], { params: { page: 1, affinity: affinityFilter || undefined } })
       .then((res) => setResponse(res.data))
-      .catch(() => setResponse(null))
+      .catch(() => setLoadError(true))
       .finally(() => setIsLoading(false))
-  }, [tab, affinityFilter])
+  }
+
+  useEffect(load, [tab, affinityFilter])
 
   async function handleLoadMore() {
     if (!response || !response.hasMore) return
@@ -46,6 +52,8 @@ export function LikesPage() {
         params: { page: nextPage, affinity: affinityFilter || undefined },
       })
       setResponse((current) => (current ? { ...data, items: [...current.items, ...data.items] } : data))
+    } catch {
+      pushToast({ title: t('errors.loadMoreFailed') })
     } finally {
       setIsLoadingMore(false)
     }
@@ -59,7 +67,9 @@ export function LikesPage() {
       const { data } = await api.post<SwipeResult>('/swipes', { toUserId: cardId, action })
       if (data.matched && data.match) setActiveMatch(data.match)
     } catch {
-      /* la tarjeta ya se quitó de la vista; si falla, reaparecerá en el próximo refresh */
+      // la tarjeta ya se quitó de la vista; si falla, reaparecerá en el
+      // próximo refresh — pero avisamos, para que no parezca que sí pasó.
+      pushToast({ title: t('errors.actionFailed') })
     }
   }
 
@@ -127,7 +137,15 @@ export function LikesPage() {
         )}
 
         {isLoading && <p className="mt-6 text-gray-500">{t('loading')}</p>}
-        {!isLoading && response?.items.length === 0 && (
+        {!isLoading && loadError && (
+          <div className="mt-6 flex items-center justify-between rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+            <span>{t('errors.loadFailed')}</span>
+            <button type="button" onClick={load} className="font-semibold underline">
+              {t('errors.retry')}
+            </button>
+          </div>
+        )}
+        {!isLoading && !loadError && response?.items.length === 0 && (
           <p className="mt-6 text-gray-500">{t('empty')}</p>
         )}
 

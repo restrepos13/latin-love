@@ -26,5 +26,11 @@
     "pass": "패스",
     "like": "좋아요"
   },
-  "loadMore": "더 보기"
+  "loadMore": "더 보기",
+  "errors": {
+    "loadFailed": "이 목록을 불러오지 못했어요.",
+    "retry": "다시 시도",
+    "loadMoreFailed": "더 불러오지 못했어요. 다시 시도해 주세요.",
+    "actionFailed": "작업을 완료하지 못했어요. 다시 시도해 주세요."
+  }
 }

@@ -30,5 +30,16 @@
   },
   "pagination": {
     "loadMore": "نور بار کړئ"
+  },
+  "errors": {
+    "loadFailed": "پوسته‌ونه بار نشول.",
+    "retry": "بیا هڅه وکړئ",
+    "publishFailed": "خپور نشو. بیا هڅه وکړئ.",
+    "deleteFailed": "ړنګ نشو. بیا هڅه وکړئ.",
+    "likeFailed": "لایک تازه نشو. بیا هڅه وکړئ.",
+    "saveFailed": "خوندي نشو. بیا هڅه وکړئ.",
+    "commentsLoadFailed": "کمینټونه بار نشول.",
+    "replyFailed": "کمینټ ونه لېږل شو. بیا هڅه وکړئ.",
+    "commentDeleteFailed": "کمینټ ړنګ نشو. بیا هڅه وکړئ."
   }
 }

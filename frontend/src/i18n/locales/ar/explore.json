@@ -22,6 +22,11 @@
     "loadMore": "تحميل المزيد",
     "loadMoreLoading": "جارٍ التحميل..."
   },
+  "errors": {
+    "loadFailed": "تعذر تحميل النتائج.",
+    "retry": "أعد المحاولة",
+    "loadMoreFailed": "تعذر تحميل المزيد. حاول مرة أخرى."
+  },
   "profileDetail": {
     "back": "رجوع",
     "title": "تفاصيل الملف الشخصي",

@@ -30,5 +30,16 @@
   },
   "pagination": {
     "loadMore": "Load more"
+  },
+  "errors": {
+    "loadFailed": "Couldn't load posts.",
+    "retry": "Retry",
+    "publishFailed": "Couldn't publish. Please try again.",
+    "deleteFailed": "Couldn't delete. Please try again.",
+    "likeFailed": "Couldn't update the like. Please try again.",
+    "saveFailed": "Couldn't save. Please try again.",
+    "commentsLoadFailed": "Couldn't load comments.",
+    "replyFailed": "Couldn't send the comment. Please try again.",
+    "commentDeleteFailed": "Couldn't delete the comment. Please try again."
   }
 }

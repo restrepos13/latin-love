@@ -30,5 +30,16 @@
   },
   "pagination": {
     "loadMore": "Charger plus"
+  },
+  "errors": {
+    "loadFailed": "Impossible de charger les publications.",
+    "retry": "Réessayer",
+    "publishFailed": "Impossible de publier. Réessaie.",
+    "deleteFailed": "Impossible de supprimer. Réessaie.",
+    "likeFailed": "Impossible de mettre à jour le like. Réessaie.",
+    "saveFailed": "Impossible d'enregistrer. Réessaie.",
+    "commentsLoadFailed": "Impossible de charger les commentaires.",
+    "replyFailed": "Impossible d'envoyer le commentaire. Réessaie.",
+    "commentDeleteFailed": "Impossible de supprimer le commentaire. Réessaie."
   }
 }

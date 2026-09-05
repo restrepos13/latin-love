@@ -30,5 +30,16 @@
   },
   "pagination": {
     "loadMore": "بیشتر بارگذاری کن"
+  },
+  "errors": {
+    "loadFailed": "پُست‌ها بارگذاری نشد.",
+    "retry": "دوباره کوشش کن",
+    "publishFailed": "نشر نشد. دوباره کوشش کن.",
+    "deleteFailed": "پاک نشد. دوباره کوشش کن.",
+    "likeFailed": "لایک به‌روز نشد. دوباره کوشش کن.",
+    "saveFailed": "ذخیره نشد. دوباره کوشش کن.",
+    "commentsLoadFailed": "نظرها بارگذاری نشد.",
+    "replyFailed": "نظر ارسال نشد. دوباره کوشش کن.",
+    "commentDeleteFailed": "نظر پاک نشد. دوباره کوشش کن."
   }
 }

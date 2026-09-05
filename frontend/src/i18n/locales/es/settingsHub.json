@@ -100,6 +100,10 @@
   "languages": {
     "back": "Volver",
     "title": "Idioma y traducción",
+    "errors": {
+      "loadFailed": "No se pudieron cargar tus preferencias de idioma.",
+      "retry": "Reintentar"
+    },
     "hero": {
       "eyebrow": "Latin Love Translate",
       "titleLine1": "Cada persona escribe",
@@ -276,6 +280,8 @@
       "heading": "Personas bloqueadas",
       "description": "No pueden escribirte ni aparecerte, y tú tampoco a ellas.",
       "loading": "Cargando...",
+      "loadFailed": "No se pudo cargar esta lista.",
+      "retry": "Reintentar",
       "empty": "No has bloqueado a nadie.",
       "unblock": "Desbloquear",
       "unblocking": "Desbloqueando...",

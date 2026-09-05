@@ -1,7 +1,9 @@
 {
   "common": {
     "backToHome": "חזרה לדף הבית",
-    "lastUpdated": "עדכון אחרון: {{date}}"
+    "lastUpdated": "עדכון אחרון: {{date}}",
+    "loading": "טוען...",
+    "loadError": "לא ניתן היה לטעון את התוכן. נסו שוב מאוחר יותר."
   },
   "terms": {
     "title": "תנאים והגבלות"

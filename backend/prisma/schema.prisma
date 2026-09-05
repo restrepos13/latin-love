@@ -639,6 +639,25 @@ model Setting {
   updatedBy String?
 }
 
+enum LegalDocumentType {
+  TERMS
+  PRIVACY
+}
+
+// Texto largo (varios KB), a diferencia de Setting — ese tiene un tope de
+// 500 caracteres pensado para config corta, no para un documento legal
+// completo. Mismo patrón que EmailTemplate: modelo propio, sin límite de
+// tamaño a nivel de columna, validado en la capa de la app. Si no hay fila
+// para un tipo, el backend cae al texto por defecto embebido en el código
+// (ver legalContent.ts) — así el sitio nunca queda sin Términos/Privacidad
+// publicados, incluso antes de que alguien edite algo desde el panel.
+model LegalDocument {
+  type      LegalDocumentType @id
+  content   String
+  updatedAt DateTime          @updatedAt
+  updatedBy String?
+}
+
 model ErrorLog {
   id        String   @id @default(cuid())
   message   String

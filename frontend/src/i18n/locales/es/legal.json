@@ -1,7 +1,9 @@
 {
   "common": {
     "backToHome": "Volver al inicio",
-    "lastUpdated": "Última actualización: {{date}}"
+    "lastUpdated": "Última actualización: {{date}}",
+    "loading": "Cargando...",
+    "loadError": "No se pudo cargar el contenido. Intenta de nuevo más tarde."
   },
   "terms": {
     "title": "Términos y Condiciones"

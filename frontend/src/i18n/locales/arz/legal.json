@@ -1,7 +1,9 @@
 {
   "common": {
     "backToHome": "ارجع للرئيسية",
-    "lastUpdated": "آخر تحديث: {{date}}"
+    "lastUpdated": "آخر تحديث: {{date}}",
+    "loading": "بيتحمّل...",
+    "loadError": "معرفناش نحمّل المحتوى ده. جرّب تاني كمان شوية."
   },
   "terms": {
     "title": "الشروط والأحكام"

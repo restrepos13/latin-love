@@ -5,6 +5,11 @@
     "loading": "Chargement...",
     "empty": "Pas encore de matchs. Continue à explorer !"
   },
+  "errors": {
+    "loadFailed": "Impossible de charger tes matchs.",
+    "retry": "Réessayer",
+    "blockFailed": "Impossible de bloquer cette personne. Réessaie."
+  },
   "emptyState": {
     "title": "Sélectionne une conversation",
     "subtitle": "Choisis un match dans la liste pour voir les messages ici."

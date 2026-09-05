@@ -22,6 +22,11 @@
     "loadMore": "আরও লোড করো",
     "loadMoreLoading": "লোড হচ্ছে..."
   },
+  "errors": {
+    "loadFailed": "ফলাফলগুলো লোড করা যায়নি।",
+    "retry": "আবার চেষ্টা করো",
+    "loadMoreFailed": "আরও লোড করা যায়নি। আবার চেষ্টা করো।"
+  },
   "profileDetail": {
     "back": "ফিরে যাও",
     "title": "প্রোফাইলের বিস্তারিত",

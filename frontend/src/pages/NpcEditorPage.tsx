@@ -176,6 +176,7 @@ export function NpcEditorPage() {
   const [activeTab, setActiveTab] = useState<TabKey>('identity')
   const [errorTabs, setErrorTabs] = useState<Set<TabKey>>(new Set())
   const [isLoading, setIsLoading] = useState(isEdit)
+  const [loadError, setLoadError] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
   const [isSuggesting, setIsSuggesting] = useState(false)
   const [showSuggestModal, setShowSuggestModal] = useState(false)
@@ -183,9 +184,10 @@ export function NpcEditorPage() {
   const [suggestSuccess, setSuggestSuccess] = useState<string | null>(null)
   const [inconsistencies, setInconsistencies] = useState<string[]>([])
 
-  useEffect(() => {
+  function loadNpc() {
     if (!id) return
     setIsLoading(true)
+    setLoadError(false)
     api
       .get<NpcDetail>(`/admin/npcs/${id}`)
       .then((res) => {
@@ -193,8 +195,16 @@ export function NpcEditorPage() {
         setNpcName(res.data.name)
         setNpcEmail(res.data.email)
       })
+      .catch(() => {
+        // Sin esto, un fallo acá dejaba el formulario con EMPTY_DRAFT sin
+        // ningún aviso — guardar desde ahí sobreescribiría al personaje real
+        // con valores vacíos. Bloquea el formulario en vez de mostrarlo.
+        setLoadError(true)
+      })
       .finally(() => setIsLoading(false))
-  }, [id])
+  }
+
+  useEffect(loadNpc, [id])
 
   function update<K extends keyof NpcDraft>(key: K, value: NpcDraft[K]) {
     setDraft((current) => ({ ...current, [key]: value }))
@@ -322,6 +332,21 @@ export function NpcEditorPage() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-gray-50">
         <p className="text-gray-500">Cargando personaje...</p>
+      </div>
+    )
+  }
+
+  if (loadError) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-gray-50 text-center">
+        <p className="text-sm text-red-600">No se pudo cargar este personaje. No se muestra el formulario para evitar guardar encima con valores vacíos.</p>
+        <button
+          type="button"
+          onClick={loadNpc}
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+        >
+          Reintentar
+        </button>
       </div>
     )
   }

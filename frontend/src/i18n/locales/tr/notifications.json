@@ -6,6 +6,11 @@
     "empty": "Henüz bildirimin yok.",
     "seeMore": "Daha fazla gör"
   },
+  "errors": {
+    "loadFailed": "Bildirimlerin yüklenemedi.",
+    "retry": "Tekrar Dene",
+    "markReadFailed": "Güncellenemedi. Tekrar dene."
+  },
   "types": {
     "like": {
       "header": "Yeni Beğeni",

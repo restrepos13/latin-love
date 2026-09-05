@@ -26,5 +26,11 @@
     "pass": "Geç",
     "like": "Beğen"
   },
-  "loadMore": "Daha fazla yükle"
+  "loadMore": "Daha fazla yükle",
+  "errors": {
+    "loadFailed": "Bu liste yüklenemedi.",
+    "retry": "Tekrar dene",
+    "loadMoreFailed": "Daha fazlası yüklenemedi. Tekrar dene.",
+    "actionFailed": "İşlem tamamlanamadı. Tekrar dene."
+  }
 }

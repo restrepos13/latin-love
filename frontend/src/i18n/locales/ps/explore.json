@@ -22,6 +22,11 @@
     "loadMore": "نور بار کړئ",
     "loadMoreLoading": "بار کیږي..."
   },
+  "errors": {
+    "loadFailed": "موږ ونه شوای کولی پایلې بار کړو.",
+    "retry": "بیا هڅه وکړئ",
+    "loadMoreFailed": "موږ ونه شوای کولی نور بار کړو. بیا هڅه وکړئ."
+  },
   "profileDetail": {
     "back": "بېرته",
     "title": "د پروفایل تفصیل",

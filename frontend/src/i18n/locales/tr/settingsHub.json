@@ -100,6 +100,10 @@
   "languages": {
     "back": "Geri",
     "title": "Dil ve çeviri",
+    "errors": {
+      "loadFailed": "Dil tercihlerin yüklenemedi.",
+      "retry": "Tekrar dene"
+    },
     "hero": {
       "eyebrow": "Latin Love Translate",
       "titleLine1": "Herkes kendi dilinde",
@@ -276,6 +280,8 @@
       "heading": "Engellenen kişiler",
       "description": "Sana yazamaz ve karşına çıkamazlar, sen de onların karşısına çıkamazsın.",
       "loading": "Yükleniyor...",
+      "loadFailed": "Bu liste yüklenemedi.",
+      "retry": "Tekrar dene",
       "empty": "Kimseyi engellemedin.",
       "unblock": "Engeli kaldır",
       "unblocking": "Engel kaldırılıyor...",

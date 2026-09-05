@@ -78,6 +78,7 @@ export function CampaignsPage() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
 
   const [showForm, setShowForm] = useState(false)
   const [channel, setChannel] = useState<CampaignChannel>('EMAIL')
@@ -270,23 +271,27 @@ export function CampaignsPage() {
   }
 
   async function sendTest(campaignId: string) {
+    setError(null)
+    setNotice(null)
     try {
       await api.post(`/admin/campaigns/${campaignId}/send-test`)
-      window.alert('Prueba enviada.')
+      setNotice('Prueba enviada.')
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      window.alert(message ?? 'No se pudo enviar la prueba.')
+      setError(message ?? 'No se pudo enviar la prueba.')
     }
   }
 
   async function startCampaign(campaignId: string) {
     if (!window.confirm('¿Iniciar el envío? Va a empezar a mandarse de forma escalonada.')) return
+    setError(null)
+    setNotice(null)
     try {
       await api.post(`/admin/campaigns/${campaignId}/start`)
       load()
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      window.alert(message ?? 'No se pudo iniciar la campaña.')
+      setError(message ?? 'No se pudo iniciar la campaña.')
     }
   }
 
@@ -321,6 +326,14 @@ export function CampaignsPage() {
           Correo y WhatsApp para anuncios, cambios de plataforma, promociones y recordatorios. El
           envío es escalonado, no todo de una sola vez.
         </p>
+
+        {/* A nivel de página (no solo dentro del formulario) — antes un error
+            de "Enviar prueba"/"Iniciar"/"Cancelar" (acciones de la lista, no
+            del formulario) se guardaba en este mismo estado pero no había
+            dónde mostrarlo si el formulario estaba cerrado, así que quedaba
+            invisible. */}
+        {error && !showForm && <p className="mt-3 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
+        {notice && <p className="mt-3 rounded-lg bg-green-50 px-4 py-2 text-sm text-green-800">{notice}</p>}
 
         {showForm && (
           <form onSubmit={createCampaign} className="mt-4 rounded-xl bg-white p-4 shadow-sm">

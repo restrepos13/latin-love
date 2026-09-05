@@ -1,7 +1,9 @@
 {
   "common": {
     "backToHome": "Back to home",
-    "lastUpdated": "Last updated: {{date}}"
+    "lastUpdated": "Last updated: {{date}}",
+    "loading": "Loading...",
+    "loadError": "Couldn't load this content. Please try again later."
   },
   "terms": {
     "title": "Terms and Conditions"

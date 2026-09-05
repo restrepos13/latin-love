@@ -306,11 +306,24 @@ export function OnboardingPage() {
   }
 
   async function handleDeletePhoto(photoId: string) {
+    // Optimista, pero con reversa: si el borrado falla en el servidor, la
+    // foto vuelve a aparecer en su posición original — antes se quedaba
+    // "borrada" en pantalla aunque el servidor la hubiera conservado, sin
+    // forma de saber cuál de las dos versiones era la real.
+    const removedIndex = photos.findIndex((p) => p.id === photoId)
+    const removedPhoto = photos[removedIndex]
     setPhotos((current) => current.filter((p) => p.id !== photoId))
     try {
       await api.delete(`/profile/photos/${photoId}`)
     } catch {
       setError(t('photos.errors.deleteFailed'))
+      if (removedPhoto) {
+        setPhotos((current) => {
+          const next = current.slice()
+          next.splice(removedIndex, 0, removedPhoto)
+          return next
+        })
+      }
     }
   }
 

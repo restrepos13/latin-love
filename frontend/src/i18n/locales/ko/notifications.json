@@ -6,6 +6,11 @@
     "empty": "아직 알림이 없어요.",
     "seeMore": "더 보기"
   },
+  "errors": {
+    "loadFailed": "알림을 불러오지 못했어요.",
+    "retry": "다시 시도하기",
+    "markReadFailed": "업데이트하지 못했어요. 다시 시도해 주세요."
+  },
   "types": {
     "like": {
       "header": "새로운 좋아요",

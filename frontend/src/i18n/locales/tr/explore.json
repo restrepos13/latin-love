@@ -22,6 +22,11 @@
     "loadMore": "Daha fazla yükle",
     "loadMoreLoading": "Yükleniyor..."
   },
+  "errors": {
+    "loadFailed": "Sonuçlar yüklenemedi.",
+    "retry": "Tekrar dene",
+    "loadMoreFailed": "Daha fazlası yüklenemedi. Tekrar dene."
+  },
   "profileDetail": {
     "back": "Geri",
     "title": "Profil Detayı",

@@ -22,6 +22,11 @@
     "loadMore": "Load more",
     "loadMoreLoading": "Loading..."
   },
+  "errors": {
+    "loadFailed": "Couldn't load results.",
+    "retry": "Retry",
+    "loadMoreFailed": "Couldn't load more. Please try again."
+  },
   "profileDetail": {
     "back": "Back",
     "title": "Profile Details",

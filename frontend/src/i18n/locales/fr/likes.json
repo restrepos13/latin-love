@@ -26,5 +26,11 @@
     "pass": "Passer",
     "like": "J'aime"
   },
-  "loadMore": "Charger plus"
+  "loadMore": "Charger plus",
+  "errors": {
+    "loadFailed": "Impossible de charger cette liste.",
+    "retry": "Réessayer",
+    "loadMoreFailed": "Impossible de charger plus. Réessaie.",
+    "actionFailed": "Impossible de terminer l'action. Réessaie."
+  }
 }

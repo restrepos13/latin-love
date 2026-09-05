@@ -8,16 +8,22 @@ import type { BannedWord } from '../../types'
 export function BannedWordsPage() {
   const [words, setWords] = useState<BannedWord[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [newTerm, setNewTerm] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  useEffect(() => {
+  function load() {
+    setIsLoading(true)
+    setLoadError(false)
     api
       .get<BannedWord[]>('/admin/banned-words')
       .then((res) => setWords(res.data))
+      .catch(() => setLoadError(true))
       .finally(() => setIsLoading(false))
-  }, [])
+  }
+
+  useEffect(load, [])
 
   async function addWord(event: FormEvent) {
     event.preventDefault()
@@ -86,6 +92,13 @@ export function BannedWordsPage() {
           <Card title="Términos bloqueados" description={`${words.length} en la lista`}>
             {isLoading ? (
               <p className="py-4 text-sm text-gray-500">Cargando...</p>
+            ) : loadError ? (
+              <div className="flex items-center justify-between rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                <span>No se pudo cargar la lista.</span>
+                <button type="button" onClick={load} className="font-semibold underline">
+                  Reintentar
+                </button>
+              </div>
             ) : words.length === 0 ? (
               <EmptyState
                 icon="🚫"

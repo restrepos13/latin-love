@@ -5,6 +5,11 @@
     "loading": "Yükleniyor...",
     "empty": "Henüz eşleşmen yok. Keşfetmeye devam et!"
   },
+  "errors": {
+    "loadFailed": "Eşleşmelerini yükleyemedik.",
+    "retry": "Tekrar dene",
+    "blockFailed": "Bu kişi engellenemedi. Tekrar dene."
+  },
   "emptyState": {
     "title": "Bir sohbet seç",
     "subtitle": "Mesajları burada görmek için listeden bir eşleşme seç."

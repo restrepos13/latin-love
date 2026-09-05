@@ -30,5 +30,16 @@
   },
   "pagination": {
     "loadMore": "Muat lebih banyak"
+  },
+  "errors": {
+    "loadFailed": "Gagal memuat postingan.",
+    "retry": "Coba lagi",
+    "publishFailed": "Gagal memublikasikan. Coba lagi.",
+    "deleteFailed": "Gagal menghapus. Coba lagi.",
+    "likeFailed": "Gagal memperbarui suka. Coba lagi.",
+    "saveFailed": "Gagal menyimpan. Coba lagi.",
+    "commentsLoadFailed": "Gagal memuat komentar.",
+    "replyFailed": "Gagal mengirim komentar. Coba lagi.",
+    "commentDeleteFailed": "Gagal menghapus komentar. Coba lagi."
   }
 }

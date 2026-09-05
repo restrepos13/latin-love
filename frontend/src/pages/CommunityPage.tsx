@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isAxiosError } from 'axios'
 import { AppShell } from '../components/AppShell'
 import { PhotoPlaceholder } from '../components/PhotoPlaceholder'
 import { api } from '../lib/api'
 import { getSocket } from '../lib/socket'
 import { useAuthStore } from '../stores/authStore'
+import { useToastStore } from '../stores/toastStore'
 import { formatLocationLabel } from '../lib/location'
 import { formatSmartTime } from '../lib/time'
 import type { CommunityComment, CommunityQuestion, CommunityQuestionsResponse, Profile } from '../types'
@@ -12,8 +14,10 @@ import type { CommunityComment, CommunityQuestion, CommunityQuestionsResponse, P
 export function CommunityPage() {
   const { t } = useTranslation('community')
   const accessToken = useAuthStore((state) => state.accessToken)
+  const pushToast = useToastStore((state) => state.push)
   const [questions, setQuestions] = useState<CommunityQuestion[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [hasMore, setHasMore] = useState(false)
   const [page, setPage] = useState(1)
 
@@ -23,16 +27,24 @@ export function CommunityPage() {
   const [questionDraft, setQuestionDraft] = useState('')
   const [answerDraft, setAnswerDraft] = useState('')
   const [isPublishing, setIsPublishing] = useState(false)
+  const [publishError, setPublishError] = useState<string | null>(null)
 
   const [openMenuId, setOpenMenuId] = useState<string | null>(null)
 
   const [expandedId, setExpandedId] = useState<string | null>(null)
   const [comments, setComments] = useState<Record<string, CommunityComment[]>>({})
   const [loadingThreadIds, setLoadingThreadIds] = useState<Set<string>>(new Set())
+  const [errorThreadIds, setErrorThreadIds] = useState<Set<string>>(new Set())
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({})
+
+  function requestFailedToast(err: unknown, fallbackKey: string) {
+    const message = isAxiosError(err) ? err.response?.data?.message : undefined
+    pushToast({ title: message ?? t(fallbackKey) })
+  }
 
   function load(targetPage: number) {
     setIsLoading(true)
+    setLoadError(false)
     api
       .get<CommunityQuestionsResponse>('/community/questions', { params: { page: targetPage } })
       .then((res) => {
@@ -40,6 +52,7 @@ export function CommunityPage() {
         setHasMore(res.data.hasMore)
         setPage(targetPage)
       })
+      .catch(() => setLoadError(true))
       .finally(() => setIsLoading(false))
   }
 
@@ -89,6 +102,7 @@ export function CommunityPage() {
   async function publish() {
     if (!questionDraft.trim() || !answerDraft.trim()) return
     setIsPublishing(true)
+    setPublishError(null)
     try {
       const { data } = await api.post<CommunityQuestion>('/community/questions', {
         question: questionDraft.trim(),
@@ -96,6 +110,9 @@ export function CommunityPage() {
       })
       setQuestions((current) => [data, ...current])
       cancelComposer()
+    } catch (err) {
+      const message = isAxiosError(err) ? err.response?.data?.message : undefined
+      setPublishError(message ?? t('errors.publishFailed'))
     } finally {
       setIsPublishing(false)
     }
@@ -103,26 +120,38 @@ export function CommunityPage() {
 
   async function deleteQuestion(id: string) {
     setOpenMenuId(null)
-    await api.delete(`/community/questions/${id}`)
-    setQuestions((current) => current.filter((item) => item.id !== id))
+    try {
+      await api.delete(`/community/questions/${id}`)
+      setQuestions((current) => current.filter((item) => item.id !== id))
+    } catch (err) {
+      requestFailedToast(err, 'errors.deleteFailed')
+    }
   }
 
   async function toggleLike(question: CommunityQuestion) {
-    const { data } = await api.post<{ liked: boolean; likeCount: number }>(
-      `/community/questions/${question.id}/like`,
-    )
-    setQuestions((current) =>
-      current.map((item) =>
-        item.id === question.id ? { ...item, likedByMe: data.liked, likeCount: data.likeCount } : item,
-      ),
-    )
+    try {
+      const { data } = await api.post<{ liked: boolean; likeCount: number }>(
+        `/community/questions/${question.id}/like`,
+      )
+      setQuestions((current) =>
+        current.map((item) =>
+          item.id === question.id ? { ...item, likedByMe: data.liked, likeCount: data.likeCount } : item,
+        ),
+      )
+    } catch (err) {
+      requestFailedToast(err, 'errors.likeFailed')
+    }
   }
 
   async function toggleSave(question: CommunityQuestion) {
-    const { data } = await api.post<{ saved: boolean }>(`/community/questions/${question.id}/save`)
-    setQuestions((current) =>
-      current.map((item) => (item.id === question.id ? { ...item, savedByMe: data.saved } : item)),
-    )
+    try {
+      const { data } = await api.post<{ saved: boolean }>(`/community/questions/${question.id}/save`)
+      setQuestions((current) =>
+        current.map((item) => (item.id === question.id ? { ...item, savedByMe: data.saved } : item)),
+      )
+    } catch (err) {
+      requestFailedToast(err, 'errors.saveFailed')
+    }
   }
 
   async function toggleComments(question: CommunityQuestion) {
@@ -134,11 +163,19 @@ export function CommunityPage() {
     if (comments[question.id]) return
 
     setLoadingThreadIds((current) => new Set(current).add(question.id))
+    setErrorThreadIds((current) => {
+      if (!current.has(question.id)) return current
+      const next = new Set(current)
+      next.delete(question.id)
+      return next
+    })
     try {
       const { data } = await api.get<{ items: CommunityComment[] }>(
         `/community/questions/${question.id}/comments`,
       )
       setComments((current) => ({ ...current, [question.id]: data.items }))
+    } catch {
+      setErrorThreadIds((current) => new Set(current).add(question.id))
     } finally {
       setLoadingThreadIds((current) => {
         const next = new Set(current)
@@ -151,25 +188,33 @@ export function CommunityPage() {
   async function submitReply(questionId: string) {
     const body = (replyDrafts[questionId] ?? '').trim()
     if (!body) return
-    const { data } = await api.post<CommunityComment>(`/community/questions/${questionId}/comments`, { body })
-    setComments((current) => ({ ...current, [questionId]: [...(current[questionId] ?? []), data] }))
-    setQuestions((current) =>
-      current.map((item) => (item.id === questionId ? { ...item, commentCount: item.commentCount + 1 } : item)),
-    )
-    setReplyDrafts((current) => ({ ...current, [questionId]: '' }))
+    try {
+      const { data } = await api.post<CommunityComment>(`/community/questions/${questionId}/comments`, { body })
+      setComments((current) => ({ ...current, [questionId]: [...(current[questionId] ?? []), data] }))
+      setQuestions((current) =>
+        current.map((item) => (item.id === questionId ? { ...item, commentCount: item.commentCount + 1 } : item)),
+      )
+      setReplyDrafts((current) => ({ ...current, [questionId]: '' }))
+    } catch (err) {
+      requestFailedToast(err, 'errors.replyFailed')
+    }
   }
 
   async function deleteComment(questionId: string, commentId: string) {
-    await api.delete(`/community/comments/${commentId}`)
-    setComments((current) => ({
-      ...current,
-      [questionId]: (current[questionId] ?? []).filter((comment) => comment.id !== commentId),
-    }))
-    setQuestions((current) =>
-      current.map((item) =>
-        item.id === questionId ? { ...item, commentCount: Math.max(0, item.commentCount - 1) } : item,
-      ),
-    )
+    try {
+      await api.delete(`/community/comments/${commentId}`)
+      setComments((current) => ({
+        ...current,
+        [questionId]: (current[questionId] ?? []).filter((comment) => comment.id !== commentId),
+      }))
+      setQuestions((current) =>
+        current.map((item) =>
+          item.id === questionId ? { ...item, commentCount: Math.max(0, item.commentCount - 1) } : item,
+        ),
+      )
+    } catch (err) {
+      requestFailedToast(err, 'errors.commentDeleteFailed')
+    }
   }
 
   return (
@@ -225,6 +270,7 @@ export function CommunityPage() {
                   className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-800 focus:border-brand-500 focus:outline-none"
                 />
               </div>
+              {publishError && <p className="text-sm text-red-500">{publishError}</p>}
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
@@ -247,7 +293,15 @@ export function CommunityPage() {
         </div>
 
         {isLoading && page === 1 && <p className="mt-4 text-gray-500">{t('loading')}</p>}
-        {!isLoading && questions.length === 0 && (
+        {!isLoading && loadError && (
+          <div className="mt-4 flex items-center justify-between rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+            <span>{t('errors.loadFailed')}</span>
+            <button type="button" onClick={() => load(1)} className="font-semibold underline">
+              {t('errors.retry')}
+            </button>
+          </div>
+        )}
+        {!isLoading && !loadError && questions.length === 0 && (
           <p className="mt-4 text-gray-500">{t('emptyState')}</p>
         )}
 
@@ -353,7 +407,10 @@ export function CommunityPage() {
                 {isExpanded && (
                   <div className="mt-3 border-t border-gray-100 pt-3">
                     {isLoadingThread && <p className="text-sm text-gray-400">{t('comments.loading')}</p>}
-                    {!isLoadingThread && threadComments.length === 0 && (
+                    {!isLoadingThread && errorThreadIds.has(item.id) && (
+                      <p className="text-sm text-red-500">{t('errors.commentsLoadFailed')}</p>
+                    )}
+                    {!isLoadingThread && !errorThreadIds.has(item.id) && threadComments.length === 0 && (
                       <p className="text-sm text-gray-400">{t('comments.empty')}</p>
                     )}
 

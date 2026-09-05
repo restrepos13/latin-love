@@ -26,5 +26,11 @@
     "pass": "Pass",
     "like": "Like"
   },
-  "loadMore": "Muat lebih banyak"
+  "loadMore": "Muat lebih banyak",
+  "errors": {
+    "loadFailed": "Daftar ini gagal dimuat.",
+    "retry": "Coba lagi",
+    "loadMoreFailed": "Gagal memuat lebih banyak. Coba lagi.",
+    "actionFailed": "Aksi ini gagal dilakukan. Coba lagi."
+  }
 }

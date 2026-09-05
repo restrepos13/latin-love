@@ -22,6 +22,11 @@
     "loadMore": "Muat lebih banyak",
     "loadMoreLoading": "Memuat..."
   },
+  "errors": {
+    "loadFailed": "Hasil gagal dimuat.",
+    "retry": "Coba lagi",
+    "loadMoreFailed": "Gagal memuat lebih banyak. Coba lagi."
+  },
   "profileDetail": {
     "back": "Kembali",
     "title": "Detail Profil",

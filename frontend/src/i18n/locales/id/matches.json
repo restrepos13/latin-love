@@ -5,6 +5,11 @@
     "loading": "Memuat...",
     "empty": "Kamu belum punya match. Terus jelajahi!"
   },
+  "errors": {
+    "loadFailed": "Kami tidak bisa memuat matchmu.",
+    "retry": "Coba lagi",
+    "blockFailed": "Orang ini gagal diblokir. Coba lagi."
+  },
   "emptyState": {
     "title": "Pilih sebuah percakapan",
     "subtitle": "Pilih match dari daftar untuk melihat pesannya di sini."

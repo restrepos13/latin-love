@@ -1,7 +1,9 @@
 {
   "common": {
     "backToHome": "Retour à l'accueil",
-    "lastUpdated": "Dernière mise à jour : {{date}}"
+    "lastUpdated": "Dernière mise à jour : {{date}}",
+    "loading": "Chargement...",
+    "loadError": "Impossible de charger ce contenu. Veuillez réessayer plus tard."
   },
   "terms": {
     "title": "Conditions Générales"

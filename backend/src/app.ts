@@ -27,6 +27,7 @@ import unsubscribeRouter from "./modules/campaigns/unsubscribe.router";
 import eventsRouter from "./modules/events/events.router";
 import communityRouter from "./modules/community/community.router";
 import cupidoIaRouter from "./modules/cupidoIa/cupidoIa.router";
+import legalRouter from "./modules/legal/legal.router";
 import settingsRouter from "./modules/settings/settings.router";
 import saraIntegrationRouter from "./modules/integrations/sara.router";
 import accountClaimsRouter from "./modules/accountClaims/accountClaims.router";
@@ -102,6 +103,7 @@ export function createApp() {
   app.use("/events", eventsRouter);
   app.use("/community", communityRouter);
   app.use("/cupido-ia", cupidoIaRouter);
+  app.use("/legal", legalRouter);
   app.use("/settings", settingsRouter);
   app.use("/integrations/sara", saraIntegrationRouter);
   // Sin auth a propósito — quien hace clic en el link de un correo no tiene

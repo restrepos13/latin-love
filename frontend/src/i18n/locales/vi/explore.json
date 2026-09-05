@@ -22,6 +22,11 @@
     "loadMore": "Xem thêm",
     "loadMoreLoading": "Đang tải..."
   },
+  "errors": {
+    "loadFailed": "Không thể tải kết quả.",
+    "retry": "Thử lại",
+    "loadMoreFailed": "Không thể tải thêm. Vui lòng thử lại."
+  },
   "profileDetail": {
     "back": "Quay lại",
     "title": "Chi tiết hồ sơ",

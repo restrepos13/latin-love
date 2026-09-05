@@ -1,7 +1,9 @@
 {
   "common": {
     "backToHome": "হোমে ফিরে যাও",
-    "lastUpdated": "সর্বশেষ আপডেট: {{date}}"
+    "lastUpdated": "সর্বশেষ আপডেট: {{date}}",
+    "loading": "লোড হচ্ছে...",
+    "loadError": "এই কনটেন্ট লোড করা যায়নি। পরে আবার চেষ্টা করো।"
   },
   "terms": {
     "title": "শর্তাবলী"

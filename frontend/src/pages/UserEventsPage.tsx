@@ -40,16 +40,21 @@ export function UserEventsPage() {
   const pushToast = useToastStore((state) => state.push)
   const [events, setEvents] = useState<EventListItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [categoryFilter, setCategoryFilter] = useState<EventCategory | 'ALL'>('ALL')
   const [countryFilter, setCountryFilter] = useState<string>('ALL')
 
-  useEffect(() => {
+  function load() {
+    setIsLoading(true)
+    setLoadError(false)
     api
       .get<EventListItem[]>('/events')
       .then((res) => setEvents(res.data))
-      .catch(() => setEvents([]))
+      .catch(() => setLoadError(true))
       .finally(() => setIsLoading(false))
-  }, [])
+  }
+
+  useEffect(load, [])
 
   const countries = useMemo(() => {
     const set = new Set<string>()
@@ -145,7 +150,15 @@ export function UserEventsPage() {
 
         <div className="mt-6">
           {isLoading && <p className="text-gray-500">Cargando eventos...</p>}
-          {!isLoading && filteredEvents.length === 0 && (
+          {!isLoading && loadError && (
+            <div className="flex items-center justify-between rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+              <span>No se pudieron cargar los eventos.</span>
+              <button type="button" onClick={load} className="font-semibold underline">
+                Reintentar
+              </button>
+            </div>
+          )}
+          {!isLoading && !loadError && filteredEvents.length === 0 && (
             <div className="rounded-2xl bg-white p-10 text-center shadow-sm">
               <p className="text-4xl" aria-hidden>
                 🎉

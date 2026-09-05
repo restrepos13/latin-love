@@ -1,7 +1,9 @@
 {
   "common": {
     "backToHome": "홈으로 돌아가기",
-    "lastUpdated": "마지막 업데이트: {{date}}"
+    "lastUpdated": "마지막 업데이트: {{date}}",
+    "loading": "로딩 중...",
+    "loadError": "콘텐츠를 불러오지 못했습니다. 나중에 다시 시도해 주세요."
   },
   "terms": {
     "title": "이용약관"

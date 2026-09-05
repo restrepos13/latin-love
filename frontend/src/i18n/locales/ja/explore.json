@@ -22,6 +22,11 @@
     "loadMore": "もっと見る",
     "loadMoreLoading": "読み込み中..."
   },
+  "errors": {
+    "loadFailed": "結果を読み込めませんでした。",
+    "retry": "再試行",
+    "loadMoreFailed": "追加の読み込みができませんでした。もう一度お試しください。"
+  },
   "profileDetail": {
     "back": "戻る",
     "title": "プロフィール詳細",

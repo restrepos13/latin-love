@@ -99,26 +99,35 @@ export function LanguagesPage() {
   const pushToast = useToastStore((state) => state.push)
 
   const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
   const [primaryLanguage, setPrimaryLanguage] = useState<string | null>(null)
   const [autoTranslate, setAutoTranslate] = useState(true)
   const [showOriginalAlways, setShowOriginalAlways] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
 
-  useEffect(() => {
-    async function load() {
-      try {
-        const { data } = await api.get<Profile | null>('/profile/me')
-        if (data) {
-          setPrimaryLanguage(data.primaryLanguage)
-          setAutoTranslate(data.autoTranslate)
-          setShowOriginalAlways(data.showOriginalAlways)
+  function load() {
+    setIsLoading(true)
+    setLoadError(false)
+    api
+      .get<Profile | null>('/profile/me')
+      .then((res) => {
+        if (res.data) {
+          setPrimaryLanguage(res.data.primaryLanguage)
+          setAutoTranslate(res.data.autoTranslate)
+          setShowOriginalAlways(res.data.showOriginalAlways)
         }
-      } finally {
-        setIsLoading(false)
-      }
-    }
-    void load()
-  }, [])
+      })
+      .catch(() => {
+        // Sin este catch, un fallo acá dejaba los toggles en sus valores por
+        // defecto sin avisar — guardar desde ahí sobreescribiría las
+        // preferencias reales con esos defaults. Con el error visible, se
+        // deshabilitan los controles hasta reintentar (ver JSX de abajo).
+        setLoadError(true)
+      })
+      .finally(() => setIsLoading(false))
+  }
+
+  useEffect(load, [])
 
   // El schema del backend exige autoTranslate siempre, así que cada guardado
   // manda el estado completo y no solo el campo que cambió.
@@ -199,6 +208,13 @@ export function LanguagesPage() {
 
         {isLoading ? (
           <p className="mt-3 text-sm text-gray-400">{t('languages.loading')}</p>
+        ) : loadError ? (
+          <div className="mt-3 flex items-center justify-between rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+            <span>{t('languages.errors.loadFailed')}</span>
+            <button type="button" onClick={load} className="font-semibold underline">
+              {t('languages.errors.retry')}
+            </button>
+          </div>
         ) : (
           <>
             <div className="mt-3 grid gap-3 md:grid-cols-3">
@@ -319,7 +335,7 @@ export function LanguagesPage() {
                 key={language.code}
                 type="button"
                 onClick={() => selectLanguage(language.code, language.nativeName)}
-                disabled={isSaving}
+                disabled={isSaving || loadError}
                 title={
                   isSupported
                     ? t('languages.available.receiveIn', {

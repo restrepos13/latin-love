@@ -22,6 +22,11 @@
     "loadMore": "Cargar más",
     "loadMoreLoading": "Cargando..."
   },
+  "errors": {
+    "loadFailed": "No se pudieron cargar los resultados.",
+    "retry": "Reintentar",
+    "loadMoreFailed": "No se pudo cargar más. Intenta de nuevo."
+  },
   "profileDetail": {
     "back": "Volver",
     "title": "Detalle de Perfil",

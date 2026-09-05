@@ -6,6 +6,11 @@
     "empty": "You don't have any notifications yet.",
     "seeMore": "See more"
   },
+  "errors": {
+    "loadFailed": "Couldn't load your notifications.",
+    "retry": "Retry",
+    "markReadFailed": "Couldn't update. Please try again."
+  },
   "types": {
     "like": {
       "header": "New Like",

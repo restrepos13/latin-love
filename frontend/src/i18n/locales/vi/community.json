@@ -30,5 +30,16 @@
   },
   "pagination": {
     "loadMore": "Xem thêm"
+  },
+  "errors": {
+    "loadFailed": "Không thể tải bài viết.",
+    "retry": "Thử lại",
+    "publishFailed": "Không thể đăng. Vui lòng thử lại.",
+    "deleteFailed": "Không thể xóa. Vui lòng thử lại.",
+    "likeFailed": "Không thể cập nhật lượt thích. Vui lòng thử lại.",
+    "saveFailed": "Không thể lưu. Vui lòng thử lại.",
+    "commentsLoadFailed": "Không thể tải bình luận.",
+    "replyFailed": "Không thể gửi bình luận. Vui lòng thử lại.",
+    "commentDeleteFailed": "Không thể xóa bình luận. Vui lòng thử lại."
   }
 }

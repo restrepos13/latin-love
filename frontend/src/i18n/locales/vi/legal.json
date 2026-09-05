@@ -1,7 +1,9 @@
 {
   "common": {
     "backToHome": "Về trang chủ",
-    "lastUpdated": "Cập nhật lần cuối: {{date}}"
+    "lastUpdated": "Cập nhật lần cuối: {{date}}",
+    "loading": "Đang tải...",
+    "loadError": "Không thể tải nội dung này. Vui lòng thử lại sau."
   },
   "terms": {
     "title": "Điều khoản và Điều kiện"

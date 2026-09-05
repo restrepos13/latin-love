@@ -30,5 +30,16 @@
   },
   "pagination": {
     "loadMore": "حمّل أكتر"
+  },
+  "errors": {
+    "loadFailed": "مقدرناش نحمّل البوستات.",
+    "retry": "جرّب تاني",
+    "publishFailed": "مقدرناش ننشر. جرّب تاني.",
+    "deleteFailed": "مقدرناش نمسح. جرّب تاني.",
+    "likeFailed": "مقدرناش نحدّث اللايك. جرّب تاني.",
+    "saveFailed": "مقدرناش نحفظ. جرّب تاني.",
+    "commentsLoadFailed": "مقدرناش نحمّل الكومنتات.",
+    "replyFailed": "مقدرناش نبعت الكومنت. جرّب تاني.",
+    "commentDeleteFailed": "مقدرناش نمسح الكومنت. جرّب تاني."
   }
 }
