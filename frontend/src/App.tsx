@@ -298,7 +298,7 @@ export default function App() {
           path="/admin/npc-conversations"
           element={
             <ProtectedRoute>
-              <RequireRole roles={['DEV']}>
+              <RequireRole roles={['ADMIN', 'DEV']}>
                 <NpcConversationsPage />
               </RequireRole>
             </ProtectedRoute>

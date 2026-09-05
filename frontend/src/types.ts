@@ -862,8 +862,23 @@ export interface AnalyticsOverview {
     intentions: { intention: string; count: number }[]
   }
   featuredNpcByCountry: { country: string; messageCount: number; userCount: number }[]
-  funnel: { total: number; neverStarted: number; startedIncomplete: number; completed: number }
+  funnel: {
+    total: number
+    neverStarted: number
+    startedIncomplete: number
+    completedNoActivity: number
+    reachedDiscover: number
+  }
   signupSources: { source: string; count: number }[]
+}
+
+export type FunnelStage = 'neverStarted' | 'startedIncomplete' | 'completedNoActivity' | 'reachedDiscover'
+
+export interface FunnelStageUser {
+  id: string
+  email: string
+  name: string | null
+  createdAt: string
 }
 
 export interface CountryDetail {

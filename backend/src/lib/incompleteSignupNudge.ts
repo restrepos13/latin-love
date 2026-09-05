@@ -7,9 +7,8 @@ import { sendIncompleteSignupReminderEmail } from "./mailer";
 // una reacción en tiempo real.
 const TICK_MS = 30 * 60 * 1000;
 // Cuánto esperar desde el registro antes de asumir que la persona no va a
-// volver sola a terminar su perfil. Ni tan corto (todavía puede estar en
-// medio del flujo) ni tan largo (para entonces ya perdió el impulso).
-const NUDGE_DELAY_MS = 6 * 60 * 60 * 1000;
+// volver sola a terminar su perfil — pedido explícito: 8 horas.
+const NUDGE_DELAY_MS = 8 * 60 * 60 * 1000;
 const BATCH_SIZE = 100;
 
 let timer: NodeJS.Timeout | null = null;

@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { AdminShell } from '../../components/admin/AdminShell'
 import { Card, PageHeader, Stat } from '../../components/admin/ui'
 import { api } from '../../lib/api'
 import { GENDER_LABELS, INTENTION_LABELS } from '../../lib/analyticsLabels'
-import type { AnalyticsOverview, Gender } from '../../types'
+import type { AnalyticsOverview, FunnelStage, FunnelStageUser, Gender } from '../../types'
 
 // Con React.lazy en vez de un import normal: este componente carga
 // ~130KB de datos geográficos (world-atlas + d3-geo) que no tiene sentido
@@ -18,11 +19,13 @@ function formatPercent(rate: number | null): string {
 
 // Lista rankeada con barra horizontal — para totales acumulados sin eje de
 // tiempo (género, país), a diferencia de DailyBarChart que es por día.
+// `onClick` es opcional: cuando se pasa (embudo de registro), cada fila se
+// puede "rastrear" — ver quiénes son exactamente esas personas.
 function RankedBarList({
   rows,
   emptyHint,
 }: {
-  rows: { label: string; value: number; hint?: string }[]
+  rows: { label: string; value: number; hint?: string; onClick?: () => void; active?: boolean }[]
   emptyHint: string
 }) {
   if (rows.length === 0) {
@@ -32,9 +35,19 @@ function RankedBarList({
   return (
     <div className="flex flex-col gap-2.5">
       {rows.map((row) => (
-        <div key={row.label}>
+        <div
+          key={row.label}
+          role={row.onClick ? 'button' : undefined}
+          tabIndex={row.onClick ? 0 : undefined}
+          onClick={row.onClick}
+          onKeyDown={row.onClick ? (e) => e.key === 'Enter' && row.onClick?.() : undefined}
+          className={row.onClick ? 'cursor-pointer rounded-md -m-1 p-1 hover:bg-gray-50' : undefined}
+        >
           <div className="flex items-baseline justify-between gap-2 text-sm">
-            <span className="font-medium text-gray-700">{row.label}</span>
+            <span className={`font-medium ${row.active ? 'text-brand-700' : 'text-gray-700'}`}>
+              {row.label}
+              {row.onClick && <span className="ml-1 text-xs text-gray-400">→</span>}
+            </span>
             <span className="tabular-nums text-gray-500">
               {row.value}
               {row.hint && <span className="text-gray-400"> · {row.hint}</span>}
@@ -42,7 +55,7 @@ function RankedBarList({
           </div>
           <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-gray-100">
             <div
-              className="h-full rounded-full bg-brand-500"
+              className={`h-full rounded-full ${row.active ? 'bg-brand-700' : 'bg-brand-500'}`}
               style={{ width: `${Math.max((row.value / max) * 100, 3)}%` }}
             />
           </div>
@@ -52,33 +65,54 @@ function RankedBarList({
   )
 }
 
+function formatShortDate(isoDate: string): string {
+  const [, month, day] = isoDate.split('-')
+  const monthNames = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+  return `${Number(day)} ${monthNames[Number(month) - 1]}`
+}
+
 // Mismo patrón que DailyCostChart en AiUsagePage.tsx — SVG a mano, sin
 // librería, consistente con el resto del panel. `series` puede traer más de
-// una barra por día (ej. likes/passes) apiladas una sobre otra.
+// una barra por día (ej. likes/passes) apiladas una sobre otra. `data` ya
+// viene sin huecos desde el backend (un valor por cada día del período, así
+// sean 0) — por eso acá sí tiene sentido poner fechas en el eje: cada barra
+// es un día real, no solo "el próximo día con algo".
 function DailyBarChart({
   data,
   series,
   ariaLabel,
+  hideTotal = false,
 }: {
   data: { date: string; [key: string]: number | string }[]
   series: { key: string; className: string; label: string }[]
   ariaLabel: string
+  hideTotal?: boolean
 }) {
   if (data.length === 0) {
     return <p className="text-sm text-gray-400">Sin datos todavía en este período.</p>
   }
 
   const width = 600
-  const height = 160
+  const height = 170
   const padding = 24
+  const axisY = height - padding - 14 // deja espacio abajo para las fechas
   const totals = data.map((d) => series.reduce((sum, s) => sum + (Number(d[s.key]) || 0), 0))
   const max = Math.max(...totals, 1)
+  const grandTotal = totals.reduce((sum, t) => sum + t, 0)
   const barWidth = (width - padding * 2) / data.length
+
+  // Máximo 5 marcas de fecha en el eje, sin importar cuántos días haya (7 a
+  // 90) — mostrar una por barra con muchos días encimaría el texto.
+  const tickCount = Math.min(5, data.length)
+  const tickIndexes =
+    tickCount <= 1
+      ? [0]
+      : Array.from({ length: tickCount }, (_, i) => Math.round((i * (data.length - 1)) / (tickCount - 1)))
 
   return (
     <div>
       <svg viewBox={`0 0 ${width} ${height}`} className="w-full" role="img" aria-label={ariaLabel}>
-        <line x1={padding} y1={height - padding} x2={width - padding} y2={height - padding} stroke="#e5e7eb" />
+        <line x1={padding} y1={axisY} x2={width - padding} y2={axisY} stroke="#e5e7eb" />
         {data.map((day, index) => {
           const x = padding + index * barWidth
           let cumulative = 0
@@ -86,8 +120,8 @@ function DailyBarChart({
             <g key={day.date}>
               {series.map((s) => {
                 const value = Number(day[s.key]) || 0
-                const barHeight = (value / max) * (height - padding * 2 - 10)
-                const y = height - padding - cumulative - barHeight
+                const barHeight = (value / max) * (axisY - padding - 10)
+                const y = axisY - cumulative - barHeight
                 cumulative += barHeight
                 return (
                   <rect
@@ -99,7 +133,7 @@ function DailyBarChart({
                     className={s.className}
                   >
                     <title>
-                      {day.date} — {s.label}: {value}
+                      {formatShortDate(day.date)} — {s.label}: {value}
                     </title>
                   </rect>
                 )
@@ -107,17 +141,34 @@ function DailyBarChart({
             </g>
           )
         })}
+        {tickIndexes.map((index) => (
+          <text
+            key={index}
+            x={padding + index * barWidth + barWidth / 2}
+            y={height - 4}
+            textAnchor="middle"
+            className="fill-gray-400"
+            style={{ fontSize: 9 }}
+          >
+            {formatShortDate(data[index].date)}
+          </text>
+        ))}
       </svg>
-      {series.length > 1 && (
-        <div className="mt-1 flex flex-wrap gap-3">
-          {series.map((s) => (
-            <span key={s.key} className="flex items-center gap-1.5 text-xs text-gray-500">
-              <span aria-hidden className={`h-2.5 w-2.5 rounded-sm ${s.className}`} />
-              {s.label}
-            </span>
-          ))}
-        </div>
-      )}
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+        {series.length > 1 ? (
+          <div className="flex flex-wrap gap-3">
+            {series.map((s) => (
+              <span key={s.key} className="flex items-center gap-1.5 text-xs text-gray-500">
+                <span aria-hidden className={`h-2.5 w-2.5 rounded-sm ${s.className}`} />
+                {s.label}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <span />
+        )}
+        {!hideTotal && <span className="text-xs font-semibold text-gray-600">{grandTotal} en total</span>}
+      </div>
     </div>
   )
 }
@@ -138,15 +189,32 @@ export function AnalyticsPage() {
   const [data, setData] = useState<AnalyticsOverview | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [tab, setTab] = useState<TabKey>('resumen')
+  const [funnelStage, setFunnelStage] = useState<FunnelStage | null>(null)
+  const [funnelUsers, setFunnelUsers] = useState<FunnelStageUser[] | 'loading' | 'error' | null>(null)
 
   useEffect(() => {
     setData(null)
     setError(null)
+    setFunnelStage(null)
+    setFunnelUsers(null)
     api
       .get<AnalyticsOverview>('/admin/analytics/overview', { params: { days: windowDays } })
       .then((res) => setData(res.data))
       .catch(() => setError('No se pudieron cargar las métricas.'))
   }, [windowDays])
+
+  function selectFunnelStage(stage: FunnelStage) {
+    if (funnelStage === stage) {
+      setFunnelStage(null)
+      return
+    }
+    setFunnelStage(stage)
+    setFunnelUsers('loading')
+    api
+      .get<FunnelStageUser[]>('/admin/analytics/funnel-users', { params: { stage, days: windowDays } })
+      .then((res) => setFunnelUsers(res.data))
+      .catch(() => setFunnelUsers('error'))
+  }
 
   return (
     <AdminShell>
@@ -271,6 +339,7 @@ export function AnalyticsPage() {
                       { key: 'passes', className: 'fill-gray-300', label: 'Pass' },
                     ]}
                     ariaLabel="Swipes por día"
+                    hideTotal
                   />
                   <p className="mt-2 text-xs text-gray-500">
                     {data.swipes.total} swipes en total ({data.swipes.likes} likes, {data.swipes.passes} pass).
@@ -299,21 +368,77 @@ export function AnalyticsPage() {
               <>
                 <Card
                   title="Embudo de registro"
-                  description={`De quienes se registraron en los últimos ${data.windowDays} días, dónde se quedaron antes de poder hacer match.`}
+                  description={`De quienes se registraron en los últimos ${data.windowDays} días, en qué paso se quedaron — desde crear la cuenta hasta llegar a ver personas para hacer match. Clic en un paso para ver quiénes son.`}
                 >
                   <RankedBarList
                     rows={[
-                      { label: 'Completaron el perfil', value: data.funnel.completed },
-                      { label: 'Subieron fotos pero no terminaron', value: data.funnel.startedIncomplete },
-                      { label: 'Nunca llegaron a fotos', value: data.funnel.neverStarted },
+                      {
+                        label: 'Llegaron a ver personas para hacer match',
+                        value: data.funnel.reachedDiscover,
+                        onClick: () => selectFunnelStage('reachedDiscover'),
+                        active: funnelStage === 'reachedDiscover',
+                      },
+                      {
+                        label: 'Completaron el perfil, pero no llegaron a ver a nadie',
+                        value: data.funnel.completedNoActivity,
+                        onClick: () => selectFunnelStage('completedNoActivity'),
+                        active: funnelStage === 'completedNoActivity',
+                      },
+                      {
+                        label: 'Subieron fotos pero no terminaron el perfil',
+                        value: data.funnel.startedIncomplete,
+                        onClick: () => selectFunnelStage('startedIncomplete'),
+                        active: funnelStage === 'startedIncomplete',
+                      },
+                      {
+                        label: 'Nunca llegaron a subir fotos',
+                        value: data.funnel.neverStarted,
+                        onClick: () => selectFunnelStage('neverStarted'),
+                        active: funnelStage === 'neverStarted',
+                      },
                     ]}
                     emptyHint="Sin registros todavía en este período."
                   />
                   {data.funnel.total > 0 && (
                     <p className="mt-3 text-xs text-gray-500">
                       {data.funnel.total} registros en total ·{' '}
-                      {Math.round((data.funnel.completed / data.funnel.total) * 100)}% completó el perfil.
+                      {Math.round((data.funnel.reachedDiscover / data.funnel.total) * 100)}% llegó a ver personas para
+                      hacer match.
                     </p>
+                  )}
+
+                  {funnelStage && (
+                    <div className="mt-4 border-t border-gray-100 pt-3">
+                      {funnelUsers === 'loading' && <p className="text-xs text-gray-400">Cargando...</p>}
+                      {funnelUsers === 'error' && <p className="text-xs text-red-600">No se pudo cargar la lista.</p>}
+                      {funnelUsers && funnelUsers !== 'loading' && funnelUsers !== 'error' && (
+                        <>
+                          {funnelUsers.length === 0 ? (
+                            <p className="text-xs text-gray-400">Nadie en este paso todavía.</p>
+                          ) : (
+                            <ul className="flex max-h-72 flex-col divide-y divide-gray-100 overflow-y-auto">
+                              {funnelUsers.map((user) => (
+                                <li key={user.id} className="flex items-center justify-between gap-2 py-1.5 text-sm">
+                                  <div className="min-w-0">
+                                    <p className="truncate font-medium text-gray-800">{user.name ?? user.email}</p>
+                                    <p className="text-xs text-gray-400">
+                                      {user.name ? user.email + ' · ' : ''}
+                                      registrado {new Date(user.createdAt).toLocaleString()}
+                                    </p>
+                                  </div>
+                                  <Link
+                                    to={`/admin/users/${user.id}/activity`}
+                                    className="shrink-0 text-xs font-semibold text-brand-600 hover:text-brand-700"
+                                  >
+                                    Ver ficha →
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </>
+                      )}
+                    </div>
                   )}
                 </Card>
 

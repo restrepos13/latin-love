@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -12,8 +13,25 @@ function dayKey(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-function bucketByDay(timestamps: Date[]): { date: string; count: number }[] {
+// Todos los días entre `start` y `end` (inclusive), sin huecos — necesario
+// para que un gráfico "por día" sea una línea de tiempo real: sin esto, un
+// período con actividad solo en 2 de 30 días mostraba apenas 2 barras
+// pegadas una a la otra, indistinguibles de dos días consecutivos.
+function dateKeysInRange(start: Date, end: Date): string[] {
+  const keys: string[] = [];
+  const cursor = new Date(start);
+  cursor.setUTCHours(0, 0, 0, 0);
+  const endKey = dayKey(end);
+  while (dayKey(cursor) <= endKey) {
+    keys.push(dayKey(cursor));
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  return keys;
+}
+
+function bucketByDay(timestamps: Date[], windowStart: Date, now: Date): { date: string; count: number }[] {
   const counts = new Map<string, number>();
+  for (const key of dateKeysInRange(windowStart, now)) counts.set(key, 0);
   for (const ts of timestamps) {
     const key = dayKey(ts);
     counts.set(key, (counts.get(key) ?? 0) + 1);
@@ -130,7 +148,13 @@ export interface AnalyticsOverview {
   // Dónde se quedan las personas entre "se registró" y "empezó a poder
   // hacer match" — ver fetchSignupFunnel. Sí depende de la ventana
   // seleccionada (a diferencia de onboarding.rate arriba, que es histórico).
-  funnel: { total: number; neverStarted: number; startedIncomplete: number; completed: number };
+  funnel: {
+    total: number;
+    neverStarted: number;
+    startedIncomplete: number;
+    completedNoActivity: number;
+    reachedDiscover: number;
+  };
   // De dónde vino la gente que se registró en la ventana seleccionada — ver
   // User.signupSource. Cuentas de antes de que existiera este campo tienen
   // el valor null, y se cuentan acá como "direct" (mejor suposición para una
@@ -223,26 +247,80 @@ async function fetchSignupSourceBreakdown(windowStart: Date): Promise<{ source: 
 }
 
 // "Dónde se quedan las personas": de quienes se registraron en la ventana,
-// tres grupos que se excluyen entre sí y suman el total —
+// cuatro grupos que se excluyen entre sí y suman el total, en orden del
+// flujo real (crear cuenta -> fotos -> perfil -> Descubrir) —
 //   - neverStarted: ni fotos ni perfil (se fue en algún punto entre nombre y
 //     el paso de idiomas, antes de llegar a fotos).
 //   - startedIncomplete: subió al menos una foto pero nunca mandó el
 //     PUT /profile/me final (se fue en fotos/bio/preferencias).
-//   - completed: tiene perfil (terminó el flujo completo).
+//   - completedNoActivity: tiene perfil (terminó el flujo) pero nunca hizo
+//     ni un swipe — pudo cerrar la app justo al entrar a Descubrir, o
+//     Descubrir no tenía a nadie que mostrarle todavía.
+//   - reachedDiscover: tiene perfil Y al menos un swipe — la señal real de
+//     "le llegaron a mostrar personas para hacer match", pedida
+//     explícitamente: un swipe solo existe si Descubrir ya le mostró a
+//     alguien y esa persona interactuó.
 // No se puede distinguir en cuál paso exacto se quedó dentro de cada grupo
 // — ver el comentario en OnboardingPage.tsx: todo antes de fotos vive solo
 // en memoria del navegador, nada se persiste hasta que se sube una foto.
-async function fetchSignupFunnel(
-  windowStart: Date
-): Promise<{ total: number; neverStarted: number; startedIncomplete: number; completed: number }> {
+export type FunnelStage = "neverStarted" | "startedIncomplete" | "completedNoActivity" | "reachedDiscover";
+
+// Un solo lugar con el where de cada etapa — lo usan tanto el conteo
+// (fetchSignupFunnel) como el detalle con nombres reales (getFunnelStageUsers,
+// bajo demanda al hacer clic en una barra) para que nunca se desincronicen.
+function funnelStageWhere(stage: FunnelStage, base: Prisma.UserWhereInput): Prisma.UserWhereInput {
+  switch (stage) {
+    case "neverStarted":
+      return { ...base, profile: { is: null }, photos: { none: {} } };
+    case "startedIncomplete":
+      return { ...base, profile: { is: null }, photos: { some: {} } };
+    case "completedNoActivity":
+      return { ...base, profile: { isNot: null }, swipesSent: { none: {} } };
+    case "reachedDiscover":
+      return { ...base, profile: { isNot: null }, swipesSent: { some: {} } };
+  }
+}
+
+async function fetchSignupFunnel(windowStart: Date): Promise<{
+  total: number;
+  neverStarted: number;
+  startedIncomplete: number;
+  completedNoActivity: number;
+  reachedDiscover: number;
+}> {
   const base = { role: "USER" as const, isNpc: false, createdAt: { gte: windowStart } };
-  const [total, neverStarted, startedIncomplete, completed] = await Promise.all([
+  const [total, neverStarted, startedIncomplete, completedNoActivity, reachedDiscover] = await Promise.all([
     prisma.user.count({ where: base }),
-    prisma.user.count({ where: { ...base, profile: { is: null }, photos: { none: {} } } }),
-    prisma.user.count({ where: { ...base, profile: { is: null }, photos: { some: {} } } }),
-    prisma.user.count({ where: { ...base, profile: { isNot: null } } }),
+    prisma.user.count({ where: funnelStageWhere("neverStarted", base) }),
+    prisma.user.count({ where: funnelStageWhere("startedIncomplete", base) }),
+    prisma.user.count({ where: funnelStageWhere("completedNoActivity", base) }),
+    prisma.user.count({ where: funnelStageWhere("reachedDiscover", base) }),
   ]);
-  return { total, neverStarted, startedIncomplete, completed };
+  return { total, neverStarted, startedIncomplete, completedNoActivity, reachedDiscover };
+}
+
+export interface FunnelStageUser {
+  id: string;
+  email: string;
+  name: string | null;
+  createdAt: Date;
+}
+
+const FUNNEL_STAGE_USERS_LIMIT = 200;
+
+// Detalle bajo demanda (clic en una barra del embudo) — quiénes son
+// exactamente las personas de esa etapa, para poder rastrearlas (revisar su
+// ficha, o contactarlas). Acotado a 200 para no traer de más si la ventana
+// es grande; más recientes primero, que es lo más accionable.
+export async function getFunnelStageUsers(stage: FunnelStage, windowStart: Date): Promise<FunnelStageUser[]> {
+  const base = { role: "USER" as const, isNpc: false, createdAt: { gte: windowStart } };
+  const users = await prisma.user.findMany({
+    where: funnelStageWhere(stage, base),
+    orderBy: { createdAt: "desc" },
+    take: FUNNEL_STAGE_USERS_LIMIT,
+    select: { id: true, email: true, createdAt: true, profile: { select: { name: true } } },
+  });
+  return users.map((u) => ({ id: u.id, email: u.email, name: u.profile?.name ?? null, createdAt: u.createdAt }));
 }
 
 // Mismas cuatro señales que fetchActivityTimestamps/fetchActiveUserCount,
@@ -404,15 +482,19 @@ export async function getAnalyticsOverview(windowDays: number): Promise<Analytic
 
   const likeRows = swipeRows.filter((s) => s.action === "LIKE");
   const passRows = swipeRows.filter((s) => s.action === "PASS");
-  const swipesByDayLikes = new Map(bucketByDay(likeRows.map((r) => r.createdAt)).map((r) => [r.date, r.count]));
-  const swipesByDayPasses = new Map(bucketByDay(passRows.map((r) => r.createdAt)).map((r) => [r.date, r.count]));
-  const allSwipeDays = new Set([...swipesByDayLikes.keys(), ...swipesByDayPasses.keys()]);
+  // bucketByDay ya devuelve las mismas fechas (sin huecos) para los dos, así
+  // que unir por índice alcanza — ya no hace falta juntar sets de llaves.
+  const swipesByDayLikes = bucketByDay(likeRows.map((r) => r.createdAt), windowStart, now);
+  const swipesByDayPasses = bucketByDay(passRows.map((r) => r.createdAt), windowStart, now);
 
   const [d1, d7, d30] = await Promise.all([computeRetention(1, now), computeRetention(7, now), computeRetention(30, now)]);
 
   return {
     windowDays,
-    signups: { total: signupTimestamps.length, byDay: bucketByDay(signupTimestamps.map((u) => u.createdAt)) },
+    signups: {
+      total: signupTimestamps.length,
+      byDay: bucketByDay(signupTimestamps.map((u) => u.createdAt), windowStart, now),
+    },
     onboarding: {
       completedProfiles,
       totalRegistered,
@@ -422,14 +504,20 @@ export async function getAnalyticsOverview(windowDays: number): Promise<Analytic
       total: swipeRows.length,
       likes: likeRows.length,
       passes: passRows.length,
-      byDay: [...allSwipeDays].sort().map((date) => ({
-        date,
-        likes: swipesByDayLikes.get(date) ?? 0,
-        passes: swipesByDayPasses.get(date) ?? 0,
+      byDay: swipesByDayLikes.map((row, i) => ({
+        date: row.date,
+        likes: row.count,
+        passes: swipesByDayPasses[i].count,
       })),
     },
-    matches: { total: matchTimestamps.length, byDay: bucketByDay(matchTimestamps.map((m) => m.createdAt)) },
-    messages: { total: messageRows.length, byDay: bucketByDay(messageRows.map((m) => m.createdAt)) },
+    matches: {
+      total: matchTimestamps.length,
+      byDay: bucketByDay(matchTimestamps.map((m) => m.createdAt), windowStart, now),
+    },
+    messages: {
+      total: messageRows.length,
+      byDay: bucketByDay(messageRows.map((m) => m.createdAt), windowStart, now),
+    },
     activeUsers: { dau: dauActivity, wau: wauActivity, mau: mauActivity },
     retention: { d1, d7, d30 },
     community: { questions: communityQuestionCount, comments: communityCommentCount, likes: communityLikeCount },

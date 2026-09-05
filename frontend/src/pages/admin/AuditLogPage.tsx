@@ -51,6 +51,11 @@ function formatDateTime(value: string): string {
   return new Date(value).toLocaleString()
 }
 
+// Mismo tamaño de página que AUDIT_LOG_PAGE_SIZE en admin.router.ts — solo
+// para calcular cuántas páginas hay en total y mostrarlo, el límite real lo
+// sigue poniendo el backend.
+const PAGE_SIZE = 50
+
 function MetadataDetail({ metadata }: { metadata: Record<string, unknown> | null }) {
   if (!metadata || Object.keys(metadata).length === 0) return null
   return (
@@ -162,26 +167,29 @@ export function AuditLogPage() {
           ))}
         </div>
 
-        <div className="mt-4 flex justify-center gap-3">
-          {page > 1 && (
+        {total > 0 && (
+          <div className="mt-4 flex items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => load(page - 1)}
-              className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-200"
+              disabled={page <= 1}
+              className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-200 disabled:opacity-40"
             >
               ← Anterior
             </button>
-          )}
-          {hasMore && (
+            <span className="text-sm text-gray-500">
+              Página {page} de {Math.max(1, Math.ceil(total / PAGE_SIZE))}
+            </span>
             <button
               type="button"
               onClick={() => load(page + 1)}
-              className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-200"
+              disabled={!hasMore}
+              className="rounded-lg bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-200 disabled:opacity-40"
             >
               Siguiente →
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </main>
     </AdminShell>
   )

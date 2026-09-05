@@ -49,7 +49,7 @@ const NAV_GROUPS: AdminNavGroup[] = [
     title: 'Personajes IA',
     items: [
       { to: '/admin/npcs', icon: '💗', label: 'Personaje destacado' },
-      { to: '/admin/npc-conversations', icon: '💌', label: 'Conversaciones', restricted: true },
+      { to: '/admin/npc-conversations', icon: '💌', label: 'Conversaciones' },
       { to: '/admin/decorative-bots', icon: '🎭', label: 'Perfiles de ambiente', restricted: true },
       { to: '/admin/image-gen', icon: '🖼️', label: 'Generar imágenes', restricted: true },
       { to: '/admin/handoffs', icon: '📤', label: 'Traspasos', restricted: true },

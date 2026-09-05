@@ -45,7 +45,7 @@ import { getAllSettings, writeSetting, getStringSetting } from "../../lib/settin
 import { SETTINGS, SETTINGS_BY_KEY, normalizeSettingValue } from "../../lib/settingsCatalog";
 import { buildHandoffContract, deliverHandoffContract } from "../../lib/npcHandoff";
 import { recordAuditLog, AUDIT_ACTIONS } from "../../lib/auditLog";
-import { getAnalyticsOverview, getCountryDetail } from "../../lib/analytics";
+import { getAnalyticsOverview, getCountryDetail, getFunnelStageUsers } from "../../lib/analytics";
 import { isValidCountryName } from "../../lib/countries";
 import { getUserActivityTimeline } from "../../lib/userActivity";
 
@@ -274,6 +274,22 @@ router.get(
   asyncHandler(async (req, res) => {
     const { name } = countryDetailQuerySchema.parse(req.query);
     res.json(await getCountryDetail(name));
+  })
+);
+
+const funnelStageQuerySchema = z.object({
+  stage: z.enum(["neverStarted", "startedIncomplete", "completedNoActivity", "reachedDiscover"]),
+  days: z.coerce.number().int().min(7).max(90).default(30),
+});
+
+router.get(
+  "/analytics/funnel-users",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const { stage, days } = funnelStageQuerySchema.parse(req.query);
+    const windowStart = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    res.json(await getFunnelStageUsers(stage, windowStart));
   })
 );
 
@@ -733,16 +749,17 @@ router.post(
   })
 );
 
-// Solo DEV: expone lo que la IA cree sobre esta persona (confianza, interés,
-// resumen, promesas) y la conversación real con el personaje destacado —
-// mientras no haya traspaso (ver npcHandoff.ts), este es el ÚNICO lugar
-// donde el equipo puede revisar una relación en curso. Un usuario real puede
-// tener como máximo un puñado de estas (una por cada NPC con
-// matchBehavior FEATURED_MATCH que le haya escrito), normalmente una sola.
+// ADMIN y DEV: expone lo que la IA cree sobre esta persona (confianza,
+// interés, resumen, promesas) y la conversación real con el personaje
+// destacado — mientras no haya traspaso (ver npcHandoff.ts), este es el
+// ÚNICO lugar donde el equipo puede revisar una relación en curso. Un
+// usuario real puede tener como máximo un puñado de estas (una por cada NPC
+// con matchBehavior FEATURED_MATCH que le haya escrito), normalmente una
+// sola. Antes era DEV-only; se abrió a ADMIN a pedido explícito.
 router.get(
   "/users/:id/npc-conversations",
   requireAuth,
-  requireRole("DEV"),
+  requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
     const realUserId = req.params.id;
     const relationships = await prisma.npcRelationship.findMany({
@@ -807,7 +824,7 @@ router.get(
 router.get(
   "/npcs/:npcUserId/conversation-list",
   requireAuth,
-  requireRole("DEV"),
+  requireRole("ADMIN", "DEV"),
   asyncHandler(async (req, res) => {
     const relationships = await prisma.npcRelationship.findMany({
       where: { npcUserId: req.params.npcUserId },
