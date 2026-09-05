@@ -44,6 +44,7 @@ export const AUDIT_ACTIONS = {
   CONVERSATION_VIEW: "conversation.view",
   MESSAGE_DELETE: "message.delete",
   LEGAL_DOCUMENT_UPDATE: "legal_document.update",
+  NPC_MATCH_EXPEDITE: "npc_match.expedite",
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

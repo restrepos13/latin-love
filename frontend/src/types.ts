@@ -443,6 +443,16 @@ export interface NpcConversationListEntry {
   updatedAt: string
 }
 
+export interface NpcPendingMatchEntry {
+  queueId: string
+  userId: string
+  name: string | null
+  email: string
+  photoUrl: string | null
+  dueAt: string
+  createdAt: string
+}
+
 export type ReplyLength = 'short' | 'medium' | 'long'
 export type Chronotype = 'early_bird' | 'night_owl' | 'flexible'
 

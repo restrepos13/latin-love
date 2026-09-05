@@ -894,6 +894,76 @@ router.get(
   })
 );
 
+// Solo DEV: a quién ya le dio like al personaje destacado pero todavía está
+// esperando en la cola (npcSwipeScheduler.ts) a que se cumpla su "dueAt"
+// aleatorio (hasta 3h, ver swipes.router.ts) — para poder probar el flujo
+// completo de match + apertura de conversación sin esperar en vivo.
+router.get(
+  "/npcs/:npcUserId/pending-matches",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const rows = await prisma.npcSwipeQueue.findMany({
+      where: { npcUserId: req.params.npcUserId, action: "LIKE", status: "PENDING" },
+      orderBy: { dueAt: "asc" },
+      include: {
+        realUser: {
+          select: {
+            id: true,
+            email: true,
+            profile: { select: { name: true } },
+            photos: { orderBy: [{ isPrimary: "desc" }, { order: "asc" }], take: 1, select: { url: true } },
+          },
+        },
+      },
+    });
+
+    const pending = await Promise.all(
+      rows.map(async (r) => ({
+        queueId: r.id,
+        userId: r.realUserId,
+        name: r.realUser.profile?.name ?? null,
+        email: r.realUser.email,
+        photoUrl: r.realUser.photos[0] ? await toPublicPhotoUrl(r.realUser.photos[0].url) : null,
+        dueAt: r.dueAt,
+        createdAt: r.createdAt,
+      }))
+    );
+
+    res.json(pending);
+  })
+);
+
+// Adelanta un match pendiente: en vez de duplicar la lógica de creación de
+// match/notificación/correo (npcSwipeScheduler.ts), solo mueve "dueAt" al
+// presente — el próximo tick del scheduler (máximo 15s) lo resuelve exactamente
+// igual que si el tiempo real ya hubiera pasado, con el mismo camino que
+// cualquier match real.
+router.post(
+  "/npc-swipe-queue/:id/expedite",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const row = await prisma.npcSwipeQueue.findUnique({ where: { id: req.params.id } });
+    if (!row) throw new HttpError(404, "No encontrado");
+    if (row.action !== "LIKE") throw new HttpError(400, "Esta fila no es un like pendiente de match");
+    if (row.status !== "PENDING") throw new HttpError(409, "Ya se está procesando, espera unos segundos");
+
+    await prisma.npcSwipeQueue.update({ where: { id: row.id }, data: { dueAt: new Date() } });
+
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.NPC_MATCH_EXPEDITE,
+      targetType: "NpcSwipeQueue",
+      targetId: row.id,
+      metadata: { npcUserId: row.npcUserId, realUserId: row.realUserId },
+    });
+
+    res.json({ ok: true });
+  })
+);
+
 // Ficha de actividad — todo lo que una cuenta hizo (o le hicieron) en un solo
 // lugar, para soporte/moderación. ADMIN también puede verla (a diferencia de
 // npc-conversations arriba, que expone resúmenes/estado interno de la IA y
