@@ -46,6 +46,7 @@ import { SETTINGS, SETTINGS_BY_KEY, normalizeSettingValue } from "../../lib/sett
 import { buildHandoffContract, deliverHandoffContract } from "../../lib/npcHandoff";
 import { recordAuditLog, AUDIT_ACTIONS } from "../../lib/auditLog";
 import { getAnalyticsOverview, getCountryDetail, getFunnelStageUsers } from "../../lib/analytics";
+import { getAiUsageOverview } from "../../lib/aiUsageReport";
 import { isValidCountryName } from "../../lib/countries";
 import { getUserActivityTimeline } from "../../lib/userActivity";
 
@@ -1909,53 +1910,12 @@ router.post(
   })
 );
 
-const AI_USAGE_DAYS = 30;
-// Panel de uso interno del equipo (Colombia, UTC-5 todo el año, sin horario de
-// verano) — sin este ajuste, una llamada hecha en la noche local aparecía en
-// la gráfica bajo el día siguiente por venir `createdAt` en UTC.
-const USAGE_CHART_TZ_OFFSET_MS = -5 * 60 * 60 * 1000;
-
 router.get(
   "/ai-usage",
   requireAuth,
   requireRole("DEV"),
   asyncHandler(async (_req, res) => {
-    const since = new Date(Date.now() - AI_USAGE_DAYS * 24 * 60 * 60 * 1000);
-
-    const [logs, recent] = await Promise.all([
-      prisma.aiUsageLog.findMany({
-        where: { createdAt: { gte: since } },
-        select: { feature: true, model: true, inputTokens: true, outputTokens: true, estimatedCostUsd: true, createdAt: true },
-        orderBy: { createdAt: "asc" },
-        // Techo de seguridad — sin esto, 30 días de uso muy alto de IA se
-        // cargan enteros en memoria en cada visita al panel.
-        take: 50_000,
-      }),
-      prisma.aiUsageLog.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
-    ]);
-
-    const totalCostUsd = logs.reduce((sum, log) => sum + log.estimatedCostUsd, 0);
-    const totalCalls = logs.length;
-
-    const byFeatureMap = new Map<string, { costUsd: number; calls: number }>();
-    const byDayMap = new Map<string, number>();
-    for (const log of logs) {
-      const feature = byFeatureMap.get(log.feature) ?? { costUsd: 0, calls: 0 };
-      feature.costUsd += log.estimatedCostUsd;
-      feature.calls += 1;
-      byFeatureMap.set(log.feature, feature);
-
-      const day = new Date(log.createdAt.getTime() + USAGE_CHART_TZ_OFFSET_MS).toISOString().slice(0, 10);
-      byDayMap.set(day, (byDayMap.get(day) ?? 0) + log.estimatedCostUsd);
-    }
-
-    res.json({
-      totalCostUsd,
-      totalCalls,
-      byFeature: [...byFeatureMap.entries()].map(([feature, stats]) => ({ feature, ...stats })),
-      byDay: [...byDayMap.entries()].map(([date, costUsd]) => ({ date, costUsd })),
-      recent,
-    });
+    res.json(await getAiUsageOverview());
   })
 );
 

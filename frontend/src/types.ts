@@ -713,9 +713,17 @@ export interface AiUsageFeatureStat {
   calls: number
 }
 
-export interface AiUsageDayStat {
-  date: string
+export interface AiUsageModelStat {
+  model: string
   costUsd: number
+  calls: number
+  hasPricing: boolean
+}
+
+export interface AiUsagePeriodPoint {
+  period: string
+  costUsd: number
+  calls: number
 }
 
 export interface AiUsageLogEntry {
@@ -731,8 +739,14 @@ export interface AiUsageLogEntry {
 export interface AiUsageResponse {
   totalCostUsd: number
   totalCalls: number
+  unpricedCalls: number
   byFeature: AiUsageFeatureStat[]
-  byDay: AiUsageDayStat[]
+  byModel: AiUsageModelStat[]
+  byDay: AiUsagePeriodPoint[]
+  byWeek: AiUsagePeriodPoint[]
+  byMonth: AiUsagePeriodPoint[]
+  bySemester: AiUsagePeriodPoint[]
+  byYear: AiUsagePeriodPoint[]
   recent: AiUsageLogEntry[]
 }
 

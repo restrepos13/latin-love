@@ -25,3 +25,10 @@ export function estimateCostUsd(model: string, inputTokens: number, outputTokens
   if (!pricing) return 0;
   return (inputTokens / 1000) * pricing.inputPer1kUsd + (outputTokens / 1000) * pricing.outputPer1kUsd;
 }
+
+// Para el panel de Gasto de IA: distinguir "de verdad costó $0" de "no
+// tenemos precio cargado para este modelo todavía" — sin esto, un modelo
+// nuevo sin precio se ve igual que uno gratis.
+export function hasPricingFor(model: string): boolean {
+  return model in PRICING;
+}
