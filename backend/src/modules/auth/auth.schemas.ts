@@ -9,6 +9,11 @@ const emailSchema = z.string().trim().toLowerCase().email();
 export const registerSchema = z.object({
   email: emailSchema,
   password: z.string().min(8),
+  // Texto libre capturado del lado del cliente (utm_source, referrer, o
+  // "direct") — se acota en longitud porque viaja tal cual a un campo de
+  // solo lectura en el panel de analíticas, nunca se usa en una consulta ni
+  // se interpreta como código.
+  source: z.string().trim().max(100).optional(),
 });
 
 export const loginSchema = z.object({

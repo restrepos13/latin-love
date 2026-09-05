@@ -747,3 +747,58 @@ export async function suggestAccountClaimReply(claimMessage: string): Promise<st
     return null;
   }
 }
+
+const DIAGNOSE_ERROR_SYSTEM_PROMPT = `Eres un ingeniero backend senior ayudando a un equipo de desarrollo (DEV) a triagear un error 500 capturado en producción en Latin-love.com (Node/Express/TypeScript/Prisma/Postgres). Con base en el mensaje, el stack trace y la ruta/método donde ocurrió, escribe en español un diagnóstico breve y accionable con esta estructura:
+
+1. Causa probable (1-2 frases).
+2. Archivo/función donde probablemente está el problema, si el stack lo deja ver.
+3. Próximo paso concreto para confirmarlo o arreglarlo.
+
+Máximo 600 caracteres en total. No inventes nombres de archivos o funciones que no aparezcan en el stack — si el stack no alcanza para ubicarlo, dilo explícitamente en el paso 3 (ej. "agregar más contexto/logging alrededor de X"). Responde solo con el diagnóstico, sin comillas ni prefijos.`;
+
+// Ayuda de triage para el equipo (DEV), no una respuesta automática — nunca
+// se aplica sola, es un botón "Diagnosticar con IA" en el panel de errores.
+// Devuelve null en cualquier falla, igual que el resto de sugerencias de IA
+// de este archivo.
+export async function diagnoseError(input: {
+  message: string;
+  stack: string | null;
+  path: string | null;
+  method: string | null;
+  occurrenceCount: number;
+}): Promise<string | null> {
+  if (!client) return null;
+
+  try {
+    const command = new InvokeModelCommand({
+      modelId: env.BEDROCK_MODEL_ID,
+      contentType: "application/json",
+      accept: "application/json",
+      body: JSON.stringify({
+        anthropic_version: "bedrock-2023-05-31",
+        max_tokens: 400,
+        system: DIAGNOSE_ERROR_SYSTEM_PROMPT,
+        messages: [
+          {
+            role: "user",
+            content: [
+              `Ruta: ${input.method ?? "?"} ${input.path ?? "?"}`,
+              `Ocurrencias: ${input.occurrenceCount}`,
+              `Mensaje: ${input.message}`,
+              `Stack:\n${input.stack ?? "(sin stack disponible)"}`,
+            ].join("\n"),
+          },
+        ],
+      }),
+    });
+
+    const response = await client.send(command);
+    const payload = JSON.parse(new TextDecoder().decode(response.body));
+    void recordAiUsage("error_diagnose", env.BEDROCK_MODEL_ID as string, payload.usage);
+    const text: string = payload.content?.[0]?.text?.trim() ?? "";
+    return text.length > 0 ? text.slice(0, 600) : null;
+  } catch (err) {
+    console.error("diagnoseError failed", err);
+    return null;
+  }
+}

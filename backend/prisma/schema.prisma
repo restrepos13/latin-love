@@ -99,35 +99,35 @@ enum TemplateCategory {
 }
 
 model User {
-  id                         String    @id @default(cuid())
-  email                      String    @unique
-  passwordHash               String?
-  googleId                   String?   @unique
-  emailVerified              Boolean   @default(false)
-  emailVerificationCode      String?
-  emailVerificationExpiresAt DateTime?
+  id                          String    @id @default(cuid())
+  email                       String    @unique
+  passwordHash                String?
+  googleId                    String?   @unique
+  emailVerified               Boolean   @default(false)
+  emailVerificationCode       String?
+  emailVerificationExpiresAt  DateTime?
   // Columnas propias, separadas de emailVerificationCode — ese campo es de un
   // solo uso a la vez; reusarlo para reset de contraseña chocaría si alguien
   // tiene ambos flujos pendientes al mismo tiempo.
-  passwordResetCode          String?
-  passwordResetExpiresAt     DateTime?
+  passwordResetCode           String?
+  passwordResetExpiresAt      DateTime?
   // Tope de intentos por código, aparte del rate-limit general por IP/cuenta
   // — ver otpCodeMatches en auth.router.ts. Se resetean a 0 cada vez que se
   // emite un código nuevo o cuando se verifica con éxito.
-  emailVerificationAttempts  Int       @default(0)
-  passwordResetAttempts      Int       @default(0)
-  termsAcceptedAt            DateTime?
+  emailVerificationAttempts   Int       @default(0)
+  passwordResetAttempts       Int       @default(0)
+  termsAcceptedAt             DateTime?
   // Se incrementa en logout y en reset de contraseña — cualquier refresh token
   // firmado con una versión anterior deja de servir de inmediato, sin necesidad
   // de una lista de tokens revocados aparte. Ver backend/src/lib/jwt.ts.
-  tokenVersion               Int       @default(0)
+  tokenVersion                Int       @default(0)
   // Bloqueo de cuenta tras intentos fallidos de login — ver /auth/login y
   // /auth/staff-login en auth.router.ts. Se resetean en cada login exitoso.
-  failedLoginAttempts        Int       @default(0)
-  lockedUntil                DateTime?
-  role                       Role      @default(USER)
-  isNpc                      Boolean   @default(false)
-  suspendedAt                DateTime?
+  failedLoginAttempts         Int       @default(0)
+  lockedUntil                 DateTime?
+  role                        Role      @default(USER)
+  isNpc                       Boolean   @default(false)
+  suspendedAt                 DateTime?
   // Puesto por un admin/dev desde Cuentas (borrado "entre comillas": la
   // persona no puede entrar desde este momento, pero el borrado real de sus
   // datos espera 30 días por si manda una reclamación — ver AccountClaim y
@@ -135,27 +135,37 @@ model User {
   // suspensión es disciplinaria y la revierte un admin directamente:
   // aceptar una reclamación no debe reactivar por accidente una cuenta que
   // además esté suspendida por otra razón.
-  pendingDeletionAt          DateTime?
+  pendingDeletionAt           DateTime?
   // Verificado por SMS desde Configuración (ver phone.router.ts) — null hasta
   // que el usuario lo confirma, no se toca en el registro (ese paso sigue
   // siendo un placeholder aparte). pendingPhone/código/expiración son del
   // intento de verificación en curso; `phone` solo se llena al confirmarlo.
-  phone                      String?
-  pendingPhone               String?
-  phoneVerificationCode      String?
-  phoneVerificationExpiresAt DateTime?
-  phoneVerificationAttempts  Int       @default(0)
-  marketingOptOut            Boolean   @default(false)
+  phone                       String?
+  pendingPhone                String?
+  phoneVerificationCode       String?
+  phoneVerificationExpiresAt  DateTime?
+  phoneVerificationAttempts   Int       @default(0)
+  marketingOptOut             Boolean   @default(false)
   // Cuándo, no solo si — para poder mapear el ritmo de bajas en el panel,
   // no solo el total acumulado. Null hasta el primer clic en "darse de baja".
-  marketingOptOutAt          DateTime?
+  marketingOptOutAt           DateTime?
   // Selfie e ID nunca se guardan (ver identityVerification.ts) — se procesan
   // contra IA en el momento y se descartan. Esto es lo único que persiste:
   // que en algún momento pasó la comparación.
-  selfieVerifiedAt           DateTime?
-  idVerifiedAt               DateTime?
-  createdAt                  DateTime  @default(now())
-  updatedAt                  DateTime  @updatedAt
+  selfieVerifiedAt            DateTime?
+  idVerifiedAt                DateTime?
+  // De dónde vino la visita que terminó registrándose — capturado una sola
+  // vez del lado del cliente (utm_source, o si no hay, el host del
+  // `document.referrer`, o "direct") y mandado tal cual en POST /auth/register.
+  // Texto libre, no un enum: nuevas fuentes (otra red social, otro medio)
+  // aparecen solas sin tocar código. Null en cuentas creadas antes de esto.
+  signupSource                String?
+  // Un solo envío del correo "termina tu perfil" — ver
+  // incompleteSignupNudge.ts. Null hasta que se manda (o se intenta mandar,
+  // ver ese archivo), nunca se resetea.
+  incompleteSignupNudgeSentAt DateTime?
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
 
   profile    Profile?
   photos     Photo[]

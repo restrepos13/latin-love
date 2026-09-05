@@ -41,6 +41,8 @@ export const AUDIT_ACTIONS = {
   CAMPAIGN_CREATE: "campaign.create",
   CAMPAIGN_START: "campaign.start",
   CAMPAIGN_CANCEL: "campaign.cancel",
+  CONVERSATION_VIEW: "conversation.view",
+  MESSAGE_DELETE: "message.delete",
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

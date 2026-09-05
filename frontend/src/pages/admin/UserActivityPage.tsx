@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { AdminShell } from '../../components/admin/AdminShell'
 import { Badge, Card, PageHeader, Stat } from '../../components/admin/ui'
 import { api } from '../../lib/api'
-import type { UserActivityResponse, UserActivityTimelineItem } from '../../types'
+import { useAuthStore } from '../../stores/authStore'
+import type { AdminMatchSummary, UserActivityResponse, UserActivityTimelineItem } from '../../types'
 
 const TYPE_ICON: Record<string, string> = {
   like_sent: '❤️',
@@ -59,6 +60,8 @@ export function UserActivityPage() {
   const [data, setData] = useState<UserActivityResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [typeFilter, setTypeFilter] = useState('')
+  const hasFullAccess = useAuthStore((state) => state.user?.role === 'DEV')
+  const [matches, setMatches] = useState<AdminMatchSummary[] | null>(null)
 
   useEffect(() => {
     if (!id) return
@@ -67,6 +70,14 @@ export function UserActivityPage() {
       .then((res) => setData(res.data))
       .catch(() => setError('No se pudo cargar la actividad de esta cuenta.'))
   }, [id])
+
+  useEffect(() => {
+    if (!id || !hasFullAccess) return
+    api
+      .get<AdminMatchSummary[]>(`/admin/users/${id}/matches`)
+      .then((res) => setMatches(res.data))
+      .catch(() => setMatches([]))
+  }, [id, hasFullAccess])
 
   const activeTypes = typeFilter ? new Set(typeFilter.split(',')) : null
   const filteredTimeline = data?.timeline.filter((item) => !activeTypes || activeTypes.has(item.type)) ?? []
@@ -140,6 +151,44 @@ export function UserActivityPage() {
                 </div>
               )}
             </Card>
+
+            {hasFullAccess && (
+              <Card
+                className="mt-6"
+                title="Conversaciones"
+                description="Acceso completo al historial de mensajes de cualquier match de esta cuenta."
+              >
+                {matches === null && <p className="py-4 text-center text-sm text-gray-400">Cargando...</p>}
+                {matches?.length === 0 && (
+                  <p className="py-4 text-center text-sm text-gray-400">Todavía no tiene ningún match.</p>
+                )}
+                {matches && matches.length > 0 && (
+                  <ul className="divide-y divide-gray-100">
+                    {matches.map((match) => (
+                      <li key={match.id} className="flex items-center justify-between gap-3 py-2.5">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-medium text-gray-800">
+                            {match.otherUser.name ?? 'Sin nombre'}
+                            {match.otherUser.isNpc && <span className="ml-1.5 text-xs text-gray-400">(personaje)</span>}
+                          </p>
+                          <p className="text-xs text-gray-400">
+                            {match.messageCount} mensaje{match.messageCount === 1 ? '' : 's'} ·{' '}
+                            {new Date(match.createdAt).toLocaleDateString()}
+                            {match.unmatchedAt && ' · deshecho'}
+                          </p>
+                        </div>
+                        <Link
+                          to={`/admin/matches/${match.id}`}
+                          className="shrink-0 text-xs font-semibold text-brand-600 hover:text-brand-700"
+                        >
+                          Ver conversación
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Card>
+            )}
           </>
         )}
       </main>

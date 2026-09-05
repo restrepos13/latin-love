@@ -14,15 +14,13 @@ const swipeSchema = z.object({
   action: z.enum(["LIKE", "PASS"]),
 });
 
-// Rangos de espera para que un bot "responda" a un like — deliberadamente
-// distintos: DECORATIVE_REJECT es más corto (se siente como alguien que
-// revisa el celular pronto y no le interesó), FEATURED_MATCH es más largo a
-// propósito para que, la mayoría de las veces, el usuario ya haya visto
-// varios rechazos antes de que "la única" le responda que sí. No se
-// coordina el orden explícitamente (sería frágil) — la separación de
-// rangos ya produce esa sensación la mayoría de las veces.
+// Rangos de espera para que un bot "responda" a un like — DECORATIVE_REJECT
+// se siente como alguien que revisa el celular pronto y no le interesó.
+// FEATURED_MATCH tiene un techo real de 3 horas (pedido explícito): que la
+// destacada acepte el match tarda, pero no al punto de perder el interés de
+// quien la está esperando.
 const DECORATIVE_REJECT_DELAY_RANGE_MS: [number, number] = [5 * 60_000, 3 * 60 * 60_000];
-const FEATURED_MATCH_DELAY_RANGE_MS: [number, number] = [60 * 60_000, 36 * 60 * 60_000];
+const FEATURED_MATCH_DELAY_RANGE_MS: [number, number] = [15 * 60_000, 3 * 60 * 60_000];
 // Aviso retroactivo ("ya se había interesado en ti") cuando rechazan a la
 // destacada — más corto que su rango normal de match porque acá no hay
 // nadie "decidiendo" nada, es solo el sistema revelando algo que ya pasó.
@@ -42,17 +40,56 @@ const MATCH_ACCEPT_BLACKOUT_WINDOW: [number, number] = [1, 7]; // 1am–7am, hor
 const BLACKOUT_NUDGE_STEP_MS = 30 * 60_000;
 const MAX_BLACKOUT_NUDGES = 20; // cota de seguridad: la franja mide 6h, esto alcanza para 10h de margen
 
-export function pushPastAcceptBlackoutWindow(dueAt: Date, country: string | null | undefined): Date {
-  let candidate = dueAt;
-  for (
-    let nudges = 0;
-    nudges < MAX_BLACKOUT_NUDGES &&
-    isWithinHourWindow(getHourInCountry(country, candidate), ...MATCH_ACCEPT_BLACKOUT_WINDOW);
-    nudges++
-  ) {
-    candidate = new Date(candidate.getTime() + BLACKOUT_NUDGE_STEP_MS);
+// `swipedAt` es opcional por compatibilidad con el uso anterior (sin techo,
+// solo empuja hacia adelante). Cuando se pasa (el caso real, ver abajo), el
+// empujón respeta además el techo duro de 3 horas desde el swipe: si
+// empujar hacia adelante se pasaría de esas 3 horas, se intenta hacia atrás
+// en su lugar (nunca antes del swipe mismo) — así el "máximo 3 horas" nunca
+// se rompe por culpa del horario nocturno.
+export function pushPastAcceptBlackoutWindow(
+  dueAt: Date,
+  country: string | null | undefined,
+  swipedAt?: Date
+): Date {
+  if (!swipedAt) {
+    let candidate = dueAt;
+    for (
+      let nudges = 0;
+      nudges < MAX_BLACKOUT_NUDGES &&
+      isWithinHourWindow(getHourInCountry(country, candidate), ...MATCH_ACCEPT_BLACKOUT_WINDOW);
+      nudges++
+    ) {
+      candidate = new Date(candidate.getTime() + BLACKOUT_NUDGE_STEP_MS);
+    }
+    return candidate;
   }
-  return candidate;
+
+  if (!isWithinHourWindow(getHourInCountry(country, dueAt), ...MATCH_ACCEPT_BLACKOUT_WINDOW)) return dueAt;
+
+  const latest = new Date(swipedAt.getTime() + FEATURED_MATCH_DELAY_RANGE_MS[1]);
+
+  let forward = dueAt;
+  for (let nudges = 0; nudges < MAX_BLACKOUT_NUDGES; nudges++) {
+    const next = new Date(forward.getTime() + BLACKOUT_NUDGE_STEP_MS);
+    if (next > latest) break;
+    forward = next;
+    if (!isWithinHourWindow(getHourInCountry(country, forward), ...MATCH_ACCEPT_BLACKOUT_WINDOW)) return forward;
+  }
+
+  // Empujar hacia adelante no alcanzó a salir de la franja sin pasarse del
+  // techo — se intenta hacia atrás, nunca antes del swipe mismo.
+  let backward = dueAt;
+  for (let nudges = 0; nudges < MAX_BLACKOUT_NUDGES; nudges++) {
+    const next = new Date(backward.getTime() - BLACKOUT_NUDGE_STEP_MS);
+    if (next < swipedAt) break;
+    backward = next;
+    if (!isWithinHourWindow(getHourInCountry(country, backward), ...MATCH_ACCEPT_BLACKOUT_WINDOW)) return backward;
+  }
+
+  // Caso extremo (el like llegó de madrugada y ni 3h hacia adelante ni
+  // retroceder hasta el swipe alcanzan para salir de la franja): se
+  // prioriza el techo de 3 horas por encima del horario acá.
+  return dueAt > latest ? latest : dueAt;
 }
 
 const router = Router();
@@ -143,13 +180,17 @@ router.post(
       // hubiera existido este bloque.
       if (toUser.npcProfile) {
         const isFeatured = toUser.npcProfile.matchBehavior === "FEATURED_MATCH";
+        const swipedAt = new Date();
         const baseDueAt = new Date(
-          Date.now() +
+          swipedAt.getTime() +
             randomDelayMs(isFeatured ? FEATURED_MATCH_DELAY_RANGE_MS : DECORATIVE_REJECT_DELAY_RANGE_MS)
         );
         // Solo el match destacado necesita verse "creíble" hora a hora — un
-        // rechazo decorativo no tiene ese mismo peso narrativo.
-        const dueAt = isFeatured ? pushPastAcceptBlackoutWindow(baseDueAt, toUser.profile?.country) : baseDueAt;
+        // rechazo decorativo no tiene ese mismo peso narrativo. Se pasa
+        // swipedAt para que el empujón nunca rompa el techo de 3 horas.
+        const dueAt = isFeatured
+          ? pushPastAcceptBlackoutWindow(baseDueAt, toUser.profile?.country, swipedAt)
+          : baseDueAt;
 
         await prisma.npcSwipeQueue.upsert({
           where: { npcUserId_realUserId: { npcUserId: toUserId, realUserId: fromUserId } },

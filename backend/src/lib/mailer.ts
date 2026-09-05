@@ -9,6 +9,7 @@ import {
   accountDeletedEmail,
   accountClaimAcceptedEmail,
   accountClaimRejectedEmail,
+  incompleteSignupReminderEmail,
 } from "./emailTemplates";
 
 const resend = resendEnabled ? new Resend(env.RESEND_API_KEY) : undefined;
@@ -156,6 +157,28 @@ export async function sendFirstMatchEmail(email: string, matchName: string, chat
     to: email,
     subject: "¡Hiciste tu primer match! 💕",
     html: firstMatchEmail(matchName, chatUrl),
+  });
+  return { sent: true };
+}
+
+// A diferencia de sendFirstMatchEmail/sendAccountDeletedEmail (que dejan
+// propagar el error de Resend a su único caller directo), esta la llama un
+// scheduler que procesa varios usuarios por tick (ver
+// incompleteSignupNudge.ts) — igual deja propagar, así ese scheduler puede
+// distinguir "se mandó" de "falló, reintentar el próximo tick" por usuario.
+export async function sendIncompleteSignupReminderEmail(
+  email: string,
+  hasPhotos: boolean,
+  resumeUrl: string
+): Promise<{ sent: boolean }> {
+  if (!resendEnabled || !resend) {
+    console.log(`[dev email] Incomplete signup reminder for ${email} (hasPhotos=${hasPhotos}): ${resumeUrl}`);
+    return { sent: false };
+  }
+  await sendOrThrow({
+    to: email,
+    subject: hasPhotos ? "Ya casi terminas tu perfil en Latin-love.com" : "Te falta terminar tu perfil en Latin-love.com",
+    html: incompleteSignupReminderEmail(hasPhotos, resumeUrl),
   });
   return { sent: true };
 }

@@ -34,4 +34,34 @@ describe("pushPastAcceptBlackoutWindow", () => {
 
     expect(getHourInCountry(null, result)).toBeGreaterThanOrEqual(7);
   });
+
+  describe("with swipedAt (techo de 3 horas)", () => {
+    it("nudges forward same as before when there's enough room before the 3h cap", () => {
+      const swipedAt = new Date("2026-01-15T10:30:00.000Z"); // 4:30am en Costa Rica
+      const dueAt = new Date("2026-01-15T11:00:00.000Z"); // 5am en Costa Rica, dentro de la franja
+      const result = pushPastAcceptBlackoutWindow(dueAt, "Costa Rica", swipedAt);
+
+      expect(getHourInCountry("Costa Rica", result)).toBe(7);
+      expect(result.getTime()).toBeLessThanOrEqual(swipedAt.getTime() + 3 * 60 * 60_000);
+    });
+
+    it("nudges backward instead when forward would break the 3h cap, never going before the swipe", () => {
+      const swipedAt = new Date("2026-01-15T05:00:00.000Z"); // 11pm en Costa Rica (día anterior)
+      const dueAt = new Date("2026-01-15T07:30:00.000Z"); // 1:30am en Costa Rica, dentro de la franja
+      const result = pushPastAcceptBlackoutWindow(dueAt, "Costa Rica", swipedAt);
+
+      expect(getHourInCountry("Costa Rica", result)).toBe(0); // 12:30am, ya fuera de la franja
+      expect(result.getTime()).toBeGreaterThanOrEqual(swipedAt.getTime());
+      expect(result.getTime()).toBeLessThanOrEqual(swipedAt.getTime() + 3 * 60 * 60_000);
+    });
+
+    it("in the rare case where neither direction can escape the window, still never exceeds the 3h cap", () => {
+      const swipedAt = new Date("2026-01-15T09:00:00.000Z"); // 3am en Costa Rica, ya dentro de la franja
+      const dueAt = new Date("2026-01-15T09:15:00.000Z"); // 3:15am, el mínimo del rango
+      const result = pushPastAcceptBlackoutWindow(dueAt, "Costa Rica", swipedAt);
+
+      expect(result.getTime()).toBeGreaterThanOrEqual(swipedAt.getTime());
+      expect(result.getTime()).toBeLessThanOrEqual(swipedAt.getTime() + 3 * 60 * 60_000);
+    });
+  });
 });

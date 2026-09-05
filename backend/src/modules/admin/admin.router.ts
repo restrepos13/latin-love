@@ -19,7 +19,7 @@ import {
 } from "../../lib/mailer";
 import { suggestAccountClaimReply } from "../../lib/bedrock";
 import { wouldRemoveLastDev } from "../../lib/staffGuard";
-import { suggestNpcTraits, suggestDecorativeBotProfile, auditChatReply, type AuditChatTurn } from "../../lib/bedrock";
+import { suggestNpcTraits, suggestDecorativeBotProfile, auditChatReply, diagnoseError, type AuditChatTurn } from "../../lib/bedrock";
 import {
   generateImage,
   optimizeImagePrompt,
@@ -811,6 +811,120 @@ router.get(
   })
 );
 
+// ---------------------------------------------------------------------------
+// Moderación de chat — acceso completo a cualquier conversación de una
+// persona real (no solo reportadas), decisión explícita del equipo para
+// poder investigar proactivamente. DEV-only, mismo criterio que
+// npc-conversations arriba: esto expone contenido privado de chats reales,
+// no historial de acciones normales de la app. Cada apertura de conversación
+// y cada borrado quedan en el log de auditoría por la sensibilidad de
+// privacidad que implica el acceso completo.
+// ---------------------------------------------------------------------------
+
+router.get(
+  "/users/:id/matches",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const userId = req.params.id;
+    const matches = await prisma.match.findMany({
+      where: { OR: [{ userAId: userId }, { userBId: userId }] },
+      orderBy: { createdAt: "desc" },
+      include: {
+        userA: { select: { id: true, isNpc: true, profile: { select: { name: true } } } },
+        userB: { select: { id: true, isNpc: true, profile: { select: { name: true } } } },
+        _count: { select: { messages: true } },
+      },
+    });
+
+    res.json(
+      matches.map((match) => {
+        const other = match.userAId === userId ? match.userB : match.userA;
+        return {
+          id: match.id,
+          status: match.status,
+          createdAt: match.createdAt,
+          unmatchedAt: match.unmatchedAt,
+          messageCount: match._count.messages,
+          otherUser: { id: other.id, name: other.profile?.name ?? null, isNpc: other.isNpc },
+        };
+      })
+    );
+  })
+);
+
+router.get(
+  "/matches/:id/messages",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const match = await prisma.match.findUnique({
+      where: { id: req.params.id },
+      include: {
+        userA: { select: { id: true, isNpc: true, profile: { select: { name: true } } } },
+        userB: { select: { id: true, isNpc: true, profile: { select: { name: true } } } },
+      },
+    });
+    if (!match) throw new HttpError(404, "Match not found");
+
+    const messages = await prisma.message.findMany({
+      where: { matchId: match.id },
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true,
+        senderId: true,
+        body: true,
+        translatedBody: true,
+        translatedLang: true,
+        createdAt: true,
+        readAt: true,
+      },
+    });
+
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.CONVERSATION_VIEW,
+      targetType: "Match",
+      targetId: match.id,
+      targetLabel: `${match.userA.profile?.name ?? match.userA.id} ↔ ${match.userB.profile?.name ?? match.userB.id}`,
+    });
+
+    res.json({
+      id: match.id,
+      status: match.status,
+      userA: { id: match.userA.id, name: match.userA.profile?.name ?? null, isNpc: match.userA.isNpc },
+      userB: { id: match.userB.id, name: match.userB.profile?.name ?? null, isNpc: match.userB.isNpc },
+      messages,
+    });
+  })
+);
+
+router.delete(
+  "/messages/:id",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const message = await prisma.message.findUnique({
+      where: { id: req.params.id },
+      select: { id: true, matchId: true, body: true },
+    });
+    if (!message) throw new HttpError(404, "Message not found");
+
+    await prisma.message.delete({ where: { id: message.id } });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.MESSAGE_DELETE,
+      targetType: "Message",
+      targetId: message.id,
+      targetLabel: message.body.slice(0, 140),
+      metadata: { matchId: message.matchId },
+    });
+    res.status(204).end();
+  })
+);
+
 const errorsQuerySchema = z.object({
   // Por defecto solo lo activo — Resueltos/Ignorados no compiten por
   // atención salvo que se pidan explícitamente.
@@ -859,6 +973,24 @@ router.get(
     const error = await prisma.errorLog.findUnique({ where: { id: req.params.id } });
     if (!error) throw new HttpError(404, "Error not found");
     res.json(error);
+  })
+);
+
+router.post(
+  "/errors/:id/diagnose",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    const error = await prisma.errorLog.findUnique({ where: { id: req.params.id } });
+    if (!error) throw new HttpError(404, "Error not found");
+    const diagnosis = await diagnoseError({
+      message: error.message,
+      stack: error.stack,
+      path: error.path,
+      method: error.method,
+      occurrenceCount: error.occurrenceCount,
+    });
+    res.json({ diagnosis });
   })
 );
 

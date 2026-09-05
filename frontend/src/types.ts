@@ -208,7 +208,7 @@ export interface AuthResponse {
 export interface RegisterResponse {
   id: string
   email: string
-  devVerificationCode?: string
+  accessToken: string
 }
 
 export interface RequestPasswordResetResponse {
@@ -847,6 +847,47 @@ export interface AnalyticsOverview {
     d30: { cohortSize: number; retained: number; rate: number | null }
   }
   community: { questions: number; comments: number; likes: number }
+  demographics: {
+    gender: { gender: string; count: number }[]
+    countryActivity: { country: string; count: number }[]
+    intentions: { intention: string; count: number }[]
+  }
+  featuredNpcByCountry: { country: string; messageCount: number; userCount: number }[]
+  funnel: { total: number; neverStarted: number; startedIncomplete: number; completed: number }
+  signupSources: { source: string; count: number }[]
+}
+
+export interface AdminMatchParticipant {
+  id: string
+  name: string | null
+  isNpc: boolean
+}
+
+export interface AdminMatchSummary {
+  id: string
+  status: 'PENDING' | 'ACTIVE'
+  createdAt: string
+  unmatchedAt: string | null
+  messageCount: number
+  otherUser: AdminMatchParticipant
+}
+
+export interface AdminMatchMessage {
+  id: string
+  senderId: string
+  body: string
+  translatedBody: string | null
+  translatedLang: string | null
+  createdAt: string
+  readAt: string | null
+}
+
+export interface AdminMatchDetail {
+  id: string
+  status: 'PENDING' | 'ACTIVE'
+  userA: AdminMatchParticipant
+  userB: AdminMatchParticipant
+  messages: AdminMatchMessage[]
 }
 
 export interface UserActivityTimelineItem {

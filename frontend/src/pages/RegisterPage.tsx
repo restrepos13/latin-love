@@ -12,6 +12,7 @@ import { OtpInputs } from '../components/OtpInputs'
 import { TermsModal } from '../components/TermsModal'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { trackMetaPixelEvent } from '../lib/metaPixel'
+import { getSignupSource } from '../lib/signupSource'
 
 type Step = 'choose' | 'age' | 'underage' | 'email' | 'phone' | 'sent'
 type PendingMethod = 'email' | 'phone' | null
@@ -94,30 +95,22 @@ function ChecklistItem({ met, label }: { met: boolean; label: string }) {
   )
 }
 
-function maskEmail(email: string): string {
-  const [local, domain] = email.split('@')
-  if (!domain) return email
-  const visible = local.slice(0, Math.min(local.length, 9))
-  return `${visible}${'*'.repeat(8)}@${domain}`
-}
-
 export function RegisterPage() {
   const { t } = useTranslation('auth')
   const navigate = useNavigate()
   const register = useAuthStore((state) => state.register)
-  const verifyOtp = useAuthStore((state) => state.verifyOtp)
-  const resendVerification = useAuthStore((state) => state.resendVerification)
   const acceptTerms = useAuthStore((state) => state.acceptTerms)
 
   const [step, setStep] = useState<Step>('choose')
   const [pendingMethod, setPendingMethod] = useState<PendingMethod>(null)
+  // El paso 'sent' de acá abajo (OTP + reenviar) solo lo alcanza el flujo de
+  // Teléfono — el de Email ya no pasa por verificación, ver handleSubmit.
   const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', ''])
-  const [otpError, setOtpError] = useState<string | null>(null)
-  const [isVerifying, setIsVerifying] = useState(false)
   const [smsNotice, setSmsNotice] = useState(false)
   const [googleNotice, setGoogleNotice] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const passwordRequirements = useMemo(
     () => ({
       length: password.length >= 8,
@@ -126,23 +119,26 @@ export function RegisterPage() {
     }),
     [password],
   )
+  const passwordsMismatch = confirmPassword.length > 0 && password !== confirmPassword
   const [phoneNumber, setPhoneNumber] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [devVerificationCode, setDevVerificationCode] = useState<string | null>(null)
-  const [registeredEmail, setRegisteredEmail] = useState<string | null>(null)
-  const [resendStatus, setResendStatus] = useState<string | null>(null)
   const [showTerms, setShowTerms] = useState(false)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    if (password !== confirmPassword) {
+      setError(t('register.passwordMismatch'))
+      return
+    }
     setError(null)
     setIsSubmitting(true)
     try {
-      const result = await register(email, password)
-      setRegisteredEmail(result.email)
-      setDevVerificationCode(result.devVerificationCode ?? null)
-      setStep('sent')
+      // Sin paso de verificación por correo de por medio: esta misma llamada
+      // ya crea la cuenta con sesión iniciada (ver POST /auth/register).
+      await register(email, password, getSignupSource())
+      trackMetaPixelEvent('CompleteRegistration')
+      setShowTerms(true)
     } catch (err) {
       const message = isAxiosError(err) ? err.response?.data?.message : undefined
       setError(message ?? t('register.errors.createAccountFailed'))
@@ -156,27 +152,11 @@ export function RegisterPage() {
     setStep('sent')
   }
 
-  async function handleVerifyOtp() {
-    if (pendingMethod === 'phone') {
-      setSmsNotice(true)
-      return
-    }
-    if (!registeredEmail) return
-    setOtpError(null)
-    setIsVerifying(true)
-    try {
-      await verifyOtp(registeredEmail, otpDigits.join(''))
-      // Evento estándar de Meta — se dispara acá y no al llenar el
-      // formulario de registro porque hasta este punto la cuenta no existe
-      // de verdad (sin correo verificado no se puede ni iniciar sesión).
-      trackMetaPixelEvent('CompleteRegistration')
-      setShowTerms(true)
-    } catch (err) {
-      const message = isAxiosError(err) ? err.response?.data?.message : undefined
-      setOtpError(message ?? t('register.errors.invalidOrExpiredCode'))
-    } finally {
-      setIsVerifying(false)
-    }
+  // Solo el flujo de Teléfono llega hasta acá, y sigue siendo un mock puro
+  // (sin backend real detrás) — ver el comentario de "Continuar con
+  // Teléfono" más abajo.
+  function handleVerifyOtp() {
+    setSmsNotice(true)
   }
 
   async function handleAcceptTerms() {
@@ -184,18 +164,8 @@ export function RegisterPage() {
     navigate(await resolvePostAuthPath())
   }
 
-  async function handleResend() {
-    if (pendingMethod === 'phone') {
-      setSmsNotice(true)
-      return
-    }
-    if (!registeredEmail) return
-    setResendStatus(null)
-    setOtpError(null)
-    const result = await resendVerification(registeredEmail)
-    setDevVerificationCode(result.devVerificationCode ?? null)
-    setOtpDigits(['', '', '', '', '', ''])
-    setResendStatus(t('register.resendSuccess'))
+  function handleResend() {
+    setSmsNotice(true)
   }
 
   function handleGoogle() {
@@ -234,19 +204,12 @@ export function RegisterPage() {
                 {t('register.verify.title')}
               </h1>
               <p className="mt-6 text-gray-700">{t('register.verify.subtitle')}</p>
-              <p className="mt-1 text-xl font-bold text-gray-900">
-                {pendingMethod === 'phone'
-                  ? phoneNumber
-                  : registeredEmail
-                    ? maskEmail(registeredEmail)
-                    : ''}
-              </p>
+              <p className="mt-1 text-xl font-bold text-gray-900">{phoneNumber}</p>
 
               <div className="mt-8">
                 <OtpInputs digits={otpDigits} onChange={setOtpDigits} />
               </div>
 
-              {otpError && <p className="mt-4 text-sm text-red-500">{otpError}</p>}
               {smsNotice && (
                 <p className="mt-4 text-sm text-gray-500">
                   {t('register.verify.smsComingSoon')}
@@ -257,10 +220,10 @@ export function RegisterPage() {
                 <button
                   type="button"
                   onClick={handleVerifyOtp}
-                  disabled={isVerifying || otpDigits.some((d) => !d)}
+                  disabled={otpDigits.some((d) => !d)}
                   className="rounded-lg bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
                 >
-                  {isVerifying ? t('register.verify.verifying') : t('register.verify.continue')}
+                  {t('register.verify.continue')}
                 </button>
                 <button
                   type="button"
@@ -270,23 +233,6 @@ export function RegisterPage() {
                   {t('register.verify.resendCode')}
                 </button>
               </div>
-              {resendStatus && <p className="mt-2 text-sm text-gray-500">{resendStatus}</p>}
-
-              {pendingMethod === 'email' && devVerificationCode && (
-                <div className="mx-auto mt-8 max-w-sm rounded-lg border border-dashed border-gray-300 p-3 text-start">
-                  <p className="text-xs text-gray-400">
-                    {t('register.verify.devCode.prefix')}{' '}
-                    <strong>{devVerificationCode}</strong>.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setOtpDigits(devVerificationCode.split(''))}
-                    className="mt-2 inline-block rounded-lg bg-gray-800 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-900"
-                  >
-                    {t('register.verify.devCode.autofill')}
-                  </button>
-                </div>
-              )}
             </>
           ) : step === 'phone' ? (
             <>
@@ -358,13 +304,6 @@ export function RegisterPage() {
             </>
           )}
         </div>
-
-        {/* El paso 'sent' se queda en este bloque incluso después de un OTP
-            válido (handleVerifyOtp solo cambia showTerms, no step) — sin este
-            render acá, TermsModal solo existía en el otro bloque de abajo y el
-            registro por email quedaba atascado en la pantalla de OTP para
-            siempre tras verificar el código. */}
-        <AnimatePresence>{showTerms && <TermsModal onAccept={handleAcceptTerms} />}</AnimatePresence>
       </div>
     )
   }
@@ -411,6 +350,16 @@ export function RegisterPage() {
                 onChange={(event) => setPassword(event.target.value)}
                 className="rounded-lg border border-gray-300 px-4 py-3 focus:border-brand-500 focus:outline-none"
               />
+              <input
+                type="password"
+                required
+                minLength={8}
+                placeholder={t('register.confirmPasswordPlaceholder')}
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                className="rounded-lg border border-gray-300 px-4 py-3 focus:border-brand-500 focus:outline-none"
+              />
+              {passwordsMismatch && <p className="-mt-1 text-xs text-red-500">{t('register.passwordMismatch')}</p>}
               <ul className="-mt-1 flex flex-col gap-1">
                 <ChecklistItem met={passwordRequirements.length} label={t('register.requirements.length')} />
                 <ChecklistItem met={passwordRequirements.uppercase} label={t('register.requirements.uppercase')} />
@@ -419,7 +368,7 @@ export function RegisterPage() {
               {error && <p className="text-sm text-red-500">{error}</p>}
               <button
                 type="submit"
-                disabled={isSubmitting}
+                disabled={isSubmitting || passwordsMismatch || confirmPassword.length === 0}
                 className="rounded-full bg-brand-500 px-4 py-3 font-semibold text-white hover:bg-brand-600 disabled:opacity-60"
               >
                 {isSubmitting ? t('register.creatingAccount') : t('register.submit')}

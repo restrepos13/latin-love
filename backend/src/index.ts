@@ -10,6 +10,7 @@ import { startNpcReplyScheduler, stopNpcReplyScheduler } from "./lib/npcReplySch
 import { startNpcHandoffScheduler, stopNpcHandoffScheduler } from "./lib/npcHandoffScheduler";
 import { startEngagementNudges, stopEngagementNudges } from "./lib/engagementNudges";
 import { startAccountDeletionScheduler, stopAccountDeletionScheduler } from "./lib/accountDeletionScheduler";
+import { startIncompleteSignupNudge, stopIncompleteSignupNudge } from "./lib/incompleteSignupNudge";
 
 registerProcessErrorHandlers();
 
@@ -22,6 +23,7 @@ startNpcReplyScheduler(io);
 startNpcHandoffScheduler();
 startEngagementNudges();
 startAccountDeletionScheduler();
+startIncompleteSignupNudge();
 
 server.listen(env.PORT, () => {
   console.log(`latinlove backend listening on port ${env.PORT}`);
@@ -35,6 +37,7 @@ function shutdown(signal: string) {
   stopNpcHandoffScheduler();
   stopEngagementNudges();
   stopAccountDeletionScheduler();
+  stopIncompleteSignupNudge();
 
   const forceExitTimer = setTimeout(() => {
     console.error("Graceful shutdown timed out, forcing exit");

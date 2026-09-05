@@ -40,7 +40,7 @@ if (googleOAuthEnabled) {
           }
 
           const created = await prisma.user.create({
-            data: { email, googleId: profile.id, emailVerified: true },
+            data: { email, googleId: profile.id, emailVerified: true, signupSource: "google" },
           });
           done(null, created, { isNew: true });
         } catch (err) {

@@ -109,6 +109,198 @@ export interface AnalyticsOverview {
     d30: { cohortSize: number; retained: number; rate: number | null };
   };
   community: { questions: number; comments: number; likes: number };
+  demographics: {
+    // Por perfil completo, sin ventana de tiempo — "¿quién está en la app
+    // hoy?", no "quién se registró en los últimos N días" (eso ya lo cubre
+    // signups.byDay).
+    gender: { gender: string; count: number }[];
+    // Por ACTIVIDAD dentro de la ventana seleccionada (swipe/mensaje/
+    // comunidad), no por registro — "país que más interactúa" es sobre uso,
+    // no sobre dónde se registró la gente alguna vez.
+    countryActivity: { country: string; count: number }[];
+    // "Qué buscan" — Profile.intentions es un array (una persona puede
+    // marcar varias), así que la suma de counts acá puede superar el total
+    // de perfiles. Igual que gender, sin ventana de tiempo.
+    intentions: { intention: string; count: number }[];
+  };
+  // Personajes con matchBehavior FEATURED_MATCH (hoy, uno solo: María José) —
+  // de qué país es la gente que más conversa con ellos, por volumen de
+  // mensajes dentro de la ventana seleccionada.
+  featuredNpcByCountry: { country: string; messageCount: number; userCount: number }[];
+  // Dónde se quedan las personas entre "se registró" y "empezó a poder
+  // hacer match" — ver fetchSignupFunnel. Sí depende de la ventana
+  // seleccionada (a diferencia de onboarding.rate arriba, que es histórico).
+  funnel: { total: number; neverStarted: number; startedIncomplete: number; completed: number };
+  // De dónde vino la gente que se registró en la ventana seleccionada — ver
+  // User.signupSource. Cuentas de antes de que existiera este campo tienen
+  // el valor null, y se cuentan acá como "direct" (mejor suposición para una
+  // visita de antes de que existiera el rastreo).
+  signupSources: { source: string; count: number }[];
+}
+
+// Por perfil completo — no depende de la ventana de días, es "quién está en
+// la app hoy".
+async function fetchGenderBreakdown(): Promise<{ gender: string; count: number }[]> {
+  const rows = await prisma.profile.groupBy({
+    by: ["gender"],
+    where: { user: { role: "USER", isNpc: false } },
+    _count: { _all: true },
+  });
+  return rows.map((r) => ({ gender: r.gender, count: r._count._all })).sort((a, b) => b.count - a.count);
+}
+
+// Intentions es un array (`Intention[]`) — un groupBy normal de Prisma no lo
+// desarma, así que se trae cada perfil y se cuenta a mano en JS (mismo
+// criterio de "bajo volumen, no hace falta SQL crudo" que el resto de este
+// archivo).
+async function fetchIntentionsBreakdown(): Promise<{ intention: string; count: number }[]> {
+  const profiles = await prisma.profile.findMany({
+    where: { user: { role: "USER", isNpc: false } },
+    select: { intentions: true },
+  });
+  const counts = new Map<string, number>();
+  for (const p of profiles) {
+    for (const intention of p.intentions) {
+      counts.set(intention, (counts.get(intention) ?? 0) + 1);
+    }
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([intention, count]) => ({ intention, count }));
+}
+
+// Ver el comentario de `signupSources` en AnalyticsOverview: null (cuentas de
+// antes de que existiera el campo) cuenta como "direct".
+async function fetchSignupSourceBreakdown(windowStart: Date): Promise<{ source: string; count: number }[]> {
+  const rows = await prisma.user.groupBy({
+    by: ["signupSource"],
+    where: { role: "USER", isNpc: false, createdAt: { gte: windowStart } },
+    _count: { _all: true },
+  });
+  const counts = new Map<string, number>();
+  for (const r of rows) {
+    const source = r.signupSource ?? "direct";
+    counts.set(source, (counts.get(source) ?? 0) + r._count._all);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([source, count]) => ({ source, count }));
+}
+
+// "Dónde se quedan las personas": de quienes se registraron en la ventana,
+// tres grupos que se excluyen entre sí y suman el total —
+//   - neverStarted: ni fotos ni perfil (se fue en algún punto entre nombre y
+//     el paso de idiomas, antes de llegar a fotos).
+//   - startedIncomplete: subió al menos una foto pero nunca mandó el
+//     PUT /profile/me final (se fue en fotos/bio/preferencias).
+//   - completed: tiene perfil (terminó el flujo completo).
+// No se puede distinguir en cuál paso exacto se quedó dentro de cada grupo
+// — ver el comentario en OnboardingPage.tsx: todo antes de fotos vive solo
+// en memoria del navegador, nada se persiste hasta que se sube una foto.
+async function fetchSignupFunnel(
+  windowStart: Date
+): Promise<{ total: number; neverStarted: number; startedIncomplete: number; completed: number }> {
+  const base = { role: "USER" as const, isNpc: false, createdAt: { gte: windowStart } };
+  const [total, neverStarted, startedIncomplete, completed] = await Promise.all([
+    prisma.user.count({ where: base }),
+    prisma.user.count({ where: { ...base, profile: { is: null }, photos: { none: {} } } }),
+    prisma.user.count({ where: { ...base, profile: { is: null }, photos: { some: {} } } }),
+    prisma.user.count({ where: { ...base, profile: { isNot: null } } }),
+  ]);
+  return { total, neverStarted, startedIncomplete, completed };
+}
+
+// Mismas cuatro señales que fetchActivityTimestamps/fetchActiveUserCount,
+// pero acá importa DE DÓNDE es la gente, no CUÁNTAS personas distintas hay —
+// cada fila de actividad suma un punto al país de quien la generó, así que
+// alguien muy activo pesa más que alguien que entró una sola vez. Perfiles
+// sin país (nunca llenaron ese campo) no cuentan para ningún país.
+async function fetchCountryActivityBreakdown(windowStart: Date): Promise<{ country: string; count: number }[]> {
+  const realUserFilter = { role: "USER" as const, isNpc: false };
+  const [swipes, messages, questions, comments] = await Promise.all([
+    prisma.swipe.findMany({
+      where: { createdAt: { gte: windowStart }, fromUser: realUserFilter },
+      select: { fromUser: { select: { profile: { select: { country: true } } } } },
+    }),
+    prisma.message.findMany({
+      where: { createdAt: { gte: windowStart }, sender: realUserFilter },
+      select: { sender: { select: { profile: { select: { country: true } } } } },
+    }),
+    prisma.communityQuestion.findMany({
+      where: { createdAt: { gte: windowStart }, author: realUserFilter },
+      select: { author: { select: { profile: { select: { country: true } } } } },
+    }),
+    prisma.communityComment.findMany({
+      where: { createdAt: { gte: windowStart }, author: realUserFilter },
+      select: { author: { select: { profile: { select: { country: true } } } } },
+    }),
+  ]);
+
+  const counts = new Map<string, number>();
+  const bump = (country: string | null | undefined) => {
+    if (!country) return;
+    counts.set(country, (counts.get(country) ?? 0) + 1);
+  };
+  for (const s of swipes) bump(s.fromUser.profile?.country);
+  for (const m of messages) bump(m.sender.profile?.country);
+  for (const q of questions) bump(q.author.profile?.country);
+  for (const c of comments) bump(c.author.profile?.country);
+
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([country, count]) => ({ country, count }));
+}
+
+// "De qué país es la gente que más habla con [el personaje destacado]" —
+// se mide por volumen real de mensajes en la ventana seleccionada, no solo
+// por cuántas personas alguna vez hicieron match: alguien que manda 200
+// mensajes pesa más que alguien que mandó uno solo y desapareció.
+async function fetchFeaturedNpcCountryBreakdown(
+  windowStart: Date
+): Promise<{ country: string; messageCount: number; userCount: number }[]> {
+  const featuredNpcs = await prisma.npcProfile.findMany({
+    where: { matchBehavior: "FEATURED_MATCH" },
+    select: { userId: true },
+  });
+  const npcIds = new Set(featuredNpcs.map((n) => n.userId));
+  if (npcIds.size === 0) return [];
+
+  const matches = await prisma.match.findMany({
+    where: { OR: [{ userAId: { in: [...npcIds] } }, { userBId: { in: [...npcIds] } }] },
+    select: { id: true, userAId: true, userBId: true },
+  });
+  if (matches.length === 0) return [];
+
+  const realUserIdByMatchId = new Map<string, string>();
+  for (const m of matches) {
+    realUserIdByMatchId.set(m.id, npcIds.has(m.userAId) ? m.userBId : m.userAId);
+  }
+
+  const [messageCounts, profiles] = await Promise.all([
+    prisma.message.groupBy({
+      by: ["matchId"],
+      where: { matchId: { in: [...realUserIdByMatchId.keys()] }, createdAt: { gte: windowStart } },
+      _count: { _all: true },
+    }),
+    prisma.profile.findMany({
+      where: { userId: { in: [...new Set(realUserIdByMatchId.values())] } },
+      select: { userId: true, country: true },
+    }),
+  ]);
+
+  const countryByUserId = new Map(profiles.map((p) => [p.userId, p.country]));
+  const messageCountByCountry = new Map<string, number>();
+  const usersByCountry = new Map<string, Set<string>>();
+
+  for (const row of messageCounts) {
+    if (row._count._all === 0) continue;
+    const realUserId = realUserIdByMatchId.get(row.matchId);
+    const country = realUserId ? countryByUserId.get(realUserId) : null;
+    if (!realUserId || !country) continue;
+
+    messageCountByCountry.set(country, (messageCountByCountry.get(country) ?? 0) + row._count._all);
+    const set = usersByCountry.get(country) ?? new Set<string>();
+    set.add(realUserId);
+    usersByCountry.set(country, set);
+  }
+
+  return [...messageCountByCountry.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([country, messageCount]) => ({ country, messageCount, userCount: usersByCountry.get(country)?.size ?? 0 }));
 }
 
 export async function getAnalyticsOverview(windowDays: number): Promise<AnalyticsOverview> {
@@ -129,6 +321,12 @@ export async function getAnalyticsOverview(windowDays: number): Promise<Analytic
     dauActivity,
     wauActivity,
     mauActivity,
+    genderBreakdown,
+    countryActivity,
+    featuredNpcByCountry,
+    intentionsBreakdown,
+    funnel,
+    signupSources,
   ] = await Promise.all([
     prisma.user.findMany({
       where: { ...realUserFilter, createdAt: { gte: windowStart } },
@@ -157,6 +355,12 @@ export async function getAnalyticsOverview(windowDays: number): Promise<Analytic
     fetchActiveUserCount(new Date(now.getTime() - 1 * DAY_MS)),
     fetchActiveUserCount(new Date(now.getTime() - 7 * DAY_MS)),
     fetchActiveUserCount(new Date(now.getTime() - 30 * DAY_MS)),
+    fetchGenderBreakdown(),
+    fetchCountryActivityBreakdown(windowStart),
+    fetchFeaturedNpcCountryBreakdown(windowStart),
+    fetchIntentionsBreakdown(),
+    fetchSignupFunnel(windowStart),
+    fetchSignupSourceBreakdown(windowStart),
   ]);
 
   const likeRows = swipeRows.filter((s) => s.action === "LIKE");
@@ -190,6 +394,10 @@ export async function getAnalyticsOverview(windowDays: number): Promise<Analytic
     activeUsers: { dau: dauActivity, wau: wauActivity, mau: mauActivity },
     retention: { d1, d7, d30 },
     community: { questions: communityQuestionCount, comments: communityCommentCount, likes: communityLikeCount },
+    demographics: { gender: genderBreakdown, countryActivity, intentions: intentionsBreakdown },
+    featuredNpcByCountry,
+    funnel,
+    signupSources,
   };
 }
 

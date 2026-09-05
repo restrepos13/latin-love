@@ -1,12 +1,68 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { AdminShell } from '../../components/admin/AdminShell'
 import { Card, PageHeader, Stat } from '../../components/admin/ui'
 import { api } from '../../lib/api'
-import type { AnalyticsOverview } from '../../types'
+import type { AnalyticsOverview, Gender } from '../../types'
+
+// Con React.lazy en vez de un import normal: este componente carga
+// ~130KB de datos geográficos (world-atlas + d3-geo) que no tiene sentido
+// bajar en el bundle principal de la app — nadie fuera de este panel de
+// analíticas necesita esos datos.
+const WorldMapCard = lazy(() => import('../../components/admin/WorldMapCard').then((m) => ({ default: m.WorldMapCard })))
 
 function formatPercent(rate: number | null): string {
   if (rate === null) return '—'
   return `${Math.round(rate * 100)}%`
+}
+
+const GENDER_LABELS: Record<Gender, string> = {
+  MALE: 'Hombres',
+  FEMALE: 'Mujeres',
+  TRANS: 'Trans',
+  OTHER: 'Otro',
+}
+
+const INTENTION_LABELS: Record<string, string> = {
+  RELATIONSHIP: 'Una relación',
+  CASUAL: 'Conocer a alguien especial',
+  INTERCULTURAL: 'Una conexión intercultural',
+  NEW_EXPERIENCES: 'Nuevas experiencias',
+}
+
+// Lista rankeada con barra horizontal — para totales acumulados sin eje de
+// tiempo (género, país), a diferencia de DailyBarChart que es por día.
+function RankedBarList({
+  rows,
+  emptyHint,
+}: {
+  rows: { label: string; value: number; hint?: string }[]
+  emptyHint: string
+}) {
+  if (rows.length === 0) {
+    return <p className="text-sm text-gray-400">{emptyHint}</p>
+  }
+  const max = Math.max(...rows.map((r) => r.value), 1)
+  return (
+    <div className="flex flex-col gap-2.5">
+      {rows.map((row) => (
+        <div key={row.label}>
+          <div className="flex items-baseline justify-between gap-2 text-sm">
+            <span className="font-medium text-gray-700">{row.label}</span>
+            <span className="tabular-nums text-gray-500">
+              {row.value}
+              {row.hint && <span className="text-gray-400"> · {row.hint}</span>}
+            </span>
+          </div>
+          <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-gray-100">
+            <div
+              className="h-full rounded-full bg-brand-500"
+              style={{ width: `${Math.max((row.value / max) * 100, 3)}%` }}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 // Mismo patrón que DailyCostChart en AiUsagePage.tsx — SVG a mano, sin
@@ -213,6 +269,86 @@ export function AnalyticsPage() {
                 <Stat label="Comentarios" value={data.community.comments} />
                 <Stat label="Likes" value={data.community.likes} />
               </div>
+            </Card>
+
+            <Card
+              title="Embudo de registro"
+              description={`De quienes se registraron en los últimos ${data.windowDays} días, dónde se quedaron antes de poder hacer match.`}
+            >
+              <RankedBarList
+                rows={[
+                  { label: 'Completaron el perfil', value: data.funnel.completed },
+                  { label: 'Subieron fotos pero no terminaron', value: data.funnel.startedIncomplete },
+                  { label: 'Nunca llegaron a fotos', value: data.funnel.neverStarted },
+                ]}
+                emptyHint="Sin registros todavía en este período."
+              />
+              {data.funnel.total > 0 && (
+                <p className="mt-3 text-xs text-gray-500">
+                  {data.funnel.total} registros en total · {Math.round((data.funnel.completed / data.funnel.total) * 100)}%
+                  completó el perfil.
+                </p>
+              )}
+            </Card>
+
+            <Card title="De dónde vienen" description={`Fuente de la visita al momento de registrarse, últimos ${data.windowDays} días.`}>
+              <RankedBarList
+                rows={data.signupSources.map((row) => ({ label: row.source, value: row.count }))}
+                emptyHint="Sin registros todavía en este período."
+              />
+            </Card>
+
+            <Card title="Qué buscan" description="Personas reales con perfil creado, sin importar antigüedad. Se puede marcar más de una opción.">
+              <RankedBarList
+                rows={data.demographics.intentions.map((row) => ({
+                  label: INTENTION_LABELS[row.intention] ?? row.intention,
+                  value: row.count,
+                }))}
+                emptyHint="Todavía no hay perfiles con esto marcado."
+              />
+            </Card>
+
+            <Card title="Género" description="Personas reales con perfil creado, sin importar antigüedad.">
+              <RankedBarList
+                rows={data.demographics.gender.map((row) => ({
+                  label: GENDER_LABELS[row.gender as Gender] ?? row.gender,
+                  value: row.count,
+                }))}
+                emptyHint="Todavía no hay perfiles creados."
+              />
+            </Card>
+
+            <Card
+              title="País que más interactúa"
+              description={`Swipes, mensajes y actividad de comunidad de personas reales, últimos ${data.windowDays} días.`}
+            >
+              <RankedBarList
+                rows={data.demographics.countryActivity.map((row) => ({ label: row.country, value: row.count }))}
+                emptyHint="Sin actividad todavía en este período."
+              />
+            </Card>
+
+            <Card
+              title="Con quién habla más María José"
+              description={`País de origen de las personas reales, por volumen de mensajes con el personaje destacado — últimos ${data.windowDays} días.`}
+            >
+              <RankedBarList
+                rows={data.featuredNpcByCountry.map((row) => ({
+                  label: row.country,
+                  value: row.messageCount,
+                  hint: `${row.userCount} persona${row.userCount === 1 ? '' : 's'}`,
+                }))}
+                emptyHint="Todavía no hay conversaciones con el personaje destacado en este período."
+              />
+            </Card>
+
+            <Card
+              title="Mapa de actividad"
+              description={`Mismos datos que "País que más interactúa", en un mapa — últimos ${data.windowDays} días.`}
+            >
+              <Suspense fallback={<p className="text-sm text-gray-400">Cargando mapa...</p>}>
+                <WorldMapCard data={data.demographics.countryActivity} />
+              </Suspense>
             </Card>
           </div>
         )}

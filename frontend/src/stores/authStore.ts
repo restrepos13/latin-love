@@ -11,7 +11,7 @@ interface AuthState {
   fetchMe: () => Promise<void>
   login: (email: string, password: string) => Promise<void>
   staffLogin: (email: string, password: string) => Promise<void>
-  register: (email: string, password: string) => Promise<RegisterResponse>
+  register: (email: string, password: string, source?: string) => Promise<RegisterResponse>
   verifyOtp: (email: string, code: string) => Promise<void>
   acceptStaffInvite: (token: string, password: string) => Promise<void>
   resendVerification: (email: string) => Promise<{ devVerificationCode?: string }>
@@ -43,8 +43,9 @@ export const useAuthStore = create<AuthState>()(
         const { data } = await api.post<AuthResponse>('/auth/staff-login', { email, password })
         set({ accessToken: data.accessToken })
       },
-      register: async (email, password) => {
-        const { data } = await api.post<RegisterResponse>('/auth/register', { email, password })
+      register: async (email, password, source) => {
+        const { data } = await api.post<RegisterResponse>('/auth/register', { email, password, source })
+        set({ accessToken: data.accessToken })
         return data
       },
       verifyOtp: async (email, code) => {

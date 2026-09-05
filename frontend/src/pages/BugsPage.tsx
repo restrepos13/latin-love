@@ -50,6 +50,8 @@ export function BugsPage() {
   // detalle de uno puntual (GET /admin/errors/:id), no junto con la lista.
   const [stacksById, setStacksById] = useState<Record<string, string | null>>({})
   const [error, setError] = useState<string | null>(null)
+  const [diagnosisById, setDiagnosisById] = useState<Record<string, string | null>>({})
+  const [diagnosingId, setDiagnosingId] = useState<string | null>(null)
 
   function load() {
     setIsLoading(true)
@@ -96,6 +98,19 @@ export function BugsPage() {
       )
     } catch {
       setError('No se pudo cambiar el estado.')
+    }
+  }
+
+  async function diagnose(id: string) {
+    setDiagnosingId(id)
+    setError(null)
+    try {
+      const { data } = await api.post<{ diagnosis: string | null }>(`/admin/errors/${id}/diagnose`)
+      setDiagnosisById((current) => ({ ...current, [id]: data.diagnosis }))
+    } catch {
+      setError('No se pudo generar el diagnóstico.')
+    } finally {
+      setDiagnosingId(null)
     }
   }
 
@@ -190,6 +205,14 @@ export function BugsPage() {
                 >
                   {expandedId === error.id ? 'Ocultar detalle' : 'Ver detalle'}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => diagnose(error.id)}
+                  disabled={diagnosingId === error.id}
+                  className="text-xs font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50"
+                >
+                  {diagnosingId === error.id ? 'Diagnosticando...' : 'Diagnosticar con IA'}
+                </button>
                 {NEXT_ACTIONS[error.status].map((action) => (
                   <button
                     key={action.next}
@@ -206,6 +229,12 @@ export function BugsPage() {
                 <pre className="mt-2 overflow-x-auto rounded-lg bg-gray-900 p-3 text-xs whitespace-pre-wrap text-gray-100">
                   {stacksById[error.id] ?? 'Cargando...'}
                 </pre>
+              )}
+
+              {error.id in diagnosisById && (
+                <div className="mt-2 rounded-lg bg-brand-50 p-3 text-xs whitespace-pre-wrap text-brand-900">
+                  {diagnosisById[error.id] ?? 'La IA no pudo generar un diagnóstico para este error.'}
+                </div>
               )}
             </li>
           ))}

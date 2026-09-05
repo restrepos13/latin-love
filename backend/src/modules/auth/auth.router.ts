@@ -116,7 +116,7 @@ router.post(
   "/register",
   registerLimiter,
   asyncHandler(async (req, res) => {
-    const { email, password } = registerSchema.parse(req.body);
+    const { email, password, source } = registerSchema.parse(req.body);
 
     // Interruptor del panel: permite cortar el registro durante un incidente
     // (por ejemplo si el correo de verificación está fallando y cada alta nueva
@@ -134,17 +134,18 @@ router.post(
     if (existing) throw new HttpError(409, "Email already registered");
 
     const passwordHash = await bcrypt.hash(password, BCRYPT_SALT_ROUNDS);
+    // Sin paso de verificación por correo: se crea ya verificada, igual que un
+    // alta por Google (ver google.strategy.ts) o por invitación de staff — se
+    // deja lista para entrar directo, sin código de un solo uso de por medio.
     const user = await prisma.user.create({
-      data: { email, passwordHash, emailVerified: false },
+      data: { email, passwordHash, emailVerified: true, signupSource: source || "direct" },
     });
 
-    const result = await issueVerificationEmail(user.id, user.email);
+    const accessToken = signAccessToken(user.id, user.role);
+    const refreshToken = signRefreshToken(user.id, user.tokenVersion);
+    setRefreshCookie(res, refreshToken);
 
-    res.status(201).json({
-      id: user.id,
-      email: user.email,
-      devVerificationCode: result.sent ? undefined : result.devCode,
-    });
+    res.status(201).json({ id: user.id, email: user.email, accessToken });
   })
 );
 

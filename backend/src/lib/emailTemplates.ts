@@ -184,6 +184,22 @@ export function accountClaimRejectedEmail(reason: string): string {
   });
 }
 
+// Se manda una sola vez (ver incompleteSignupNudge.ts) a quien se registró
+// pero nunca llegó a crear su Profile. Transaccional, no campaña: es sobre
+// terminar la cuenta propia que ya empezaron, no una promoción — sin pie de
+// "darse de baja". El texto cambia un poco según si ya subió fotos o no,
+// para que se sienta específico ("ya casi terminas") en vez de genérico.
+export function incompleteSignupReminderEmail(hasPhotos: boolean, resumeUrl: string): string {
+  return transactionalEmailLayout({
+    heading: hasPhotos ? "Ya casi terminas tu perfil" : "Te falta terminar tu perfil",
+    body: hasPhotos
+      ? `Ya subiste tus fotos, pero no llegaste a terminar tu perfil — te faltan solo un par de pasos para empezar a conocer gente.`
+      : `Creaste tu cuenta en Latin-love.com pero no llegaste a armar tu perfil. Termínalo para empezar a conocer gente de Latinoamérica.`,
+    ctaLabel: "Terminar mi perfil",
+    ctaUrl: resumeUrl,
+  });
+}
+
 export interface CampaignEmailContent {
   heading: string;
   bodyParagraphs: string[];
