@@ -23,6 +23,18 @@ export interface RefreshTokenPayload {
   type: "refresh";
 }
 
+// Emitido por POST /auth/staff-login cuando la contraseña es correcta pero
+// falta el segundo factor — autoriza exactamente una cosa (mandar un código
+// a POST /auth/staff-login/2fa para ESE login en curso), nada más. Payload
+// mínimo a propósito: solo el userId, nada que sea útil si se filtra en un
+// log por accidente.
+export interface Staff2FAPendingPayload {
+  userId: string;
+  type: "2fa_pending";
+}
+
+const STAFF_2FA_PENDING_TTL_SECONDS = 5 * 60;
+
 export function signAccessToken(userId: string, role: UserRole): string {
   return jwt.sign({ userId, role, type: "access" }, env.JWT_ACCESS_SECRET, {
     expiresIn: ACCESS_TOKEN_TTL_SECONDS,
@@ -55,6 +67,22 @@ export function verifyAccessToken(token: string): AccessTokenPayload {
 export function verifyRefreshToken(token: string): RefreshTokenPayload {
   const payload = jwt.verify(token, env.JWT_REFRESH_SECRET) as RefreshTokenPayload;
   if (payload.type !== "refresh") throw new Error("Invalid token type");
+  return payload;
+}
+
+// Secreto PROPIO (STAFF_2FA_PENDING_SECRET), no JWT_ACCESS_SECRET — mismo
+// motivo que access/refresh están separados: si un futuro cambio en
+// verifyAccessToken debilitara el chequeo de `type`, un secreto compartido
+// convertiría un token de "falta 2FA" en uno de acceso real.
+export function signStaff2FAPendingToken(userId: string): string {
+  return jwt.sign({ userId, type: "2fa_pending" }, env.STAFF_2FA_PENDING_SECRET, {
+    expiresIn: STAFF_2FA_PENDING_TTL_SECONDS,
+  });
+}
+
+export function verifyStaff2FAPendingToken(token: string): Staff2FAPendingPayload {
+  const payload = jwt.verify(token, env.STAFF_2FA_PENDING_SECRET) as Staff2FAPendingPayload;
+  if (payload.type !== "2fa_pending") throw new Error("Invalid token type");
   return payload;
 }
 

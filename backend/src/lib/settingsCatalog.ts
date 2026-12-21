@@ -92,6 +92,15 @@ export const SETTINGS: SettingDefinition[] = [
     defaultValue: "Estamos haciendo una mejora rápida. Volvemos en unos minutos.",
   },
   {
+    key: "staff_2fa_required",
+    type: "boolean",
+    group: "Operación",
+    label: "Exigir 2FA a todo el staff",
+    description:
+      "Al activarlo, ninguna cuenta ADMIN/DEV sin 2FA configurado puede volver a entrar al panel — se le pide activarlo primero. Actívalo solo cuando confirmes que todo el equipo ya lo configuró en 'Mi seguridad'.",
+    defaultValue: "false",
+  },
+  {
     key: "handoff_endpoint_url",
     type: "url",
     group: "Funciones",

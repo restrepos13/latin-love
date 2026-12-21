@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { api } from '../lib/api'
-import type { AuthResponse, RegisterResponse, RequestPasswordResetResponse, User } from '../types'
+import type { AuthResponse, RegisterResponse, RequestPasswordResetResponse, StaffLoginResponse, User } from '../types'
 
 interface AuthState {
   user: User | null
@@ -10,7 +10,8 @@ interface AuthState {
   setUser: (user: User | null) => void
   fetchMe: () => Promise<void>
   login: (email: string, password: string) => Promise<void>
-  staffLogin: (email: string, password: string) => Promise<void>
+  staffLogin: (email: string, password: string) => Promise<StaffLoginResponse>
+  staffLoginVerify2FA: (pendingToken: string, code: string) => Promise<void>
   register: (email: string, password: string, source?: string) => Promise<RegisterResponse>
   verifyOtp: (email: string, code: string) => Promise<void>
   acceptStaffInvite: (token: string, password: string) => Promise<void>
@@ -38,9 +39,17 @@ export const useAuthStore = create<AuthState>()(
       },
       // Ruta aparte del login normal — el backend solo emite un token acá si
       // la cuenta es ADMIN/DEV, verificado del lado del servidor antes de
-      // firmar nada (ver /auth/staff-login en auth.router.ts).
+      // firmar nada (ver /auth/staff-login en auth.router.ts). No asume
+      // éxito directo: si la cuenta tiene 2FA, la respuesta trae
+      // requires2FA + pendingToken en vez de un accessToken, y quien llama
+      // (StaffLoginPage) decide qué pantalla mostrar.
       staffLogin: async (email, password) => {
-        const { data } = await api.post<AuthResponse>('/auth/staff-login', { email, password })
+        const { data } = await api.post<StaffLoginResponse>('/auth/staff-login', { email, password })
+        if (data.accessToken) set({ accessToken: data.accessToken })
+        return data
+      },
+      staffLoginVerify2FA: async (pendingToken, code) => {
+        const { data } = await api.post<AuthResponse>('/auth/staff-login/2fa', { pendingToken, code })
         set({ accessToken: data.accessToken })
       },
       register: async (email, password, source) => {

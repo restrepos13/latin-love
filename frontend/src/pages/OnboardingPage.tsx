@@ -987,6 +987,7 @@ export function OnboardingPage() {
             <input
               type="number"
               min={18}
+              max={99}
               value={minAge}
               onChange={(event) => setMinAge(Number(event.target.value))}
               className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
@@ -997,6 +998,7 @@ export function OnboardingPage() {
             <input
               type="number"
               min={18}
+              max={99}
               value={maxAge}
               onChange={(event) => setMaxAge(Number(event.target.value))}
               className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none"
@@ -1007,6 +1009,7 @@ export function OnboardingPage() {
             <input
               type="number"
               min={1}
+              max={20000}
               value={maxDistanceKm}
               onChange={(event) => setMaxDistanceKm(Number(event.target.value))}
               className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-brand-500 focus:outline-none"

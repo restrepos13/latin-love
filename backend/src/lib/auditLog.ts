@@ -45,6 +45,9 @@ export const AUDIT_ACTIONS = {
   MESSAGE_DELETE: "message.delete",
   LEGAL_DOCUMENT_UPDATE: "legal_document.update",
   NPC_MATCH_EXPEDITE: "npc_match.expedite",
+  STAFF_2FA_ENABLE: "staff_2fa.enable",
+  STAFF_2FA_DISABLE: "staff_2fa.disable",
+  STAFF_2FA_RESET: "staff_2fa.reset",
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[keyof typeof AUDIT_ACTIONS];

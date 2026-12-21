@@ -58,6 +58,7 @@ const NAV_GROUPS: AdminNavGroup[] = [
   {
     title: 'Sistema',
     items: [
+      { to: '/admin/2fa', icon: '🔐', label: 'Mi seguridad' },
       { to: '/admin/staff', icon: '🔑', label: 'Cuentas de equipo', restricted: true },
       { to: '/admin/audit-log', icon: '📜', label: 'Auditoría', restricted: true },
       { to: '/admin/settings', icon: '⚙️', label: 'Configuración', restricted: true },

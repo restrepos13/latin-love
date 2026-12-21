@@ -26,9 +26,12 @@ export const upsertProfileSchema = z
     lat: z.number().optional(),
     lng: z.number().optional(),
     preferredGenders: z.array(z.enum(["MALE", "FEMALE", "TRANS", "OTHER"])).default([]),
-    minAge: z.number().int().min(18).default(18),
-    maxAge: z.number().int().max(99).default(99),
-    maxDistanceKm: z.number().int().positive().default(50),
+    minAge: z.number().int().min(18).max(99).default(18),
+    maxAge: z.number().int().min(18).max(99).default(99),
+    // 20000 cubre cualquier distancia real en la Tierra (el punto antípoda
+    // más lejano son ~20015km) — sin este tope, un número absurdo (typo o
+    // pegado por error) no cabe en la columna INT4 y tumba el upsert entero.
+    maxDistanceKm: z.number().int().min(1).max(20_000).default(50),
     interestIds: z.array(z.string()).max(15).default([]),
     customTags: z
       .array(z.string().trim().min(1).max(30))

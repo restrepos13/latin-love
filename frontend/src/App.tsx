@@ -54,6 +54,7 @@ import { CupidoIaPage } from './pages/CupidoIaPage'
 import { AfinidadCupidoPage } from './pages/AfinidadCupidoPage'
 import { DecorativeBotsPage } from './pages/DecorativeBotsPage'
 import { StaffPage } from './pages/admin/StaffPage'
+import { TwoFactorPage } from './pages/admin/TwoFactorPage'
 import { CookieConsentBanner } from './components/CookieConsentBanner'
 import { useAuthStore } from './stores/authStore'
 
@@ -514,6 +515,17 @@ export default function App() {
             <ProtectedRoute>
               <RequireRole roles={['DEV']}>
                 <StaffPage />
+              </RequireRole>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/2fa"
+          element={
+            <ProtectedRoute>
+              <RequireRole roles={['ADMIN', 'DEV']}>
+                <TwoFactorPage />
               </RequireRole>
             </ProtectedRoute>
           }

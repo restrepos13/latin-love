@@ -1,15 +1,24 @@
 import crypto from "crypto";
+import bcrypt from "bcrypt";
 import { Router } from "express";
 import { z } from "zod";
 import rateLimit from "express-rate-limit";
+import qrcode from "qrcode";
 import type { User, Profile, NpcProfile, Interest, Prisma, Role } from "@prisma/client";
 import { prisma } from "../../lib/prisma";
 import { asyncHandler } from "../../lib/asyncHandler";
 import { requireAuth } from "../../middleware/requireAuth";
 import { requireRole } from "../../middleware/requireRole";
 import { HttpError } from "../../middleware/errorHandler";
-import { bedrockEnabled, imageGenEnabled, env } from "../../config/env";
-import { staffInviteRequestSchema, staffRoleChangeSchema } from "./staff.schemas";
+import { bedrockEnabled, imageGenEnabled, env, twoFactorConfigured } from "../../config/env";
+import { authenticator } from "../../lib/totp";
+import { encryptTwoFactorSecret, decryptTwoFactorSecret } from "../../lib/twoFactorSecret";
+import {
+  staffInviteRequestSchema,
+  staffRoleChangeSchema,
+  twoFactorConfirmSchema,
+  twoFactorReauthSchema,
+} from "./staff.schemas";
 import {
   sendStaffInviteEmail,
   sendStaffRoleChangedEmail,
@@ -41,7 +50,7 @@ import {
 } from "./npc.schemas";
 import { eventInputSchema } from "../events/events.schemas";
 import { uploadPhoto, resolvePhotoUrl, toPublicPhotoUrl, deletePhotoFile } from "../profile/storage";
-import { getAllSettings, writeSetting, getStringSetting } from "../../lib/settings";
+import { getAllSettings, writeSetting, getStringSetting, getBooleanSetting } from "../../lib/settings";
 import { SETTINGS, SETTINGS_BY_KEY, normalizeSettingValue } from "../../lib/settingsCatalog";
 import { buildHandoffContract, deliverHandoffContract } from "../../lib/npcHandoff";
 import { recordAuditLog, AUDIT_ACTIONS } from "../../lib/auditLog";
@@ -52,6 +61,30 @@ import { isValidCountryName } from "../../lib/countries";
 import { getUserActivityTimeline } from "../../lib/userActivity";
 
 const router = Router();
+
+// Gate global (todas las rutas de este router son de staff, ver el conteo de
+// requireAuth por ruta más abajo) para el interruptor "Exigir 2FA a todo el
+// staff" (settingsCatalog.ts, apagado por defecto). Corre ADEMÁS del
+// requireAuth/requireRole propio de cada ruta, no en su lugar — este solo
+// añade "y si el interruptor está prendido, ¿ya activó 2FA?". Deja pasar
+// /2fa/* sin esto, o nadie podría llegar a activarlo la primera vez.
+router.use(
+  requireAuth,
+  asyncHandler(async (req, res, next) => {
+    if (req.path.startsWith("/2fa/")) return next();
+    if (req.userRole !== "ADMIN" && req.userRole !== "DEV") return next();
+    if (!(await getBooleanSetting("staff_2fa_required"))) return next();
+
+    const user = await prisma.user.findUnique({
+      where: { id: req.userId as string },
+      select: { twoFactorEnabledAt: true },
+    });
+    if (user && !user.twoFactorEnabledAt) {
+      throw new HttpError(403, "2FA setup required", "TWO_FACTOR_SETUP_REQUIRED");
+    }
+    return next();
+  })
+);
 
 // Ambos endpoints de acá llaman a Bedrock (dinero real por llamada) y antes no
 // tenían ningún límite propio más allá del genérico de toda la app — ser DEV-only
@@ -2279,7 +2312,14 @@ router.get(
     const [staff, invites] = await Promise.all([
       prisma.user.findMany({
         where: { role: { in: ["ADMIN", "DEV"] } },
-        select: { id: true, email: true, role: true, createdAt: true, profile: { select: { name: true } } },
+        select: {
+          id: true,
+          email: true,
+          role: true,
+          createdAt: true,
+          twoFactorEnabledAt: true,
+          profile: { select: { name: true } },
+        },
         orderBy: { createdAt: "asc" },
       }),
       prisma.staffInvite.findMany({
@@ -2296,6 +2336,7 @@ router.get(
         name: s.profile?.name ?? null,
         role: s.role,
         createdAt: s.createdAt,
+        twoFactorEnabled: Boolean(s.twoFactorEnabledAt),
       })),
       invites,
     });
@@ -2465,6 +2506,229 @@ router.delete(
       targetId: target.id,
       targetLabel: target.email,
       metadata: { role: target.role },
+    });
+    res.status(204).send();
+  })
+);
+
+// ---------------------------------------------------------------------------
+// 2FA de staff (autoservicio, cuenta propia) — ver /auth/staff-login/2fa en
+// auth.router.ts para el lado del login. Todas requieren ADMIN o DEV (no solo
+// DEV): cualquiera con acceso al panel debe poder proteger su propia cuenta.
+// ---------------------------------------------------------------------------
+
+const BCRYPT_SALT_ROUNDS = 12;
+const BACKUP_CODE_COUNT = 10;
+
+function generateBackupCodes(): string[] {
+  return Array.from({ length: BACKUP_CODE_COUNT }, () => crypto.randomBytes(5).toString("hex"));
+}
+
+router.get(
+  "/2fa/status",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const user = await prisma.user.findUnique({
+      where: { id: req.userId as string },
+      select: { twoFactorEnabledAt: true, twoFactorBackupCodes: true },
+    });
+    if (!user) throw new HttpError(404, "Cuenta no encontrada");
+    res.json({
+      enabled: Boolean(user.twoFactorEnabledAt),
+      backupCodesRemaining: user.twoFactorBackupCodes.length,
+    });
+  })
+);
+
+router.post(
+  "/2fa/setup",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    if (!twoFactorConfigured) {
+      throw new HttpError(501, "2FA no está configurado en este entorno");
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: req.userId as string },
+      select: { email: true, twoFactorEnabledAt: true, twoFactorSecret: true },
+    });
+    if (!user) throw new HttpError(404, "Cuenta no encontrada");
+    if (user.twoFactorEnabledAt) {
+      throw new HttpError(409, "2FA ya está activado. Desactívalo primero para reconfigurarlo.");
+    }
+
+    // Idempotente mientras no se confirme: un doble clic (o reabrir la
+    // pantalla de activación) no debe rotar el secreto por debajo de alguien
+    // que ya escaneó el QR anterior.
+    const secret = user.twoFactorSecret ? decryptTwoFactorSecret(user.twoFactorSecret) : authenticator.generateSecret();
+    if (!user.twoFactorSecret) {
+      await prisma.user.update({
+        where: { id: req.userId as string },
+        data: { twoFactorSecret: encryptTwoFactorSecret(secret) },
+      });
+    }
+
+    const otpauthUrl = authenticator.keyuri(user.email, "Latin Love", secret);
+    const qrCodeDataUrl = await qrcode.toDataURL(otpauthUrl);
+    res.json({ secret, qrCodeDataUrl });
+  })
+);
+
+router.post(
+  "/2fa/confirm",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const { code } = twoFactorConfirmSchema.parse(req.body);
+
+    const user = await prisma.user.findUnique({
+      where: { id: req.userId as string },
+      select: { twoFactorEnabledAt: true, twoFactorSecret: true },
+    });
+    if (!user || !user.twoFactorSecret) throw new HttpError(400, "Primero llama a /2fa/setup");
+    if (user.twoFactorEnabledAt) throw new HttpError(409, "2FA ya está activado");
+
+    const secret = decryptTwoFactorSecret(user.twoFactorSecret);
+    if (!authenticator.verify({ token: code, secret })) {
+      throw new HttpError(400, "Código inválido");
+    }
+
+    const backupCodes = generateBackupCodes();
+    const backupCodeHashes = await Promise.all(
+      backupCodes.map((backupCode) => bcrypt.hash(backupCode, BCRYPT_SALT_ROUNDS))
+    );
+
+    // Compare-and-swap real, no un update ciego: si dos confirmaciones
+    // concurrentes llegaran acá (doble clic, retry del cliente), la segunda
+    // debe fallar en vez de generar OTRO set de códigos de respaldo que
+    // pisaría el primero silenciosamente — los códigos que se muestran en
+    // pantalla siempre deben ser exactamente los que quedaron guardados.
+    const { count } = await prisma.user.updateMany({
+      where: { id: req.userId as string, twoFactorEnabledAt: null },
+      data: { twoFactorEnabledAt: new Date(), twoFactorBackupCodes: backupCodeHashes },
+    });
+    if (count === 0) {
+      throw new HttpError(409, "2FA ya estaba activado");
+    }
+
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.STAFF_2FA_ENABLE,
+      targetType: "User",
+      targetId: req.userId as string,
+    });
+
+    res.json({ backupCodes });
+  })
+);
+
+// Reautentica (contraseña + código) antes de mostrar códigos de respaldo
+// nuevos o de apagar la protección — una sesión robada no debe poder hacer
+// ninguna de las dos cosas en silencio. Reusado por /2fa/disable y
+// /2fa/backup-codes/regenerate.
+async function reauthenticateForTwoFactor(
+  userId: string,
+  password: string,
+  code: string
+): Promise<{ passwordHash: string; twoFactorSecret: string; twoFactorBackupCodes: string[] }> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { passwordHash: true, twoFactorEnabledAt: true, twoFactorSecret: true, twoFactorBackupCodes: true },
+  });
+  if (!user || !user.twoFactorEnabledAt || !user.twoFactorSecret || !user.passwordHash) {
+    throw new HttpError(400, "2FA no está activado en esta cuenta");
+  }
+  if (!(await bcrypt.compare(password, user.passwordHash))) {
+    throw new HttpError(401, "Contraseña incorrecta");
+  }
+
+  const secret = decryptTwoFactorSecret(user.twoFactorSecret);
+  const validTotp = authenticator.verify({ token: code, secret });
+  if (!validTotp) {
+    const matchedIndex = (
+      await Promise.all(user.twoFactorBackupCodes.map((hash) => bcrypt.compare(code, hash)))
+    ).indexOf(true);
+    if (matchedIndex === -1) throw new HttpError(401, "Código inválido");
+  }
+
+  return {
+    passwordHash: user.passwordHash,
+    twoFactorSecret: user.twoFactorSecret,
+    twoFactorBackupCodes: user.twoFactorBackupCodes,
+  };
+}
+
+router.post(
+  "/2fa/disable",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const { password, code } = twoFactorReauthSchema.parse(req.body);
+    await reauthenticateForTwoFactor(req.userId as string, password, code);
+
+    await prisma.user.update({
+      where: { id: req.userId as string },
+      data: { twoFactorSecret: null, twoFactorEnabledAt: null, twoFactorBackupCodes: [] },
+    });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.STAFF_2FA_DISABLE,
+      targetType: "User",
+      targetId: req.userId as string,
+    });
+    res.status(204).send();
+  })
+);
+
+router.post(
+  "/2fa/backup-codes/regenerate",
+  requireAuth,
+  requireRole("ADMIN", "DEV"),
+  asyncHandler(async (req, res) => {
+    const { password, code } = twoFactorReauthSchema.parse(req.body);
+    await reauthenticateForTwoFactor(req.userId as string, password, code);
+
+    const backupCodes = generateBackupCodes();
+    const backupCodeHashes = await Promise.all(
+      backupCodes.map((backupCode) => bcrypt.hash(backupCode, BCRYPT_SALT_ROUNDS))
+    );
+    await prisma.user.update({
+      where: { id: req.userId as string },
+      data: { twoFactorBackupCodes: backupCodeHashes },
+    });
+    res.json({ backupCodes });
+  })
+);
+
+// DEV-only, mismo patrón self-target-bloqueado que las demás rutas de
+// staff arriba — ruta de recuperación cuando alguien pierde su segundo
+// factor (teléfono perdido/roto y sin códigos de respaldo a mano).
+router.post(
+  "/staff/:userId/reset-2fa",
+  requireAuth,
+  requireRole("DEV"),
+  asyncHandler(async (req, res) => {
+    if (req.params.userId === req.userId) {
+      throw new HttpError(400, "No puedes restablecer tu propio 2FA desde acá — usa /2fa/disable.");
+    }
+    const target = await prisma.user.findUnique({ where: { id: req.params.userId }, select: { id: true, email: true } });
+    if (!target) throw new HttpError(404, "Cuenta no encontrada");
+
+    await prisma.user.update({
+      where: { id: target.id },
+      data: { twoFactorSecret: null, twoFactorEnabledAt: null, twoFactorBackupCodes: [], twoFactorFailedAttempts: 0, twoFactorLockedUntil: null },
+    });
+    void recordAuditLog({
+      actorId: req.userId as string,
+      actorRole: req.userRole as Role,
+      action: AUDIT_ACTIONS.STAFF_2FA_RESET,
+      targetType: "User",
+      targetId: target.id,
+      targetLabel: target.email,
     });
     res.status(204).send();
   })

@@ -113,6 +113,28 @@ export const envSchema = z.object({
     .string()
     .min(32, "HANDOFF_WEBHOOK_SIGNING_SECRET debe tener al menos 32 caracteres si se configura")
     .optional(),
+  // Cifra el secreto TOTP de 2FA en reposo (ver lib/twoFactorSecret.ts) — un
+  // TOTP es una llave simétrica que NO expira nunca; si se filtra por un
+  // backup de DB o una réplica mal configurada (sin acceso al .env), un
+  // atacante genera códigos válidos para siempre sin que nadie lo note.
+  // Igual que HANDOFF_API_KEY: opcional con mínimo de 32 caracteres, y quien
+  // intente activar 2FA sin esto configurado recibe un 501 claro en vez de
+  // tumbar el arranque del proceso entero. Con solo un puñado de cuentas
+  // staff, si esta llave rota alguna vez, el runbook más simple es borrar
+  // twoFactorSecret/twoFactorEnabledAt/twoFactorBackupCodes de todas y que
+  // cada quien reactive 2FA — no vale la pena versionar la llave.
+  TWO_FACTOR_ENCRYPTION_KEY: z
+    .string()
+    .min(32, "TWO_FACTOR_ENCRYPTION_KEY debe tener al menos 32 caracteres si se configura")
+    .optional(),
+  // Secreto PROPIO para el JWT de "2FA pendiente" emitido por /auth/staff-login
+  // cuando la contraseña es correcta pero falta el segundo factor — no se
+  // reusa JWT_ACCESS_SECRET (mismo motivo que access/refresh están separados:
+  // si un futuro cambio en verifyAccessToken debilitara el chequeo de `type`,
+  // un secreto compartido convertiría un token de "falta 2FA" en uno de
+  // acceso real). Requerido: una vez desplegado, es parte del camino normal
+  // de login de staff, no una integración opcional.
+  STAFF_2FA_PENDING_SECRET: z.string(),
 })
   // Sin esto, provisionar dos de estas tres credenciales con el mismo valor
   // por error (un solo secreto "para la integración de Sara", copiado varias
@@ -159,6 +181,10 @@ export const faceDetectionEnabled = Boolean(env.AWS_ACCESS_KEY_ID && env.AWS_SEC
 // nunca puede equivaler a "endpoint abierto" (mismo criterio que
 // devCodesExposed arriba).
 export const saraIntegrationEnabled = Boolean(env.SARA_SERVICE_API_KEY);
+
+// Si esto falta, /admin/2fa/setup responde 501 en vez de guardar un secreto
+// TOTP sin cifrar — ver TWO_FACTOR_ENCRYPTION_KEY arriba.
+export const twoFactorConfigured = Boolean(env.TWO_FACTOR_ENCRYPTION_KEY);
 
 // BEDROCK_MODEL_ID debe ser un inference profile (ej. "us.anthropic.claude-haiku-4-5-..."),
 // no el modelId "pelado" — la mayoría de regiones de Bedrock exigen cross-region inference

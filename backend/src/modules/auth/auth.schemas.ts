@@ -40,6 +40,14 @@ export const resetPasswordSchema = z.object({
   password: z.string().min(8),
 });
 
+// code acepta tanto un TOTP de 6 dígitos como un código de respaldo más
+// largo — /auth/staff-login/2fa intenta ambos formatos, no hace falta que el
+// cliente distinga cuál está mandando.
+export const staffTwoFactorLoginSchema = z.object({
+  pendingToken: z.string().min(1),
+  code: z.string().trim().min(6).max(12),
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
 export type ResendVerificationInput = z.infer<typeof resendVerificationSchema>;

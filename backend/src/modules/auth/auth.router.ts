@@ -7,6 +7,8 @@ import { asyncHandler } from "../../lib/asyncHandler";
 import { HttpError } from "../../middleware/errorHandler";
 import { sendPasswordResetEmail, sendVerificationEmail } from "../../lib/mailer";
 import { generateOtpCode, otpCodeMatches } from "../../lib/otp";
+import { authenticator } from "../../lib/totp";
+import { decryptTwoFactorSecret } from "../../lib/twoFactorSecret";
 import {
   REFRESH_COOKIE_MAX_AGE_MS,
   REFRESH_COOKIE_NAME,
@@ -14,7 +16,9 @@ import {
   STAFF_REFRESH_TOKEN_TTL_SECONDS,
   signAccessToken,
   signRefreshToken,
+  signStaff2FAPendingToken,
   verifyRefreshToken,
+  verifyStaff2FAPendingToken,
 } from "../../lib/jwt";
 import { cookieSecure, env, googleOAuthEnabled } from "../../config/env";
 import { getBooleanSetting } from "../../lib/settings";
@@ -24,6 +28,7 @@ import {
   requestPasswordResetSchema,
   resendVerificationSchema,
   resetPasswordSchema,
+  staffTwoFactorLoginSchema,
   verifyOtpSchema,
 } from "./auth.schemas";
 import { requireAuth } from "../../middleware/requireAuth";
@@ -67,6 +72,45 @@ async function clearFailedLogins(userId: string): Promise<void> {
   });
 }
 
+const MAX_TWO_FACTOR_ATTEMPTS = 5;
+const TWO_FACTOR_LOCKOUT_MS = 5 * 60 * 1000;
+
+// Contador PROPIO, separado de registerFailedLogin/clearFailedLogins de
+// arriba — ver el comentario en schema.prisma sobre twoFactorFailedAttempts:
+// quien no tiene la contraseña nunca llega a este paso, así que compartir el
+// contador solo castigaría al caso legítimo (código mal tecleado o reloj del
+// teléfono desincronizado).
+async function registerFailedTwoFactor(userId: string): Promise<void> {
+  const updated = await prisma.user.update({
+    where: { id: userId },
+    data: { twoFactorFailedAttempts: { increment: 1 } },
+    select: { twoFactorFailedAttempts: true },
+  });
+  if (updated.twoFactorFailedAttempts >= MAX_TWO_FACTOR_ATTEMPTS) {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { twoFactorLockedUntil: new Date(Date.now() + TWO_FACTOR_LOCKOUT_MS) },
+    });
+  }
+}
+
+async function clearFailedTwoFactor(userId: string): Promise<void> {
+  await prisma.user.update({
+    where: { id: userId },
+    data: { twoFactorFailedAttempts: 0, twoFactorLockedUntil: null },
+  });
+}
+
+// Prueba `code` contra los hashes bcrypt de los códigos de respaldo en
+// paralelo (no secuencial con salida temprana — evitar un canal de tiempo
+// sobre qué posición matchea) y devuelve el índice del que coincidió, o -1.
+// Un código de respaldo es de un solo uso: quien llama a esto es
+// responsable de remover ese índice del array si matchea.
+async function findMatchingBackupCodeIndex(code: string, hashes: string[]): Promise<number> {
+  const results = await Promise.all(hashes.map((hash) => bcrypt.compare(code, hash)));
+  return results.indexOf(true);
+}
+
 async function issueVerificationEmail(userId: string, email: string) {
   const emailVerificationCode = generateOtpCode();
   const emailVerificationExpiresAt = new Date(Date.now() + OTP_TTL_MS);
@@ -98,6 +142,11 @@ const staffLoginLimiter = makeAuthLimiter(10);
 // prácticamente imposible de adivinar sin importar el rate limit, esto es
 // solo defensa en profundidad consistente con el resto de este router.
 const staffInviteLimiter = makeAuthLimiter(10);
+// Presupuesto independiente del de /staff-login — el bloqueo real contra
+// fuerza bruta acá es registerFailedTwoFactor (por cuenta), esto es solo
+// para no dejar el endpoint completamente abierto a intentos ilimitados
+// desde una sola IP, mismo criterio que staffLoginLimiter.
+const staffTwoFactorLimiter = makeAuthLimiter(10);
 const otpLimiter = makeAuthLimiter(10);
 const passwordResetLimiter = makeAuthLimiter(10);
 
@@ -227,11 +276,89 @@ router.post(
     }
     if (user!.suspendedAt) throw new HttpError(403, "Account suspended");
 
+    // La contraseña fue correcta — se limpia el contador de intentos de
+    // contraseña acá mismo, sin importar si además hace falta 2FA. El
+    // contador de 2FA (si aplica) es uno completamente aparte, ver
+    // registerFailedTwoFactor.
     await clearFailedLogins(user!.id);
+
+    if (user!.twoFactorEnabledAt) {
+      console.warn(`[staff-login] password ok, 2FA pending for ${email} from ${req.ip}`);
+      const pendingToken = signStaff2FAPendingToken(user!.id);
+      return res.json({ requires2FA: true, pendingToken });
+    }
+
+    // Interruptor del panel (apagado hasta que todo el staff haya activado
+    // 2FA): una vez encendido, nadie sin 2FA vuelve a entrar sin configurarlo
+    // primero. `setupRequired` (no un 401/403 genérico) para que el frontend
+    // pueda mandar directo a la pantalla de activación en vez de mostrar
+    // "credenciales inválidas".
+    if (await getBooleanSetting("staff_2fa_required")) {
+      console.warn(`[staff-login] password ok, 2FA setup required for ${email} from ${req.ip}`);
+      return res.status(403).json({ setupRequired: true });
+    }
+
     console.warn(`[staff-login] granted for ${email} (${user!.role}) from ${req.ip}`);
 
     const accessToken = signAccessToken(user!.id, user!.role);
     const refreshToken = signRefreshToken(user!.id, user!.tokenVersion, STAFF_REFRESH_TOKEN_TTL_SECONDS);
+    setRefreshCookie(res, refreshToken, STAFF_REFRESH_COOKIE_MAX_AGE_MS);
+
+    return res.json({ accessToken });
+  })
+);
+
+// Segundo paso del login de staff cuando la cuenta tiene 2FA activado — ver
+// el bloque de arriba. `pendingToken` prueba que ya se pasó por contraseña +
+// verificación de rol para ESTE intento de login puntual; no autoriza nada
+// más por sí solo.
+router.post(
+  "/staff-login/2fa",
+  staffTwoFactorLimiter,
+  asyncHandler(async (req, res) => {
+    const { pendingToken, code } = staffTwoFactorLoginSchema.parse(req.body);
+
+    let payload;
+    try {
+      payload = verifyStaff2FAPendingToken(pendingToken);
+    } catch {
+      throw new HttpError(401, "Invalid or expired pending login");
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: payload.userId } });
+    if (!user || !user.twoFactorEnabledAt || !user.twoFactorSecret) {
+      throw new HttpError(401, "Invalid or expired pending login");
+    }
+    if (user.suspendedAt) throw new HttpError(403, "Account suspended");
+
+    if (user.twoFactorLockedUntil && user.twoFactorLockedUntil > new Date()) {
+      throw new HttpError(429, "Too many failed attempts. Try again in a few minutes.");
+    }
+
+    const secret = decryptTwoFactorSecret(user.twoFactorSecret);
+    const validTotp = authenticator.verify({ token: code, secret });
+
+    let matchedBackupIndex = -1;
+    if (!validTotp) {
+      matchedBackupIndex = await findMatchingBackupCodeIndex(code, user.twoFactorBackupCodes);
+    }
+
+    if (!validTotp && matchedBackupIndex === -1) {
+      await registerFailedTwoFactor(user.id);
+      throw new HttpError(401, "Invalid code");
+    }
+
+    if (matchedBackupIndex !== -1) {
+      const remaining = [...user.twoFactorBackupCodes];
+      remaining.splice(matchedBackupIndex, 1);
+      await prisma.user.update({ where: { id: user.id }, data: { twoFactorBackupCodes: remaining } });
+    }
+
+    await clearFailedTwoFactor(user.id);
+    console.warn(`[staff-login] 2FA verified for ${user.email} (${user.role}) from ${req.ip}`);
+
+    const accessToken = signAccessToken(user.id, user.role);
+    const refreshToken = signRefreshToken(user.id, user.tokenVersion, STAFF_REFRESH_TOKEN_TTL_SECONDS);
     setRefreshCookie(res, refreshToken, STAFF_REFRESH_COOKIE_MAX_AGE_MS);
 
     res.json({ accessToken });

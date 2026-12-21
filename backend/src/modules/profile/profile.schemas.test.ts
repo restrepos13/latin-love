@@ -123,6 +123,39 @@ describe("upsertProfileSchema language validation", () => {
   });
 });
 
+describe("upsertProfileSchema numeric range validation", () => {
+  const basePayload = {
+    name: "Test",
+    gender: "OTHER" as const,
+    birthdate: ADULT_BIRTHDATE,
+  };
+
+  it("rejects a minAge above 99 (was unbounded, overflowed the INT4 column in prod)", () => {
+    const result = upsertProfileSchema.safeParse({ ...basePayload, minAge: 90_000_000_000 });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects a maxAge below 18 (was unbounded on the low end)", () => {
+    const result = upsertProfileSchema.safeParse({ ...basePayload, maxAge: 5 });
+    expect(result.success).toBe(false);
+  });
+
+  it("rejects a maxDistanceKm above 20000 (was unbounded, overflowed the INT4 column in prod)", () => {
+    const result = upsertProfileSchema.safeParse({ ...basePayload, maxDistanceKm: 90_000_000_000 });
+    expect(result.success).toBe(false);
+  });
+
+  it("accepts realistic values at the edges of each range", () => {
+    const result = upsertProfileSchema.safeParse({
+      ...basePayload,
+      minAge: 18,
+      maxAge: 99,
+      maxDistanceKm: 20_000,
+    });
+    expect(result.success).toBe(true);
+  });
+});
+
 describe("extractInterestsSchema", () => {
   it("accepts a non-empty bio", () => {
     const result = extractInterestsSchema.safeParse({ bio: "Me encanta viajar y la fotografía." });

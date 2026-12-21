@@ -205,6 +205,32 @@ export interface AuthResponse {
   accessToken: string
 }
 
+// Respuesta de POST /auth/staff-login cuando la cuenta tiene 2FA activado —
+// en vez de accessToken, trae un pendingToken para el segundo paso
+// (POST /auth/staff-login/2fa). setupRequired es la otra rama posible: la
+// contraseña fue correcta pero el interruptor "Exigir 2FA a todo el staff"
+// está prendido y esta cuenta todavía no lo configuró.
+export interface StaffLoginResponse {
+  accessToken?: string
+  requires2FA?: boolean
+  pendingToken?: string
+  setupRequired?: boolean
+}
+
+export interface TwoFactorStatus {
+  enabled: boolean
+  backupCodesRemaining: number
+}
+
+export interface TwoFactorSetupResponse {
+  secret: string
+  qrCodeDataUrl: string
+}
+
+export interface TwoFactorBackupCodesResponse {
+  backupCodes: string[]
+}
+
 export interface RegisterResponse {
   id: string
   email: string
@@ -339,6 +365,7 @@ export interface StaffMember {
   name: string | null
   role: StaffRole
   createdAt: string
+  twoFactorEnabled: boolean
 }
 
 export interface StaffInviteSummary {

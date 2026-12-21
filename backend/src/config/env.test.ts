@@ -10,6 +10,7 @@ const REQUIRED_BASE = {
   JWT_ACCESS_SECRET: "test-access-secret",
   JWT_REFRESH_SECRET: "test-refresh-secret",
   UNSUBSCRIBE_SECRET: "test-unsubscribe-secret",
+  STAFF_2FA_PENDING_SECRET: "test-2fa-pending-secret",
 };
 
 const LONG_KEY_A = "a".repeat(32);

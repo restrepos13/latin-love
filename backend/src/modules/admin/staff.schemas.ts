@@ -19,3 +19,15 @@ export const acceptStaffInviteSchema = z.object({
   token: z.string().min(1),
   password: z.string().min(8),
 });
+
+export const twoFactorConfirmSchema = z.object({
+  code: z.string().trim().length(6),
+});
+
+// Reautenticación completa (contraseña + código) antes de apagar 2FA o
+// regenerar los códigos de respaldo — una sesión robada no debe poder
+// desactivar la protección en silencio.
+export const twoFactorReauthSchema = z.object({
+  password: z.string().min(1),
+  code: z.string().trim().min(6).max(12),
+});

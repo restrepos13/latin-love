@@ -108,6 +108,22 @@ export function StaffPage() {
     }
   }
 
+  async function resetTwoFactor(member: StaffMember) {
+    if (
+      !window.confirm(
+        `¿Restablecer el 2FA de ${member.email}? Tendrá que activarlo de nuevo desde cero la próxima vez que entre.`
+      )
+    )
+      return
+    setError(null)
+    try {
+      await api.post(`/admin/staff/${member.id}/reset-2fa`)
+      load()
+    } catch (err) {
+      setError(extractError(err, 'No se pudo restablecer el 2FA.'))
+    }
+  }
+
   return (
     <AdminShell>
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
@@ -214,6 +230,13 @@ export function StaffPage() {
                         <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${ROLE_BADGE[member.role]}`}>
                           {ROLE_LABEL[member.role]}
                         </span>
+                        <span
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${
+                            member.twoFactorEnabled ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                          }`}
+                        >
+                          {member.twoFactorEnabled ? '2FA activo' : '2FA no activo'}
+                        </span>
                         {isSelf && <span className="shrink-0 text-xs text-gray-400">(tú)</span>}
                       </div>
                       {member.name && <p className="truncate text-xs text-gray-400">{member.email}</p>}
@@ -229,6 +252,15 @@ export function StaffPage() {
                           <option value="ADMIN">ADMIN</option>
                           <option value="DEV">DEV</option>
                         </select>
+                        {member.twoFactorEnabled && (
+                          <button
+                            type="button"
+                            onClick={() => resetTwoFactor(member)}
+                            className="text-xs font-semibold text-gray-400 hover:text-amber-600"
+                          >
+                            Restablecer 2FA
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => deleteMember(member)}

@@ -4,6 +4,8 @@ process.env.DATABASE_URL ??= "postgresql://test:test@localhost:5432/test";
 process.env.JWT_ACCESS_SECRET ??= "test-access-secret";
 process.env.JWT_REFRESH_SECRET ??= "test-refresh-secret";
 process.env.UNSUBSCRIBE_SECRET ??= "test-unsubscribe-secret";
+process.env.STAFF_2FA_PENDING_SECRET ??= "test-2fa-pending-secret";
+process.env.TWO_FACTOR_ENCRYPTION_KEY ??= "test-two-factor-encryption-key-32-chars-min";
 
 // dotenv/config (cargado por config/env.ts) trae el .env real del dev, que ahora
 // puede tener credenciales de AWS reales — sin esto, los tests que asumen

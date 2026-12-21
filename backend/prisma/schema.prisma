@@ -125,6 +125,27 @@ model User {
   // /auth/staff-login en auth.router.ts. Se resetean en cada login exitoso.
   failedLoginAttempts         Int       @default(0)
   lockedUntil                 DateTime?
+  // 2FA (TOTP) de staff — ver /auth/staff-login/2fa y /admin/2fa/* en
+  // twoFactorSecret.ts. Cifrado en reposo (formato "iv:authTag:ciphertext"),
+  // nunca en texto plano: a diferencia de los códigos OTP de arriba (de un
+  // solo uso, vencen en 15 min), esta es una llave simétrica que no expira
+  // nunca — un leak de solo la DB (backup, réplica) no debe bastar para
+  // generar códigos válidos para siempre.
+  twoFactorSecret             String?
+  // null = no activado. setup() escribe twoFactorSecret pero deja esto en
+  // null hasta que confirm() prueba que la persona lo escaneó bien — así un
+  // setup a medias nunca le exige un código a nadie en el login.
+  twoFactorEnabledAt          DateTime?
+  // Hashes bcrypt de los 10 códigos de respaldo (uno por elemento, se
+  // remueve del array al consumirse) — igual que passwordHash, de un solo
+  // sentido, no se necesitan de vuelta en texto plano.
+  twoFactorBackupCodes        String[]
+  // Contador PROPIO, separado de failedLoginAttempts/lockedUntil de arriba:
+  // quien no tiene la contraseña nunca llega a este paso, así que compartir
+  // el contador solo castigaría al caso legítimo (código mal tecleado o
+  // reloj del teléfono desincronizado). Ver POST /auth/staff-login/2fa.
+  twoFactorFailedAttempts     Int       @default(0)
+  twoFactorLockedUntil        DateTime?
   role                        Role      @default(USER)
   isNpc                       Boolean   @default(false)
   suspendedAt                 DateTime?
